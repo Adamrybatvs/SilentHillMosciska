@@ -1,0 +1,110 @@
+## First-person walker: WASD / arrows, Shift to run, Space to jump, mouse to look,
+## F to toggle flying (noclip), Esc to free the mouse, 1-9/0 or Tab to jump between the render viewpoints.
+extends CharacterBody3D
+
+const WALK := 1.6
+const RUN := 4.5
+const FLY := 8.0
+const JUMP := 4.2
+const EYE := 1.65
+const SENS := 0.0025
+
+var cam: Camera3D
+var flying := false
+var viewpoints: Array = []
+var current_view := -1
+var street_view := -1
+var east_view := -1
+var krzychu: Node3D
+var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+
+
+func _ready() -> void:
+	floor_max_angle = deg_to_rad(60.0)
+	var shape := CollisionShape3D.new()
+	shape.name = "CollisionShape3D"
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.28
+	cap.height = 1.8
+	shape.shape = cap
+	shape.position.y = 0.9
+	add_child(shape)
+	cam = Camera3D.new()
+	cam.position.y = EYE
+	cam.fov = 70.0
+	cam.near = 0.05
+	cam.far = 900.0
+	add_child(cam)
+	cam.make_current()
+	if not Array(OS.get_cmdline_user_args()).any(func(arg): return arg.begins_with("--shots=")):
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func place(pos: Vector3, forward: Vector3) -> void:
+	global_position = pos - Vector3(0, EYE, 0)
+	velocity = Vector3.ZERO
+	var flat := Vector3(forward.x, 0, forward.z).normalized()
+	rotation.y = atan2(-flat.x, -flat.z)
+	cam.rotation.x = asin(clamp(forward.normalized().y, -1.0, 1.0))
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		rotation.y -= e.relative.x * SENS
+		cam.rotation.x = clamp(cam.rotation.x - e.relative.y * SENS, -1.5, 1.5)
+	elif e is InputEventMouseButton and e.pressed:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif e is InputEventKey and e.pressed and not e.echo:
+		match e.keycode:
+			KEY_ESCAPE:
+				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			KEY_F:
+				flying = not flying
+				$CollisionShape3D.disabled = flying
+			KEY_K:
+				if is_instance_valid(krzychu):
+					place(krzychu.global_position + Vector3(0, 1.71, 2.68), Vector3(0, -.19, -1))
+			KEY_M, KEY_E:
+				var target := east_view if e.keycode == KEY_E else street_view
+				if target >= 0:
+					current_view = target
+					place(viewpoints[current_view]["position"], viewpoints[current_view]["forward"])
+			KEY_TAB:
+				if viewpoints.size() > 0:
+					current_view = (current_view + (viewpoints.size() - 1 if e.shift_pressed else 1)) % viewpoints.size()
+					place(viewpoints[current_view]["position"], viewpoints[current_view]["forward"])
+			_:
+				var i: int = 9 if e.keycode == KEY_0 else e.keycode - KEY_1
+				if i >= 0 and i < viewpoints.size() and (e.keycode == KEY_0 or i < 9):
+					current_view = i
+					place(viewpoints[i]["position"], viewpoints[i]["forward"])
+
+
+func _physics_process(dt: float) -> void:
+	var inp := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	if Input.is_physical_key_pressed(KEY_A): inp.x -= 1
+	if Input.is_physical_key_pressed(KEY_D): inp.x += 1
+	if Input.is_physical_key_pressed(KEY_W): inp.y -= 1
+	if Input.is_physical_key_pressed(KEY_S): inp.y += 1
+	inp = inp.limit_length(1.0)
+	var run := Input.is_physical_key_pressed(KEY_SHIFT)
+	if flying:
+		var dir := (cam.global_basis * Vector3(inp.x, 0, inp.y))
+		if Input.is_physical_key_pressed(KEY_SPACE): dir.y += 1
+		if Input.is_physical_key_pressed(KEY_CTRL): dir.y -= 1
+		global_position += dir * FLY * (3.0 if run else 1.0) * dt
+		velocity = Vector3.ZERO
+		return
+	var speed := RUN if run else WALK
+	var dir := global_basis * Vector3(inp.x, 0, inp.y)
+	velocity.x = dir.x * speed
+	velocity.z = dir.z * speed
+	if is_on_floor():
+		if Input.is_physical_key_pressed(KEY_SPACE):
+			velocity.y = JUMP
+	else:
+		velocity.y -= gravity * dt
+	move_and_slide()
+	if global_position.y < -20:
+		global_position = Vector3(0, 0.5, 7.0)
+

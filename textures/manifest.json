@@ -1,0 +1,123 @@
+{
+ "red_bricks_04": {
+  "size_m": [
+   2.5,
+   2.5
+  ],
+  "maps": {
+   "diff": "red_bricks_04/red_bricks_04_diff_2k.jpg",
+   "nor_gl": "red_bricks_04/red_bricks_04_nor_gl_2k.jpg",
+   "rough": "red_bricks_04/red_bricks_04_rough_2k.jpg"
+  }
+ },
+ "medieval_red_brick": {
+  "size_m": [
+   2.0,
+   2.0
+  ],
+  "maps": {
+   "diff": "medieval_red_brick/medieval_red_brick_diff_2k.jpg",
+   "nor_gl": "medieval_red_brick/medieval_red_brick_nor_gl_2k.jpg",
+   "rough": "medieval_red_brick/medieval_red_brick_rough_2k.jpg"
+  }
+ },
+ "asbestos_sheet_02": {
+  "size_m": [
+   1.8000000715255737,
+   1.8000000715255737
+  ],
+  "maps": {
+   "diff": "asbestos_sheet_02/asbestos_sheet_02_diff_2k.jpg",
+   "nor_gl": "asbestos_sheet_02/asbestos_sheet_02_nor_gl_2k.jpg",
+   "rough": "asbestos_sheet_02/asbestos_sheet_02_rough_2k.jpg"
+  }
+ },
+ "plaster_grey_04": {
+  "size_m": [
+   1.5,
+   1.5
+  ],
+  "maps": {
+   "diff": "plaster_grey_04/plaster_grey_04_diff_2k.jpg",
+   "nor_gl": "plaster_grey_04/plaster_grey_04_nor_gl_2k.jpg",
+   "rough": "plaster_grey_04/plaster_grey_04_rough_2k.jpg"
+  }
+ },
+ "concrete_floor_02": {
+  "size_m": [
+   2.0,
+   2.0
+  ],
+  "maps": {
+   "diff": "concrete_floor_02/concrete_floor_02_diff_2k.jpg",
+   "nor_gl": "concrete_floor_02/concrete_floor_02_nor_gl_2k.jpg",
+   "rough": "concrete_floor_02/concrete_floor_02_rough_2k.jpg"
+  }
+ },
+ "rough_concrete": {
+  "size_m": [
+   1.2300000190734863,
+   1.2300000190734863
+  ],
+  "maps": {
+   "diff": "rough_concrete/rough_concrete_diff_2k.jpg",
+   "nor_gl": "rough_concrete/rough_concrete_nor_gl_2k.jpg",
+   "rough": "rough_concrete/rough_concrete_rough_2k.jpg"
+  }
+ },
+ "concrete_pavers_02": {
+  "size_m": [
+   2.0,
+   2.0
+  ],
+  "maps": {
+   "diff": "concrete_pavers_02/concrete_pavers_02_diff_2k.jpg",
+   "nor_gl": "concrete_pavers_02/concrete_pavers_02_nor_gl_2k.jpg",
+   "rough": "concrete_pavers_02/concrete_pavers_02_rough_2k.jpg"
+  }
+ },
+ "overgrown_concrete_pavers": {
+  "size_m": [
+   2.0,
+   2.0
+  ],
+  "maps": {
+   "diff": "overgrown_concrete_pavers/overgrown_concrete_pavers_diff_2k.jpg",
+   "nor_gl": "overgrown_concrete_pavers/overgrown_concrete_pavers_nor_gl_2k.jpg",
+   "rough": "overgrown_concrete_pavers/overgrown_concrete_pavers_rough_2k.jpg"
+  }
+ },
+ "asphalt_02": {
+  "size_m": [
+   3.000000238418579,
+   3.0
+  ],
+  "maps": {
+   "diff": "asphalt_02/asphalt_02_diff_2k.jpg",
+   "nor_gl": "asphalt_02/asphalt_02_nor_gl_2k.jpg",
+   "rough": "asphalt_02/asphalt_02_rough_2k.jpg"
+  }
+ },
+ "sparse_grass": {
+  "size_m": [
+   2.0,
+   2.0
+  ],
+  "maps": {
+   "diff": "sparse_grass/sparse_grass_diff_2k.jpg",
+   "nor_gl": "sparse_grass/sparse_grass_nor_gl_2k.jpg",
+   "rough": "sparse_grass/sparse_grass_rough_2k.jpg"
+  }
+ },
+ "weathered_planks": {
+  "size_m": [
+   2.0,
+   2.0
+  ],
+  "maps": {
+   "diff": "weathered_planks/weathered_planks_diff_2k.jpg",
+   "nor_gl": "weathered_planks/weathered_planks_nor_gl_2k.jpg",
+   "rough": "weathered_planks/weathered_planks_rough_2k.jpg"
+  }
+ }
+}
