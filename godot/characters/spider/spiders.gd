@@ -1,11 +1,14 @@
-## Five spiders with human heads hidden along the street, night only (fog_town.gd mode "night").
-## Their places are drawn anew at every start (and after GAME OVER): rays are fired from random open
-## points of the street (sky above them, ground under them) up at walls, roofs and ceilings. A hit is
-## a candidate when it is 2-7 m above the ground the ray came from, the surface is not flat-up, it
-## carries a 1.2 m patch (four side rays find the same plane) and there is room in front of it.
-## Cars are skipped. Five candidates at least MIN_GAP apart and not near the player's start are kept.
-## If too few are found, the hand-picked SPOTS fill the rest (re-cast against their surfaces).
-## Heads point down the surface (on a ceiling: towards where the ray came from).
+## Ten spiders with human heads hidden round the village, night only (fog_town.gd mode "night").
+## Their places are drawn anew at every start (and after GAME OVER) from four kinds of hiding place,
+## found by rays from random open points of the map:
+##   high    - walls and roofs 2-7 m up (the easy ones to spot)
+##   low     - walls, fences and sheds 0.4-2 m up, at the height of the player's legs
+##   ground  - on the ground pressed against the foot of a wall, fence, car or shed, facing out
+##   ceiling - under porch roofs, eaves and shelters, upside down, over an open-sided space
+## Every place needs a flat patch the spider fits on (four side rays find the same plane) and room in
+## front of it; cars are never sat on. QUOTA says how many of each kind; places are at least MIN_GAP
+## apart and START_CLEAR from where the player starts. Short of a kind, the others fill in; short of
+## all, the hand-picked SPOTS do (re-cast against their surfaces).
 ## Also owns what the attacks share: only one spider may attack at a time (claim_attack), the red
 ## pulsing screen while one clings to the face (hit), the bite and the heartbeat afterwards.
 extends Node3D
@@ -19,10 +22,11 @@ void fragment() {
 }
 """
 
-const COUNT := 5
-const AREA := Rect2(-95.0, -6.0, 300.0, 38.0)   # Godot x, z of the sampled street area
-const TRIES := 3000
-const MIN_GAP := 30.0
+const QUOTA := {"high": 3, "low": 2, "ground": 3, "ceiling": 2}
+const COUNT := 10
+const AREA := Rect2(-95.0, -8.0, 305.0, 50.0)   # Godot x, z of the sampled area
+const TRIES := 9000
+const MIN_GAP := 16.0
 const START_CLEAR := 20.0                         # metres kept free round the player's start
 const SKIP := ["auto", "kombi", "car"]
 # fallback: name, point on the surface (Godot world), surface normal, which way the head points
@@ -66,9 +70,10 @@ func _ready() -> void:
 ## Draws new places for all spiders and puts them there (they stay hidden until set_active).
 func scatter() -> void:
 	var spots := _random_spots()
-	for i in spiders.size():
+	for i in mini(spiders.size(), spots.size()):
 		var sp: Array = spots[i]
 		spiders[i].setup(sp[0], sp[1], sp[2])
+		spiders[i].set_meta("kind", sp[3])
 		print("Spider%d at %s (%s)" % [i, (sp[0] as Vector3).snapped(Vector3.ONE * 0.1), sp[3]])
 
 
@@ -76,62 +81,145 @@ func _ray(space: PhysicsDirectSpaceState3D, a: Vector3, b: Vector3) -> Dictionar
 	return space.intersect_ray(PhysicsRayQueryParameters3D.create(a, b, 1))
 
 
-## [[position, normal, head direction, label], ...] for every spider.
+## [[position, normal, head direction, kind], ...] for every spider.
 func _random_spots() -> Array:
 	var space := get_world_3d().direct_space_state
 	var start: Vector3 = main.player.global_position if main.get("player") else Vector3(0, 0, 9)
-	var found: Array = []
+	var pools := {}
+	for kind in QUOTA:
+		pools[kind] = []
 	for k in TRIES:
-		if found.size() >= COUNT * 6:
+		var full := true
+		for kind in QUOTA:
+			full = full and pools[kind].size() >= QUOTA[kind] * 5
+		if full:
 			break
 		var x := randf_range(AREA.position.x, AREA.end.x)
 		var z := randf_range(AREA.position.y, AREA.end.y)
+		if Vector2(x - start.x, z - start.z).length() < START_CLEAR:
+			continue
 		var down := _ray(space, Vector3(x, 40.0, z), Vector3(x, -10.0, z))
-		if down.is_empty() or down.normal.y < 0.85 or down.position.y > 2.0:
-			continue                                   # under a roof, in a tree, or not ground
-		var ground: Vector3 = down.position
-		var eye := ground + Vector3(0, 1.7, 0)
-		var dir := Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU)
-		dir = (dir * cos(deg_to_rad(randf_range(5.0, 50.0))) + Vector3.UP * sin(deg_to_rad(randf_range(5.0, 50.0)))).normalized()
-		if randf() < 0.1:
-			dir = Vector3.UP                           # now and then straight up: ceilings, eaves
-		var hit := _ray(space, eye, eye + dir * randf_range(8.0, 25.0))
-		if hit.is_empty():
+		if down.is_empty():
 			continue
-		var p: Vector3 = hit.position
-		var n: Vector3 = hit.normal
-		var hy := p.y - ground.y
-		if hy < 2.0 or hy > 7.0 or n.y > 0.92 or p.distance_to(eye) < 3.0:
-			continue
-		if Vector2(p.x - start.x, p.z - start.z).length() < START_CLEAR:
-			continue
-		var owner_name := String(hit.collider.get_parent().name).to_lower() if hit.collider else ""
-		if SKIP.any(func(w): return w in owner_name):
-			continue
-		if not _fits(space, p, n):
-			continue
-		var head := Vector3.DOWN
-		if n.y < -0.5:
-			head = Vector3(eye.x - p.x, 0, eye.z - p.z)
-		var far_enough := true
-		for f in found:
-			far_enough = far_enough and (f[0] as Vector3).distance_to(p) >= MIN_GAP
-		if far_enough:
-			found.append([p, n, head, "losowe"])
-	found.shuffle()
-	var out: Array = found.slice(0, COUNT)
+		if down.normal.y > 0.85 and down.position.y < 2.0:          # open ground, sky above
+			var g: Vector3 = down.position
+			for c in [_high(space, g), _low(space, g), _ground(space, g)]:
+				if not c.is_empty():
+					pools[c[3]].append(c)
+		elif down.position.y > 2.0:                                 # under some roof
+			var c := _ceiling(space, down.position)
+			if not c.is_empty():
+				pools["ceiling"].append(c)
+	var out: Array = []
+	for kind in QUOTA:                                             # each kind its share first
+		pools[kind].shuffle()
+		_take(out, pools[kind], QUOTA[kind])
+	var rest: Array = []
+	for kind in QUOTA:
+		rest.append_array(pools[kind])
+	rest.shuffle()
+	_take(out, rest, COUNT - out.size())
 	if out.size() < COUNT:
 		push_warning("Only %d random spider spots found, filling from the hand-picked ones" % out.size())
 		var spare := SPOTS.duplicate()
 		spare.shuffle()
-		for s in spare:
+		for sp in spare:
 			if out.size() >= COUNT:
 				break
-			var n: Vector3 = (s[2] as Vector3).normalized()
-			var hit := _ray(space, s[1] + n * 0.5, s[1] - n * 0.5)
+			var n: Vector3 = (sp[2] as Vector3).normalized()
+			var hit := _ray(space, sp[1] + n * 0.5, sp[1] - n * 0.5)
 			if not hit.is_empty():
-				out.append([hit.position, hit.normal, s[3], s[0]])
+				out.append([hit.position, hit.normal, sp[3], sp[0]])
 	return out
+
+
+## Moves up to `n` candidates from `pool` to `out`, keeping MIN_GAP to everything already in `out`.
+func _take(out: Array, pool: Array, n: int) -> void:
+	var taken := 0
+	for c in pool:
+		if taken >= n:
+			return
+		var ok := true
+		for o in out:
+			ok = ok and (o[0] as Vector3).distance_to(c[0]) >= MIN_GAP
+		if ok:
+			out.append(c)
+			taken += 1
+
+
+func _sits_on_car(hit: Dictionary) -> bool:
+	var owner_name := String(hit.collider.get_parent().name).to_lower() if hit.collider else ""
+	return SKIP.any(func(w): return w in owner_name)
+
+
+## A wall or roof 2-7 m up, seen from standing height at `g`.
+func _high(space: PhysicsDirectSpaceState3D, g: Vector3) -> Array:
+	var eye := g + Vector3(0, 1.7, 0)
+	var pitch := deg_to_rad(randf_range(5.0, 50.0))
+	var dir := Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * cos(pitch) + Vector3.UP * sin(pitch)
+	var hit := _ray(space, eye, eye + dir * randf_range(8.0, 25.0))
+	if hit.is_empty() or _sits_on_car(hit):
+		return []
+	var p: Vector3 = hit.position
+	var n: Vector3 = hit.normal
+	var hy := p.y - g.y
+	if hy < 2.0 or hy > 7.0 or n.y > 0.92 or p.distance_to(eye) < 3.0 or not _fits(space, p, n):
+		return []
+	return [p, n, Vector3.DOWN, "high"]
+
+
+## A wall, fence or shed side at leg height (0.4-2 m), found by a level ray from `g`.
+func _low(space: PhysicsDirectSpaceState3D, g: Vector3) -> Array:
+	var eye := g + Vector3(0, randf_range(0.6, 1.6), 0)
+	var dir := Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU)
+	var hit := _ray(space, eye, eye + dir * randf_range(3.0, 15.0))
+	if hit.is_empty() or _sits_on_car(hit):
+		return []
+	var p: Vector3 = hit.position
+	var n: Vector3 = hit.normal
+	var hy := p.y - g.y
+	if hy < 0.4 or hy > 2.0 or absf(n.y) > 0.3 or not _fits(space, p, n):
+		return []
+	return [p, n, Vector3.DOWN if randf() < 0.5 else Vector3.UP, "low"]
+
+
+## On the ground at the foot of something upright (wall, fence, car, shed), facing away from it.
+func _ground(space: PhysicsDirectSpaceState3D, g: Vector3) -> Array:
+	var a := g + Vector3(0, 0.3, 0)
+	var start_yaw := randf() * TAU
+	for i in 8:
+		var dir := Vector3.FORWARD.rotated(Vector3.UP, start_yaw + i * TAU / 8.0)
+		var hit := _ray(space, a, a + dir * 1.6)
+		if hit.is_empty() or absf(hit.normal.y) > 0.4:
+			continue
+		var out: Vector3 = Vector3(hit.normal.x, 0, hit.normal.z).normalized()
+		var spot: Vector3 = Vector3(hit.position.x, 0, hit.position.z) + out * 0.55
+		var floor := _ray(space, Vector3(spot.x, g.y + 1.0, spot.z), Vector3(spot.x, g.y - 1.0, spot.z))
+		if floor.is_empty() or floor.normal.y < 0.85 or not _fits(space, floor.position, floor.normal):
+			return []
+		return [floor.position, floor.normal, out.rotated(Vector3.UP, randf_range(-0.6, 0.6)), "ground"]
+	return []
+
+
+## Under a roof whose top was hit at `roof`: the underside 2-5 m over open-sided ground.
+func _ceiling(space: PhysicsDirectSpaceState3D, roof: Vector3) -> Array:
+	var below := _ray(space, roof - Vector3(0, 0.3, 0), roof - Vector3(0, 12.0, 0))
+	if below.is_empty() or below.normal.y < 0.85:
+		return []
+	var g: Vector3 = below.position
+	var open := 0
+	for i in 4:                                                    # a porch or shelter, not a room
+		var dir := Vector3.FORWARD.rotated(Vector3.UP, i * PI / 2.0)
+		open += int(_ray(space, g + Vector3(0, 1.2, 0), g + Vector3(0, 1.2, 0) + dir * 5.0).is_empty())
+	if open < 2:
+		return []
+	var up := _ray(space, g + Vector3(0, 0.5, 0), roof + Vector3(0, 0.1, 0))
+	if up.is_empty() or up.normal.y > -0.7:
+		return []
+	var p: Vector3 = up.position
+	if p.y - g.y < 2.0 or p.y - g.y > 5.0 or _sits_on_car(up) or not _fits(space, p, up.normal):
+		return []
+	return [p, up.normal, Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU), "ceiling"]
 
 
 ## True when the surface round `p` is a flat patch at least 1.2 m across with 1 m of room in front.
