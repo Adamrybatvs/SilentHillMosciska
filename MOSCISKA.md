@@ -56,3 +56,37 @@ W Godocie G ustawia pierwszy widok przy słupie, Tab przełącza kolejne ujęcia
 ~~~powershell
 & $blender -b out/mosciska.blend --python-exit-code 1 -P preview.py -- Nr12_1 Nr12_2 Nr12_3 Nr12_4
 ~~~
+
+## Kamienny dom i tunele foliowe
+
+`kamienny.py` odtwarza fragment ulicy za numerem 12, ogród, wjazdy i uprawy. Wygenerowane pola kamienia i pasy cegły przybliżają układ ze zdjęć. Wymiary zabudowy, głębokość działek, liczba i długość tuneli oraz położenie zakrętu są szacunkowe. Poprzedni model zachowano w `out/mosciska_przed_kamiennym.blend`.
+
+H lub parametr `-- --stone` ustawia pierwszy widok. Kamery CamKamienny1–6 odpowiadają pierwszej serii, a CamKamienny7–12 drugiej, zaczynającej się od wjazdu przy numerze 14. Tab przechodzi do następnego kadru, Shift+Tab wraca.
+
+~~~powershell
+& $blender -b out/mosciska.blend --python-exit-code 1 -P preview.py -- Kamienny1 Kamienny2 Kamienny3 Kamienny4 Kamienny5 Kamienny6 Kamienny7 Kamienny8 Kamienny9 Kamienny10 Kamienny11 Kamienny12
+~~~
+
+## Zakręt za tunelami
+
+`wiata.py` dodaje ceglany budynek gospodarczy z okiennicą, drzewo, słupy, wiatę, skrzyniopalety i plac zabaw. Wymiary, przebieg łuku i rozmieszczenie obiektów zasłoniętych na zdjęciach są szacunkowe. Kopia poprzedniej sceny znajduje się w `out/mosciska_przed_wiata.blend`.
+
+Klawisz J lub parametr `-- --barn` przenosi do początku serii CamWiata1–9. L lub parametr -- --playground pokazuje szczyt wiaty od ulicy. CamWiata10–14 odpowiadają pięciu zdjęciom placu i hali. Wersję sprzed korekty z silosem zachowano w out/mosciska_przed_placem.blend. Tab i Shift+Tab przełączają kadry w obu kierunkach.
+
+~~~powershell
+& $blender -b out/mosciska.blend --python-exit-code 1 -P preview.py -- Wiata1 Wiata2 Wiata3 Wiata4 Wiata5 Wiata6 Wiata7 Wiata8 Wiata9 Wiata10 Wiata11 Wiata12 Wiata13 Wiata14
+~~~
+
+## Brama i podwórze
+
+`brama.py` odtwarza wjazd między ceglanym domem a białym szczytem. B lub parametr `-- --gate` ustawia pierwszy kadr. Tab pokazuje kolejno okucia i podwórze ponad bramą. Ruch przywraca zwykłe pole widzenia. Wymiary oraz układ podwórza są szacunkowe. Kopia poprzedniej wersji znajduje się w `out/mosciska_przed_brama.blend`.
+
+## Zjazd na pole i ogród bliźniaka
+
+`zjazd.py` uzupełnia teren między hydrantem a biało-szarym domem naprzeciwko numeru 17. Klawisz Z lub parametr `-- --drive` ustawia pierwszy widok. Tab i Shift+Tab przełączają ujęcia CamZjazd1–4. Ruch przywraca zwykłe pole widzenia. Wymiary oraz położenie altany, schodów i składziku w głębi ogrodu są przybliżone. Kopia sprzed zmian znajduje się w `out/mosciska_przed_zjazdem.blend`.
+
+## Noc, latarka i dziecko
+
+T przełącza noc: prawie czarne niebo, słabe niebieskie światło księżyca, ciemna mgła wolumetryczna, sodowe latarnie na słupach przy drodze (słup przy domu mruga i brzęczy, słup 118,5 czasem zacina się, słupy -48 i 192 nie świecą), niski szum w tle i mocniejsze ziarno. Latarka włącza się razem z nocą. Q włącza i wyłącza ją w każdym trybie (wcześniej L, który przenosi też na plac zabaw). N nadal przełącza mgłę. Parametr `-- --night` uruchamia grę nocą.
+
+Nocą pojawia się dziecko (`godot/characters/kid/kid.gd`, model złożony w kodzie z prostych brył). Stoi i patrzy, przebiega z wrzaskiem obok gracza albo przed nim, chichocze za plecami. Ucieka z krzykiem, gdy gracz podejdzie na 4 m albo poświeci na nie latarką. W dzień i we mgle go nie ma. Wrzaski i chichoty to efekty ElevenLabs (`characters/kid/sounds.json`). Szum nocy, brzęczenie lampy i kroki generuje `py sound_design/night_sounds.py`.

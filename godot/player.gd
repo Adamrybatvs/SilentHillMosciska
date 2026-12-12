@@ -13,10 +13,9 @@ var cam: Camera3D
 var flying := false
 var viewpoints: Array = []
 var current_view := -1
-var street_view := -1
-var east_view := -1
-var gate_view := -1
-var stone_view := -1
+var view_names: Dictionary = {}
+var inspecting := false
+const SHORTCUTS := {KEY_Z: "CamZjazd1", KEY_B: "CamBrama1", KEY_M: "CamMosciska", KEY_E: "CamWschod1", KEY_G: "CamNr12_1", KEY_H: "CamKamienny1", KEY_L: "CamWiata10", KEY_J: "CamWiata1"}
 var krzychu: Node3D
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
@@ -42,12 +41,34 @@ func _ready() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
+func show_view() -> void:
+	var view: Dictionary = viewpoints[current_view]
+	place(view["position"], view["forward"])
+	if view["gate_fov"] > 0.0:
+		inspecting = true
+		cam.keep_aspect = Camera3D.KEEP_WIDTH
+		cam.fov = view["gate_fov"]
+
+
+func end_inspection() -> void:
+	inspecting = false
+	cam.keep_aspect = Camera3D.KEEP_HEIGHT
+	cam.fov = 70.0
+
+
 func place(pos: Vector3, forward: Vector3) -> void:
+	end_inspection()
 	global_position = pos - Vector3(0, EYE, 0)
 	velocity = Vector3.ZERO
 	var flat := Vector3(forward.x, 0, forward.z).normalized()
 	rotation.y = atan2(-flat.x, -flat.z)
 	cam.rotation.x = asin(clamp(forward.normalized().y, -1.0, 1.0))
+
+
+func jump_to_view(view_name: String) -> void:
+	if view_names.has(view_name):
+		current_view = view_names[view_name]
+		show_view()
 
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -61,24 +82,18 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_ESCAPE:
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 			KEY_F:
+				end_inspection()
 				flying = not flying
 				$CollisionShape3D.disabled = flying
 			KEY_K:
 				if is_instance_valid(krzychu):
 					place(krzychu.global_position + Vector3(0, 1.71, 2.68), Vector3(0, -.19, -1))
-			KEY_M, KEY_E, KEY_G, KEY_H:
-				var target := east_view if e.keycode == KEY_E else street_view
-				if e.keycode == KEY_G:
-					target = gate_view
-				elif e.keycode == KEY_H:
-					target = stone_view
-				if target >= 0:
-					current_view = target
-					place(viewpoints[current_view]["position"], viewpoints[current_view]["forward"])
+			KEY_M, KEY_E, KEY_G, KEY_H, KEY_J, KEY_L, KEY_B, KEY_Z:
+				jump_to_view(SHORTCUTS[e.keycode])
 			KEY_TAB:
 				if viewpoints.size() > 0:
 					current_view = (current_view + (viewpoints.size() - 1 if e.shift_pressed else 1)) % viewpoints.size()
-					place(viewpoints[current_view]["position"], viewpoints[current_view]["forward"])
+					show_view()
 			_:
 				var i: int = 9 if e.keycode == KEY_0 else e.keycode - KEY_1
 				if i >= 0 and i < viewpoints.size() and (e.keycode == KEY_0 or i < 9):
@@ -92,6 +107,10 @@ func _physics_process(dt: float) -> void:
 	if Input.is_physical_key_pressed(KEY_D): inp.x += 1
 	if Input.is_physical_key_pressed(KEY_W): inp.y -= 1
 	if Input.is_physical_key_pressed(KEY_S): inp.y += 1
+	if inspecting:
+		if inp.is_zero_approx() and not Input.is_physical_key_pressed(KEY_SPACE) and not Input.is_physical_key_pressed(KEY_CTRL):
+			return
+		end_inspection()
 	inp = inp.limit_length(1.0)
 	var run := Input.is_physical_key_pressed(KEY_SHIFT)
 	if flying:

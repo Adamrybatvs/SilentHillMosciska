@@ -1,0 +1,20 @@
+{
+  "character": "creepy kid (night only)",
+  "provider": "ElevenLabs sound effects",
+  "model_id": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.3,
+  "flow_url": "https://elevenlabs.io/app/flows/JIMZohERMITs4WlOzyCB",
+  "sounds": [
+    {
+      "prompt": "Horror game sound: a small child screaming in terror and rage at night, a long piercing high-pitched shriek that cracks and distorts, raw and inhuman, dry close recording, no music, no reverb",
+      "files": ["scream_1.mp3", "scream_2.mp3", "scream_3.mp3", "scream_4.mp3"],
+      "trigger": "start of every sprint, when the player comes within 4 m, when lit by the flashlight for 1.3 s, when the player turns to face it from behind (kid.gd)"
+    },
+    {
+      "prompt": "Horror game sound: a creepy little child giggling quietly in the dark, short breathy unsettling laugh, dry close recording, no music",
+      "files": ["giggle_1.mp3", "giggle_2.mp3", "giggle_3.mp3", "giggle_4.mp3"],
+      "trigger": "standing behind the player (always), standing ahead and watching (35 %)"
+    }
+  ],
+  "procedural": "footsteps: res://audio/kid_step.wav from sound_design/night_sounds.py"
+}

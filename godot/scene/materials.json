@@ -173,6 +173,28 @@
   "normal_strength": 1.0,
   "rough_mul": 1.0
  },
+ "Brunatna emalia": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.064,
+   0.017,
+   0.009
+  ],
+  "c2": [
+   0.156,
+   0.046,
+   0.023
+  ],
+  "scale": 3.7
+ },
  "Br\u0105zowa dach\u00f3wka": {
   "roughness": 0.8,
   "metallic": 0.0,
@@ -205,6 +227,50 @@
    0.012
   ],
   "kind": "simple"
+ },
+ "Ceg\u0142a jasna": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.31,
+   0.084,
+   0.032
+  ],
+  "c2": [
+   0.51,
+   0.216,
+   0.12
+  ],
+  "scale": 8.0
+ },
+ "Ceg\u0142a licowa": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.18,
+   0.048,
+   0.024
+  ],
+  "c2": [
+   0.46,
+   0.157,
+   0.067
+  ],
+  "scale": 9.0
  },
  "ChainLink": {
   "roughness": 0.5,
@@ -386,6 +452,28 @@
   ],
   "kind": "simple"
  },
+ "Deski wiaty": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.201,
+   0.081,
+   0.031
+  ],
+  "c2": [
+   0.47,
+   0.213,
+   0.09
+  ],
+  "scale": 5.0
+ },
  "DoorRed": {
   "roughness": 0.45,
   "metallic": 0.0,
@@ -511,6 +599,28 @@
    0.03
   ],
   "kind": "simple"
+ },
+ "Folia mleczna": {
+  "roughness": 0.34,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.48,
+   0.594,
+   0.56
+  ],
+  "c2": [
+   0.83,
+   0.88,
+   0.79
+  ],
+  "scale": 4.0
  },
  "Foliage": {
   "roughness": 0.55,
@@ -661,6 +771,182 @@
   ],
   "kind": "simple"
  },
+ "Jasna spoina": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.32,
+   0.288,
+   0.233
+  ],
+  "c2": [
+   0.55,
+   0.53,
+   0.45
+  ],
+  "scale": 22.0
+ },
+ "Kamie\u0144 polny 0": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.05292,
+   0.05103,
+   0.04536
+  ],
+  "c2": [
+   0.12012,
+   0.11583,
+   0.10296
+  ],
+  "scale": 12.0
+ },
+ "Kamie\u0144 polny 1": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.08064,
+   0.0882,
+   0.08316
+  ],
+  "c2": [
+   0.18304,
+   0.2002,
+   0.18876
+  ],
+  "scale": 12.0
+ },
+ "Kamie\u0144 polny 2": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.13293,
+   0.12789,
+   0.11277
+  ],
+  "c2": [
+   0.30173,
+   0.29029,
+   0.25597
+  ],
+  "scale": 12.0
+ },
+ "Kamie\u0144 polny 3": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.14742,
+   0.11655,
+   0.09198
+  ],
+  "c2": [
+   0.33462,
+   0.26455,
+   0.20878
+  ],
+  "scale": 12.0
+ },
+ "Kamie\u0144 polny 4": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.09702,
+   0.05733,
+   0.04599
+  ],
+  "c2": [
+   0.22022,
+   0.13013,
+   0.10439
+  ],
+  "scale": 12.0
+ },
+ "Kamie\u0144 polny 5": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.09135,
+   0.11151,
+   0.12663
+  ],
+  "c2": [
+   0.20735,
+   0.25311,
+   0.28743
+  ],
+  "scale": 12.0
+ },
+ "Kamie\u0144 polny 6": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.04095,
+   0.05229,
+   0.06363
+  ],
+  "c2": [
+   0.09295,
+   0.11869,
+   0.14443
+  ],
+  "scale": 12.0
+ },
  "Karmin": {
   "roughness": 0.272,
   "metallic": 0.24,
@@ -671,6 +957,94 @@
    0.024
   ],
   "kind": "simple"
+ },
+ "Karpiowka 0": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.06545,
+   0.05115,
+   0.0418
+  ],
+  "c2": [
+   0.119,
+   0.093,
+   0.076
+  ],
+  "scale": 11.0
+ },
+ "Karpiowka 1": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.0759,
+   0.066,
+   0.05445
+  ],
+  "c2": [
+   0.138,
+   0.12,
+   0.099
+  ],
+  "scale": 11.0
+ },
+ "Karpiowka 2": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.04565,
+   0.0374,
+   0.03355
+  ],
+  "c2": [
+   0.083,
+   0.068,
+   0.061
+  ],
+  "scale": 11.0
+ },
+ "Karpiowka 3": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.09185,
+   0.0748,
+   0.0605
+  ],
+  "c2": [
+   0.167,
+   0.136,
+   0.11
+  ],
+  "scale": 11.0
  },
  "Kiln 0": {
   "roughness": 0.8,
@@ -941,6 +1315,39 @@
   ],
   "scale": 1.6
  },
+ "Malowane prz\u0119s\u0142a": {
+  "roughness": 0.54,
+  "metallic": 0.32,
+  "specular": 0.5,
+  "color": [
+   0.038,
+   0.045,
+   0.054
+  ],
+  "kind": "simple"
+ },
+ "Modrzew": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.123,
+   0.045,
+   0.019
+  ],
+  "c2": [
+   0.411,
+   0.18,
+   0.052
+  ],
+  "scale": 6.0
+ },
  "Mosi\u0119\u017cna plakietka": {
   "roughness": 0.7,
   "metallic": 0.0,
@@ -951,6 +1358,28 @@
    0.065
   ],
   "kind": "simple"
+ },
+ "Obramienie bramy": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.037,
+   0.012,
+   0.008
+  ],
+  "c2": [
+   0.102,
+   0.03,
+   0.016
+  ],
+  "scale": 8.0
  },
  "Odbicie nieba": {
   "roughness": 0.18,
@@ -1153,6 +1582,28 @@
   ],
   "kind": "simple"
  },
+ "Przetarcia": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.095,
+   0.082,
+   0.068
+  ],
+  "c2": [
+   0.38,
+   0.343,
+   0.285
+  ],
+  "scale": 26.0
+ },
  "PVCWhite": {
   "roughness": 0.35,
   "metallic": 0.0,
@@ -1174,6 +1625,28 @@
    0.03
   ],
   "kind": "simple"
+ },
+ "Rdza na blasze": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.057,
+   0.018,
+   0.009
+  ],
+  "c2": [
+   0.266,
+   0.091,
+   0.022
+  ],
+  "scale": 35.0
  },
  "RenderBeige": {
   "roughness": 0.5,
@@ -1408,6 +1881,17 @@
   "normal_strength": 2.5,
   "rough_mul": 1.0
  },
+ "R\u00f3\u017c kwiat\u00f3w": {
+  "roughness": 0.7,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.68,
+   0.065,
+   0.253
+  ],
+  "kind": "simple"
+ },
  "Sand": {
   "roughness": 0.8,
   "metallic": 0.0,
@@ -1588,6 +2072,116 @@
   ],
   "scale": 6.0
  },
+ "Stara fuga": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.072,
+   0.059,
+   0.046
+  ],
+  "c2": [
+   0.203,
+   0.17,
+   0.13
+  ],
+  "scale": 12.0
+ },
+ "Stara sosna 0": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.08364,
+   0.06477,
+   0.04437
+  ],
+  "c2": [
+   0.164,
+   0.127,
+   0.087
+  ],
+  "scale": 7.0
+ },
+ "Stara sosna 1": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.11169,
+   0.09639,
+   0.07599
+  ],
+  "c2": [
+   0.219,
+   0.189,
+   0.149
+  ],
+  "scale": 7.0
+ },
+ "Stara sosna 2": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.0612,
+   0.04896,
+   0.03723
+  ],
+  "c2": [
+   0.12,
+   0.096,
+   0.073
+  ],
+  "scale": 7.0
+ },
+ "Stara sosna 3": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.153,
+   0.12444,
+   0.08823
+  ],
+  "c2": [
+   0.3,
+   0.244,
+   0.173
+  ],
+  "scale": 7.0
+ },
  "Stary tynk": {
   "roughness": 0.8,
   "metallic": 0.0,
@@ -1680,6 +2274,28 @@
   ],
   "kind": "simple"
  },
+ "S\u0142oma": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.22,
+   0.123,
+   0.039
+  ],
+  "c2": [
+   0.55,
+   0.36,
+   0.15
+  ],
+  "scale": 32.0
+ },
  "Terracotta": {
   "roughness": 0.8,
   "metallic": 0.0,
@@ -1763,6 +2379,28 @@
    0.9
   ],
   "bump": 0.024
+ },
+ "Tynk oficyny": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.214,
+   0.202,
+   0.162
+  ],
+  "c2": [
+   0.52,
+   0.518,
+   0.449
+  ],
+  "scale": 5.0
  },
  "Tyre": {
   "roughness": 0.85,
@@ -1852,6 +2490,116 @@
   ],
   "scale": 8.0
  },
+ "Wypa\u0142 0": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.16775,
+   0.0418,
+   0.01705
+  ],
+  "c2": [
+   0.305,
+   0.076,
+   0.031
+  ],
+  "scale": 9.0
+ },
+ "Wypa\u0142 1": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.2277,
+   0.06215,
+   0.0264
+  ],
+  "c2": [
+   0.414,
+   0.113,
+   0.048
+  ],
+  "scale": 9.0
+ },
+ "Wypa\u0142 2": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.1166,
+   0.0297,
+   0.0165
+  ],
+  "c2": [
+   0.212,
+   0.054,
+   0.03
+  ],
+  "scale": 9.0
+ },
+ "Wypa\u0142 3": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.22055,
+   0.0847,
+   0.04015
+  ],
+  "c2": [
+   0.401,
+   0.154,
+   0.073
+  ],
+  "scale": 9.0
+ },
+ "Wypa\u0142 4": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.09075,
+   0.03575,
+   0.0242
+  ],
+  "c2": [
+   0.165,
+   0.065,
+   0.044
+  ],
+  "scale": 9.0
+ },
  "Zielony tynk": {
   "roughness": 0.8,
   "metallic": 0.0,
@@ -1874,6 +2622,72 @@
   ],
   "scale": 1.4
  },
+ "\u0141upek s\u0142upka 0": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.1848,
+   0.1736,
+   0.1456
+  ],
+  "c2": [
+   0.33,
+   0.31,
+   0.26
+  ],
+  "scale": 16.0
+ },
+ "\u0141upek s\u0142upka 1": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.2408,
+   0.23072,
+   0.20272
+  ],
+  "c2": [
+   0.43,
+   0.412,
+   0.362
+  ],
+  "scale": 16.0
+ },
+ "\u0141upek s\u0142upka 2": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.15624,
+   0.15456,
+   0.14784
+  ],
+  "c2": [
+   0.279,
+   0.276,
+   0.264
+  ],
+  "scale": 16.0
+ },
  "\u017bwir polny": {
   "roughness": 0.8,
   "metallic": 0.0,
@@ -1895,5 +2709,49 @@
    0.337
   ],
   "scale": 28.0
+ },
+ "\u017bwir z piaskiem": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.116,
+   0.097,
+   0.072
+  ],
+  "c2": [
+   0.42,
+   0.381,
+   0.311
+  ],
+  "scale": 28.0
+ },
+ "\u017b\u00f3\u0142ty lakier": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.54,
+   0.31,
+   0.019
+  ],
+  "c2": [
+   0.97,
+   0.68,
+   0.064
+  ],
+  "scale": 7.0
  }
 }

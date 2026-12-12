@@ -32,7 +32,7 @@ func _ready() -> void:
 			continue
 		if "wire_mesh" in ks:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if mi.name not in ["Loose aggregate and gravel heap", "Rutted verge", "Loose stones east", "Road seam", "RoadPatches"]:
+		if mi.name not in ["Loose aggregate and gravel heap", "Rutted verge", "Loose stones east", "Loose stones field", "Road seam", "RoadPatches"]:
 			mi.create_trimesh_collision()
 	_make_environment()
 	_make_sun()
@@ -40,30 +40,15 @@ func _ready() -> void:
 	player.name = "Player"
 	player.krzychu = $Krzychu
 	add_child(player)
+	var starts := {"--drive": "CamZjazd1", "--gate": "CamBrama1", "--playground": "CamWiata10", "--barn": "CamWiata1", "--stone": "CamKamienny1", "--nr12": "CamNr12_1", "--east": "CamWschod1", "--west": "CamZachod1"}
 	for c in info["cameras"]:
-		if c["name"] == "CamMosciska":
-			player.street_view = player.viewpoints.size()
-		if c["name"] == "CamWschod1":
-			player.east_view = player.viewpoints.size()
-		if c["name"] == "CamNr12_1":
-			player.gate_view = player.viewpoints.size()
-		if c["name"] == "CamKamienny1":
-			player.stone_view = player.viewpoints.size()
-		player.viewpoints.append({"position": _v3(c["position"]), "forward": _v3(c["forward"])})
+		player.view_names[c["name"]] = player.viewpoints.size()
+		player.viewpoints.append({"gate_fov": c["hfov"] if str(c["name"]).begins_with("CamBrama") or str(c["name"]).begins_with("CamZjazd") else 0.0, "position": _v3(c["position"]), "forward": _v3(c["forward"])})
 	player.place(Vector3(0.0, 1.7, 9.0), Vector3(0, 0, -1))
-	var args := OS.get_cmdline_user_args()
-	if "--stone" in args or "--nr12" in args or "--west" in args or "--east" in args:
-		var first_view := "CamWschod1" if "--east" in args else "CamZachod1"
-		if "--nr12" in args:
-			first_view = "CamNr12_1"
-		if "--stone" in args:
-			first_view = "CamKamienny1"
-		for i in info["cameras"].size():
-			var view: Dictionary = info["cameras"][i]
-			if view["name"] == first_view:
-				player.current_view = i
-				player.place(_v3(view["position"]), _v3(view["forward"]))
-				break
+	for arg in starts:
+		if arg in OS.get_cmdline_user_args():
+			player.jump_to_view(starts[arg])
+			break
 	player.collision_layer = 2                             # keeps the walker's ground ray off the player
 	walker = preload("res://npc.gd").new()
 	walker.name = "Walker"
@@ -138,7 +123,7 @@ func _make_sun() -> void:
 
 func _make_hud() -> void:
 	var lbl := Label.new()
-	lbl.text = "WASD - ruch   Shift - bieg   Spacja - skok   F - latanie   K - Krzychu   M - Mościska   E - wschód   G - 12   H - kamienny   1-0 / Tab - ujęcia   Esc - kursor"
+	lbl.text = "WASD - ruch   Shift - bieg   Spacja - skok   F - latanie   K - Krzychu   N - mgła   T - noc   Q - latarka   Esc - menu\nM - Mościska   E - wschód   G - 12   H - kamienny   J - zakręt   L - wiata   B - brama   Z - zjazd   1-0 / Tab - ujęcia"
 	lbl.position = Vector2(12, 8)
 	lbl.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))
 	lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
@@ -201,4 +186,5 @@ func _take_shots(folder: String) -> void:
 		print("SHOT ", p2)
 		vp2.queue_free()
 		await get_tree().process_frame
+
 

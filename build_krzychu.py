@@ -12,6 +12,7 @@ def node(name,loc,parent=None):
     ob.location=loc
     return ob
 base=node("KrzychuModel",(0,0,0))
+KNEE=-.45                     # knee pivot below the hip pivot
 body=node("Chest",(0,0,.94),base)
 head=node("Head",(0,-.021,.605),body)
 mats={}
@@ -109,19 +110,26 @@ for s in [-1,1]:
         y=(k-1.5)*.019
         cord(wrist,"Skin",[(0,y,-.365),(-s*.003,y,-.409),(-s*.017,y-.005,-.438+.009*abs(k-1))],[.012,.010,.007])
     cord(wrist,"Skin",[(0,-.025,-.327),(-s*.018,-.049,-.353),(-s*.03,-.051,-.38)],[.018,.015,.01])
+    # thigh on the hip pivot, shin and boot on a knee pivot so he can walk (krzychu.gd)
     leg=node("Leg"+str(s),(.084*s,0,.91),base)
-    loft(leg,"Denim",[(z,s*x,y,w,d) for z,x,y,w,d in [
+    knee=node("Knee"+str(s),(0,0,KNEE),leg)
+    denim=[(z,s*x,y,w,d) for z,x,y,w,d in [
         (-.849,.064,.003,.075,.081),(-.812,.061,.003,.082,.086),(-.788,.058,.004,.073,.079),
         (-.76,.057,.006,.081,.087),(-.64,.049,.012,.075,.085),(-.54,.046,.01,.078,.09),
         (-.482,.037,-.01,.077,.081),(-.452,.035,-.005,.071,.085),(-.417,.031,-.009,.081,.094),
         (-.39,.03,-.013,.078,.087),(-.29,.02,0,.084,.093),(-.17,.012,0,.086,.111),
-        (-.09,0,0,.084,.102),(.04,0,0,.083,.101)]])
-    x=s*.066
-    loft(leg,"Sole",[(-.91,x,-.055,.066,.148),(-.881,x,-.055,.069,.15)])
-    loft(leg,"Leather",[(-.882,x,-.055,.068,.15),(-.855,x,-.058,.067,.145),(-.833,x,-.049,.064,.136),(-.816,x,-.008,.061,.094),(-.757,x,0,.055,.066)])
+        (-.09,0,0,.084,.102),(.04,0,0,.083,.101)]]
+    # the two pieces overlap at the knee; each one's end ring is pulled in so it hides inside the other
+    tuck=lambda r:(r[0],r[1],r[2],r[3]*.93,r[4]*.93)
+    thigh=[p for p in denim if p[0]>=-.482]; shin=[(z-KNEE,x,y,w,d) for z,x,y,w,d in denim if z<=-.417]
+    loft(leg,"Denim",[tuck(thigh[0])]+thigh[1:])
+    loft(knee,"Denim",shin[:-1]+[tuck(shin[-1])])
+    x=s*.066; k0=-KNEE
+    loft(knee,"Sole",[(-.91+k0,x,-.055,.066,.148),(-.881+k0,x,-.055,.069,.15)])
+    loft(knee,"Leather",[(z+k0,x,y,w,d) for z,x,y,w,d in [(-.882,x,-.055,.068,.15),(-.855,x,-.058,.067,.145),(-.833,x,-.049,.064,.136),(-.816,x,-.008,.061,.094),(-.757,x,0,.055,.066)]])
     for k in range(4):
-        y=-.14+k*.014; z=-.824+k*.006
-        cord(leg,"Laces",[(x-.029,y,z),(x,y,z+.006),(x+.029,y,z)],[.0024]*3)
+        y=-.14+k*.014; z=-.824+k*.006+k0
+        cord(knee,"Laces",[(x-.029,y,z),(x,y,z+.006),(x+.029,y,z)],[.0024]*3)
 # Fit the face to the first-frame portrait. Coordinates run from chin to crown.
 profile=[(-.008,.029,-.05,.029),(.006,.041,-.044,.047),(.028,.057,-.026,.067),(.06,.069,-.012,.084),
          (.095,.076,-.006,.094),(.132,.078,0,.098),(.168,.077,.004,.1),(.191,.067,.009,.088),(.211,.046,.01,.061),(.219,.015,.01,.027)]

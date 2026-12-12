@@ -259,31 +259,13 @@ cylinder(bm,(.42,-17,.98),(.42,-17,1.06),.095,16,2,r1=.02)
 cylinder(bm,(.21,-17,.86),(.63,-17,.86),.066,12,2)
 for x in [.21,.6]: cylinder(bm,(x,-17,.86),(x+.035,-17,.86),.084,12,4)
 finish("Hydrant and twin blue markers",bm,[blue,M["pvc"],M["flag_red"],M["black_metal"],M["metal"]],verge,.004)
-# Low slatted boundary and paving across the grass opposite no.17
-bm=bmesh.new()
-for a,b in [(-31.4,-21.7),(-21.7,-20.1),(-15.9,-8.4)]:
-    n=round((b-a)/2.3)
-    for j in range(n+1):
-        x=a+(b-a)*j/n
-        box(bm,x-.14,x+.14,FY_S-.14,FY_S+.14,0,1.44)
-        box(bm,x-.17,x+.17,FY_S-.17,FY_S+.17,1.44,1.51,1)
-    if a!=-21.7: box(bm,a,b,FY_S-.11,FY_S+.11,0,.32)
-    for j in range(7):
-        z=.36+j*.146
-        box(bm,a,b,FY_S-.042,FY_S+.042,z,z+.118,1)
-finish("Anthracite rails and masonry piers",bm,[M["concrete_fence"],M["frame_grey"]],verge,.009)
-bm=bmesh.new()
-box(bm,-20.1,-15.9,-31,SY,-.12,.028)
-box(bm,-25,-10,SY-.15,SY,-.11,.048,1)
-finish("Block paved crossing",bm,[M["pavers"],M["concrete"]],verge)
-for i,x in enumerate([-20.78,-14.25,-10.65]):
-    thuja("Drive cypress %d"%i,x,-24.3,2.52,.68,5200,300+i)
-for i,x in enumerate([-13,-10,-7,-4,-2]):
+# The paved entrance and the garden by the field are detailed in zjazd.py.
+for i,x in enumerate([-10,-7,-4,-2]):
     shrub("Hedgerow %d"%i,x,-25.5,1.8,(.18,.37,.05),n=4000,seed=358+i)
-grass("Field margin",-8,3.55,-39,-23,95,seed=146,hmul=7)
+grass("Field margin",-8,3.55,-27,-23,130,seed=146,hmul=6)
 crop=noisy("Spring field",(.12,.22,.022),(.39,.46,.066),1.2,bump=.5,bump_scale=13)
 bm=bmesh.new()
-prism(bm,[(-83,-.2),(-27,-.2),(-27,.025),(-43,2.25),(-83,5.8)],"x",-15.7,3.95)
+prism(bm,[(-83,-.2),(-27,-.2),(-27,.025),(-43,2.25),(-83,5.8)],"x",-10.7,3.95)
 finish("Rising field",bm,crop,verge)
 for i,x in enumerate([-41,-33,-25,-17,-9,-2,6,19,30]):
     tree("Field edge %d"%i,x,-62-rng.uniform(0,8),7,5.4,410+i)
@@ -371,11 +353,25 @@ with open(stone_script,encoding="utf8") as source:
     stone_namespace=nr_namespace.copy()
     exec(compile(source.read(),stone_script,"exec"),stone_namespace)
     cam_stone=stone_namespace["cam_stone"]
+barn_script=os.path.join(os.path.dirname(detail_script),"wiata.py")
+with open(barn_script,encoding="utf8") as source:
+    barn_namespace=stone_namespace.copy()
+    exec(compile(source.read(),barn_script,"exec"),barn_namespace)
+    cam_barn=barn_namespace["cam_barn"]
+gate_script=os.path.join(os.path.dirname(detail_script),"brama.py")
+with open(gate_script,encoding="utf-8-sig") as source:
+    exec(compile(source.read(),gate_script,"exec"),barn_namespace)
+    cam_gate=barn_namespace["cam_gate"]
+drive_script=os.path.join(os.path.dirname(detail_script),"zjazd.py")
+with open(drive_script,encoding="utf-8-sig") as source:
+    exec(compile(source.read(),drive_script,"exec"),barn_namespace)
+    cam_drive=barn_namespace["cam_drive"]
 # Preserve metre-scale UVs while bending both ends outside the reference area.
 import numpy as np
 def bend(x):
-    d=np.maximum(np.maximum(x-145,-x-119),0)
-    return -.006*np.minimum(d,32)**2-.384*np.maximum(d-32,0)
+    def turn(d):
+        return .006*np.clip(d,0,32)**2+.384*np.maximum(d-32,0)
+    return turn(x-174)-turn(-x-119)
 for ob in list(scene.objects):
     if ob.type=="CAMERA":
         ob.data.clip_end=450
@@ -388,7 +384,7 @@ for ob in list(scene.objects):
     if ob.name in {"Sidewalk","Chodnik przy polu","Road","Shoulder","Curb","Lawn","LawnFarSide"}:
         bm=bmesh.new()
         bm.from_mesh(mesh)
-        edges=[e for e in bm.edges if abs(e.verts[1].co.x-e.verts[0].co.x)>100]
+        edges=[e for e in bm.edges if abs(e.verts[1].co.x-e.verts[0].co.x)>55]
         bmesh.ops.subdivide_edges(bm,edges=edges,cuts=128,use_grid_fill=True)
         bm.to_mesh(mesh)
         bm.free()

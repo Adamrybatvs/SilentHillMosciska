@@ -67,7 +67,7 @@ for i in range(12):
     for x in (a+.045,b-.045): parts.append((x-.013,x+.013,-5.82,-5.79,.11,1.11))
     for h in (.12,1.068): parts.append((a+.04,b-.04,-5.82,-5.79,h,h+.025))
 stonework('Rdzawe ramki przęseł',parts,rust)
-stonework('Wjazdy z płyt',[(x,x+.56,-5.94,9,-.08,.025) for x in (35.61,37.14)],M['cobbles'])
+stonework('Wjazdy z płyt',[(x,x+.72,-5.94,9,-.08,.025) for x in (35.61,37.13)],gravel)
 
 # Gable facing the yard, small tiled entry porch.
 stonework('Pola szczytu',[(32,32.025,-26.23,-25.17,z,z+1.01) for z in (.54,1.97,3.4)],rust)
@@ -157,7 +157,7 @@ for i,(x,y,r,col) in enumerate([(40,-3.3,.52,(.13,.27,.03)),(42.4,-3.02,.41,(.1,
     shrub('Krzewy wschód '+str(i),x,y,r,col,3500,1045+i,flower=((.79,.035,.044),.24) if i==1 else None)
 for j in range(4): thuja('Żywotnik '+str(j),45.15+j*.48,-4.98,2.47+.12*sin(j),.565,4800,201+j)
 tree('Drzewko przy składziku',44.3,-20.63,2.62,1.54,490,.105)
-thuja('Iglak',35.12,1.33,8.4,1.39,11500,930)
+thuja('Iglak',33.76,1.33,8.4,1.39,11500,930)
 grass('GrassEast',38,66,-5.7,-1.46,198,seed=235,hmul=.44)
 grass('GrassWild',58.6,66,-23,-16.2,200,seed=547,hmul=4.2,flowers=lambda x,y:True)
 for i,x in enumerate((30,36,43,50,57,65)):
@@ -170,4 +170,5 @@ views=[(44,24,-.9),(40,34,-26),(46,46,-22),(42.5,43,-1),(46.6,56,-2),(59,42,-25)
 for i,(x,tx,ty) in enumerate(views,1):
     cam=add_cam('CamWschod'+str(i),(x,-12.15 if i==3 else -10.58 if i==4 else -11.4,2.24),(tx,ty,2.55 if i!=3 else 2.03),18.6 if i==3 else 17)
     if i==1: cam_east=cam
+
 

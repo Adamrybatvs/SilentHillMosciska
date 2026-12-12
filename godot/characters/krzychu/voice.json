@@ -7,8 +7,44 @@
   "direction": "[drunk, slurring, hoarse rural voice]",
   "prompt_template": "[drunk, slurring, hoarse rural voice] <line>",
   "lines": [
-    {"text": "Do chin kurwa!", "files": ["do_chin_1.mp3", "do_chin_2.mp3"], "trigger": "player approaches from the front within 3.8 m (krzychu.gd)"},
-    {"text": "Co się kurwa gapisz? Wypierdalaj do Chin!", "files": ["gapisz_1.mp3", "gapisz_2.mp3"], "trigger": "player stands within 1.6 m of him for 5 s; 8 s cooldown (krzychu.gd _check_stare)"}
+    {
+      "text": "Do chin kurwa!",
+      "files": [
+        "do_chin_1.mp3",
+        "do_chin_2.mp3"
+      ],
+      "trigger": "player approaches from the front within 3.8 m (krzychu.gd)"
+    },
+    {
+      "text": "Co się kurwa gapisz? Wypierdalaj do Chin!",
+      "files": [
+        "gapisz_1.mp3",
+        "gapisz_2.mp3"
+      ],
+      "trigger": "player stands within 1.6 m of him for 5 s; 8 s cooldown (krzychu.gd _check_stare)"
+    },
+    {
+      "text": "Ja was kurwa wszystkich wyślę na wycieczkę do Chin!",
+      "direction_extra": "shouting angrily",
+      "files": [
+        "wycieczka_1.mp3",
+        "wycieczka_2.mp3"
+      ],
+      "trigger": "every 12-25 s while he walks along the road (krzychu.gd)"
+    },
+    {
+      "text": "Co jest kurwa?!",
+      "direction_extra": "annoyed",
+      "files": [
+        "co_jest_1.mp3",
+        "co_jest_2.mp3"
+      ],
+      "trigger": "the player comes within 3 m while he walks; he stops and turns to him (krzychu.gd)"
+    }
   ],
-  "flow_url": "https://elevenlabs.io/app/flows/VtiT6mwFHt0XBfLt5V5F"
+  "flow_url": "https://elevenlabs.io/app/flows/VtiT6mwFHt0XBfLt5V5F",
+  "flow_urls_2026_12_12": [
+    "https://elevenlabs.io/app/flows/YKeGzcmO3zToETRiAkAv",
+    "https://elevenlabs.io/app/flows/0WtpPKtuMRJgZNsQHKrE"
+  ]
 }
