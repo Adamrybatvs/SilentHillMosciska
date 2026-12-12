@@ -1,0 +1,14 @@
+{
+  "character": "Krzychu Manikowski",
+  "provider": "ElevenLabs",
+  "voice_id": "emx2zGfwHEge0NfDgmgA",
+  "voice_name": "Mikail - Young & Natural (pl, pl-mazovian)",
+  "model_id": "eleven_v4",
+  "direction": "[drunk, slurring, hoarse rural voice]",
+  "prompt_template": "[drunk, slurring, hoarse rural voice] <line>",
+  "lines": [
+    {"text": "Do chin kurwa!", "files": ["do_chin_1.mp3", "do_chin_2.mp3"], "trigger": "player approaches from the front within 3.8 m (krzychu.gd)"},
+    {"text": "Co się kurwa gapisz? Wypierdalaj do Chin!", "files": ["gapisz_1.mp3", "gapisz_2.mp3"], "trigger": "player stands within 1.6 m of him for 5 s; 8 s cooldown (krzychu.gd _check_stare)"}
+  ],
+  "flow_url": "https://elevenlabs.io/app/flows/VtiT6mwFHt0XBfLt5V5F"
+}

@@ -2,9 +2,13 @@
 
 [ext_resource type="Script" path="res://main.gd" id="1"]
 [ext_resource type="PackedScene" path="res://characters/krzychu/krzychu.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://characters/ewonka/ewonka.tscn" id="3"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1")
 
 [node name="Krzychu" parent="." instance=ExtResource("2")]
 position = Vector3(-1.05, 0, 5.18)
+
+[node name="Ewonka" parent="." instance=ExtResource("3")]
+position = Vector3(0.25, 0.69, 0.04)

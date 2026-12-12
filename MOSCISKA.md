@@ -46,3 +46,13 @@ Siedem kamer CamWschod1–CamWschod7 odpowiada kolejności zdjęć. Dwa ostatnie
 ~~~powershell
 & $blender -b out/mosciska.blend --python-exit-code 1 -P preview.py -- Wschod1 Wschod2 Wschod3 Wschod4 Wschod5 Wschod6 Wschod7
 ~~~
+
+## Numery 13 i 12
+
+Moduł `nr12.py` uzupełnia odcinek za nr 14 na podstawie czterech ujęć z maja 2025 r. Wymiary, układ podwórza, dalsza zabudowa i położenie zakrętu są przybliżone. Kopia poprzedniej wersji znajduje się w `out/mosciska_przed_nr12.blend`.
+
+W Godocie G ustawia pierwszy widok przy słupie, Tab przełącza kolejne ujęcia. Parametr `-- --nr12` uruchamia grę na tym odcinku. E nadal przenosi pod nr 14.
+
+~~~powershell
+& $blender -b out/mosciska.blend --python-exit-code 1 -P preview.py -- Nr12_1 Nr12_2 Nr12_3 Nr12_4
+~~~

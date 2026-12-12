@@ -347,7 +347,7 @@ grass("Edge tufts",14,41,-16.34,-14.53,300,seed=617,hmul=.39,
       skip=lambda x,y: 32<x<38 or abs(y+14.84-.125*math.sin(x*.67))<.32 or abs(y+15.88-.125*math.sin(x*.67))<.13)
 # Fill the sight lines beyond the core street. The bend is an estimate.
 for k,(x,y) in enumerate([(-79,-29),(-87,15),(-104,-24),(-119,-4),(-120,-20),
-                          (54,16),(68,-18),(77,-3),(82,-19),(93,-4),(110,-17),
+                          (54,16),(68,-25),(77,13),(87,-21),(94,16),(110,-23),
                           (-57,-49),(-52,-52),(-42,-47),(49,14),(34,6)]):
     tree("Roadside canopy %02d"%k,x,y,rng.uniform(4.6,6.6),rng.uniform(3.55,5.2),806+k)
 
@@ -361,10 +361,20 @@ with open(east_script,encoding="utf8") as source:
     east_namespace = west_namespace.copy()
     exec(compile(source.read(),east_script,"exec"),east_namespace)
     cam_east = east_namespace["cam_east"]
+nr_script=os.path.join(os.path.dirname(detail_script),"nr12.py")
+with open(nr_script,encoding="utf8") as source:
+    nr_namespace=east_namespace.copy()
+    exec(compile(source.read(),nr_script,"exec"),nr_namespace)
+    cam_12=nr_namespace["cam_12"]
+stone_script=os.path.join(os.path.dirname(detail_script),"kamienny.py")
+with open(stone_script,encoding="utf8") as source:
+    stone_namespace=nr_namespace.copy()
+    exec(compile(source.read(),stone_script,"exec"),stone_namespace)
+    cam_stone=stone_namespace["cam_stone"]
 # Preserve metre-scale UVs while bending both ends outside the reference area.
 import numpy as np
 def bend(x):
-    d=np.maximum(np.maximum(x-72,-x-119),0)
+    d=np.maximum(np.maximum(x-145,-x-119),0)
     return -.006*np.minimum(d,32)**2-.384*np.maximum(d-32,0)
 for ob in list(scene.objects):
     if ob.type=="CAMERA":
@@ -375,7 +385,7 @@ for ob in list(scene.objects):
                 pt.co.y+=float(bend(pt.co.x))
     if ob.type!="MESH" or ob.location.length>.001: continue
     mesh=ob.data
-    if ob.name in {"Sidewalk","Road","Shoulder","Curb","Lawn","LawnFarSide"}:
+    if ob.name in {"Sidewalk","Chodnik przy polu","Road","Shoulder","Curb","Lawn","LawnFarSide"}:
         bm=bmesh.new()
         bm.from_mesh(mesh)
         edges=[e for e in bm.edges if abs(e.verts[1].co.x-e.verts[0].co.x)>100]

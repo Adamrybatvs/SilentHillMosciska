@@ -33,9 +33,8 @@ for x,z,mat in [(39.11,3,M['pvc']),(39.91,3.02,M['frame_grey']),(53.1,2.35,M['fr
     wire('Przewód antenowy',sag((x,front-.4,z-.15),(x+.31,front-.07,1.07),.13))
 wire('Kabel na elewacji',sag((40.24,front-.066,1.1),(44.5,front-.07,1.17),.25))
 plumbing('Przyłącze',[(.03,[(x,front-.09,0),(x,front-.09,.92),(x,front,.92)]) for x in (49.51,49.94)]+
-         [(.039,[(48.9,2.62,7.79),(48.9,2.62,9.6)]),(.044,[(72,PY,8.35),(70.1,PY,.04)])],steel)
-plumbing('Podpora słupa',[(.115,[(72,PY,8.67),(70.1,PY,.04)])],M['pole'])
-wire('Zasilanie domu',sag((48.9,2.62,9.52),(72,PY,8.35),1.08))
+         [(.039,[(48.9,2.62,7.79),(48.9,2.62,9.6)])],steel)
+wire('Zasilanie domu',sag((48.9,2.62,9.52),(74,PY,8.35),1.08))
 # Raised corrugations and overlapping courses.
 bm=bmesh.new()
 for j in range(84):
@@ -68,8 +67,8 @@ for i in range(12):
     for x in (a+.045,b-.045): parts.append((x-.013,x+.013,-5.82,-5.79,.11,1.11))
     for h in (.12,1.068): parts.append((a+.04,b-.04,-5.82,-5.79,h,h+.025))
 stonework('Rdzawe ramki przęseł',parts,rust)
-stonework('Wjazdy z płyt',[(x,x+.56,-5.94,9,-.08,.025) for x in (35.61,37.14,66.46,68.04)],M['cobbles'])
-stonework('Garaż przy słupie',[(69.15,74,-1,5,0,2.67),(69,74.15,-1.15,5.1,2.67,2.78,1),(69.07,69.16,.19,3.6,.02,2.25,2)],[plaster,clay,M['frame_brown']])
+stonework('Wjazdy z płyt',[(x,x+.56,-5.94,9,-.08,.025) for x in (35.61,37.14)],M['cobbles'])
+
 # Gable facing the yard, small tiled entry porch.
 stonework('Pola szczytu',[(32,32.025,-26.23,-25.17,z,z+1.01) for z in (.54,1.97,3.4)],rust)
 casements('Okno szczytu',[(-25.7,4.57,.89,1.54,'lace')],32,1,'x')

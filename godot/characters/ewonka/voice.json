@@ -1,0 +1,12 @@
+{
+  "character": "Ewonka",
+  "voice_id": "6qkrzTbAj75WW5U8X5mB",
+  "voice_name": "Babcia Bożenka (pl, ElevenLabs library)",
+  "model_id": "eleven_v4",
+  "direction": "[hoarse smoker's voice, casual]",
+  "prompt_template": "[hoarse smoker's voice, casual] <line>",
+  "flow_url": "https://elevenlabs.io/app/flows/VtiT6mwFHt0XBfLt5V5F",
+  "lines": [
+    {"text": "Chcesz zagepardzić?", "files": ["zagepardzic_1.mp3", "zagepardzic_2.mp3"], "trigger": "player comes within 3 m in front of her; again only after he has gone 5 m away (ewonka.gd _look)"}
+  ]
+}

@@ -724,10 +724,10 @@ make_obj("Lawn", bm, M["grass"], c=C_SITE)
 bm = bmesh.new(); box(bm, -250, 250, -160, ROAD_Y0 - 0.8, -0.2, 0.0)
 make_obj("LawnFarSide", bm, M["grass"], c=C_SITE)
 # pavement only from the lane eastwards (none in front of no. 17)
-bm = bmesh.new(); box(bm, LANE_X1, 250, FENCE_Y - 3.8, FENCE_Y - 1.6, -0.2, 0.06)
+bm = bmesh.new(); box(bm, LANE_X1, 89.5, FENCE_Y - 3.8, FENCE_Y - 1.6, -0.2, 0.06)
 make_obj("Sidewalk", bm, M["pavers"], c=C_SITE)
 bm = bmesh.new()
-for x0, x1 in ((8.1, 11.5), (25.4, 29.2), (35.2,38), (66,69)):  # red pavers where driveways cross the pavement
+for x0, x1 in ((8.1, 11.5), (25.4, 29.2), (35.2,38), (67,69.8), (85.8,89.5)):  # red pavers where driveways cross the pavement
     box(bm, x0, x1, FENCE_Y - 3.8, FENCE_Y - 1.6, -0.2, 0.062)
 make_obj("SidewalkRed", bm, M["pavers_red"], c=C_SITE)
 bm = bmesh.new(); box(bm, LANE_X1, 250, FENCE_Y - 3.95, FENCE_Y - 3.8, -0.2, 0.12)
@@ -792,7 +792,7 @@ make_obj("Fence", bm, M["fence"], c=C_SITE)
 
 # utility poles with street lamps + wires
 PX, PY = -6.9, FENCE_Y - 0.45
-POLES = [-208.0, -168.0, -133.0, -94.0, -48.0, PX, 28.7, 72.0, 112.0, 152.0, 192.0, 232.0]
+POLES = [-208.0, -168.0, -133.0, -94.0, -48.0, PX, 28.7, 74.0, 118.5, 152.0, 192.0, 232.0]
 
 
 def pole(name, x, y):
@@ -816,7 +816,8 @@ def pole(name, x, y):
 
 
 for i, x in enumerate(POLES):
-    pole("Pole" if x == PX else f"Pole{i}", x, PY)
+    if x==74: continue  # custom A-frame in nr12.py
+    pole("Pole" if x == PX else f"Pole{i}", x, PY if x!=118.5 else -5.97)
 
 
 def wire(name, pts):
@@ -836,7 +837,7 @@ def sag(a, b, s, n=30):
 spans = list(zip(POLES[:-1], POLES[1:]))
 for si, (xa, xb) in enumerate(spans):
     for k, oy in enumerate((-0.8, -0.3, 0.3, 0.8)):
-        wire(f"Wire{si}_{k}", sag((xa, PY + oy, 8.85), (xb, PY + oy, 8.85), 0.012 * abs(xb - xa)))
+        wire(f"Wire{si}_{k}", sag((xa, (PY if xa!=118.5 else -5.97) + oy, 8.85), (xb, (PY if xb!=118.5 else -5.97) + oy, 8.85), 0.012 * abs(xb - xa)))
 wire("ServiceDrop", sag((PX, PY + 0.8, 8.7), (-W / 2 + 0.6, 1.0, 6.2), 0.25))
 
 # ---------------------------------------------------------------- neighbouring buildings
@@ -1592,11 +1593,15 @@ for i, (bx, by, bz, r) in enumerate([(38.0, -29.5, 5.5, 4.5), (-5.3, -27.0, 4.7,
 rf = random.Random(500)
 FAR_WALLS = ["render_grey", "render_light", "render_beige", "brick", "render_khaki"]
 FAR_ROOFS = ["roof", "metal_anthracite", "roof"]
-for side, xs, (y0, y1) in (("N", (-135, -170, -205, 100, 132, 165, 200, 235), (-0.5, 8.5)),
+for side, xs, (y0, y1) in (("N", (-135, -170, -205, 106, 132, 165, 200, 235), (-0.5, 8.5)),
                            ("S", (-95, -128, -160, -195, 78, 110, 142, 175, 210), (-34.0, -25.0))):
     for k, x in enumerate(xs):
         w = rf.uniform(9.0, 13.0)
         eav, rid = rf.uniform(3.0, 3.6), rf.uniform(6.8, 8.2)
+        if x in (78,106,110,132):
+            rf.choice(FAR_WALLS)
+            rf.choice(FAR_ROOFS)
+            continue
         gable_body(f"FarHouse{side}{k}", x - w / 2, x + w / 2, y0, y1, eav, rid, M[rf.choice(FAR_WALLS)])
         gable_roof(f"FarHouse{side}{k}Roof", x - w / 2, x + w / 2, y0, y1, eav, rid, M[rf.choice(FAR_ROOFS)], ov=0.4, gov=0.3)
         yf = y0 if side == "N" else y1
@@ -1606,6 +1611,7 @@ bm = bmesh.new()
 for k in range(60):
     x = rf.choice([-1, 1]) * rf.uniform(80, 245)
     y = rf.choice([rf.uniform(14, 40), rf.uniform(-60, -38)])
+    if 110<x<147 and y>0: y+=18
     r = rf.uniform(3.5, 6.5)
     bmesh.ops.create_icosphere(bm, subdivisions=3, radius=r,
                                matrix=__import__("mathutils").Matrix.Translation((x, y, r * 0.85)))
@@ -1801,7 +1807,7 @@ detail_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "moscis
 with open(detail_script, encoding="utf8") as source:
     exec(compile(source.read(), detail_script, "exec"), globals())
 blend_path = os.path.join(OUT, "mosciska.blend")
-scene.camera = cam_east
+scene.camera = cam_stone
 r.resolution_x, r.resolution_y, r.resolution_percentage = 1700, 1000, 100
 for image in bpy.data.images:
     if image.source=="FILE" and image.filepath:

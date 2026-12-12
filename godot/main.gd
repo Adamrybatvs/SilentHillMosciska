@@ -45,11 +45,19 @@ func _ready() -> void:
 			player.street_view = player.viewpoints.size()
 		if c["name"] == "CamWschod1":
 			player.east_view = player.viewpoints.size()
+		if c["name"] == "CamNr12_1":
+			player.gate_view = player.viewpoints.size()
+		if c["name"] == "CamKamienny1":
+			player.stone_view = player.viewpoints.size()
 		player.viewpoints.append({"position": _v3(c["position"]), "forward": _v3(c["forward"])})
 	player.place(Vector3(0.0, 1.7, 9.0), Vector3(0, 0, -1))
 	var args := OS.get_cmdline_user_args()
-	if "--west" in args or "--east" in args:
+	if "--stone" in args or "--nr12" in args or "--west" in args or "--east" in args:
 		var first_view := "CamWschod1" if "--east" in args else "CamZachod1"
+		if "--nr12" in args:
+			first_view = "CamNr12_1"
+		if "--stone" in args:
+			first_view = "CamKamienny1"
 		for i in info["cameras"].size():
 			var view: Dictionary = info["cameras"][i]
 			if view["name"] == first_view:
@@ -130,7 +138,7 @@ func _make_sun() -> void:
 
 func _make_hud() -> void:
 	var lbl := Label.new()
-	lbl.text = "WASD - ruch   Shift - bieg   Spacja - skok   F - latanie   K - Krzychu   M - Mościska   E - wschód   1-0 / Tab - ujęcia   Esc - kursor"
+	lbl.text = "WASD - ruch   Shift - bieg   Spacja - skok   F - latanie   K - Krzychu   M - Mościska   E - wschód   G - 12   H - kamienny   1-0 / Tab - ujęcia   Esc - kursor"
 	lbl.position = Vector2(12, 8)
 	lbl.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))
 	lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))

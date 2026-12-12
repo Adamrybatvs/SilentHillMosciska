@@ -1,4 +1,4 @@
-## A pedestrian built from primitive meshes, with a procedural walk cycle.
+## The pedestrian Jacek Helikopter (characters/jacek, built by build_jacek.py), with a procedural walk cycle.
 ## Follows `waypoints` (Godot world positions, y ignored) in a loop and keeps its feet on
 ## whatever collision surface is below (ray on layer 1).
 extends Node3D
@@ -49,14 +49,25 @@ func _pivot(parent: Node3D, name_: String, pos: Vector3) -> Node3D:
 
 
 func _ready() -> void:
-	var skin := _mat(Color(0.80, 0.62, 0.52), 0.6)
-	var jacket := _mat(Color(0.20, 0.32, 0.22))
-	var jeans := _mat(Color(0.16, 0.22, 0.38))
-	var shoes := _mat(Color(0.08, 0.07, 0.07), 0.5)
-	var hair := _mat(Color(0.20, 0.13, 0.08))
-	var shirt := _mat(Color(0.85, 0.84, 0.80))
+	# Jacek Helikopter: model from build_jacek.py, face from a frame of the video
+	var model: Node3D = preload("res://characters/jacek/jacek.glb").instantiate()
+	model.name = "body"                                    # keeps the path body/Singing
+	add_child(model)
+	var face := ShaderMaterial.new()
+	face.shader = preload("res://characters/jacek/face.gdshader")
+	face.set_shader_parameter("portrait", preload("res://characters/jacek/portrait.png"))
+	for mesh_node in model.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh_node.mesh.get_surface_count():
+			var source: Material = mesh_node.mesh.surface_get_material(i)
+			if source and source.resource_name == "Face":
+				mesh_node.set_surface_override_material(i, face)
+	# joints the walk cycle swings; "body" is the whole figure (bob and sway)
+	parts["body"] = model.find_child("JacekModel", true, false)
+	for side: String in ["l", "r"]:
+		for joint: String in ["hip_", "knee_", "shoulder_", "elbow_"]:
+			parts[joint + side] = model.find_child(joint + side, true, false)
+	var body: Node3D = parts["body"]
 
-	var body := _pivot(self, "body", Vector3.ZERO)
 	var singing := AudioStreamPlayer3D.new()
 	singing.name = "Singing"
 	singing.stream = preload("res://audio/wierzba.wav")
@@ -66,33 +77,7 @@ func _ready() -> void:
 	singing.max_db = 0.0
 	singing.max_distance = 36.0
 	singing.attenuation_filter_cutoff_hz = 4200.0
-	body.add_child(singing)
-	# torso, collar, neck, head, hair
-	_mesh(body, _capsule(0.17, 0.66), Vector3(0, 1.26, 0), jacket, Vector3(1.15, 1.0, 0.72))
-	_mesh(body, _capsule(0.155, 0.3), Vector3(0, 1.02, 0), jeans, Vector3(1.12, 1.0, 0.75))   # hips
-	_mesh(body, _capsule(0.05, 0.16), Vector3(0, 1.6, 0), shirt)
-	var head := SphereMesh.new(); head.radius = 0.105; head.height = 0.24
-	_mesh(body, head, Vector3(0, 1.73, -0.01), skin)
-	var cap := SphereMesh.new(); cap.radius = 0.112; cap.height = 0.12; cap.is_hemisphere = true
-	_mesh(body, cap, Vector3(0, 1.755, 0.012), hair, Vector3(1.0, 1.0, 1.06))
-	var nose := BoxMesh.new(); nose.size = Vector3(0.025, 0.04, 0.03)
-	_mesh(body, nose, Vector3(0, 1.72, -0.115), skin)
-	# legs: hip -> thigh -> knee -> shin -> foot (forward is -Z)
-	for side: int in [-1, 1]:
-		var s := "l" if side < 0 else "r"
-		var hip := _pivot(body, "hip_" + s, Vector3(0.095 * side, 0.95, 0))
-		_mesh(hip, _capsule(0.075, 0.48), Vector3(0, -0.23, 0), jeans)
-		var knee := _pivot(hip, "knee_" + s, Vector3(0, -0.45, 0))
-		_mesh(knee, _capsule(0.062, 0.46), Vector3(0, -0.22, 0), jeans)
-		var foot := BoxMesh.new(); foot.size = Vector3(0.1, 0.07, 0.25)
-		_mesh(knee, foot, Vector3(0, -0.465, -0.05), shoes)
-		# arms: shoulder -> upper arm -> elbow -> forearm -> hand
-		var sh := _pivot(body, "shoulder_" + s, Vector3(0.215 * side, 1.5, 0))
-		_mesh(sh, _capsule(0.052, 0.32), Vector3(0, -0.15, 0), jacket)
-		var el := _pivot(sh, "elbow_" + s, Vector3(0, -0.29, 0))
-		_mesh(el, _capsule(0.045, 0.28), Vector3(0, -0.13, 0), jacket)
-		var hand := SphereMesh.new(); hand.radius = 0.045; hand.height = 0.1
-		_mesh(el, hand, Vector3(0, -0.3, 0), skin)
+	model.add_child(singing)
 	if waypoints.size() > 0:
 		global_position = waypoints[0]
 		target = 1 % waypoints.size()

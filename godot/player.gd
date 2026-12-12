@@ -15,6 +15,8 @@ var viewpoints: Array = []
 var current_view := -1
 var street_view := -1
 var east_view := -1
+var gate_view := -1
+var stone_view := -1
 var krzychu: Node3D
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
@@ -64,8 +66,12 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_K:
 				if is_instance_valid(krzychu):
 					place(krzychu.global_position + Vector3(0, 1.71, 2.68), Vector3(0, -.19, -1))
-			KEY_M, KEY_E:
+			KEY_M, KEY_E, KEY_G, KEY_H:
 				var target := east_view if e.keycode == KEY_E else street_view
+				if e.keycode == KEY_G:
+					target = gate_view
+				elif e.keycode == KEY_H:
+					target = stone_view
 				if target >= 0:
 					current_view = target
 					place(viewpoints[current_view]["position"], viewpoints[current_view]["forward"])

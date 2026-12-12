@@ -353,6 +353,28 @@
   "normal_strength": 1.0,
   "rough_mul": 1.0
  },
+ "Czerwony dach z blachy": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.31,
+   0.038,
+   0.028
+  ],
+  "c2": [
+   0.55,
+   0.093,
+   0.069
+  ],
+  "scale": 8.0
+ },
  "DarkTrim": {
   "roughness": 0.5,
   "metallic": 0.0,
@@ -918,6 +940,17 @@
    0.115
   ],
   "scale": 1.6
+ },
+ "Mosi\u0119\u017cna plakietka": {
+  "roughness": 0.7,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.66,
+   0.36,
+   0.065
+  ],
+  "kind": "simple"
  },
  "Odbicie nieba": {
   "roughness": 0.18,
@@ -1741,6 +1774,50 @@
    0.015
   ],
   "kind": "simple"
+ },
+ "Ubita ziemia": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.082,
+   0.066,
+   0.049
+  ],
+  "c2": [
+   0.29,
+   0.235,
+   0.174
+  ],
+  "scale": 16.0
+ },
+ "Wapno ze \u015bladami wilgoci": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.147,
+   0.126,
+   0.091
+  ],
+  "c2": [
+   0.48,
+   0.435,
+   0.346
+  ],
+  "scale": 1.85
  },
  "Wire": {
   "roughness": 0.5,

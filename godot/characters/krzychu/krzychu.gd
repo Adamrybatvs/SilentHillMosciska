@@ -5,6 +5,13 @@ const TITLE := "Dziecko Boga"
 const CHECK := preload("res://characters/krzychu/flannel.gdshader")
 const FACE := preload("res://characters/krzychu/face.gdshader")
 const PORTRAIT := preload("res://characters/krzychu/portrait.png")
+# "Do chin kurwa!", two takes from ElevenLabs (eleven_v4, voice "Mikail", drunk/slurred direction)
+const LINES := [preload("res://characters/krzychu/do_chin_1.mp3"), preload("res://characters/krzychu/do_chin_2.mp3")]
+# "Co się kurwa gapisz? Wypierdalaj do Chin!" when the player stands right next to him
+const STARE_LINES := [preload("res://characters/krzychu/gapisz_1.mp3"), preload("res://characters/krzychu/gapisz_2.mp3")]
+const STARE_DISTANCE := 1.6         # metres, measured flat from the camera to him
+const STARE_TIME := 5.0             # seconds that close before he snaps
+const STARE_COOLDOWN := 8.0
 
 @onready var model: Node3D = $Model
 @onready var head: Node3D = model.find_child("Head",true,false)
@@ -16,6 +23,9 @@ const PORTRAIT := preload("res://characters/krzychu/portrait.png")
 var elapsed := 0.0
 var wave_time := 5.0
 var nearby := false
+var voice: AudioStreamPlayer3D
+var stare := 0.0
+var since_stare_line := STARE_COOLDOWN
 
 func _ready() -> void:
 	var straight := ShaderMaterial.new()
@@ -34,6 +44,12 @@ func _ready() -> void:
 	tag.text = DISPLAY_NAME + "\n„" + TITLE + "”"
 	tag.visible = false
 	model.find_child("ElbowL",true,false).rotation.x = -.19
+	voice = AudioStreamPlayer3D.new()
+	voice.name = "Voice"
+	voice.position = Vector3(0, 1.6, 0.1)
+	voice.unit_size = 5.0
+	voice.max_distance = 30.0
+	add_child(voice)
 
 func _process(delta: float) -> void:
 	elapsed += delta
@@ -47,9 +63,12 @@ func _process(delta: float) -> void:
 	if not nearby and in_front and distance < 3.8:
 		nearby = true
 		wave_time = 0.0
+		voice.stream = LINES.pick_random()          # he shouts while he waves
+		voice.play()
 	elif distance > 5.0:
 		nearby = false
 	tag.visible = watching and distance < 4.5
+	_check_stare(camera, delta)
 	var yaw := clampf(atan2(eye.x,eye.z),-.82,.82) if watching else .11*sin(.72*elapsed)
 	var pitch := clampf(-atan2(eye.y,eye.length()),-.32,.35) if watching else .04
 	var follow := 1.0-exp(-5.0*delta)
@@ -63,3 +82,17 @@ func _process(delta: float) -> void:
 	arm.rotation.x = -.17 - wave*.36
 	forearm.rotation.x = -.22 - .16*wave
 	forearm.rotation.z = -wave*(1.71+.30*sin(9.8*wave_time))
+
+
+## Counts how long the player has stood within STARE_DISTANCE of him; after STARE_TIME he tells you off.
+func _check_stare(camera: Camera3D, delta: float) -> void:
+	since_stare_line += delta
+	var flat := camera.global_position - global_position
+	flat.y = 0.0
+	var close := flat.length() < STARE_DISTANCE
+	stare = stare + delta if close else maxf(0.0, stare - 2.0 * delta)
+	if stare >= STARE_TIME and since_stare_line >= STARE_COOLDOWN and not voice.playing:
+		voice.stream = STARE_LINES.pick_random()
+		voice.play()
+		stare = 0.0
+		since_stare_line = 0.0
