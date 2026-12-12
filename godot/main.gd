@@ -123,7 +123,7 @@ func _make_sun() -> void:
 
 func _make_hud() -> void:
 	var lbl := Label.new()
-	lbl.text = "WASD - ruch   Shift - bieg   Spacja - skok   F - latanie   K - Krzychu   N - mgła   T - noc   Q - latarka   Esc - menu\nM - Mościska   E - wschód   G - 12   H - kamienny   J - zakręt   L - wiata   B - brama   Z - zjazd   1-0 / Tab - ujęcia"
+	lbl.text = "WASD - ruch   Shift - bieg   Spacja - skok   F - latanie   K - Krzychu   N - mgła   T - noc   Q - latarka   F11 - pełny ekran   Esc - menu\nM - Mościska   E - wschód   G - 12   H - kamienny   J - zakręt   L - wiata   B - brama   Z - zjazd   1-0 / Tab - ujęcia"
 	lbl.position = Vector2(12, 8)
 	lbl.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))
 	lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))

@@ -1,4 +1,6 @@
-## Controls menu on Esc: invert mouse Y, mouse sensitivity, list of keys, back to game / quit.
+## Controls menu on Esc: invert mouse Y, mouse sensitivity, full screen, list of keys, back to game / quit.
+## F11 also toggles full screen at any time. The saved full-screen choice is applied at start (not in
+## `--shots` runs, which need the window size they were given).
 ## The game is paused while it is open. Settings are kept in user://settings.cfg.
 ## Mouse look: this node takes mouse motion in _input (before the player's _unhandled_input)
 ## and turns the player itself, so invert and sensitivity work without changing player.gd.
@@ -11,10 +13,12 @@ const KEYS := [
 	["WASD / strzałki", "ruch"], ["Shift", "bieg"], ["Spacja", "skok"], ["F", "latanie"],
 	["E", "rozmowa (przy postaci) / wschód"], ["N", "klimat Silent Hill"], ["T", "noc"], ["Q", "latarka"],
 	["K", "do Krzycha"], ["M / G / H", "Mościska / 12 / kamienny"], ["1-0 / Tab", "ujęcia"],
-	["Esc", "to menu"],
+	["F11", "pełny ekran"], ["Esc", "to menu"],
 ]
 
 var invert_y := false
+var fullscreen := false
+var full_box: CheckBox
 var sensitivity := 1.0
 var main: Node
 var menu: Control
@@ -28,6 +32,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 20
 	_load()
+	if fullscreen and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--shots")):
+		_apply_fullscreen()
 	_build()
 	menu.visible = false
 
@@ -50,6 +56,10 @@ func close() -> void:
 
 
 func _input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_F11:
+		get_viewport().set_input_as_handled()
+		set_fullscreen(not fullscreen)
+		return
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
 		if not get_tree().get_nodes_in_group("modal").is_empty():
 			return                                   # a conversation is open: Esc belongs to it
@@ -74,6 +84,7 @@ func _load() -> void:
 	if cfg.load(SETTINGS) == OK:
 		invert_y = cfg.get_value("mouse", "invert_y", false)
 		sensitivity = cfg.get_value("mouse", "sensitivity", 1.0)
+		fullscreen = cfg.get_value("display", "fullscreen", false)
 
 
 func _save() -> void:
@@ -81,11 +92,24 @@ func _save() -> void:
 	cfg.load(SETTINGS)
 	cfg.set_value("mouse", "invert_y", invert_y)
 	cfg.set_value("mouse", "sensitivity", sensitivity)
+	cfg.set_value("display", "fullscreen", fullscreen)
 	cfg.save(SETTINGS)
 
 
 func _on_invert(on: bool) -> void:
 	invert_y = on
+	_save()
+
+
+func _apply_fullscreen() -> void:
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+func set_fullscreen(on: bool) -> void:
+	fullscreen = on
+	_apply_fullscreen()
+	if full_box and full_box.button_pressed != on:
+		full_box.set_pressed_no_signal(on)
 	_save()
 
 
@@ -133,6 +157,14 @@ func _build() -> void:
 	invert_box.add_theme_font_size_override("font_size", 20)
 	invert_box.toggled.connect(_on_invert)
 	box.add_child(invert_box)
+
+	full_box = CheckBox.new()
+	full_box.name = "Fullscreen"
+	full_box.text = "Pełny ekran (F11)"
+	full_box.button_pressed = fullscreen
+	full_box.add_theme_font_size_override("font_size", 20)
+	full_box.toggled.connect(set_fullscreen)
+	box.add_child(full_box)
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)

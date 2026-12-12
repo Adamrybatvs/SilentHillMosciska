@@ -1,4 +1,4 @@
-## Lit windows at night: about half of the houses have a warm light on behind the glass, one has a
+## Lit windows at night: about one window in five has a warm light on behind the glass, one has a
 ## television flickering blue. The glass surfaces (materials named in GLASS) of the window meshes in
 ## street.glb get an emissive override; window meshes no bigger than LIGHT_MAX_SIZE also get a dim
 ## warm OmniLight at their centre, which spills light onto the ground in front. Cars are skipped.
@@ -8,7 +8,7 @@ extends Node3D
 
 const GLASS := ["Glass", "Odbicie nieba", "Szyba połaci", "Firanka"]
 const SKIP := ["auto", "kombi", "car"]
-const LIT_PERCENT := 55
+const LIT_PERCENT := 22
 const LIGHT_MAX_SIZE := 6.0
 const WARM := Color(1.0, 0.55, 0.22)
 const TV := Color(0.55, 0.7, 1.0)
