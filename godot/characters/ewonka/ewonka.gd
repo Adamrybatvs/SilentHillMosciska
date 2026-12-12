@@ -2,6 +2,10 @@
 ## draws (the ember glows), lowers it and blows the smoke out. A thin stream of smoke rises from the
 ## ember all the time. She turns her head to the player when he is close, and shows her name.
 ## The arm poses are quaternions solved offline (numerical IK) for the pivots of build_ewonka.py.
+## Every 40-75 s she goes into the house: turns to the door, reaches for the handle, the door opens
+## (Luna is in the hall behind it), she walks in and the door shuts. 14-28 s later the door opens
+## from inside, she walks out with a fresh cigarette and the door shuts behind her. The door, the
+## hall and Luna belong to the sibling node "FrontDoor" (front_door.gd). Not in --shots runs.
 extends StaticBody3D
 
 const FACE := preload("res://characters/ewonka/face.gdshader")
@@ -28,6 +32,14 @@ const DRAW := 1.3
 const LOWER := 0.9
 const EXHALE := 1.6
 
+const OUT_TIME := Vector2(40.0, 75.0)       # seconds outside between trips in
+const IN_TIME := Vector2(14.0, 28.0)        # seconds in the house
+const WALK_SPEED := 0.65
+const DOOR_STOP := Vector3(0.05, 0.69, -0.1)   # in front of the closed leaf (parent coordinates)
+const INSIDE := Vector3(0.08, 0.69, -2.55)     # far end of the hall, in the dark
+const REACH_L_SHOULDER := Quaternion(Vector3.RIGHT, -1.05)
+const REACH_L_ELBOW := Quaternion(Vector3.RIGHT, -0.45)
+
 @onready var model: Node3D = $Model
 @onready var tag: Label3D = $Nameplate
 var head: Node3D
@@ -41,6 +53,19 @@ var wait := 4.0
 var head_yaw := 0.0
 var voice: AudioStreamPlayer3D
 var greeted := false
+var cigarette: Node3D
+var shoulder_l: Node3D
+var elbow_l: Node3D
+var legs := {}                  # hip_r, hip_l, knee_r, knee_l
+var door: Node
+var home: Vector3
+var state := "out"
+var state_time := 0.0
+var out_left := 0.0
+var gait := 0.0
+var path: Array[Vector3] = []
+var reach := 0.0
+var in_time := 0.0
 
 
 func _ready() -> void:
@@ -55,8 +80,17 @@ func _ready() -> void:
 	head = model.find_child("Head", true, false)
 	shoulder_r = model.find_child("shoulder_r", true, false)
 	elbow_r = model.find_child("elbow_r", true, false)
-	model.find_child("shoulder_l", true, false).quaternion = REST_L_SHOULDER
-	model.find_child("elbow_l", true, false).quaternion = REST_L_ELBOW
+	shoulder_l = model.find_child("shoulder_l", true, false)
+	elbow_l = model.find_child("elbow_l", true, false)
+	shoulder_l.quaternion = REST_L_SHOULDER
+	elbow_l.quaternion = REST_L_ELBOW
+	for n in ["hip_r", "hip_l", "knee_r", "knee_l"]:
+		legs[n] = model.find_child(n, true, false)
+	home = position
+	out_left = randf_range(20.0, 35.0)            # the first trip comes a little sooner
+	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--shots=")):
+		out_left = INF                             # shots compare with Blender: she stays put
+	door = get_parent().get_node_or_null("FrontDoor")
 	_make_cigarette()
 	exhale = _smoke(0.22, 160, 2.8, Vector3(0, -0.15, 1), 14.0, Vector2(0.35, 0.6), 0.4)
 	exhale.emitting = false
@@ -76,6 +110,7 @@ func _ready() -> void:
 
 func _make_cigarette() -> void:
 	var stick := Node3D.new()
+	cigarette = stick
 	stick.position = FILTER
 	stick.rotation.z = PI / 2                       # cylinder axis Y -> along -X
 	elbow_r.add_child(stick)
@@ -164,6 +199,13 @@ func _pose(t: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if state != "out":
+		_trip(delta)
+		return
+	out_left -= delta
+	if out_left <= 0.0 and clock < wait and door and door.ready_done:
+		_enter("turn_in")
+		return
 	clock += delta
 	var glow := 1.2 + 0.4 * sin(clock * 3.1)
 	var raise := 0.0
@@ -208,3 +250,127 @@ func _look(delta: float, raise: float) -> void:
 			want = clampf(atan2(eye.x, eye.z), -0.9, 0.9) * (1.0 - 0.6 * raise)
 	head_yaw = lerpf(head_yaw, want, clampf(delta * 3.0, 0.0, 1.0))
 	head.quaternion = Quaternion(Vector3.UP, head_yaw) * Quaternion(Vector3.RIGHT, pitch)
+
+
+# ---------------------------------------------------------------- trips into the house
+func _enter(next: String) -> void:
+	state = next
+	state_time = 0.0
+	match next:
+		"turn_in":
+			tag.visible = false
+			head_yaw = 0.0
+			head.quaternion = Quaternion.IDENTITY
+			exhale.emitting = false
+			_pose(0.0)
+		"to_door":
+			path = [DOOR_STOP]
+		"walk_in":
+			path = [INSIDE]
+		"inside":
+			in_time = randf_range(IN_TIME.x, IN_TIME.y)
+			visible = false
+			$Collision.disabled = true
+			door.swing(0.0, 1.4)
+		"open_out":
+			visible = true
+			position = INSIDE
+			rotation.y = 0.0
+			cigarette.visible = true               # a fresh one
+			door.swing(1.0, 1.3)
+		"walk_out":
+			path = [DOOR_STOP + Vector3(0, 0, -0.2), home]
+		"close_out":
+			$Collision.disabled = false
+			door.swing(0.0, 1.5)
+		"out":
+			rotation.y = 0.0
+			clock = 0.0
+			wait = randf_range(3.0, 6.0)
+			out_left = randf_range(OUT_TIME.x, OUT_TIME.y)
+
+
+func _trip(delta: float) -> void:
+	state_time += delta
+	match state:
+		"turn_in":                                # half a turn on the spot, small steps
+			rotation.y = lerp_angle(0.0, PI, smoothstep(0.0, 1.0, state_time / 1.1))
+			_step(delta * 0.25)
+			if state_time >= 1.1:
+				_enter("to_door")
+		"to_door":
+			if _walk(delta):
+				_enter("open_in")
+		"open_in":                                # reach for the handle, push the door open
+			reach = clampf(state_time / 0.6, 0.0, 1.0) if state_time < 1.6 else clampf(1.0 - (state_time - 1.6) / 0.5, 0.0, 1.0)
+			if state_time >= 0.5 and not door.is_open() and door.angle > -0.05:
+				door.swing(1.0, 1.3)
+				cigarette.visible = false          # put out on the step before going in
+			if state_time >= 2.1:
+				_enter("walk_in")
+		"walk_in":
+			var done := _walk(delta)
+			if position.z < -1.6 and door.angle < -1.0 and not door.tween.is_running():
+				door.swing(0.0, 1.4)
+			if done:
+				_enter("inside")
+		"inside":
+			if state_time >= in_time:
+				_enter("open_out")
+		"open_out":                               # the door opens from inside: Luna in the doorway
+			if state_time >= 1.6:
+				_enter("walk_out")
+		"walk_out":
+			if _walk(delta):
+				_enter("close_out")
+		"close_out":
+			_settle(delta)
+			rotation.y = lerp_angle(rotation.y, 0.0, clampf(delta * 4.0, 0.0, 1.0))   # face the street again
+			if state_time >= 1.6:
+				_enter("out")
+	_reach_pose()
+	ember_mat.emission_energy_multiplier = 1.2
+
+
+## Walks along `path` (parent coordinates), turning to face the way she goes. True when there.
+func _walk(delta: float) -> bool:
+	if path.is_empty():
+		_settle(delta)
+		return true
+	var to := path[0] - position
+	to.y = 0.0
+	var dist := to.length()
+	var step := WALK_SPEED * delta
+	if dist <= step:
+		position = Vector3(path[0].x, position.y, path[0].z)
+		path.pop_front()
+		_step(step)
+		return path.is_empty()
+	position += to / dist * step
+	rotation.y = lerp_angle(rotation.y, atan2(to.x, to.z), clampf(delta * 6.0, 0.0, 1.0))
+	_step(step)
+	return false
+
+
+## Leg swing for `dist` metres walked (model faces +Z: a forward swing is a negative X turn of the hip).
+func _step(dist: float) -> void:
+	gait = fmod(gait + dist / 0.95 * TAU, TAU)
+	var sw := sin(gait)
+	for side in [["r", 1.0], ["l", -1.0]]:
+		var ls: float = sw * side[1]
+		legs["hip_" + side[0]].rotation.x = -0.36 * ls
+		legs["knee_" + side[0]].rotation.x = 0.08 + 0.6 * maxf(0.0, cos(gait) * side[1]) * maxf(0.0, -ls + 0.4)
+	model.position.y = -0.008 * absf(cos(gait))
+
+
+func _settle(delta: float) -> void:
+	var k := clampf(delta * 6.0, 0.0, 1.0)
+	for n in legs:
+		legs[n].rotation.x = lerpf(legs[n].rotation.x, 0.0, k)
+	model.position.y = lerpf(model.position.y, 0.0, k)
+
+
+func _reach_pose() -> void:
+	var e := reach * reach * (3.0 - 2.0 * reach)
+	shoulder_l.quaternion = REST_L_SHOULDER.slerp(REACH_L_SHOULDER, e)
+	elbow_l.quaternion = REST_L_ELBOW.slerp(REACH_L_ELBOW, e)

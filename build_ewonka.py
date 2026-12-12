@@ -2,7 +2,7 @@
 Run: Blender -b --factory-startup -P build_ewonka.py
 
 Same construction as build_jacek.py: lofted parts on pivot empties (Head, Torso, shoulder_r/l,
-elbow_r/l), face from a projected portrait. She faces -Y (Godot +Z), like Krzychu.
+elbow_r/l, hip_r/l, knee_r/l), face from a projected portrait. She faces -Y (Godot +Z), like Krzychu.
 The face texture godot/characters/ewonka/portrait.png is cropped 1:1 from the user's frontal photo
 (x 140-380, y 230-560). The planar UV map is a least-squares fit of the landmarks in LANDMARKS
 (photo pixels) to the relief in face(); the glasses are placed with the same fit.
@@ -283,17 +283,22 @@ for s in [-1, 1]:
     if s > 0:
         oval(elbow, "Ring", (-s * .001, .009, -.392), (.0112, .0112, .003), 12)
 
-# ---------------------------------------------------------------- trousers and slippers (static)
+# ---------------------------------------------------------------- trousers and slippers (hip and knee joints, for walking)
 LEG = [(-.849, .064, .003, .068, .072), (-.76, .057, .006, .068, .074), (-.54, .046, .01, .072, .08),
        (-.45, .035, -.005, .070, .08), (-.39, .03, -.013, .076, .085), (-.29, .02, 0, .086, .095),
        (-.17, .012, 0, .095, .11), (-.09, 0, 0, .098, .108), (.0, 0, 0, .096, .104)]
+KNEE = -.43
 for s in [-1, 1]:
-    hip = node("hip_" + ("r" if s < 0 else "l"), (.09 * s, 0, .91), base)
-    loft(hip, "Trousers", [(z, s * x, y, w, d) for z, x, y, w, d in LEG], 24)
+    side = "r" if s < 0 else "l"
+    hip = node("hip_" + side, (.09 * s, 0, .91), base)
+    knee = node("knee_" + side, (0, 0, KNEE), hip)
+    loft(hip, "Trousers", [(z, s * x, y, w, d) for z, x, y, w, d in LEG if z >= -.49], 24)
+    loft(knee, "Trousers", [(z - KNEE, s * x, y, w, d) for z, x, y, w, d in LEG if z <= -.38], 24)
     x = s * .066
-    loft(hip, "Sole", [(-.91, x, -.05, .056, .125), (-.895, x, -.05, .058, .127)])
-    loft(hip, "Slipper", [(-.896, x, -.05, .058, .127), (-.875, x, -.052, .058, .124), (-.855, x, -.04, .055, .11),
-                          (-.84, x, -.01, .052, .08), (-.825, x, .005, .05, .06)])
+    k = -KNEE
+    loft(knee, "Sole", [(-.91 + k, x, -.05, .056, .125), (-.895 + k, x, -.05, .058, .127)])
+    loft(knee, "Slipper", [(-.896 + k, x, -.05, .058, .127), (-.875 + k, x, -.052, .058, .124), (-.855 + k, x, -.04, .055, .11),
+                           (-.84 + k, x, -.01, .052, .08), (-.825 + k, x, .005, .05, .06)])
 
 # ---------------------------------------------------------------- meshes
 for parent, (vs, fs, ms, uvs) in groups.items():

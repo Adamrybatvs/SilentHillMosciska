@@ -12,6 +12,9 @@ const STARE_LINES := [preload("res://characters/krzychu/gapisz_1.mp3"), preload(
 const STARE_DISTANCE := 1.6         # metres, measured flat from the camera to him
 const STARE_TIME := 5.0             # seconds that close before he snaps
 const STARE_COOLDOWN := 8.0
+# conversation: stand close in front of him and press E (dialogue text in dialogue.json)
+const DIALOGUE_FILE := "res://characters/krzychu/dialogue.json"
+const TALK_DISTANCE := 2.5
 
 @onready var model: Node3D = $Model
 @onready var head: Node3D = model.find_child("Head",true,false)
@@ -26,6 +29,9 @@ var nearby := false
 var voice: AudioStreamPlayer3D
 var stare := 0.0
 var since_stare_line := STARE_COOLDOWN
+var can_talk := false
+var dialogue: DialogueBox
+var talk_hint: Label
 
 func _ready() -> void:
 	var straight := ShaderMaterial.new()
@@ -50,6 +56,17 @@ func _ready() -> void:
 	voice.unit_size = 5.0
 	voice.max_distance = 30.0
 	add_child(voice)
+	var hint_layer := CanvasLayer.new()
+	add_child(hint_layer)
+	talk_hint = Label.new()
+	talk_hint.text = "[E]  Pogadaj z Krzychem"
+	talk_hint.add_theme_font_size_override("font_size", 22)
+	talk_hint.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	talk_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	talk_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	talk_hint.offset_top = -120
+	talk_hint.visible = false
+	hint_layer.add_child(talk_hint)
 
 func _process(delta: float) -> void:
 	elapsed += delta
@@ -68,7 +85,12 @@ func _process(delta: float) -> void:
 	elif distance > 5.0:
 		nearby = false
 	tag.visible = watching and distance < 4.5
-	_check_stare(camera, delta)
+	var talking := dialogue != null
+	var flat := Vector2(eye.x, eye.z)
+	can_talk = not talking and in_front and flat.length() < TALK_DISTANCE
+	talk_hint.visible = can_talk
+	if not talking:
+		_check_stare(camera, delta)
 	var yaw := clampf(atan2(eye.x,eye.z),-.82,.82) if watching else .11*sin(.72*elapsed)
 	var pitch := clampf(-atan2(eye.y,eye.length()),-.32,.35) if watching else .04
 	var follow := 1.0-exp(-5.0*delta)
@@ -96,3 +118,33 @@ func _check_stare(camera: Camera3D, delta: float) -> void:
 		voice.play()
 		stare = 0.0
 		since_stare_line = 0.0
+
+
+## E next to him opens the conversation. _input runs before the player's _unhandled_input,
+## so here E talks instead of jumping to the east viewpoint.
+func _input(e: InputEvent) -> void:
+	if can_talk and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_E:
+		get_viewport().set_input_as_handled()
+		start_dialogue()
+
+
+func start_dialogue() -> void:
+	var data = JSON.parse_string(FileAccess.get_file_as_string(DIALOGUE_FILE))
+	if not data is Dictionary:
+		push_error("Cannot read " + DIALOGUE_FILE)
+		return
+	var camera := get_viewport().get_camera_3d()
+	var who: Node = camera.get_parent() if camera and camera.get_parent() is CharacterBody3D else null
+	voice.stop()
+	can_talk = false
+	talk_hint.visible = false
+	dialogue = DialogueBox.new()
+	add_child(dialogue)
+	dialogue.closed.connect(_on_dialogue_closed)
+	dialogue.open(data, DIALOGUE_FILE.get_base_dir(), voice, who)
+
+
+func _on_dialogue_closed() -> void:
+	dialogue = null
+	stare = 0.0
+	since_stare_line = 0.0

@@ -3,6 +3,9 @@
 [ext_resource type="Script" path="res://main.gd" id="1"]
 [ext_resource type="PackedScene" path="res://characters/krzychu/krzychu.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://characters/ewonka/ewonka.tscn" id="3"]
+[ext_resource type="Script" path="res://atmosphere/fog_town.gd" id="4"]
+[ext_resource type="Script" path="res://ui/controls_menu.gd" id="5"]
+[ext_resource type="Script" path="res://characters/ewonka/front_door.gd" id="6"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1")
@@ -12,3 +15,12 @@ position = Vector3(-1.05, 0, 5.18)
 
 [node name="Ewonka" parent="." instance=ExtResource("3")]
 position = Vector3(0.25, 0.69, 0.04)
+
+[node name="Atmosphere" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="ControlsMenu" type="CanvasLayer" parent="."]
+script = ExtResource("5")
+
+[node name="FrontDoor" type="Node3D" parent="."]
+script = ExtResource("6")

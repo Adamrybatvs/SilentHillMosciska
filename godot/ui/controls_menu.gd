@@ -1,0 +1,189 @@
+## Controls menu on Esc: invert mouse Y, mouse sensitivity, list of keys, back to game / quit.
+## The game is paused while it is open. Settings are kept in user://settings.cfg.
+## Mouse look: this node takes mouse motion in _input (before the player's _unhandled_input)
+## and turns the player itself, so invert and sensitivity work without changing player.gd.
+## It uses the same turn rate as player.gd (SENS 0.0025 rad per pixel) times the sensitivity.
+extends CanvasLayer
+
+const SETTINGS := "user://settings.cfg"
+const BASE_SENS := 0.0025
+const KEYS := [
+	["WASD / strzałki", "ruch"], ["Shift", "bieg"], ["Spacja", "skok"], ["F", "latanie"],
+	["E", "rozmowa (przy postaci) / wschód"], ["N", "klimat Silent Hill"], ["L", "latarka"],
+	["K", "do Krzycha"], ["M / G / H", "Mościska / 12 / kamienny"], ["1-0 / Tab", "ujęcia"],
+	["Esc", "to menu"],
+]
+
+var invert_y := false
+var sensitivity := 1.0
+var main: Node
+var menu: Control
+var invert_box: CheckBox
+var sens_slider: HSlider
+var sens_label: Label
+
+
+func _ready() -> void:
+	main = get_parent()
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	layer = 20
+	_load()
+	_build()
+	menu.visible = false
+
+
+func is_open() -> bool:
+	return menu.visible
+
+
+func open() -> void:
+	menu.visible = true
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func close() -> void:
+	menu.visible = false
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	_save()
+
+
+func _input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
+		if not get_tree().get_nodes_in_group("modal").is_empty():
+			return                                   # a conversation is open: Esc belongs to it
+		get_viewport().set_input_as_handled()
+		if is_open():
+			close()
+		else:
+			open()
+	elif e is InputEventMouseMotion and not is_open() and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		var player = main.get("player")
+		if player == null or not player.is_processing_unhandled_input():
+			return
+		get_viewport().set_input_as_handled()
+		var s := BASE_SENS * sensitivity
+		player.rotation.y -= e.relative.x * s
+		var dy: float = -e.relative.y if invert_y else e.relative.y
+		player.cam.rotation.x = clampf(player.cam.rotation.x - dy * s, -1.5, 1.5)
+
+
+func _load() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SETTINGS) == OK:
+		invert_y = cfg.get_value("mouse", "invert_y", false)
+		sensitivity = cfg.get_value("mouse", "sensitivity", 1.0)
+
+
+func _save() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS)
+	cfg.set_value("mouse", "invert_y", invert_y)
+	cfg.set_value("mouse", "sensitivity", sensitivity)
+	cfg.save(SETTINGS)
+
+
+func _on_invert(on: bool) -> void:
+	invert_y = on
+	_save()
+
+
+func _on_sens(v: float) -> void:
+	sensitivity = v
+	sens_label.text = "%.2f×" % v
+	_save()
+
+
+func _build() -> void:
+	menu = Control.new()
+	menu.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(menu)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.55)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP     # clicks stay in the menu
+	menu.add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	menu.add_child(center)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(560, 0)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.02, 0.02, 0.02, 0.9)
+	style.border_color = Color(1, 1, 1, 0.22)
+	style.set_border_width_all(1)
+	style.set_content_margin_all(24)
+	panel.add_theme_stylebox_override("panel", style)
+	center.add_child(panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	panel.add_child(box)
+
+	var title := Label.new()
+	title.text = "Sterowanie"
+	title.add_theme_font_size_override("font_size", 28)
+	title.add_theme_color_override("font_color", Color(0.85, 0.72, 0.42))
+	box.add_child(title)
+
+	invert_box = CheckBox.new()
+	invert_box.name = "InvertY"
+	invert_box.text = "Odwróć oś Y myszy"
+	invert_box.button_pressed = invert_y
+	invert_box.add_theme_font_size_override("font_size", 20)
+	invert_box.toggled.connect(_on_invert)
+	box.add_child(invert_box)
+
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	var sl := Label.new()
+	sl.text = "Czułość myszy"
+	sl.add_theme_font_size_override("font_size", 20)
+	row.add_child(sl)
+	sens_slider = HSlider.new()
+	sens_slider.name = "Sensitivity"
+	sens_slider.min_value = 0.25
+	sens_slider.max_value = 3.0
+	sens_slider.step = 0.05
+	sens_slider.value = sensitivity
+	sens_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sens_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(sens_slider)
+	sens_label = Label.new()
+	sens_label.custom_minimum_size.x = 64
+	sens_label.text = "%.2f×" % sensitivity
+	sens_label.add_theme_font_size_override("font_size", 20)
+	row.add_child(sens_label)
+	sens_slider.value_changed.connect(_on_sens)
+	box.add_child(row)
+
+	box.add_child(HSeparator.new())
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 28)
+	grid.add_theme_constant_override("v_separation", 2)
+	for k in KEYS:
+		var a := Label.new()
+		a.text = k[0]
+		a.add_theme_color_override("font_color", Color(0.85, 0.72, 0.42))
+		grid.add_child(a)
+		var b := Label.new()
+		b.text = k[1]
+		b.add_theme_color_override("font_color", Color(0.85, 0.85, 0.82))
+		grid.add_child(b)
+	box.add_child(grid)
+	box.add_child(HSeparator.new())
+
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 16)
+	var back := Button.new()
+	back.text = "Wróć do gry"
+	back.add_theme_font_size_override("font_size", 20)
+	back.pressed.connect(close)
+	buttons.add_child(back)
+	var quit := Button.new()
+	quit.text = "Wyjdź z gry"
+	quit.add_theme_font_size_override("font_size", 20)
+	quit.pressed.connect(func(): _save(); get_tree().quit())
+	buttons.add_child(quit)
+	box.add_child(buttons)

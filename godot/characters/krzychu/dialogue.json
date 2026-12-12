@@ -1,0 +1,86 @@
+{
+  "speaker": "Krzychu",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "text": "No co jest? Masz jakiś interes, czy tylko tak łazisz po wsi?",
+      "choices": [
+        {"text": "Czemu ciągle gadasz o Chinach?", "next": "chiny"},
+        {"text": "Czemu mówią na ciebie Dziecko Boga?", "next": "dziecko"},
+        {"text": "Masz coś do picia?", "next": "picie"},
+        {"text": "Nic, idę już.", "next": "bye"}
+      ]
+    },
+    "chiny": {
+      "text": "Bo w Chinach jest porządek, kurwa! Wino tanie, ludzi pełno i nikt się na nikogo nie gapi.",
+      "choices": [
+        {"text": "Byłeś kiedyś w Chinach?", "next": "byles"},
+        {"text": "To czemu nie pojedziesz?", "next": "czemu_nie"},
+        {"text": "Dobra, a coś innego...", "next": "menu"}
+      ]
+    },
+    "byles": {
+      "text": "Byłem... prawie. Do Warszawy dojechałem. Dalej mi na bilet nie starczyło, to wróciłem.",
+      "choices": [
+        {"text": "Daleko zajechałeś.", "next": "daleko"},
+        {"text": "Dobra, a coś innego...", "next": "menu"}
+      ]
+    },
+    "daleko": {
+      "text": "No! A ty gdzie byłeś? Nigdzie. To się nie mądruj.",
+      "choices": [
+        {"text": "Dobra, a coś innego...", "next": "menu"},
+        {"text": "Idę już.", "next": "bye"}
+      ]
+    },
+    "czemu_nie": {
+      "text": "A kto tu wtedy na ulicy stać będzie? Ulica sama się nie postoi.",
+      "choices": [
+        {"text": "Dobra, a coś innego...", "next": "menu"},
+        {"text": "Idę już.", "next": "bye"}
+      ]
+    },
+    "dziecko": {
+      "text": "Bo Pan Bóg mnie pilnuje. Trzy razy z płotu spadłem i nic. Czwarty raz to jeszcze nie wiadomo.",
+      "choices": [
+        {"text": "Może przestań włazić na płot?", "next": "plot"},
+        {"text": "Dobra, a coś innego...", "next": "menu"}
+      ]
+    },
+    "plot": {
+      "text": "A jak inaczej do domu wejdę, jak mi klucze w rowie zginęły? Mądrala się znalazł.",
+      "choices": [
+        {"text": "Dobra, a coś innego...", "next": "menu"},
+        {"text": "Idę już.", "next": "bye"}
+      ]
+    },
+    "picie": {
+      "text": "Ja? Ja mam mieć? To ty powinieneś mieć! Przyniesiesz wino, to pogadamy jak ludzie.",
+      "choices": [
+        {"text": "Jakie wino?", "next": "jakie"},
+        {"text": "Dobra, a coś innego...", "next": "menu"}
+      ]
+    },
+    "jakie": {
+      "text": "Byle jakie, byle było. Najlepiej dwa. Jedno dla mnie, drugie też dla mnie.",
+      "choices": [
+        {"text": "Dobra, a coś innego...", "next": "menu"},
+        {"text": "Idę już.", "next": "bye"}
+      ]
+    },
+    "menu": {
+      "text": "No to gadaj, czego chcesz.",
+      "choices": [
+        {"text": "Czemu ciągle gadasz o Chinach?", "next": "chiny"},
+        {"text": "Czemu mówią na ciebie Dziecko Boga?", "next": "dziecko"},
+        {"text": "Masz coś do picia?", "next": "picie"},
+        {"text": "Nic, idę już.", "next": "bye"}
+      ]
+    },
+    "bye": {
+      "text": "Do Chin, kurwa!",
+      "voice": ["do_chin_1.mp3", "do_chin_2.mp3"],
+      "end": true
+    }
+  }
+}
