@@ -18,7 +18,7 @@ extends Node3D
 const RUN_SPEED := 7.5          # m/s; the player runs at 4.5
 const STRIDE := 1.25            # metres per full step cycle
 const HEAD := 1.05              # eye height, metres
-const GONE_TIME := Vector2(9.0, 22.0)
+const GONE_TIME := Vector2(18.0, 40.0)     # seconds between appearances
 const FIRST_TIME := Vector2(5.0, 10.0)
 
 var main: Node
@@ -37,6 +37,7 @@ var voice: AudioStreamPlayer3D
 var feet: AudioStreamPlayer3D
 var screams: Array[AudioStream] = []
 var giggles: Array[AudioStream] = []
+var cut: Tween                   # fades a scream out early
 var last_scream := -1
 
 
@@ -50,10 +51,10 @@ func _ready() -> void:
 	_build()
 	voice = AudioStreamPlayer3D.new()
 	voice.position = Vector3(0, HEAD, 0)
-	voice.unit_size = 5.0
-	voice.max_db = 6.0
-	voice.volume_db = 2.0
-	voice.max_distance = 90.0
+	voice.unit_size = 3.0
+	voice.max_db = 0.0
+	voice.volume_db = -4.0
+	voice.max_distance = 45.0
 	voice.attenuation_filter_cutoff_hz = 6000.0
 	add_child(voice)
 	feet = AudioStreamPlayer3D.new()
@@ -344,15 +345,22 @@ func _scream() -> void:
 	if i == last_scream and screams.size() > 1:
 		i = (i + 1) % screams.size()
 	last_scream = i
-	_say(screams[i], 2.0)
+	_say(screams[i], -5.0, Vector2(0.86, 0.98))         # a touch lower: a boy, not a girl
+	# the recordings run 4-5 s; a short yell is enough: fade out after 1.3-1.9 s
+	cut = create_tween()
+	cut.tween_interval(randf_range(1.3, 1.9))
+	cut.tween_property(voice, "volume_db", -40.0, 0.35)
+	cut.tween_callback(voice.stop)
 	if global_position.distance_to(_player().global_position) < 12.0:
 		atmo.flicker(0.6)
 
 
-func _say(s: AudioStream, db: float) -> void:
+func _say(s: AudioStream, db: float, pitch := Vector2(0.94, 1.06)) -> void:
+	if cut and cut.is_valid():
+		cut.kill()
 	voice.stream = s
 	voice.volume_db = db
-	voice.pitch_scale = randf_range(0.94, 1.08)
+	voice.pitch_scale = randf_range(pitch.x, pitch.y)
 	voice.play()
 
 

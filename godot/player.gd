@@ -17,6 +17,13 @@ var view_names: Dictionary = {}
 var inspecting := false
 const SHORTCUTS := {KEY_Z: "CamZjazd1", KEY_B: "CamBrama1", KEY_M: "CamMosciska", KEY_E: "CamWschod1", KEY_G: "CamNr12_1", KEY_H: "CamKamienny1", KEY_L: "CamWiata10", KEY_J: "CamWiata1"}
 var krzychu: Node3D
+# knocked down (a spider's attack): the view falls sideways to the ground, stays there, gets up
+var stunned := 0.0
+var down_t := -1.0                 # seconds since the fall began, -1 = standing
+var down_len := 0.0                # seconds on the ground
+var down_side := 1.0
+const DOWN_FALL := 0.45
+const DOWN_RISE := 1.1
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
@@ -58,6 +65,7 @@ func end_inspection() -> void:
 
 func place(pos: Vector3, forward: Vector3) -> void:
 	end_inspection()
+	_stand_up_now()
 	global_position = pos - Vector3(0, EYE, 0)
 	velocity = Vector3.ZERO
 	var flat := Vector3(forward.x, 0, forward.z).normalized()
@@ -101,7 +109,43 @@ func _unhandled_input(e: InputEvent) -> void:
 					place(viewpoints[i]["position"], viewpoints[i]["forward"])
 
 
+## Knocks the player to the ground for `seconds`; no walking until they are back up.
+func knock_down(seconds: float) -> void:
+	down_t = 0.0
+	down_len = seconds
+	down_side = 1.0 if randf() < 0.5 else -1.0
+	stunned = DOWN_FALL + seconds + DOWN_RISE
+
+
+func _stand_up_now() -> void:
+	down_t = -1.0
+	stunned = 0.0
+	if cam:
+		cam.position = Vector3(0, EYE, 0)
+		cam.rotation.z = 0.0
+
+
+func _process(dt: float) -> void:
+	if down_t < 0.0:
+		return
+	down_t += dt
+	var a := smoothstep(0.0, DOWN_FALL, down_t) * (1.0 - smoothstep(DOWN_FALL + down_len, DOWN_FALL + down_len + DOWN_RISE, down_t))
+	a = pow(a, 0.7) if down_t < DOWN_FALL else a                     # drops fast, gets up slowly
+	cam.position = Vector3(0.35 * down_side * a, lerpf(EYE, 0.28, a), 0.15 * a)
+	cam.rotation.z = 1.2 * down_side * a                              # lying on one side
+	if down_t > DOWN_FALL + down_len + DOWN_RISE:
+		_stand_up_now()
+
+
 func _physics_process(dt: float) -> void:
+	if stunned > 0.0:
+		stunned -= dt
+		velocity.x = 0.0
+		velocity.z = 0.0
+		if not flying:
+			velocity.y = velocity.y - gravity * dt if not is_on_floor() else 0.0
+			move_and_slide()
+		return
 	var inp := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	if Input.is_physical_key_pressed(KEY_A): inp.x -= 1
 	if Input.is_physical_key_pressed(KEY_D): inp.x += 1

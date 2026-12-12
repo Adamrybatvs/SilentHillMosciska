@@ -2,20 +2,20 @@
 ## The pole heads come from build_house.py (POLES, PY = FENCE_Y - 0.45, head 1.29-1.86 m off the pole
 ## towards the road, underside at 10.29 m) and nr12.py (the lamp on pole 74). Pole 152's lamp head is
 ## not modelled in detail; its position is assumed from the other poles.
-## One lamp near the house flickers and buzzes, one further east stutters now and then, two are dead.
+## One lamp near the house flickers and buzzes, one further east stutters now and then; the rest burn.
 ## fog_town.gd creates this node and calls set_on() when night starts or ends.
 extends Node3D
 
 const SODIUM := Color(1.0, 0.60, 0.28)
 # Godot (x, y, z) of the lamp head underside, kind, shadows
 const LAMPS := [
-	[Vector3(-48.0, 10.2, 6.33), "dead", false],
+	[Vector3(-48.0, 10.2, 6.33), "on", false],
 	[Vector3(-6.9, 10.2, 6.33), "flicker", true],
 	[Vector3(28.7, 10.2, 6.33), "on", true],
 	[Vector3(74.0, 10.45, 6.30), "on", false],
 	[Vector3(118.5, 10.2, 7.55), "stutter", false],
 	[Vector3(152.0, 10.2, 6.33), "on", false],
-	[Vector3(192.0, 10.2, 6.33), "dead", false],
+	[Vector3(192.0, 10.2, 6.33), "on", false],
 ]
 
 var lamps: Array = []          # {light, glow_mat, kind, level, timer, buzz}
@@ -31,8 +31,8 @@ func _ready() -> void:
 		light.rotation.x = -PI / 2.0                   # straight down
 		light.light_color = SODIUM
 		light.light_energy = 0.0
-		light.spot_range = 18.0
-		light.spot_angle = 58.0
+		light.spot_range = 24.0
+		light.spot_angle = 66.0
 		light.spot_angle_attenuation = 0.9
 		light.spot_attenuation = 1.1
 		light.shadow_enabled = l[2]
@@ -84,8 +84,8 @@ func set_on(v: bool) -> void:
 
 func _set_level(lp: Dictionary, level: float) -> void:
 	lp["level"] = level
-	lp["light"].light_energy = 22.0 * level     # 10 m up: little of it reaches the road
-	lp["glass"].emission_energy_multiplier = 9.0 * level
+	lp["light"].light_energy = 40.0 * level     # 10 m up: little of it reaches the road
+	lp["glass"].emission_energy_multiplier = 12.0 * level
 
 
 func _process(delta: float) -> void:

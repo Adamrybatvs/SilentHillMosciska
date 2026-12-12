@@ -107,6 +107,7 @@ var ash: GPUParticles3D
 var post: CanvasLayer
 var post_mat: ShaderMaterial
 var lamps: Node3D
+var windows: Node3D
 var drone: AudioStreamPlayer
 var flashlight: SpotLight3D
 var torch_on := false
@@ -114,6 +115,7 @@ var torch_auto := false                  # switched on by nightfall, so nightfal
 var torch_q := Quaternion.IDENTITY
 var flicker_left := 0.0
 var flicker_next := 30.0
+var blackout_left := 0.0
 var dark: bool:                          # true in fog or night (kept for older callers)
 	get: return mode != "day"
 
@@ -126,6 +128,9 @@ func _ready() -> void:
 	lamps = preload("res://atmosphere/street_lamps.gd").new()
 	lamps.name = "StreetLamps"
 	main.add_child(lamps)
+	windows = preload("res://atmosphere/window_lights.gd").new()
+	windows.name = "WindowLights"
+	main.add_child(windows)
 	drone = AudioStreamPlayer.new()
 	drone.name = "NightDrone"
 	drone.stream = preload("res://audio/night_drone.wav")
@@ -189,6 +194,7 @@ func set_mode(m: String) -> void:
 	ash.emitting = fog
 	post.visible = m != "day"
 	lamps.set_on(m == "night")
+	windows.set_on(m == "night")
 	if m == "night":
 		drone.play()
 		if not torch_on:
@@ -229,8 +235,17 @@ func flicker(seconds: float) -> void:
 	flicker_left = maxf(flicker_left, seconds)
 
 
+## Kills the flashlight completely for `seconds` (end of a spider attack).
+func blackout(seconds: float) -> void:
+	blackout_left = maxf(blackout_left, seconds)
+
+
 func _flicker(delta: float) -> void:
 	var base := 9.0 if mode == "night" else 4.0
+	if blackout_left > 0.0:
+		blackout_left -= delta
+		flashlight.light_energy = 0.0
+		return
 	if mode == "night":
 		flicker_next -= delta
 		if flicker_next <= 0.0:

@@ -6,14 +6,15 @@
   "flow_url": "https://elevenlabs.io/app/flows/JIMZohERMITs4WlOzyCB",
   "sounds": [
     {
-      "prompt": "Horror game sound: a small child screaming in terror and rage at night, a long piercing high-pitched shriek that cracks and distorts, raw and inhuman, dry close recording, no music, no reverb",
+      "prompt": "Horror game sound: an eight-year-old boy screaming in rage at night, a rough hoarse boyish yell from the chest, not shrill, voice cracking and straining into a ragged howl, raw and unhinged, dry close recording, no music, no reverb",
       "files": [
         "scream_1.mp3",
         "scream_2.mp3",
         "scream_3.mp3",
         "scream_4.mp3"
       ],
-      "trigger": "start of every sprint, when the player comes within 4 m, when lit by the flashlight for 1.3 s, when the player turns to face him from behind (mikus.gd)"
+      "trigger": "start of every sprint, when the player comes within 4 m, when lit by the flashlight for 1.3 s, when the player turns to face him from behind (mikus.gd)",
+      "note": "2026-12-12: replaced the first set (generic child shriek), which sounded like a girl"
     },
     {
       "prompt": "Horror game sound: a creepy little child giggling quietly in the dark, short breathy unsettling laugh, dry close recording, no music",

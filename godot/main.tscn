@@ -7,6 +7,8 @@
 [ext_resource type="Script" uid="uid://d4jp03qcp8gc5" path="res://ui/controls_menu.gd" id="5"]
 [ext_resource type="Script" uid="uid://bc1a8cp6st34n" path="res://characters/ewonka/front_door.gd" id="6"]
 [ext_resource type="Script" path="res://characters/mikus/mikus.gd" id="7"]
+[ext_resource type="Script" path="res://characters/spider/spiders.gd" id="8"]
+[ext_resource type="Script" path="res://ui/sanity.gd" id="9"]
 
 [node name="Main" type="Node3D" unique_id=85092073]
 script = ExtResource("1")
@@ -28,3 +30,9 @@ script = ExtResource("6")
 
 [node name="Mikus" type="Node3D" parent="." unique_id=1707311402]
 script = ExtResource("7")
+
+[node name="Spiders" type="Node3D" parent="." unique_id=1907311403]
+script = ExtResource("8")
+
+[node name="Sanity" type="CanvasLayer" parent="." unique_id=2007311404]
+script = ExtResource("9")
