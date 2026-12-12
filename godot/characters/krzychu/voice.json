@@ -40,11 +40,21 @@
         "co_jest_2.mp3"
       ],
       "trigger": "the player comes within 3 m while he walks; he stops and turns to him (krzychu.gd)"
+    },
+    {
+      "text": "Kurwa, co tu tak ciemno, do chuja?",
+      "direction_extra": "confused, irritated",
+      "files": [
+        "ciemno_1.mp3",
+        "ciemno_2.mp3"
+      ],
+      "trigger": "at night only (fog_town.gd mode night), every 20-40 s when he is not talking and no other line is playing (krzychu.gd)"
     }
   ],
   "flow_url": "https://elevenlabs.io/app/flows/VtiT6mwFHt0XBfLt5V5F",
   "flow_urls_2026_12_12": [
     "https://elevenlabs.io/app/flows/YKeGzcmO3zToETRiAkAv",
-    "https://elevenlabs.io/app/flows/0WtpPKtuMRJgZNsQHKrE"
+    "https://elevenlabs.io/app/flows/0WtpPKtuMRJgZNsQHKrE",
+    "https://elevenlabs.io/app/flows/C1BIvskQCfZN9rVRemQ6"
   ]
 }

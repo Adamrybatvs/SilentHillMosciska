@@ -1,16 +1,16 @@
-## The creepy kid: a small, fast child in a dirty nightgown with long black hair and black eyes.
-## Exists only at night (fog_town.gd mode "night"); in day and fog it is hidden and silent.
+## Mikuś, the creepy kid: a small, fast boy in an oversized dirty T-shirt and shorts, barefoot, with
+## short badly cut black hair and black eyes. He exists only at night (fog_town.gd mode "night"); in day and fog he is hidden and silent.
 ## The model is built here from primitives with joints (no glb), facing -Z like the other characters.
 ##
-## Every 9-22 s it shows up somewhere near the player, picked with ray tests so it stands on ground
-## at the player's level and runs only along clear lines (it has no collision body itself):
+## Every 9-22 s he shows up somewhere near the player, picked with ray tests so he stands on ground
+## at the player's level and runs only along clear lines (he has no collision body itself):
 ##   watch  - stands 11-19 m ahead, head tilted, twitching; then sprints screaming past the player
 ##            (1.3 m to one side) or runs off into the dark;
 ##   dash   - sprints screaming across in front of the player, 6-10 m away;
-##   behind - stands 3.5 m behind the player and giggles; if the player turns and looks at it, it
-##            screams in their face and runs; otherwise it is simply gone.
-## Coming within 4 m, or holding the flashlight on it for 1.3 s, makes it scream and run.
-## It vanishes at the end of a run; when that happens in view, the flashlight stutters to cover it.
+##   behind - stands 3.5 m behind the player and giggles; if the player turns and looks at him, he
+##            screams in their face and runs; otherwise he is simply gone.
+## Coming within 4 m, or holding the flashlight on him for 1.3 s, makes him scream and run.
+## He vanishes at the end of a run; when that happens in view, the flashlight stutters to cover it.
 ## Sounds: scream_N.mp3 / giggle_N.mp3 next to this file (ElevenLabs sound effects, see sounds.json),
 ## footsteps from audio/kid_step.wav.
 extends Node3D
@@ -44,7 +44,7 @@ func _ready() -> void:
 	visible = false
 	for i in range(1, 9):
 		for pair in [["scream_", screams], ["giggle_", giggles]]:
-			var path := "res://characters/kid/%s%d.mp3" % [pair[0], i]
+			var path := "res://characters/mikus/%s%d.mp3" % [pair[0], i]
 			if ResourceLoader.exists(path):
 				pair[1].append(load(path))
 	_build()
@@ -130,9 +130,12 @@ func _pivot(parent: Node3D, n: String, pos: Vector3) -> Node3D:
 
 func _build() -> void:
 	var skin := _mat(Color(0.56, 0.57, 0.55), 0.7)          # grey, bloodless
-	var gown := _mat(Color(0.47, 0.45, 0.40), 0.95)
-	gown.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var shirt := _mat(Color(0.42, 0.40, 0.36), 0.95)         # a grown-up's T-shirt, washed grey
+	shirt.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var shorts := _mat(Color(0.11, 0.12, 0.15), 0.9)
+	shorts.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var dirt := _mat(Color(0.16, 0.13, 0.10), 1.0)
+	var smear := _mat(Color(0.30, 0.25, 0.19), 1.0)
 	var hair := _mat(Color(0.014, 0.012, 0.011), 0.5)
 	hair.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var hole := StandardMaterial3D.new()                     # eye sockets and mouth: flat black
@@ -147,26 +150,46 @@ func _build() -> void:
 		var k := "l" if side < 0 else "r"
 		var hip := _pivot(body, "hip_" + k, Vector3(0.055 * side, 0.56, 0))
 		_mesh(hip, _capsule(0.036, 0.31), Vector3(0, -0.14, 0), skin)
+		var leg := CylinderMesh.new()                                 # shorts leg, loose
+		leg.top_radius = 0.056
+		leg.bottom_radius = 0.062
+		leg.height = 0.17
+		leg.radial_segments = 10
+		leg.cap_top = false
+		leg.cap_bottom = false
+		_mesh(hip, leg, Vector3(0, -0.06, 0), shorts)
 		var knee := _pivot(hip, "knee_" + k, Vector3(0, -0.28, 0))
 		_mesh(knee, _capsule(0.029, 0.29), Vector3(0, -0.13, 0), skin)
+		_mesh(knee, _sphere(0.03), Vector3(0.0, 0.0, -0.02), dirt, Vector3(1.0, 0.8, 0.5))   # scabbed knee
 		var foot := BoxMesh.new()
 		foot.size = Vector3(0.055, 0.028, 0.14)
 		_mesh(knee, foot, Vector3(0, -0.268, -0.035), dirt)            # bare, filthy soles
 	var torso := _pivot(body, "torso", Vector3(0, 0.56, 0))
-	var cone := CylinderMesh.new()
-	cone.top_radius = 0.085
-	cone.bottom_radius = 0.2
-	cone.height = 0.62
-	cone.radial_segments = 9                                         # few sides: hangs in folds
-	cone.cap_top = false
-	cone.cap_bottom = false
-	_mesh(torso, cone, Vector3(0, 0.1, 0), gown, Vector3(1.0, 1.0, 0.78))
-	var smear := _mat(Color(0.30, 0.25, 0.19), 1.0)               # old dirt run down the front
-	for d in [[0.035, 0.02, 0.9, 2.4, 0.25], [-0.04, -0.08, 0.6, 1.8, -0.15]]:
-		_mesh(torso, _sphere(0.05), Vector3(d[0], d[1], -0.118 - 0.02 * d[1]), smear, Vector3(d[2], d[3], 0.1), Vector3(-0.2, 0, d[4]))
+	var pelvis := CylinderMesh.new()
+	pelvis.top_radius = 0.095
+	pelvis.bottom_radius = 0.108
+	pelvis.height = 0.13
+	_mesh(torso, pelvis, Vector3(0, 0.0, 0), shorts, Vector3(1.0, 1.0, 0.75))
+	var tee := CylinderMesh.new()                                     # hangs loose to the hips
+	tee.top_radius = 0.092
+	tee.bottom_radius = 0.135
+	tee.height = 0.46
+	tee.radial_segments = 9
+	tee.cap_top = false
+	tee.cap_bottom = false
+	_mesh(torso, tee, Vector3(0, 0.17, 0), shirt, Vector3(1.0, 1.0, 0.76))
+	for d in [[0.035, 0.12, 0.9, 2.2, 0.25], [-0.045, 0.02, 0.6, 1.6, -0.15]]:   # old dirt down the front
+		_mesh(torso, _sphere(0.05), Vector3(d[0], d[1], -0.084 - 0.1 * (0.17 - d[1])), smear, Vector3(d[2], d[3], 0.1), Vector3(-0.2, 0, d[4]))
 	for side: int in [-1, 1]:
 		var k := "l" if side < 0 else "r"
 		var sh := _pivot(torso, "shoulder_" + k, Vector3(0.1 * side, 0.36, 0))
+		var sleeve := CylinderMesh.new()
+		sleeve.top_radius = 0.04
+		sleeve.bottom_radius = 0.048
+		sleeve.height = 0.13
+		sleeve.cap_top = false
+		sleeve.cap_bottom = false
+		_mesh(sh, sleeve, Vector3(0, -0.05, 0), shirt)
 		_mesh(sh, _capsule(0.025, 0.31), Vector3(0, -0.14, 0), skin)
 		var el := _pivot(sh, "elbow_" + k, Vector3(0, -0.29, 0))
 		_mesh(el, _capsule(0.021, 0.29), Vector3(0, -0.13, 0), skin)
@@ -178,29 +201,33 @@ func _build() -> void:
 	for side: int in [-1, 1]:
 		_mesh(head, _sphere(0.025), Vector3(0.037 * side, 0.125, -0.086), hole, Vector3(1.0, 1.25, 0.45))
 		_mesh(head, _sphere(0.005), Vector3(0.037 * side, 0.122, -0.097), glint)
+		_mesh(head, _sphere(0.022), Vector3(0.1 * side, 0.11, 0.0), skin, Vector3(0.4, 1.0, 0.8))   # ears
 	parts["mouth"] = _mesh(head, _sphere(0.03), Vector3(0, 0.05, -0.093), hole, Vector3(0.8, 0.22, 0.4))
 	var cap := SphereMesh.new()
 	cap.radius = 0.113
 	cap.height = 0.113
 	cap.is_hemisphere = true
-	_mesh(head, cap, Vector3(0, 0.125, 0.008), hair, Vector3(1.0, 1.25, 1.06))
-	# long straight strands all round, with a gap for the face and two strands hanging over it
+	_mesh(head, cap, Vector3(0, 0.13, 0.01), hair, Vector3(1.0, 0.95, 1.06))
+	# short, uneven, badly cut hair: a ragged fringe that stops above the eyes, longer at the nape,
+	# a few tufts sticking up on the crown
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 6
-	for i in 26:
-		var a := float(i) / 26.0 * TAU
+	for i in 30:
+		var a := float(i) / 30.0 * TAU
 		var front := absf(wrapf(a - PI, -PI, PI))
-		if front < 0.5:
-			continue
-		var l := rng.randf_range(0.34, 0.42) if front < 1.6 else rng.randf_range(0.44, 0.55)
+		var l := rng.randf_range(0.05, 0.075) if front < 0.9 else (rng.randf_range(0.07, 0.1) if front < 2.0 else rng.randf_range(0.11, 0.15))
+		if absf(wrapf(a - PI / 2.0, -PI, PI)) < 0.25 or absf(wrapf(a + PI / 2.0, -PI, PI)) < 0.25:
+			l = 0.05                                                  # clear of the ears
 		var strand := BoxMesh.new()
-		strand.size = Vector3(0.03, l, 0.006)
-		_mesh(head, strand, Vector3(sin(a) * 0.105, 0.2 - l * 0.5, cos(a) * 0.105), hair, Vector3.ONE,
-			Vector3(rng.randf_range(-0.05, 0.05), a, 0))
-	for a: float in [PI - 0.3, PI + 0.22]:
-		var s := BoxMesh.new()
-		s.size = Vector3(0.022, 0.3, 0.005)
-		_mesh(head, s, Vector3(sin(a) * 0.112, 0.08, cos(a) * 0.112), hair, Vector3.ONE, Vector3(0.12, a, 0))
+		strand.size = Vector3(0.032, l, 0.006)
+		_mesh(head, strand, Vector3(sin(a) * 0.106, 0.215 - l * 0.5, cos(a) * 0.106), hair, Vector3.ONE,
+			Vector3(-0.18 + rng.randf_range(-0.12, 0.12), a, rng.randf_range(-0.15, 0.15)))
+	for i in 5:
+		var tuft := BoxMesh.new()
+		tuft.size = Vector3(0.025, 0.06, 0.006)
+		var a := rng.randf_range(0.0, TAU)
+		_mesh(head, tuft, Vector3(sin(a) * 0.03, 0.24, 0.02 + cos(a) * 0.03), hair, Vector3.ONE,
+			Vector3(rng.randf_range(-0.6, 0.6), a, rng.randf_range(-0.6, 0.6)))
 	for mi in find_children("*", "MeshInstance3D", true, false):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
@@ -253,7 +280,7 @@ func _physics_process(dt: float) -> void:
 			_run(dt, flat)
 
 
-## Places the kid for one appearance. kind: watch, dash or behind. Returns false if no spot was found
+## Places Mikuś for one appearance. kind: watch, dash or behind. Returns false if no spot was found
 ## this time (it tries again in 2 s).
 func appear(kind: String) -> bool:
 	var pl := _player()

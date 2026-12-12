@@ -1,6 +1,7 @@
 ## Krzychu stands by the fence; every 25-50 s he staggers out onto the main road, walks a lap
 ## along it and comes back. While walking he shouts now and then. When the player comes close he
 ## stops, turns to him and asks "Co jest kurwa?!"; then E starts the conversation as usual.
+## At night (T) he grumbles "Kurwa, co tu tak ciemno, do chuja?" every 20-40 s.
 ## Not in --shots runs (the shot cameras expect him by the fence).
 extends StaticBody3D
 
@@ -23,6 +24,9 @@ const TALK_DISTANCE := 2.5
 # "Co jest kurwa?!" when the player stops him (same voice and direction, voice.json)
 const SHOUT_LINES := [preload("res://characters/krzychu/wycieczka_1.mp3"), preload("res://characters/krzychu/wycieczka_2.mp3")]
 const WHAT_LINES := [preload("res://characters/krzychu/co_jest_1.mp3"), preload("res://characters/krzychu/co_jest_2.mp3")]
+# "Kurwa, co tu tak ciemno, do chuja?" now and then while the atmosphere is in night mode
+const DARK_LINES := [preload("res://characters/krzychu/ciemno_1.mp3"), preload("res://characters/krzychu/ciemno_2.mp3")]
+const DARK_TIME := Vector2(20.0, 40.0)       # seconds between the lines; the first comes 4-10 s after nightfall
 const STAND_TIME := Vector2(25.0, 50.0)      # seconds by the fence between laps
 const SHOUT_TIME := Vector2(12.0, 25.0)      # seconds between shouts while walking
 const WALK_SPEED := 0.8
@@ -61,6 +65,9 @@ var walked := 0.0
 var gait := 0.0
 var away := 0.0
 var legs := {}                               # hip_r, knee_r, hip_l, knee_l
+var atmosphere: Node
+var dark_left := 0.0
+var was_night := false
 
 func _ready() -> void:
 	var straight := ShaderMaterial.new()
@@ -116,6 +123,7 @@ func _process(delta: float) -> void:
 	var watching := in_front and distance < 6.0
 	var talking := dialogue != null
 	_move(camera, delta, talking)
+	_grumble_in_the_dark(delta, talking)
 	if state == "walk":
 		watching = false
 		nearby = true                          # no "Do chin" greeting on the move
@@ -148,6 +156,25 @@ func _process(delta: float) -> void:
 	arm.rotation.x = -.17 - wave*.36 + swing*(1.0-wave)
 	forearm.rotation.x = -.22 - .16*wave
 	forearm.rotation.z = -wave*(1.71+.30*sin(9.8*wave_time))
+
+
+func _grumble_in_the_dark(delta: float, talking: bool) -> void:
+	if atmosphere == null:
+		atmosphere = get_parent().get_node_or_null("Atmosphere")
+		if atmosphere == null:
+			return
+	var night: bool = atmosphere.get("mode") == "night"
+	if night and not was_night:
+		dark_left = randf_range(4.0, 10.0)
+	was_night = night
+	if not night or talking:
+		return
+	dark_left -= delta
+	if dark_left <= 0.0 and not voice.playing:
+		voice.stream = DARK_LINES.pick_random()
+		voice.play()
+		wave_time = 0.0                          # throws his arm up at the dark
+		dark_left = randf_range(DARK_TIME.x, DARK_TIME.y)
 
 
 ## Counts how long the player has stood within STARE_DISTANCE of him; after STARE_TIME he tells you off.

@@ -4,7 +4,7 @@
 ##           ash drifting down around the camera, film grain and vignette (N);
 ##   night - near-black sky, faint blue moonlight, dark volumetric fog that shows the flashlight beam,
 ##           sodium street lamps (one flickers and buzzes), low drone, heavy grain. The flashlight
-##           comes on by itself (T). The creepy kid (characters/kid) only exists in this look.
+##           comes on by itself (T). Mikuś, the creepy kid (characters/mikus), only exists in this look.
 ## Q switches the flashlight in any look. It hangs from the camera, lags a little behind it when
 ## turning and flickers now and then at night; flicker() lets other nodes make it stutter.
 ## main.gd's environment values are saved the first time a look is switched on and put back for day.
@@ -224,7 +224,7 @@ func _process(delta: float) -> void:
 		_flicker(delta)
 
 
-## Makes the flashlight stutter for `seconds` (the kid's scream calls this).
+## Makes the flashlight stutter for `seconds` (Mikuś's scream calls this).
 func flicker(seconds: float) -> void:
 	flicker_left = maxf(flicker_left, seconds)
 
