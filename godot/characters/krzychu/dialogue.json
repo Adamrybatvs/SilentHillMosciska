@@ -1,80 +1,129 @@
 {
-  "speaker": "Krzychu",
+  "speaker": "Krzychu Manikowski — „Dziecko Boga”",
   "start": "start",
   "nodes": {
     "start": {
-      "text": "No co jest? Masz jakiś interes, czy tylko tak łazisz po wsi?",
+      "text": "No co jest, kurwa? Masz jakiś interes, czy tylko tak łazisz po wsi i mnie wkurwiasz?",
+      "voice": ["day_start_1.mp3", "day_start_2.mp3"],
       "choices": [
-        {"text": "Czemu ciągle gadasz o Chinach?", "next": "chiny"},
+        {"text": "Słyszałem, że biegałeś kiedyś w samych gaciach po wsi...", "next": "gacie"},
         {"text": "Czemu mówią na ciebie Dziecko Boga?", "next": "dziecko"},
-        {"text": "Masz coś do picia?", "next": "picie"},
-        {"text": "Nic, idę już.", "next": "bye"}
+        {"text": "Czemu ciągle wszystkich wysyłasz do Chin?", "next": "chiny"},
+        {"text": "Masz coś mocniejszego do picia?", "next": "picie"},
+        {"text": "Co sądzisz o Jacku Helikopterze i pani Ewonce?", "next": "sasiedzi"},
+        {"text": "Nic, spadam już.", "next": "bye"}
       ]
     },
-    "chiny": {
-      "text": "Bo w Chinach jest porządek, kurwa! Wino tanie, ludzi pełno i nikt się na nikogo nie gapi.",
+    "gacie": {
+      "text": "A kurwa pewnie, że zapierdalałem w samych gaciach przez całe Mościska! Darłem ryja na całą gminę, że wszystkich, kurwa, wyślę do Chin i że jestem Dzieckiem Boga! Ludzie z okien wyglądali, a ja leciałem boso przez asfalt jak mesjasz.",
+      "voice": ["day_gacie_1.mp3", "day_gacie_2.mp3"],
       "choices": [
-        {"text": "Byłeś kiedyś w Chinach?", "next": "byles"},
-        {"text": "To czemu nie pojedziesz?", "next": "czemu_nie"},
-        {"text": "Dobra, a coś innego...", "next": "menu"}
+        {"text": "I co, policja nie przyjechała?", "next": "gacie_policja"},
+        {"text": "Ciepło chociaż było?", "next": "gacie_zimno"},
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"}
       ]
     },
-    "byles": {
-      "text": "Byłem... prawie. Do Warszawy dojechałem. Dalej mi na bilet nie starczyło, to wróciłem.",
+    "gacie_policja": {
+      "text": "Przyjechali, kurwa, ale co oni mogą Dziecku Boga zrobić? Powiedziałem im prosto w ryj, że ich też do Chin wyślę, to się popatrzyli po sobie, machnęli ręką i pojechali w pizdu.",
+      "voice": ["day_policja_1.mp3", "day_policja_2.mp3"],
       "choices": [
-        {"text": "Daleko zajechałeś.", "next": "daleko"},
-        {"text": "Dobra, a coś innego...", "next": "menu"}
-      ]
-    },
-    "daleko": {
-      "text": "No! A ty gdzie byłeś? Nigdzie. To się nie mądruj.",
-      "choices": [
+        {"text": "Ciepło chociaż było w tych gaciach?", "next": "gacie_zimno"},
         {"text": "Dobra, a coś innego...", "next": "menu"},
         {"text": "Idę już.", "next": "bye"}
       ]
     },
-    "czemu_nie": {
-      "text": "A kto tu wtedy na ulicy stać będzie? Ulica sama się nie postoi.",
+    "gacie_zimno": {
+      "text": "Jak masz w sobie dwa jabole i ćwiartkę bimbru, to ci, kurwa, nawet w styczniu gorąco! Gacie w zupełności wystarczą, reszta to zbędny balast.",
+      "voice": ["day_zimno_1.mp3", "day_zimno_2.mp3"],
       "choices": [
         {"text": "Dobra, a coś innego...", "next": "menu"},
         {"text": "Idę już.", "next": "bye"}
       ]
     },
     "dziecko": {
-      "text": "Bo Pan Bóg mnie pilnuje. Trzy razy z płotu spadłem i nic. Czwarty raz to jeszcze nie wiadomo.",
+      "text": "Bo ja, kurwa, JESTEM Dzieckiem Boga! Trzy razy z płotu spadłem na łeb, raz pod traktor wpadłem i nic, ani draśnięcia! Góra mnie pilnuje, rozumiesz, chuju złoty?",
+      "voice": ["day_dziecko_1.mp3", "day_dziecko_2.mp3"],
       "choices": [
-        {"text": "Może przestań włazić na płot?", "next": "plot"},
+        {"text": "Może po prostu przestań włazić na płot?", "next": "plot"},
         {"text": "Dobra, a coś innego...", "next": "menu"}
       ]
     },
     "plot": {
-      "text": "A jak inaczej do domu wejdę, jak mi klucze w rowie zginęły? Mądrala się znalazł.",
+      "text": "A jak mam, kurwa, do domu wejść, jak mi klucze w rowie utonęły po pijaku? Mądrala się znalazł, kurwa jego mać.",
+      "voice": ["day_plot_1.mp3", "day_plot_2.mp3"],
+      "choices": [
+        {"text": "Dobra, a coś innego...", "next": "menu"},
+        {"text": "Idę już.", "next": "bye"}
+      ]
+    },
+    "chiny": {
+      "text": "Bo w Chinach jest porządek, kurwa! Wszystkich tu spakuję w pociąg i wyślę na wycieczkę do Chin, to wreszcie będzie spokój we wsi. Nikt się nie gapi, nikt nie pierdoli głupot!",
+      "voice": ["day_chiny_1.mp3", "day_chiny_2.mp3"],
+      "choices": [
+        {"text": "Byłeś w ogóle kiedyś w Chinach?", "next": "byles"},
+        {"text": "To czemu sam tam nie pojedziesz?", "next": "czemu_nie"},
+        {"text": "Dobra, a coś innego...", "next": "menu"}
+      ]
+    },
+    "byles": {
+      "text": "Prawie, kurwa! Do Warszawy dojechałem, potem na dworcu wypiłem dwa jabole z jakimś bezdomnym i mi na bilet do Pekinu zabrakło. To wróciłem tutaj pilnować porządku.",
+      "voice": ["day_byles_1.mp3", "day_byles_2.mp3"],
+      "choices": [
+        {"text": "To czemu nie pojedziesz jeszcze raz?", "next": "czemu_nie"},
+        {"text": "Dobra, a coś innego...", "next": "menu"}
+      ]
+    },
+    "czemu_nie": {
+      "text": "A kto tu wtedy, chuj, na ulicy stać będzie? Jak mnie zabraknie, to ta wieś się w tydzień rozpierdoli.",
+      "voice": ["day_czemu_nie_1.mp3", "day_czemu_nie_2.mp3"],
       "choices": [
         {"text": "Dobra, a coś innego...", "next": "menu"},
         {"text": "Idę już.", "next": "bye"}
       ]
     },
     "picie": {
-      "text": "Ja? Ja mam mieć? To ty powinieneś mieć! Przyniesiesz wino, to pogadamy jak ludzie.",
+      "text": "Ja mam mieć?! To ty, kurwa, powinieneś przyjść z flaszką! Jabol, czysta wóda, swojski bimber — wszystko wchodzi jak w masło. Byle miało procenty i kopało po łbie.",
+      "voice": ["day_picie_1.mp3", "day_picie_2.mp3"],
       "choices": [
-        {"text": "Jakie wino?", "next": "jakie"},
+        {"text": "Co wolisz — jabola, wódę czy bimber?", "next": "jakie"},
+        {"text": "Gdzie tu można bimber załatwić?", "next": "bimber"},
         {"text": "Dobra, a coś innego...", "next": "menu"}
       ]
     },
     "jakie": {
-      "text": "Byle jakie, byle było. Najlepiej dwa. Jedno dla mnie, drugie też dla mnie.",
+      "text": "Zależy od godziny, kurwa! Z rana na rozruch tani jabol za piątaka, po południu wóda, a wieczorem bimber taki, że oczy łzawią i duszę oczyszcza. Najlepiej wszystko po kolei.",
+      "voice": ["day_jakie_1.mp3", "day_jakie_2.mp3"],
+      "choices": [
+        {"text": "Skąd bierzesz ten bimber?", "next": "bimber"},
+        {"text": "Dobra, a coś innego...", "next": "menu"}
+      ]
+    },
+    "bimber": {
+      "text": "Swoje źródła mam, nie będę ci, kurwa, kapował, bo jeszcze zamkną najlepszą aparaturę w powiecie. Przynieś najpierw dwa jabole ze sklepu, to może cię przedstawię.",
+      "voice": ["day_bimber_1.mp3", "day_bimber_2.mp3"],
+      "choices": [
+        {"text": "Dobra, a coś innego...", "next": "menu"},
+        {"text": "Idę już.", "next": "bye"}
+      ]
+    },
+    "sasiedzi": {
+      "text": "Jacek Helikopter? Swój chłop, tylko po melinie mu łeb rozjebało i teraz jak baba o wierzbie zawodzi. A pani Ewonka... no stoi na ganku i dymi jak komin z elektrociepłowni, ale przynajmniej się nie przypierdala.",
+      "voice": ["day_sasiedzi_1.mp3", "day_sasiedzi_2.mp3"],
       "choices": [
         {"text": "Dobra, a coś innego...", "next": "menu"},
         {"text": "Idę już.", "next": "bye"}
       ]
     },
     "menu": {
-      "text": "No to gadaj, czego chcesz.",
+      "text": "No to gadaj, kurwa, czego jeszcze chcesz.",
+      "voice": ["day_menu_1.mp3", "day_menu_2.mp3"],
       "choices": [
-        {"text": "Czemu ciągle gadasz o Chinach?", "next": "chiny"},
+        {"text": "Jak to było z bieganiem w samych gaciach?", "next": "gacie"},
         {"text": "Czemu mówią na ciebie Dziecko Boga?", "next": "dziecko"},
+        {"text": "Czemu ciągle gadasz o Chinach?", "next": "chiny"},
         {"text": "Masz coś do picia?", "next": "picie"},
-        {"text": "Nic, idę już.", "next": "bye"}
+        {"text": "Co z Jackiem Helikopterem i panią Ewonką?", "next": "sasiedzi"},
+        {"text": "Nic, spadam już.", "next": "bye"}
       ]
     },
     "bye": {

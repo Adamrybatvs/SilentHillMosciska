@@ -17,15 +17,21 @@ const STARE_LINES := [preload("res://characters/krzychu/gapisz_1.mp3"), preload(
 const STARE_DISTANCE := 1.6         # metres, measured flat from the camera to him
 const STARE_TIME := 5.0             # seconds that close before he snaps
 const STARE_COOLDOWN := 8.0
-# conversation: stand close in front of him and press E (dialogue text in dialogue.json)
+# conversation: stand close in front of him and press E (dialogue changes by day / fog / night)
 const DIALOGUE_FILE := "res://characters/krzychu/dialogue.json"
+const DIALOGUE_FILES := {
+	"day": "res://characters/krzychu/dialogue.json",
+	"fog": "res://characters/krzychu/dialogue_fog.json",
+	"night": "res://characters/krzychu/dialogue_night.json",
+}
 const TALK_DISTANCE := 2.5
 # walking: "Ja was kurwa wszystkich wyślę na wycieczkę do Chin!" now and then on the way,
 # "Co jest kurwa?!" when the player stops him (same voice and direction, voice.json)
 const SHOUT_LINES := [preload("res://characters/krzychu/wycieczka_1.mp3"), preload("res://characters/krzychu/wycieczka_2.mp3")]
 const WHAT_LINES := [preload("res://characters/krzychu/co_jest_1.mp3"), preload("res://characters/krzychu/co_jest_2.mp3")]
-# "Kurwa, co tu tak ciemno, do chuja?" now and then while the atmosphere is in night mode
+# night mode: classic grumble + fearless "Ja się kurwa niczego nie boję, bo jestem Dzieckiem Boga!"
 const DARK_LINES := [preload("res://characters/krzychu/ciemno_1.mp3"), preload("res://characters/krzychu/ciemno_2.mp3")]
+const FEARLESS_LINES := [preload("res://characters/krzychu/nie_boje_1.mp3"), preload("res://characters/krzychu/nie_boje_2.mp3")]
 const DARK_TIME := Vector2(20.0, 40.0)       # seconds between the lines; the first comes 4-10 s after nightfall
 const STAND_TIME := Vector2(25.0, 50.0)      # seconds by the fence between laps
 const SHOUT_TIME := Vector2(12.0, 25.0)      # seconds between shouts while walking
@@ -69,6 +75,9 @@ var legs := {}                               # hip_r, knee_r, hip_l, knee_l
 var atmosphere: Node
 var dark_left := 0.0
 var was_night := false
+var aura_light: OmniLight3D
+var aura_halo: MeshInstance3D
+var aura_mat: StandardMaterial3D
 
 func _ready() -> void:
 	var straight := ShaderMaterial.new()
@@ -116,9 +125,62 @@ func _ready() -> void:
 		legs["knee_" + s[0]] = model.find_child("Knee" + s[1], true, false)
 	home = position
 	track = position
+	_make_night_aura()
 	stand_left = randf_range(15.0, 30.0)
 	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--shots=")):
 		stand_left = INF
+
+
+func _make_night_aura() -> void:
+	# Subtle warm-golden divine aura ("Dziecko Boga") active only in night mode.
+	aura_light = OmniLight3D.new()
+	aura_light.name = "DivineAuraLight"
+	aura_light.position = Vector3(0.0, 1.34, 0.32)
+	aura_light.light_color = Color(1.0, 0.88, 0.56)
+	aura_light.light_energy = 2.8
+	aura_light.omni_range = 6.5
+	aura_light.omni_attenuation = 1.15
+	aura_light.light_volumetric_fog_energy = 4.2
+	aura_light.shadow_enabled = false
+	aura_light.visible = false
+	add_child(aura_light)
+
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.28, 0.65, 1.0])
+	grad.colors = PackedColorArray([
+		Color(1.0, 0.94, 0.74, 1.0),
+		Color(1.0, 0.86, 0.50, 0.52),
+		Color(0.95, 0.76, 0.36, 0.14),
+		Color(0.9, 0.70, 0.30, 0.0),
+	])
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 128
+	tex.height = 128
+
+	aura_mat = StandardMaterial3D.new()
+	aura_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	aura_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	aura_mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	aura_mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	aura_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	aura_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	aura_mat.albedo_texture = tex
+	aura_mat.albedo_color = Color(1.5, 1.25, 0.72, 0.34)
+
+	var quad := QuadMesh.new()
+	quad.size = Vector2(2.35, 2.55)
+	quad.material = aura_mat
+	aura_halo = MeshInstance3D.new()
+	aura_halo.name = "DivineAuraHalo"
+	aura_halo.mesh = quad
+	aura_halo.position = Vector3(0.0, 1.28, -0.05)
+	aura_halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	aura_halo.visible = false
+	add_child(aura_halo)
 
 func _process(delta: float) -> void:
 	elapsed += delta
@@ -138,7 +200,8 @@ func _process(delta: float) -> void:
 	elif not nearby and in_front and distance < 3.8:
 		nearby = true
 		wave_time = 0.0
-		voice.stream = LINES.pick_random()          # he shouts while he waves
+		var mode_now := _current_mode()
+		voice.stream = FEARLESS_LINES.pick_random() if mode_now == "night" else LINES.pick_random()
 		voice.play()
 	elif distance > 5.0:
 		nearby = false
@@ -166,12 +229,27 @@ func _process(delta: float) -> void:
 	forearm.rotation.z = -wave*(1.71+.30*sin(9.8*wave_time))
 
 
-func _grumble_in_the_dark(delta: float, talking: bool) -> void:
+func _current_mode() -> String:
 	if atmosphere == null:
 		atmosphere = get_parent().get_node_or_null("Atmosphere")
-		if atmosphere == null:
-			return
-	var night: bool = atmosphere.get("mode") == "night"
+	if atmosphere == null:
+		return "day"
+	var m = atmosphere.get("mode")
+	return String(m) if m != null else "day"
+
+
+func _grumble_in_the_dark(delta: float, talking: bool) -> void:
+	var night := _current_mode() == "night"
+	if aura_light:
+		aura_light.visible = night
+		if night:
+			var pulse := 0.5 + 0.5 * sin(elapsed * 1.85)
+			aura_light.light_energy = 2.55 + 0.65 * pulse
+			if aura_halo and aura_mat:
+				aura_halo.visible = true
+				aura_mat.albedo_color.a = 0.28 + 0.10 * pulse
+		elif aura_halo:
+			aura_halo.visible = false
 	if night and not was_night:
 		dark_left = randf_range(4.0, 10.0)
 	was_night = night
@@ -179,7 +257,7 @@ func _grumble_in_the_dark(delta: float, talking: bool) -> void:
 		return
 	dark_left -= delta
 	if dark_left <= 0.0 and not voice.playing:
-		voice.stream = DARK_LINES.pick_random()
+		voice.stream = FEARLESS_LINES.pick_random() if randf() < 0.6 else DARK_LINES.pick_random()
 		voice.play()
 		wave_time = 0.0                          # throws his arm up at the dark
 		dark_left = randf_range(DARK_TIME.x, DARK_TIME.y)
@@ -208,9 +286,11 @@ func _input(e: InputEvent) -> void:
 
 
 func start_dialogue() -> void:
-	var data = JSON.parse_string(FileAccess.get_file_as_string(DIALOGUE_FILE))
+	var mode_now := _current_mode()
+	var path: String = DIALOGUE_FILES.get(mode_now, DIALOGUE_FILE)
+	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not data is Dictionary:
-		push_error("Cannot read " + DIALOGUE_FILE)
+		push_error("Cannot read " + path)
 		return
 	var camera := get_viewport().get_camera_3d()
 	var who: Node = camera.get_parent() if camera and camera.get_parent() is CharacterBody3D else null
@@ -220,7 +300,7 @@ func start_dialogue() -> void:
 	dialogue = DialogueBox.new()
 	add_child(dialogue)
 	dialogue.closed.connect(_on_dialogue_closed)
-	dialogue.open(data, DIALOGUE_FILE.get_base_dir(), voice, who)
+	dialogue.open(data, path.get_base_dir(), voice, who)
 
 
 func _on_dialogue_closed() -> void:

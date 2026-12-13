@@ -56,5 +56,257 @@
     "https://elevenlabs.io/app/flows/YKeGzcmO3zToETRiAkAv",
     "https://elevenlabs.io/app/flows/0WtpPKtuMRJgZNsQHKrE",
     "https://elevenlabs.io/app/flows/C1BIvskQCfZN9rVRemQ6"
-  ]
+  ],
+  "dialogue_lines": [
+    {
+      "text": "No co jest, kurwa? Masz jakiś interes, czy tylko tak łazisz po wsi i mnie wkurwiasz?",
+      "files": [
+        "day_start_1.mp3",
+        "day_start_2.mp3"
+      ],
+      "trigger": "dialogue.json node 'start' (day mode)"
+    },
+    {
+      "text": "A kurwa pewnie, że zapierdalałem w samych gaciach przez całe Mościska! Darłem ryja na całą gminę, że wszystkich, kurwa, wyślę do Chin i że jestem Dzieckiem Boga! Ludzie z okien wyglądali, a ja leciałem boso przez asfalt jak mesjasz.",
+      "files": [
+        "day_gacie_1.mp3",
+        "day_gacie_2.mp3"
+      ],
+      "trigger": "dialogue.json node 'gacie' (day mode)"
+    },
+    {
+      "text": "Przyjechali, kurwa, ale co oni mogą Dziecku Boga zrobić? Powiedziałem im prosto w ryj, że ich też do Chin wyślę, to się popatrzyli po sobie, machnęli ręką i pojechali w pizdu.",
+      "files": [
+        "day_policja_1.mp3",
+        "day_policja_2.mp3"
+      ],
+      "trigger": "dialogue.json node 'gacie_policja' (day mode)"
+    },
+    {
+      "text": "Jak masz w sobie dwa jabole i ćwiartkę bimbru, to ci, kurwa, nawet w styczniu gorąco! Gacie w zupełności wystarczą, reszta to zbędny balast.",
+      "files": [
+        "day_zimno_1.mp3",
+        "day_zimno_2.mp3"
+      ],
+      "trigger": "dialogue.json node 'gacie_zimno' (day mode)"
+    },
+    {
+      "text": "Bo ja, kurwa, JESTEM Dzieckiem Boga! Trzy razy z płotu spadłem na łeb, raz pod traktor wpadłem i nic, ani draśnięcia! Góra mnie pilnuje, rozumiesz, chuju złoty?",
+      "files": [
+        "day_dziecko_1.mp3",
+        "day_dziecko_2.mp3"
+      ],
+      "trigger": "dialogue.json node 'dziecko' (day mode)"
+    },
+    {
+      "text": "A jak mam, kurwa, do domu wejść, jak mi klucze w rowie utonęły po pijaku? Mądrala się znalazł, kurwa jego mać.",
+      "files": [
+        "day_plot_1.mp3",
+        "day_plot_2.mp3"
+      ],
+      "trigger": "dialogue.json node 'plot' (day mode)"
+    },
+    {
+      "text": "Bo w Chinach jest porządek, kurwa! Wszystkich tu spakuję w pociąg i wyślę na wycieczkę do Chin, to wreszcie będzie spokój we wsi. Nikt się nie gapi, nikt nie pierdoli głupot!",
+      "files": [
+        "day_chiny_1.mp3",
+        "day_chiny_2.mp3"
+      ],
+      "trigger": "dialogue.json node 'chiny' (day mode)"
+    },
+    {
+      "text": "Prawie, kurwa! Do Warszawy dojechałem, potem na dworcu wypiłem dwa jabole z jakimś bezdomnym i mi na bilet do Pekinu zabrakło. To wróciłem tutaj pilnować porządku.",
+      "files": [
+        "day_byles_1.mp3",
+        "day_byles_2.mp3"
+      ],
+      "trigger": "dialogue.json node 'byles' (day mode)"
+    },
+    {
+      "text": "A kto tu wtedy, chuj, na ulicy stać będzie? Jak mnie zabraknie, to ta wieś się w tydzień rozpierdoli.",
+      "files": [
+        "day_czemu_nie_1.mp3",
+        "day_czemu_nie_2.mp3"
+      ],
+      "trigger": "dialogue.json node 'czemu_nie' (day mode)"
+    },
+    {
+      "text": "Ja mam mieć?! To ty, kurwa, powinieneś przyjść z flaszką! Jabol, czysta wóda, swojski bimber — wszystko wchodzi jak w masło. Byle miało procenty i kopało po łbie.",
+      "files": [
+        "day_picie_1.mp3",
+        "day_picie_2.mp3"
+      ],
+      "trigger": "dialogue.json node 'picie' (day mode)"
+    },
+    {
+      "text": "Zależy od godziny, kurwa! Z rana na rozruch tani jabol za piątaka, po południu wóda, a wieczorem bimber taki, że oczy łzawią i duszę oczyszcza. Najlepiej wszystko po kolei.",
+      "files": [
+        "day_jakie_1.mp3",
+        "day_jakie_2.mp3"
+      ],
+      "trigger": "dialogue.json node 'jakie' (day mode)"
+    },
+    {
+      "text": "Swoje źródła mam, nie będę ci, kurwa, kapował, bo jeszcze zamkną najlepszą aparaturę w powiecie. Przynieś najpierw dwa jabole ze sklepu, to może cię przedstawię.",
+      "files": [
+        "day_bimber_1.mp3",
+        "day_bimber_2.mp3"
+      ],
+      "trigger": "dialogue.json node 'bimber' (day mode)"
+    },
+    {
+      "text": "Jacek Helikopter? Swój chłop, tylko po melinie mu łeb rozjebało i teraz jak baba o wierzbie zawodzi. A pani Ewonka... no stoi na ganku i dymi jak komin z elektrociepłowni, ale przynajmniej się nie przypierdala.",
+      "files": [
+        "day_sasiedzi_1.mp3",
+        "day_sasiedzi_2.mp3"
+      ],
+      "trigger": "dialogue.json node 'sasiedzi' (day mode)"
+    },
+    {
+      "text": "No to gadaj, kurwa, czego jeszcze chcesz.",
+      "files": [
+        "day_menu_1.mp3",
+        "day_menu_2.mp3"
+      ],
+      "trigger": "dialogue.json node 'menu' (day mode)"
+    },
+    {
+      "text": "Do Chin, kurwa!",
+      "files": [
+        "do_chin_1.mp3",
+        "do_chin_2.mp3"
+      ],
+      "trigger": "dialogue.json node 'bye' (day mode)"
+    },
+    {
+      "text": "Ja pierdolę, widzisz tę mgłę?! Popiół z nieba leci jak na końcu świata! Co tu się, kurwa, odpierdala w tych Mościskach?!",
+      "files": [
+        "fog_start_1.mp3",
+        "fog_start_2.mp3"
+      ],
+      "trigger": "dialogue_fog.json node 'start' (fog mode)"
+    },
+    {
+      "text": "Kurwa, ja się mgły mam bać?! Jestem Dzieckiem Boga, mnie żaden syf z nieba nie ruszy! Choć przyznam, że nawet płotu po drugiej stronie drogi nie widać, chuj wie co tam w rowie siedzi.",
+      "files": [
+        "fog_strach_1.mp3",
+        "fog_strach_2.mp3"
+      ],
+      "trigger": "dialogue_fog.json node 'fog_strach' (fog mode)"
+    },
+    {
+      "text": "Jakie, kurwa, Silent Hill?! To są Mościska, tylko jakby ktoś piec w piekle otworzył! Pewnie znowu jakieś gówno z nieba spuścili, wszystkich za to do Chin wyślę!",
+      "files": [
+        "fog_sh_1.mp3",
+        "fog_sh_2.mp3"
+      ],
+      "trigger": "dialogue_fog.json node 'fog_sh' (fog mode)"
+    },
+    {
+      "text": "A żebyś wiedział, kurwa! W samych gaciach przez tę mgłę bym przeleciał, to by nawet duchy spierdalały do lasu! Ale najpierw ćwiartka bimbru, bo wilgoć w kości włazi.",
+      "files": [
+        "fog_gacie_1.mp3",
+        "fog_gacie_2.mp3"
+      ],
+      "trigger": "dialogue_fog.json node 'fog_gacie' (fog mode)"
+    },
+    {
+      "text": "W taką szarugę bez jabola albo bimbru to można pierdolca dostać. Jedna setka wódy na ten popiół w gardle i człowiek od razu widzi wyraźniej, kurwa.",
+      "files": [
+        "fog_picie_1.mp3",
+        "fog_picie_2.mp3"
+      ],
+      "trigger": "dialogue_fog.json node 'fog_picie' (fog mode)"
+    },
+    {
+      "text": "Wszyscy się pozamykali po domach jak szczury. Tylko ja stoję na warcie, bo Dziecko Boga nie pęka przed jakąś jebaną mgłą.",
+      "files": [
+        "fog_ludzie_1.mp3",
+        "fog_ludzie_2.mp3"
+      ],
+      "trigger": "dialogue_fog.json node 'fog_ludzie' (fog mode)"
+    },
+    {
+      "text": "No gadaj szybciej, kurwa, bo mi popiół do oczu leci.",
+      "files": [
+        "fog_menu_1.mp3",
+        "fog_menu_2.mp3"
+      ],
+      "trigger": "dialogue_fog.json node 'menu' (fog mode)"
+    },
+    {
+      "text": "Do Chin, kurwa!",
+      "files": [
+        "do_chin_1.mp3",
+        "do_chin_2.mp3"
+      ],
+      "trigger": "dialogue_fog.json node 'bye' (fog mode)"
+    },
+    {
+      "text": "Kurwa, ciemno jak w dupie, latarnie mrugają... ale wiesz co? Ja się, kurwa, niczego nie boję, bo jestem Dzieckiem Boga!",
+      "files": [
+        "night_start_1.mp3",
+        "night_start_2.mp3"
+      ],
+      "trigger": "dialogue_night.json node 'start' (night mode)"
+    },
+    {
+      "text": "Bo na Dziecku Boga spoczywa łaska z góry, kurwa! Ciemność mnie nie zeżre, choćby tu całe piekło wyszło na asfalt. A poza tym może to trochę po tym swojskim bimbrze z wczoraj — świeci w ciemności jak święty ogień!",
+      "files": [
+        "night_poswiata_1.mp3",
+        "night_poswiata_2.mp3"
+      ],
+      "trigger": "dialogue_night.json node 'night_poswiata' (night mode)"
+    },
+    {
+      "text": "Pająki z ludzkimi łbami?! Niech tu, kurwa, który podejdzie pod mój płot! Ja się, kurwa, niczego nie boję, bo jestem Dzieckiem Boga! Jednego kopnę w dupę, drugiego jabolową butelką zdzielę i po temacie!",
+      "files": [
+        "night_potwory_1.mp3",
+        "night_potwory_2.mp3"
+      ],
+      "trigger": "dialogue_night.json node 'night_potwory' (night mode)"
+    },
+    {
+      "text": "Ten mały pojebaniec w brudnej koszulce? Przelatywał tu przed chwilą i darł ryja jak opętany. Krzyknąłem mu, żeby wypierdalał do Chin, to spierdolił za krzaki, kurwa!",
+      "files": [
+        "night_mikus_1.mp3",
+        "night_mikus_2.mp3"
+      ],
+      "trigger": "dialogue_night.json node 'night_mikus' (night mode)"
+    },
+    {
+      "text": "Na trzeźwo w taką noc?! Pojebało cię? Pół litra bimbru i dwa jabole w kieszeni — to jest, kurwa, najlepsza ochrona przed ciemnością. Chlapniesz i od razu ci się odwaga włącza.",
+      "files": [
+        "night_picie_1.mp3",
+        "night_picie_2.mp3"
+      ],
+      "trigger": "dialogue_night.json node 'night_picie' (night mode)"
+    },
+    {
+      "text": "Wszystkich, kurwa! Te pająki, tę mgłę, tę jebaną ciemność — wszystko w jeden wagon i prosto do Chin! Dziecko Boga nie odpuszcza nawet o północy!",
+      "files": [
+        "night_chiny_1.mp3",
+        "night_chiny_2.mp3"
+      ],
+      "trigger": "dialogue_night.json node 'night_chiny' (night mode)"
+    },
+    {
+      "text": "No gadaj, kurwa, póki mi się jeszcze chce w tej ciemności stać.",
+      "files": [
+        "night_menu_1.mp3",
+        "night_menu_2.mp3"
+      ],
+      "trigger": "dialogue_night.json node 'menu' (night mode)"
+    },
+    {
+      "text": "Ja się, kurwa, niczego nie boję, bo jestem Dzieckiem Boga!",
+      "files": [
+        "nie_boje_1.mp3",
+        "nie_boje_2.mp3"
+      ],
+      "trigger": "dialogue_night.json node 'bye' (night mode)"
+    }
+  ],
+  "dialogue_flow_url": "https://elevenlabs.io/app/flows/jFtVurBFkGLwSuFpUwXz",
+  "dialogue_generated": "2026-12-13; replaced the Windows SAPI .wav takes, 2 takes per line, one picked at random in game"
 }

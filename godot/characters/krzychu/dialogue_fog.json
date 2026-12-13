@@ -1,0 +1,75 @@
+{
+  "speaker": "Krzychu Manikowski — „Dziecko Boga”",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "text": "Ja pierdolę, widzisz tę mgłę?! Popiół z nieba leci jak na końcu świata! Co tu się, kurwa, odpierdala w tych Mościskach?!",
+      "voice": ["fog_start_1.mp3", "fog_start_2.mp3"],
+      "choices": [
+        {"text": "Nie boisz się tej mgły i popiołu?", "next": "fog_strach"},
+        {"text": "Wygląda tu jak w jakimś Silent Hill.", "next": "fog_sh"},
+        {"text": "W taką pogodę też byś biegał w samych gaciach?", "next": "fog_gacie"},
+        {"text": "Masz coś na rozgrzewkę w tym mleku?", "next": "fog_picie"},
+        {"text": "Gdzie się wszyscy ze wsi pochowali?", "next": "fog_ludzie"},
+        {"text": "Dobra, idę dalej w tę mgłę.", "next": "bye"}
+      ]
+    },
+    "fog_strach": {
+      "text": "Kurwa, ja się mgły mam bać?! Jestem Dzieckiem Boga, mnie żaden syf z nieba nie ruszy! Choć przyznam, że nawet płotu po drugiej stronie drogi nie widać, chuj wie co tam w rowie siedzi.",
+      "voice": ["fog_strach_1.mp3", "fog_strach_2.mp3"],
+      "choices": [
+        {"text": "Wygląda tu jak w Silent Hill.", "next": "fog_sh"},
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"}
+      ]
+    },
+    "fog_sh": {
+      "text": "Jakie, kurwa, Silent Hill?! To są Mościska, tylko jakby ktoś piec w piekle otworzył! Pewnie znowu jakieś gówno z nieba spuścili, wszystkich za to do Chin wyślę!",
+      "voice": ["fog_sh_1.mp3", "fog_sh_2.mp3"],
+      "choices": [
+        {"text": "Dobra, a coś innego...", "next": "menu"},
+        {"text": "Idę dalej w tę mgłę.", "next": "bye"}
+      ]
+    },
+    "fog_gacie": {
+      "text": "A żebyś wiedział, kurwa! W samych gaciach przez tę mgłę bym przeleciał, to by nawet duchy spierdalały do lasu! Ale najpierw ćwiartka bimbru, bo wilgoć w kości włazi.",
+      "voice": ["fog_gacie_1.mp3", "fog_gacie_2.mp3"],
+      "choices": [
+        {"text": "Masz tu jakiś bimber albo jabola?", "next": "fog_picie"},
+        {"text": "Dobra, a coś innego...", "next": "menu"}
+      ]
+    },
+    "fog_picie": {
+      "text": "W taką szarugę bez jabola albo bimbru to można pierdolca dostać. Jedna setka wódy na ten popiół w gardle i człowiek od razu widzi wyraźniej, kurwa.",
+      "voice": ["fog_picie_1.mp3", "fog_picie_2.mp3"],
+      "choices": [
+        {"text": "Dobra, a coś innego...", "next": "menu"},
+        {"text": "Idę dalej.", "next": "bye"}
+      ]
+    },
+    "fog_ludzie": {
+      "text": "Wszyscy się pozamykali po domach jak szczury. Tylko ja stoję na warcie, bo Dziecko Boga nie pęka przed jakąś jebaną mgłą.",
+      "voice": ["fog_ludzie_1.mp3", "fog_ludzie_2.mp3"],
+      "choices": [
+        {"text": "Dobra, a coś innego...", "next": "menu"},
+        {"text": "Trzymaj się w tej mgle.", "next": "bye"}
+      ]
+    },
+    "menu": {
+      "text": "No gadaj szybciej, kurwa, bo mi popiół do oczu leci.",
+      "voice": ["fog_menu_1.mp3", "fog_menu_2.mp3"],
+      "choices": [
+        {"text": "Nie boisz się tej mgły?", "next": "fog_strach"},
+        {"text": "Wygląda tu jak w Silent Hill.", "next": "fog_sh"},
+        {"text": "Biegałbyś w gaciach w taką pogodę?", "next": "fog_gacie"},
+        {"text": "Masz coś na rozgrzewkę?", "next": "fog_picie"},
+        {"text": "Gdzie się wszyscy pochowali?", "next": "fog_ludzie"},
+        {"text": "Idę dalej.", "next": "bye"}
+      ]
+    },
+    "bye": {
+      "text": "Do Chin, kurwa!",
+      "voice": ["do_chin_1.mp3", "do_chin_2.mp3"],
+      "end": true
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "speaker": "Krzychu Manikowski — „Dziecko Boga”",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "text": "Kurwa, ciemno jak w dupie, latarnie mrugają... ale wiesz co? Ja się, kurwa, niczego nie boję, bo jestem Dzieckiem Boga!",
+      "voice": ["night_start_1.mp3", "night_start_2.mp3"],
+      "choices": [
+        {"text": "Czemu ty lekko świecisz w tej ciemności?!", "next": "night_poswiata"},
+        {"text": "Nie boisz się tych pająków i wrzasków po nocy?", "next": "night_potwory"},
+        {"text": "Słyszałeś tego dzieciaka, co biega i wrzeszczy?", "next": "night_mikus"},
+        {"text": "Pijesz coś po nocy, czy stoisz na trzeźwo?", "next": "night_picie"},
+        {"text": "Wyślesz te potwory do Chin?", "next": "night_chiny"},
+        {"text": "Dobra, lecę z latarką dalej.", "next": "bye"}
+      ]
+    },
+    "night_poswiata": {
+      "text": "Bo na Dziecku Boga spoczywa łaska z góry, kurwa! Ciemność mnie nie zeżre, choćby tu całe piekło wyszło na asfalt. A poza tym może to trochę po tym swojskim bimbrze z wczoraj — świeci w ciemności jak święty ogień!",
+      "voice": ["night_poswiata_1.mp3", "night_poswiata_2.mp3"],
+      "choices": [
+        {"text": "I naprawdę nie boisz się tych pająków?", "next": "night_potwory"},
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"}
+      ]
+    },
+    "night_potwory": {
+      "text": "Pająki z ludzkimi łbami?! Niech tu, kurwa, który podejdzie pod mój płot! Ja się, kurwa, niczego nie boję, bo jestem Dzieckiem Boga! Jednego kopnę w dupę, drugiego jabolową butelką zdzielę i po temacie!",
+      "voice": ["night_potwory_1.mp3", "night_potwory_2.mp3"],
+      "choices": [
+        {"text": "Wyślesz je też do Chin?", "next": "night_chiny"},
+        {"text": "Dobra, a coś innego...", "next": "menu"}
+      ]
+    },
+    "night_mikus": {
+      "text": "Ten mały pojebaniec w brudnej koszulce? Przelatywał tu przed chwilą i darł ryja jak opętany. Krzyknąłem mu, żeby wypierdalał do Chin, to spierdolił za krzaki, kurwa!",
+      "voice": ["night_mikus_1.mp3", "night_mikus_2.mp3"],
+      "choices": [
+        {"text": "Dobra, a coś innego...", "next": "menu"},
+        {"text": "Lecę dalej.", "next": "bye"}
+      ]
+    },
+    "night_picie": {
+      "text": "Na trzeźwo w taką noc?! Pojebało cię? Pół litra bimbru i dwa jabole w kieszeni — to jest, kurwa, najlepsza ochrona przed ciemnością. Chlapniesz i od razu ci się odwaga włącza.",
+      "voice": ["night_picie_1.mp3", "night_picie_2.mp3"],
+      "choices": [
+        {"text": "Czyli stąd ta lekka poświata?", "next": "night_poswiata"},
+        {"text": "Dobra, a coś innego...", "next": "menu"}
+      ]
+    },
+    "night_chiny": {
+      "text": "Wszystkich, kurwa! Te pająki, tę mgłę, tę jebaną ciemność — wszystko w jeden wagon i prosto do Chin! Dziecko Boga nie odpuszcza nawet o północy!",
+      "voice": ["night_chiny_1.mp3", "night_chiny_2.mp3"],
+      "choices": [
+        {"text": "Dobra, a coś innego...", "next": "menu"},
+        {"text": "Trzymaj się, Dziecko Boga.", "next": "bye"}
+      ]
+    },
+    "menu": {
+      "text": "No gadaj, kurwa, póki mi się jeszcze chce w tej ciemności stać.",
+      "voice": ["night_menu_1.mp3", "night_menu_2.mp3"],
+      "choices": [
+        {"text": "Skąd ta poświata wokół ciebie?", "next": "night_poswiata"},
+        {"text": "Nie boisz się tych pająków?", "next": "night_potwory"},
+        {"text": "Widziałeś tego wrzeszczącego dzieciaka?", "next": "night_mikus"},
+        {"text": "Pijesz coś po nocy?", "next": "night_picie"},
+        {"text": "Wyślesz potwory do Chin?", "next": "night_chiny"},
+        {"text": "Dobra, lecę z latarką dalej.", "next": "bye"}
+      ]
+    },
+    "bye": {
+      "text": "Ja się, kurwa, niczego nie boję, bo jestem Dzieckiem Boga!",
+      "voice": ["nie_boje_1.mp3", "nie_boje_2.mp3"],
+      "end": true
+    }
+  }
+}
