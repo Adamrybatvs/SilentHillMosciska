@@ -1,35 +1,51 @@
 {
   "character": "Jacek Helikopter",
-  "provider": "Windows SAPI OneCore (MSTTS_V110_plPL_AdamM) + outdoor post-processing (matches wierzba.wav)",
-  "scripts": [
-    "sound_design/jacek_voices.ps1",
-    "sound_design/process_jacek_voice.py"
-  ],
+  "provider": "ElevenLabs",
+  "voice_id": "4sTkAZ73VySRfc1SEE97",
+  "voice_name": "Warsaw Raw - Polish Narrator (pl, pl-standard; deep, gravelly, weary)",
+  "model_id": "eleven_v4",
+  "direction": "[hoarse, gravelly rural drinker's voice, casual]",
+  "prompt_template": "[hoarse, gravelly rural drinker's voice, <mood>] <line>",
+  "takes": "two takes per line: <name>.mp3 and <name>_b.mp3; the game picks one at random",
+  "song": "the sung verse is audio/wierzba.wav and is not part of this voice (npc.gd Singing player)",
   "lines": [
     {
       "text": "No siema, kurwa! Co tam słychać na rewirze? / O, kurwa, żyjesz jeszcze? Chodź, pogadamy chwilę.",
-      "files": ["hej_1.wav", "hej_2.wav"],
+      "files": ["hej_1.mp3", "hej_1_b.mp3", "hej_2.mp3", "hej_2_b.mp3"],
       "trigger": "player approaches from the front within 3.6 m (npc.gd)"
     },
     {
       "text": "O, kurwa, czekaj... masz jakąś sprawę czy co?",
-      "files": ["stoj_1.wav"],
+      "files": ["stoj_1.mp3", "stoj_1_b.mp3"],
       "trigger": "player approaches within 3.0 m while Jacek is strolling (npc.gd)"
     },
     {
       "text": "Ja pierdolę, ale ciemno jak w dupie... wracam pod płot.",
-      "files": ["ciemno_1.wav"],
+      "direction_extra": "uneasy, grumbling",
+      "files": ["ciemno_1.mp3", "ciemno_1_b.mp3"],
       "trigger": "occasional night-mode line when not talking (npc.gd)"
     },
     {
-      "text": "Full multi-branch voiced dialogue tree (16 nodes, 21 clips total)",
+      "text": "Full multi-branch voiced dialogue tree (16 nodes); texts and per-node files in dialogue.json",
       "files": [
-        "start_1.wav", "menu.wav", "helikopter.wav", "melina.wav", "grzecznie.wav",
-        "wierzba.wav", "glos.wav", "zaspiewaj.wav", "ewonka.wav", "ewonka_pali.wav",
-        "krzychu.wav", "krzychu_relacja.wav", "noc.wav", "noc_co.wav", "sklep.wav",
-        "nara_1.wav", "nara_2.wav"
+        "start_1", "menu", "helikopter", "melina", "grzecznie", "wierzba", "glos", "zaspiewaj",
+        "ewonka", "ewonka_pali", "krzychu", "krzychu_relacja", "noc", "noc_co", "sklep", "nara_1", "nara_2"
       ],
+      "direction_extra_by_node": {
+        "helikopter": "amused, telling a story",
+        "melina": "amused",
+        "wierzba": "wistful, melancholic",
+        "glos": "proud, boastful",
+        "ewonka": "warm, respectful",
+        "ewonka_pali": "impressed",
+        "krzychu": "dismissive, annoyed",
+        "krzychu_relacja": "casual, chuckling",
+        "noc": "uneasy, lowering his voice",
+        "noc_co": "scared, quiet"
+      },
       "trigger": "interactive dialogue nodes in characters/jacek/dialogue.json"
     }
-  ]
+  ],
+  "flow_url": "https://elevenlabs.io/app/flows/GtN3M1GlFvNvhLvKq15F",
+  "replaced_2026_12_13": "Windows SAPI AdamM voice (sound_design/jacek_voices.ps1 + process_jacek_voice.py) is no longer used"
 }

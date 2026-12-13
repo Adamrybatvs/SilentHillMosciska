@@ -36,12 +36,15 @@ const LANE_BACK := [Vector3(-10.8, 0.0, -5.0), Vector3(-11.4, 0.0, 4.2), HOME_PO
 const EWONKA_OUT := [Vector3(-11.4, 0.0, 6.9), Vector3(-8.2, 0.0, 7.0), Vector3(-2.5, 0.0, 7.1), Vector3(4.5, 0.0, 7.0)]
 const EWONKA_BACK := [Vector3(-2.5, 0.0, 7.1), Vector3(-8.2, 0.0, 7.0), Vector3(-11.5, 0.0, 6.7), HOME_POS]
 
+# Spoken lines: ElevenLabs "Warsaw Raw" voice, two takes each (characters/jacek/voice.json).
 const GREET_LINES := [
-	preload("res://characters/jacek/hej_1.wav"),
-	preload("res://characters/jacek/hej_2.wav"),
+	preload("res://characters/jacek/hej_1.mp3"),
+	preload("res://characters/jacek/hej_1_b.mp3"),
+	preload("res://characters/jacek/hej_2.mp3"),
+	preload("res://characters/jacek/hej_2_b.mp3"),
 ]
-const STOP_LINES := [preload("res://characters/jacek/stoj_1.wav")]
-const NIGHT_LINES := [preload("res://characters/jacek/ciemno_1.wav")]
+const STOP_LINES := [preload("res://characters/jacek/stoj_1.mp3"), preload("res://characters/jacek/stoj_1_b.mp3")]
+const NIGHT_LINES := [preload("res://characters/jacek/ciemno_1.mp3"), preload("res://characters/jacek/ciemno_1_b.mp3")]
 
 var waypoints: Array = []                        # kept for backwards compatibility
 var parts := {}
