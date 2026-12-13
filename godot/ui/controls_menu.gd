@@ -7,7 +7,11 @@
 ## Mouse look: this node takes mouse motion in _input (before the player's _unhandled_input)
 ## and turns the player itself, so invert and sensitivity work without changing player.gd.
 ## It uses the same turn rate as player.gd (SENS 0.0025 rad per pixel) times the sensitivity.
+## With standalone = true (set before add_child) it is the settings panel of the title screen
+## (ui/title/title.gd): no pausing, no mouse capture, Esc only closes it, one "Wróć" button.
 extends CanvasLayer
+
+signal closed
 
 const SETTINGS := "user://settings.cfg"
 const BASE_SENS := 0.0025
@@ -18,6 +22,7 @@ const KEYS := [
 	["P / R / Y", "przystanek / sklep / łuk"], ["F11", "pełny ekran"], ["Esc", "to menu"],
 ]
 
+var standalone := false
 var invert_y := false
 var fullscreen := false
 var full_box: CheckBox
@@ -50,12 +55,18 @@ func is_open() -> bool:
 
 func open() -> void:
 	menu.visible = true
+	if standalone:
+		return
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func close() -> void:
 	menu.visible = false
+	if standalone:
+		_save()
+		closed.emit()
+		return
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_save()
@@ -69,6 +80,8 @@ func _input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
 		if not get_tree().get_nodes_in_group("modal").is_empty():
 			return                                   # a conversation is open: Esc belongs to it
+		if standalone and not is_open():
+			return                                   # the title screen handles Esc itself
 		get_viewport().set_input_as_handled()
 		if is_open():
 			close()
@@ -168,7 +181,7 @@ func _build() -> void:
 	panel.add_child(box)
 
 	var title := Label.new()
-	title.text = "Sterowanie"
+	title.text = "Ustawienia" if standalone else "Sterowanie"
 	title.add_theme_font_size_override("font_size", 28)
 	title.add_theme_color_override("font_color", Color(0.85, 0.72, 0.42))
 	box.add_child(title)
@@ -255,13 +268,29 @@ func _build() -> void:
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 16)
 	var back := Button.new()
-	back.text = "Wróć do gry"
+	back.name = "Back"
+	back.text = "Wróć" if standalone else "Wróć do gry"
 	back.add_theme_font_size_override("font_size", 20)
 	back.pressed.connect(close)
 	buttons.add_child(back)
+	if standalone:
+		box.add_child(buttons)
+		return
+	var to_title := Button.new()
+	to_title.text = "Menu główne"
+	to_title.add_theme_font_size_override("font_size", 20)
+	to_title.pressed.connect(_to_title)
+	buttons.add_child(to_title)
 	var quit := Button.new()
 	quit.text = "Wyjdź z gry"
 	quit.add_theme_font_size_override("font_size", 20)
 	quit.pressed.connect(func(): _save(); get_tree().quit())
 	buttons.add_child(quit)
 	box.add_child(buttons)
+
+
+func _to_title() -> void:
+	_save()
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().change_scene_to_file("res://ui/title/title.tscn")

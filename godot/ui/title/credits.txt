@@ -1,0 +1,18 @@
+Silent Hill: Mościska
+fanowski spacer po wsi, bez celów komercyjnych
+
+Pomysł, wieś i postacie
+Lukasz
+
+Głosy (ElevenLabs)
+Jacek Helikopter – „Warsaw Raw”
+Krzychu – „Mikail”
+Ewonka – „Babcia Bożenka”
+Efekty dźwiękowe: ElevenLabs Sound Effects
+
+Tekstury: Poly Haven (CC0)
+Modele: Blender
+
+Silnik: Godot Engine
+© 2014-present Godot Engine contributors,
+© 2007-2014 Juan Linietsky, Ariel Manzur. Licencja MIT.
