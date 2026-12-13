@@ -84,6 +84,7 @@ func _ready() -> void:
 
 func _player(pos: Vector3, unit: float, db: float, dist: float) -> AudioStreamPlayer3D:
 	var p := AudioStreamPlayer3D.new()
+	p.bus = &"SFX"
 	p.position = pos
 	p.unit_size = unit
 	p.volume_db = db

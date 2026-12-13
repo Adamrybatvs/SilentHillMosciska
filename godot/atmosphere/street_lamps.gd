@@ -64,6 +64,7 @@ func _ready() -> void:
 		var buzz: AudioStreamPlayer3D = null
 		if kind == "flicker":
 			buzz = AudioStreamPlayer3D.new()
+			buzz.bus = &"SFX"
 			buzz.stream = preload("res://audio/lamp_buzz.wav")
 			buzz.position = pos
 			buzz.volume_db = -6.0

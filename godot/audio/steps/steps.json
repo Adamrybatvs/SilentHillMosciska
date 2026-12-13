@@ -1,0 +1,17 @@
+{
+  "what": "Single footsteps per ground kind, played by audio/footsteps.gd (player, Jacek, Krzychu, Ewonka). Mikuś keeps his barefoot audio/kid_step.wav.",
+  "provider": "ElevenLabs sound effects",
+  "model_id": "eleven_text_to_sound_v3",
+  "prompt_influence": 0.3,
+  "flow_url": "https://elevenlabs.io/app/flows/UxuNWm4rnGA8rZsgse8w",
+  "pipeline": "4 takes of 15 s per kind saved as out/steps_raw/<kind>_<a-d>.mp3, cut into <kind>_<n>.wav by sound_design/cut_footsteps.py (Blender Python): onset detection, middle half by loudness kept, 12 per kind, peak 0.72",
+  "kinds": {
+    "asphalt": "Slow footsteps of one man in leather boots walking on asphalt road, separate distinct steps about one per second, close-mic, dry, no ambience, no music",
+    "concrete": "Slow footsteps of one man in leather boots walking on concrete paving slabs, hard crisp heel clicks, separate distinct steps about one per second, close-mic, dry, no ambience, no music",
+    "grass": "Slow footsteps of one man in boots walking through short grass, soft swishy rustling steps, separate distinct steps about one per second, close-mic, dry, no ambience, no music",
+    "gravel": "Slow footsteps of one man in boots walking on loose gravel, crunchy grinding steps, separate distinct steps about one per second, close-mic, dry, no ambience, no music",
+    "dirt": "Slow footsteps of one man in boots walking on packed dry dirt path, dull soft thuds with a little grit, separate distinct steps about one per second, close-mic, dry, no ambience, no music",
+    "wood": "Slow footsteps of one man in boots walking on old wooden planks, hollow knocking steps with slight creak, separate distinct steps about one per second, close-mic, dry, no ambience, no music"
+  },
+  "surface_map": "material name of the hit triangle -> kind, table MATERIAL_KIND in audio/footsteps.gd; unknown materials (pavers, cobbles, concrete, roofs) count as concrete"
+}

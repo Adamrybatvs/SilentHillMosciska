@@ -1,4 +1,6 @@
-## Controls menu on Esc: invert mouse Y, mouse sensitivity, full screen, list of keys, back to game / quit.
+## Controls menu on Esc: invert mouse Y, mouse sensitivity, full screen, sound effects volume, list of keys,
+## back to game / quit. The effects slider sets the "SFX" bus (default_bus_layout.tres): footsteps, spiders,
+## Mikuś, lamps, heartbeat, wind and drones. Voices and Jacek's song stay on Master.
 ## F11 also toggles full screen at any time. The saved full-screen choice is applied at start (not in
 ## `--shots` runs, which need the window size they were given).
 ## The game is paused while it is open. Settings are kept in user://settings.cfg.
@@ -20,6 +22,9 @@ var invert_y := false
 var fullscreen := false
 var full_box: CheckBox
 var sensitivity := 1.0
+var sfx_volume := 1.0                        # 0..1, linear
+var sfx_slider: HSlider
+var sfx_label: Label
 var main: Node
 var menu: Control
 var invert_box: CheckBox
@@ -32,6 +37,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 20
 	_load()
+	_apply_sfx()
 	if fullscreen and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--shots")):
 		_apply_fullscreen()
 	_build()
@@ -85,6 +91,7 @@ func _load() -> void:
 		invert_y = cfg.get_value("mouse", "invert_y", false)
 		sensitivity = cfg.get_value("mouse", "sensitivity", 1.0)
 		fullscreen = cfg.get_value("display", "fullscreen", false)
+		sfx_volume = cfg.get_value("audio", "sfx", 1.0)
 
 
 func _save() -> void:
@@ -93,6 +100,7 @@ func _save() -> void:
 	cfg.set_value("mouse", "invert_y", invert_y)
 	cfg.set_value("mouse", "sensitivity", sensitivity)
 	cfg.set_value("display", "fullscreen", fullscreen)
+	cfg.set_value("audio", "sfx", sfx_volume)
 	cfg.save(SETTINGS)
 
 
@@ -116,6 +124,21 @@ func set_fullscreen(on: bool) -> void:
 func _on_sens(v: float) -> void:
 	sensitivity = v
 	sens_label.text = "%.2f×" % v
+	_save()
+
+
+func _apply_sfx() -> void:
+	var bus := AudioServer.get_bus_index(&"SFX")
+	if bus < 0:
+		return
+	AudioServer.set_bus_mute(bus, sfx_volume <= 0.001)
+	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(sfx_volume, 0.001)))
+
+
+func _on_sfx(v: float) -> void:
+	sfx_volume = v / 100.0
+	sfx_label.text = "%d%%" % roundi(v)
+	_apply_sfx()
 	_save()
 
 
@@ -188,6 +211,29 @@ func _build() -> void:
 	row.add_child(sens_label)
 	sens_slider.value_changed.connect(_on_sens)
 	box.add_child(row)
+
+	var srow := HBoxContainer.new()
+	srow.add_theme_constant_override("separation", 12)
+	var sfl := Label.new()
+	sfl.text = "Efekty dźwiękowe"
+	sfl.add_theme_font_size_override("font_size", 20)
+	srow.add_child(sfl)
+	sfx_slider = HSlider.new()
+	sfx_slider.name = "SfxVolume"
+	sfx_slider.min_value = 0.0
+	sfx_slider.max_value = 100.0
+	sfx_slider.step = 1.0
+	sfx_slider.value = sfx_volume * 100.0
+	sfx_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sfx_slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	srow.add_child(sfx_slider)
+	sfx_label = Label.new()
+	sfx_label.custom_minimum_size.x = 64
+	sfx_label.text = "%d%%" % roundi(sfx_volume * 100.0)
+	sfx_label.add_theme_font_size_override("font_size", 20)
+	srow.add_child(sfx_label)
+	sfx_slider.value_changed.connect(_on_sfx)
+	box.add_child(srow)
 
 	box.add_child(HSeparator.new())
 	var grid := GridContainer.new()

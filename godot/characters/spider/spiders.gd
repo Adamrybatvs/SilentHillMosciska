@@ -254,10 +254,12 @@ func _make_fx() -> void:
 	layer.add_child(fx)
 	add_child(layer)
 	bite_player = AudioStreamPlayer.new()
+	bite_player.bus = &"SFX"
 	bite_player.stream = preload("res://audio/spider_bite.wav")
 	bite_player.volume_db = 2.0
 	add_child(bite_player)
 	heart = AudioStreamPlayer.new()
+	heart.bus = &"SFX"
 	heart.stream = preload("res://audio/heartbeat.wav")
 	heart.volume_db = -2.0
 	add_child(heart)

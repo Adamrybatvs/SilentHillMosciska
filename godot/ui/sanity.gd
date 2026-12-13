@@ -115,6 +115,7 @@ func _build() -> void:
 	add_child(screen)
 
 	drone = AudioStreamPlayer.new()
+	drone.bus = &"SFX"
 	drone.stream = preload("res://audio/heartbeat.wav")
 	drone.pitch_scale = 0.62
 	drone.volume_db = 2.0

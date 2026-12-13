@@ -54,6 +54,7 @@ func _ready() -> void:
 	walker.name = "Walker"
 	add_child(walker)
 	var wind := AudioStreamPlayer.new()
+	wind.bus = &"SFX"
 	wind.name = "Wind"
 	wind.stream = preload("res://audio/wind.wav")
 	wind.volume_db = -20.0

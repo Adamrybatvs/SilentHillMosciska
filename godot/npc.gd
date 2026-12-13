@@ -51,6 +51,7 @@ var parts := {}
 var body_col: StaticBody3D
 var singing: AudioStreamPlayer3D
 var voice: AudioStreamPlayer3D
+var feet: Footsteps
 var tag: Label3D
 var talk_hint: Label
 var dialogue: DialogueBox
@@ -109,6 +110,12 @@ func _ready() -> void:
 	cs.position.y = 0.88
 	body_col.add_child(cs)
 	add_child(body_col)
+	feet = Footsteps.new()
+	feet.name = "Feet"
+	feet.stride = STRIDE
+	feet.position = Vector3(0, 0.05, 0)
+	feet.exclude = [body_col.get_rid()]
+	add_child(feet)
 
 	# 3D Nameplate above Jacek's head.
 	tag = Label3D.new()
@@ -379,6 +386,7 @@ func _on_dialogue_closed() -> void:
 
 func _animate_walk(dist: float) -> void:
 	phase = fmod(phase + dist / STRIDE * TAU, TAU)
+	feet.walked(dist)
 	var s := sin(phase)
 	var c := cos(phase)
 	for side: int in [-1, 1]:

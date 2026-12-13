@@ -49,6 +49,7 @@ var elapsed := 0.0
 var wave_time := 5.0
 var nearby := false
 var voice: AudioStreamPlayer3D
+var feet: Footsteps
 var stare := 0.0
 var since_stare_line := STARE_COOLDOWN
 var can_talk := false
@@ -92,6 +93,13 @@ func _ready() -> void:
 	voice.unit_size = 5.0
 	voice.max_distance = 30.0
 	add_child(voice)
+	feet = Footsteps.new()
+	feet.name = "Feet"
+	feet.stride = STRIDE
+	feet.position = Vector3(0, 0.05, 0)
+	feet.exclude = [get_rid()]
+	feet.gain_db = -1.0                       # shuffling, a little softer
+	add_child(feet)
 	var hint_layer := CanvasLayer.new()
 	add_child(hint_layer)
 	talk_hint = Label.new()
@@ -318,6 +326,7 @@ func _ground_y(p: Vector3) -> float:
 ## Leg swing for `dist` metres (model faces +Z: a forward swing is a negative X turn of the hip).
 func _step(dist: float) -> void:
 	gait = fmod(gait + dist / STRIDE * TAU, TAU)
+	feet.walked(dist)
 	var sw := sin(gait)
 	for side in [["r", 1.0], ["l", -1.0]]:
 		var ls: float = sw * side[1]

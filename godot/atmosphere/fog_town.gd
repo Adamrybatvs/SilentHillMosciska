@@ -132,6 +132,7 @@ func _ready() -> void:
 	windows.name = "WindowLights"
 	main.add_child(windows)
 	drone = AudioStreamPlayer.new()
+	drone.bus = &"SFX"
 	drone.name = "NightDrone"
 	drone.stream = preload("res://audio/night_drone.wav")
 	drone.volume_db = -14.0

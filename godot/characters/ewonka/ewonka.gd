@@ -52,6 +52,7 @@ var clock := 0.0
 var wait := 4.0
 var head_yaw := 0.0
 var voice: AudioStreamPlayer3D
+var feet: Footsteps
 var greeted := false
 var cigarette: Node3D
 var shoulder_l: Node3D
@@ -102,6 +103,14 @@ func _ready() -> void:
 	voice.unit_size = 5.0
 	voice.max_distance = 30.0
 	add_child(voice)
+	feet = Footsteps.new()
+	feet.name = "Feet"
+	feet.stride = 0.95                        # same cycle as _step's leg swing
+	feet.position = Vector3(0, 0.05, 0)
+	feet.exclude = [get_rid()]
+	feet.gain_db = -3.0
+	feet.pitch_base = 1.12                    # lighter, smaller steps
+	add_child(feet)
 	tag.text = "Ewonka"
 	tag.visible = false
 	_pose(0.0)
@@ -355,6 +364,7 @@ func _walk(delta: float) -> bool:
 ## Leg swing for `dist` metres walked (model faces +Z: a forward swing is a negative X turn of the hip).
 func _step(dist: float) -> void:
 	gait = fmod(gait + dist / 0.95 * TAU, TAU)
+	feet.walked(dist)
 	var sw := sin(gait)
 	for side in [["r", 1.0], ["l", -1.0]]:
 		var ls: float = sw * side[1]

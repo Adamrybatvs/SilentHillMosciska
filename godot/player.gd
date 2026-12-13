@@ -25,6 +25,9 @@ var down_side := 1.0
 const DOWN_FALL := 0.45
 const DOWN_RISE := 1.1
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+var feet: Footsteps                # footsteps by surface (audio/footsteps.gd)
+var was_on_floor := true
+var fall_speed := 0.0
 
 
 func _ready() -> void:
@@ -44,6 +47,12 @@ func _ready() -> void:
 	cam.far = 900.0
 	add_child(cam)
 	cam.make_current()
+	feet = Footsteps.new()
+	feet.name = "Feet"
+	feet.position = Vector3(0, 0.05, 0)
+	feet.exclude = [get_rid()]
+	feet.unit_size = 3.0
+	add_child(feet)
 	if not Array(OS.get_cmdline_user_args()).any(func(arg): return arg.begins_with("--shots=")):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -165,6 +174,7 @@ func _physics_process(dt: float) -> void:
 		velocity = Vector3.ZERO
 		return
 	var speed := RUN if run else WALK
+	var before := global_position
 	var dir := global_basis * Vector3(inp.x, 0, inp.y)
 	velocity.x = dir.x * speed
 	velocity.z = dir.z * speed
@@ -173,7 +183,29 @@ func _physics_process(dt: float) -> void:
 			velocity.y = JUMP
 	else:
 		velocity.y -= gravity * dt
+	if not is_on_floor():
+		fall_speed = maxf(fall_speed, -velocity.y)
 	move_and_slide()
+	_footsteps(before, run, inp)
 	if global_position.y < -20:
 		global_position = Vector3(0, 0.5, 7.0)
 
+
+
+## Steps every half stride while walking on the ground; a heavier step on landing.
+func _footsteps(before: Vector3, run: bool, inp: Vector2) -> void:
+	var on_floor := is_on_floor()
+	if on_floor and not was_on_floor and fall_speed > 2.5:
+		feet.step(clampf(fall_speed - 4.0, 0.0, 5.0))
+		feet.reset()
+	if on_floor:
+		fall_speed = 0.0
+	was_on_floor = on_floor
+	if not on_floor or inp.is_zero_approx():
+		feet.reset()
+		return
+	feet.stride = 2.8 if run else 1.5
+	feet.gain_db = 2.0 if run else -1.0
+	var moved := global_position - before
+	moved.y = 0.0
+	feet.walked(moved.length())

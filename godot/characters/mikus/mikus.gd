@@ -50,6 +50,7 @@ func _ready() -> void:
 				pair[1].append(load(path))
 	_build()
 	voice = AudioStreamPlayer3D.new()
+	voice.bus = &"SFX"
 	voice.position = Vector3(0, HEAD, 0)
 	voice.unit_size = 3.0
 	voice.max_db = 0.0
@@ -58,6 +59,7 @@ func _ready() -> void:
 	voice.attenuation_filter_cutoff_hz = 6000.0
 	add_child(voice)
 	feet = AudioStreamPlayer3D.new()
+	feet.bus = &"SFX"
 	feet.stream = preload("res://audio/kid_step.wav")
 	feet.unit_size = 1.6
 	feet.volume_db = -3.0
