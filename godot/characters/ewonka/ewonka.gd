@@ -1,6 +1,8 @@
-## Ewonka stands in the door niche and smokes: every 7-11 s she raises the cigarette to her mouth,
-## draws (the ember glows), lowers it and blows the smoke out. A thin stream of smoke rises from the
-## ember all the time. She turns her head to the player when he is close, and shows her name.
+## Ewonka (Iwona / "Giniowo") stands in the door niche and smokes: every 7-11 s she raises the
+## cigarette to her mouth, draws (the ember glows), lowers it and blows the smoke out. A thin stream
+## of smoke rises from the ember all the time. She turns her head to the player when he is close,
+## shows her name, mutters sarcastic text-only remarks now and then ("Jeden problem to nie problem...
+## dwa problemy to jest problem."), and opens a voiced dialogue on [E] (day / fog / night).
 ## The arm poses are quaternions solved offline (numerical IK) for the pivots of build_ewonka.py.
 ## Every 40-75 s she goes into the house: turns to the door, reaches for the handle, the door opens
 ## (Luna is in the hall behind it), she walks in and the door shuts. 14-28 s later the door opens
@@ -8,12 +10,31 @@
 ## hall and Luna belong to the sibling node "FrontDoor" (front_door.gd). Not in --shots runs.
 extends StaticBody3D
 
+const DISPLAY_NAME := "Ewonka"
 const FACE := preload("res://characters/ewonka/face.gdshader")
 const PORTRAIT := preload("res://characters/ewonka/portrait.png")
 # "Chcesz zagepardzić?", two takes from ElevenLabs (eleven_v4, voice "Babcia Bożenka", hoarse smoker direction)
 const LINES := [preload("res://characters/ewonka/zagepardzic_1.mp3"), preload("res://characters/ewonka/zagepardzic_2.mp3")]
-const TALK_DISTANCE := 3.0          # she speaks when the player comes this close in front of her
-const LEAVE_DISTANCE := 5.0         # and again only after he has gone this far away
+const TALK_DISTANCE := 3.0          # she speaks / can talk when the player comes this close in front of her
+const LEAVE_DISTANCE := 5.0         # and greets again only after he has gone this far away
+const DIALOGUE_FILE := "res://characters/ewonka/dialogue.json"
+const DIALOGUE_FILES := {
+	"day": "res://characters/ewonka/dialogue.json",
+	"fog": "res://characters/ewonka/dialogue_fog.json",
+	"night": "res://characters/ewonka/dialogue_night.json",
+}
+const PROBLEM_LINE := "Jeden problem to nie problem... dwa problemy to jest problem."
+const MUTTER_LINES := [
+	"Marian, kurwa, znowu pyta gdzie co leży, jak ma przed nosem...",
+	"Luna, przestań drapać w te drzwi, bo wyjdę z siebie i stanę obok...",
+	"Tusk, kurwa, następny podatek niech wymyśli — od szluga na własnym ganku...",
+	"Wszystko mnie dzisiaj wkurwia. Absolutnie wszystko.",
+	"Jeszcze jeden taki dzień z Marianem i Luną i osiwieję do reszty...",
+]
+const MUTTER_DISTANCE := 14.0
+const MUTTER_FIRST := Vector2(7.0, 14.0)
+const MUTTER_INTERVAL := Vector2(20.0, 38.0)
+const MUTTER_HOLD := 5.2
 
 const REST_R_SHOULDER := Quaternion(-0.2833, -0.0299, 0.1689, 0.9436)
 const REST_R_ELBOW := Quaternion(-0.8396, -0.0490, 0.0769, 0.5355)
@@ -67,6 +88,16 @@ var gait := 0.0
 var path: Array[Vector3] = []
 var reach := 0.0
 var in_time := 0.0
+var can_talk := false
+var dialogue: DialogueBox
+var talk_hint: Label
+var atmosphere: Node
+var mutter_box: PanelContainer
+var mutter_label: Label
+var mutter_tween: Tween
+var mutter_left := 0.0
+var said_problem_once := false
+var last_mutter := ""
 
 
 func _ready() -> void:
@@ -89,8 +120,10 @@ func _ready() -> void:
 		legs[n] = model.find_child(n, true, false)
 	home = position
 	out_left = randf_range(20.0, 35.0)            # the first trip comes a little sooner
+	mutter_left = randf_range(MUTTER_FIRST.x, MUTTER_FIRST.y)
 	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--shots=")):
 		out_left = INF                             # shots compare with Blender: she stays put
+		mutter_left = INF
 	door = get_parent().get_node_or_null("FrontDoor")
 	_make_cigarette()
 	exhale = _smoke(0.22, 160, 2.8, Vector3(0, -0.15, 1), 14.0, Vector2(0.35, 0.6), 0.4)
@@ -111,10 +144,65 @@ func _ready() -> void:
 	feet.gain_db = -3.0
 	feet.pitch_base = 1.12                    # lighter, smaller steps
 	add_child(feet)
-	tag.text = "Ewonka"
+	tag.text = DISPLAY_NAME
 	tag.visible = false
+	_make_ui()
 	_pose(0.0)
 	wait = randf_range(2.0, 5.0)
+
+
+func _make_ui() -> void:
+	var ui_layer := CanvasLayer.new()
+	ui_layer.name = "EwonkaUI"
+	ui_layer.layer = 5
+	add_child(ui_layer)
+	talk_hint = Label.new()
+	talk_hint.text = "[E]  Pogadaj z Ewonką"
+	talk_hint.add_theme_font_size_override("font_size", 22)
+	talk_hint.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	talk_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	talk_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	talk_hint.offset_top = -120
+	talk_hint.visible = false
+	ui_layer.add_child(talk_hint)
+	var mutter_wrap := CenterContainer.new()
+	mutter_wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mutter_wrap.anchor_left = 0.0
+	mutter_wrap.anchor_right = 1.0
+	mutter_wrap.anchor_top = 1.0
+	mutter_wrap.anchor_bottom = 1.0
+	mutter_wrap.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	mutter_wrap.offset_bottom = -156
+	ui_layer.add_child(mutter_wrap)
+	mutter_box = PanelContainer.new()
+	mutter_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.02, 0.02, 0.02, 0.72)
+	style.border_color = Color(1.0, 1.0, 1.0, 0.16)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(4)
+	style.set_content_margin_all(10)
+	style.content_margin_left = 16
+	style.content_margin_right = 16
+	mutter_box.add_theme_stylebox_override("panel", style)
+	mutter_box.modulate.a = 0.0
+	mutter_box.visible = false
+	mutter_wrap.add_child(mutter_box)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 8)
+	mutter_box.add_child(row)
+	var who := Label.new()
+	who.text = "Ewonka:"
+	who.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	who.add_theme_font_size_override("font_size", 19)
+	who.add_theme_color_override("font_color", Color(0.85, 0.72, 0.42))
+	row.add_child(who)
+	mutter_label = Label.new()
+	mutter_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mutter_label.add_theme_font_size_override("font_size", 19)
+	mutter_label.add_theme_color_override("font_color", Color(0.95, 0.94, 0.90))
+	row.add_child(mutter_label)
 
 
 func _make_cigarette() -> void:
@@ -209,10 +297,15 @@ func _pose(t: float) -> void:
 
 func _process(delta: float) -> void:
 	if state != "out":
+		can_talk = false
+		talk_hint.visible = false
+		_hide_mutter()
 		_trip(delta)
 		return
-	out_left -= delta
-	if out_left <= 0.0 and clock < wait and door and door.ready_done:
+	var talking := dialogue != null
+	if not talking and not can_talk:
+		out_left -= delta
+	if out_left <= 0.0 and not talking and not can_talk and clock < wait and door and door.ready_done:
 		_enter("turn_in")
 		return
 	clock += delta
@@ -238,27 +331,131 @@ func _process(delta: float) -> void:
 		wait = randf_range(7.0, 11.0)
 	_pose(raise)
 	ember_mat.emission_energy_multiplier = glow
-	_look(delta, raise)
+	_look(delta, raise, talking)
 
 
-func _look(delta: float, raise: float) -> void:
+func _look(delta: float, raise: float, talking: bool) -> void:
 	var camera := get_viewport().get_camera_3d()
 	var want := 0.0
 	var pitch := 0.12 * raise                      # bows her head a little to the cigarette
+	var modal_open := not get_tree().get_nodes_in_group("modal").is_empty()
+	can_talk = false
 	if camera:
 		var eye := to_local(camera.global_position) - Vector3.UP * 1.5
-		var near := eye.length() < 5.0 and eye.z > 0.3
-		tag.visible = eye.length() < 4.0
-		if not greeted and eye.length() < TALK_DISTANCE and eye.z > 0.3:
-			greeted = true
-			voice.stream = LINES.pick_random()
-			voice.play()
-		elif greeted and eye.length() > LEAVE_DISTANCE:
-			greeted = false
-		if near:
+		var dist := eye.length()
+		var flat := Vector2(eye.x, eye.z).length()
+		var near := dist < 5.0 and eye.z > 0.3
+		tag.visible = dist < 4.0 and not talking
+		if not talking and not modal_open:
+			if not greeted and dist < TALK_DISTANCE and eye.z > 0.3:
+				greeted = true
+				voice.stream = LINES.pick_random()
+				voice.play()
+			elif greeted and dist > LEAVE_DISTANCE:
+				greeted = false
+			can_talk = eye.z > 0.15 and flat < TALK_DISTANCE and absf(eye.y) < 2.2
+		if near or talking:
 			want = clampf(atan2(eye.x, eye.z), -0.9, 0.9) * (1.0 - 0.6 * raise)
+		_update_mutter(delta, dist, talking or modal_open)
+	else:
+		_hide_mutter()
+	talk_hint.visible = can_talk
 	head_yaw = lerpf(head_yaw, want, clampf(delta * 3.0, 0.0, 1.0))
 	head.quaternion = Quaternion(Vector3.UP, head_yaw) * Quaternion(Vector3.RIGHT, pitch)
+
+
+func _current_mode() -> String:
+	if atmosphere == null:
+		atmosphere = get_parent().get_node_or_null("Atmosphere")
+	if atmosphere == null:
+		return "day"
+	var m = atmosphere.get("mode")
+	return String(m) if m != null else "day"
+
+
+func _update_mutter(delta: float, dist: float, blocked: bool) -> void:
+	if blocked or dist > MUTTER_DISTANCE + 4.0:
+		_hide_mutter()
+		return
+	if dist > MUTTER_DISTANCE or mutter_box.visible or voice.playing:
+		return
+	mutter_left -= delta
+	if mutter_left <= 0.0:
+		_show_mutter(_pick_mutter())
+		mutter_left = randf_range(MUTTER_INTERVAL.x, MUTTER_INTERVAL.y)
+
+
+func _pick_mutter() -> String:
+	if not said_problem_once:
+		said_problem_once = true
+		last_mutter = PROBLEM_LINE
+		return PROBLEM_LINE
+	if last_mutter != PROBLEM_LINE and randf() < 0.45:
+		last_mutter = PROBLEM_LINE
+		return PROBLEM_LINE
+	var pool: Array[String] = []
+	for line: String in MUTTER_LINES:
+		if line != last_mutter:
+			pool.append(line)
+	var chosen: String = pool.pick_random() if not pool.is_empty() else PROBLEM_LINE
+	last_mutter = chosen
+	return chosen
+
+
+func _show_mutter(line: String) -> void:
+	mutter_label.text = "„" + line + "”"
+	mutter_box.visible = true
+	mutter_box.modulate.a = 0.0
+	if mutter_tween:
+		mutter_tween.kill()
+	mutter_tween = create_tween()
+	mutter_tween.tween_property(mutter_box, "modulate:a", 1.0, 0.25)
+	mutter_tween.tween_interval(MUTTER_HOLD)
+	mutter_tween.tween_property(mutter_box, "modulate:a", 0.0, 0.55)
+	mutter_tween.tween_callback(func(): mutter_box.visible = false)
+
+
+func _hide_mutter() -> void:
+	if mutter_tween:
+		mutter_tween.kill()
+		mutter_tween = null
+	if mutter_box:
+		mutter_box.visible = false
+		mutter_box.modulate.a = 0.0
+
+
+## E next to her opens the conversation. _input runs before the player's _unhandled_input,
+## so here E talks instead of jumping to the east viewpoint.
+func _input(e: InputEvent) -> void:
+	if can_talk and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_E:
+		get_viewport().set_input_as_handled()
+		start_dialogue()
+
+
+func start_dialogue() -> void:
+	var mode_now := _current_mode()
+	var path: String = DIALOGUE_FILES.get(mode_now, DIALOGUE_FILE)
+	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not data is Dictionary:
+		push_error("Cannot read " + path)
+		return
+	var camera := get_viewport().get_camera_3d()
+	var who: Node = camera.get_parent() if camera and camera.get_parent() is CharacterBody3D else null
+	voice.stop()
+	_hide_mutter()
+	can_talk = false
+	talk_hint.visible = false
+	dialogue = DialogueBox.new()
+	add_child(dialogue)
+	dialogue.closed.connect(_on_dialogue_closed)
+	dialogue.open(data, path.get_base_dir(), voice, who)
+
+
+func _on_dialogue_closed() -> void:
+	voice.stop()
+	dialogue = null
+	greeted = true
+	mutter_left = randf_range(12.0, 24.0)
 
 
 # ---------------------------------------------------------------- trips into the house
@@ -268,6 +465,9 @@ func _enter(next: String) -> void:
 	match next:
 		"turn_in":
 			tag.visible = false
+			can_talk = false
+			talk_hint.visible = false
+			_hide_mutter()
 			head_yaw = 0.0
 			head.quaternion = Quaternion.IDENTITY
 			exhale.emitting = false

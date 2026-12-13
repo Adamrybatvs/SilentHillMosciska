@@ -1,12 +1,12 @@
-// Summer sky with drifting cumulus clouds: blue gradient, sun disc from the scene's
-// DirectionalLight3D, clouds as domain-warped fbm on a flat layer above the scene.
+// Broken stratocumulus with a high veil: blue gradient, sun disc from the scene's
+// DirectionalLight3D, two cloud layers moving at different speeds.
 shader_type sky;
 
-uniform vec3 zenith_color : source_color = vec3(0.30, 0.50, 0.82);
-uniform vec3 horizon_color : source_color = vec3(0.74, 0.82, 0.92);
+uniform vec3 zenith_color : source_color = vec3(0.22, 0.43, 0.69);
+uniform vec3 horizon_color : source_color = vec3(0.74, 0.81, 0.9);
 uniform vec3 ground_color : source_color = vec3(0.36, 0.38, 0.36);
-uniform float coverage : hint_range(0.0, 1.0) = 0.42;
-uniform float cloud_scale = 1.7;
+uniform float coverage : hint_range(0.0, 1.0) = 0.68;
+uniform float cloud_scale = 1.24;
 uniform vec2 wind = vec2(0.006, 0.0025);
 uniform float sun_size = 0.9997;
 uniform float exposure = 1.0;
@@ -40,13 +40,13 @@ float density(vec2 uv) {
 	float n = fbm(uv + 0.45 * q);
 	float big = fbm(uv * 0.23 + vec2(9.1, 2.3));                 // large-scale gaps between cloud fields
 	n += (big - 0.5) * 0.35;
-	return smoothstep(1.0 - coverage, 1.0 - coverage + 0.13, n);
+	return n;
 }
 
 void sky() {
 	vec3 d = normalize(EYEDIR);
 	float h = d.y;
-	vec3 sky = mix(horizon_color, zenith_color, pow(clamp(h, 0.0, 1.0), 0.55));
+	vec3 sky = mix(horizon_color, zenith_color, pow(clamp(h, 0.0, 1.0), 0.46));
 	vec3 col;
 	if (h < 0.0) {
 		col = mix(horizon_color * 0.8, ground_color, clamp(-h * 4.0, 0.0, 1.0));
@@ -55,18 +55,24 @@ void sky() {
 		float sd = dot(d, sun_dir);
 		col = sky + vec3(1.0, 0.9, 0.75) * pow(max(sd, 0.0), 8.0) * 0.25;           // glow around the sun
 		col += vec3(1.0, 0.95, 0.85) * smoothstep(sun_size, sun_size + 0.0002, sd) * 30.0;
-		// clouds on a flat layer: project the view ray onto it
-		vec2 uv = d.xz / (h + 0.07) * cloud_scale + wind * TIME * 60.0;
-		float c = density(uv);
-		vec2 to_sun = normalize(sun_dir.xz + vec2(1e-4)) * 0.12;
-		float c_sun = density(uv + to_sun);
-		float lit = clamp(1.0 - (c_sun - c) * 1.6, 0.45, 1.0);                 // self-shadow on the far side
-		vec3 cloud = mix(vec3(0.50, 0.53, 0.60), vec3(1.0, 0.99, 0.96), lit);
-		cloud = mix(cloud, cloud * 0.78, smoothstep(0.55, 1.0, c));          // denser = darker base
-		cloud += vec3(1.0, 0.9, 0.7) * pow(max(sd, 0.0), 12.0) * 0.6 * (1.0 - c); // silver lining
-		float fade = smoothstep(0.0, 0.10, h);                                // thin out at the horizon
-		float a = c * fade;
-		col = mix(col, mix(horizon_color, cloud, 0.35 + 0.65 * fade), a);
+		vec2 plane = d.xz / (h + 0.07);
+		vec2 drift = wind * TIME;
+		vec2 uv = plane * cloud_scale + drift * 2.0;
+		float fade = smoothstep(0.0, 0.15, h);
+		float veil = fbm(plane * vec2(0.83, 1.45) + drift * 0.65 + vec2(8.7, 3.2));
+		col = mix(col, vec3(0.86, 0.91, 1.0), 0.43 * fade * smoothstep(0.36, 0.71, veil));
+
+		// Keep the density variation inside opaque clouds for shaded bases.
+		float base = 1.0 - coverage;
+		float n = density(uv);
+		float cover = smoothstep(base, base + 0.17, n);
+		vec2 to_sun = normalize(sun_dir.xz + vec2(1e-4)) * 0.16;
+		float ahead = density(uv + to_sun);
+		float thickness = smoothstep(base + 0.10, base + 0.41, n);
+		float lit = clamp(0.85 - 0.74 * thickness + 1.55 * (n - ahead), 0.0, 1.0);
+		vec3 cloud = mix(vec3(0.29, 0.35, 0.46), vec3(1.39, 1.37, 1.32), lit);
+		cloud += vec3(1.0, 0.89, 0.72) * pow(max(sd, 0.0), 9.0) * (1.0 - thickness);
+		col = mix(col, mix(horizon_color, cloud, fade), cover * smoothstep(0.0, 0.08, h));
 	}
 	COLOR = col * exposure;
 }

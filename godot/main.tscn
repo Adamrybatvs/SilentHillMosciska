@@ -6,12 +6,28 @@
 [ext_resource type="Script" uid="uid://drh4kpm7k6pit" path="res://atmosphere/fog_town.gd" id="4"]
 [ext_resource type="Script" uid="uid://d4jp03qcp8gc5" path="res://ui/controls_menu.gd" id="5"]
 [ext_resource type="Script" uid="uid://bc1a8cp6st34n" path="res://characters/ewonka/front_door.gd" id="6"]
-[ext_resource type="Script" path="res://characters/mikus/mikus.gd" id="7"]
-[ext_resource type="Script" path="res://characters/spider/spiders.gd" id="8"]
-[ext_resource type="Script" path="res://ui/sanity.gd" id="9"]
+[ext_resource type="Script" uid="uid://b3udtqj2ed2nu" path="res://characters/mikus/mikus.gd" id="7"]
+[ext_resource type="Script" uid="uid://dfih65lqf3s8k" path="res://characters/spider/spiders.gd" id="8"]
+[ext_resource type="Script" uid="uid://elrqk1dvay5f" path="res://ui/sanity.gd" id="9"]
+[ext_resource type="Script" uid="uid://da2r7qk5n1b74" path="res://atmosphere/daylight.gd" id="10_day"]
 
 [node name="Main" type="Node3D" unique_id=85092073]
 script = ExtResource("1")
+
+[node name="Oświetlenie" type="Node3D" parent="." unique_id=1567644005]
+script = ExtResource("10_day")
+moc_slonca = 1.4
+kolor_slonca = Color(1, 0.9847567, 0.449288, 1)
+wysokosc_slonca = 23.08
+azymut = 36.099999999999994
+miekkosc_cieni = 0.63
+jasnosc_cieni = 0.99
+ekspozycja = 0.87
+kontrast = 1.0
+nasycenie = 1.02
+zachmurzenie = 48.0
+rozmiar_chmur = 0.25
+predkosc_chmur = 0.12
 
 [node name="Krzychu" parent="." unique_id=1266472010 instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1877549, 0, 5.18)

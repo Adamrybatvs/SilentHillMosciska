@@ -1,3 +1,4 @@
+@tool
 ## Builds Godot materials from scene/materials.json (written by export_godot.py from the
 ## Blender node trees) and puts them on the imported meshes by material name.
 class_name StreetMaterials
@@ -115,3 +116,22 @@ func surface_kinds(mi: MeshInstance3D) -> Array:
 		var src := mi.mesh.surface_get_material(s)
 		ks.append(kinds.get(src.resource_name, "") if src else "")
 	return ks
+
+
+## Use identical textures and shadow flags for the editor and the game.
+func create_street() -> Node3D:
+	build(JSON.parse_string(FileAccess.get_file_as_string("res://scene/materials.json")))
+	var street: Node3D = load("res://scene/street.glb").instantiate()
+	var touched := apply(street)
+	for mi in touched:
+		var ks: Array = surface_kinds(mi)
+		if "foliage" in ks:
+			# grass blades: no shadows (cheap); bushes and trees keep them
+			if mi.name.begins_with("Grass") or mi.name in ["Edge tufts", "Clipped garden", "Track margin", "Field margin"]:
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			continue
+		if "wire_mesh" in ks:
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if not Engine.is_editor_hint() and mi.name not in ["Loose aggregate and gravel heap", "Rutted verge", "Loose stones east", "Loose stones field", "Road seam", "RoadPatches"]:
+			mi.create_trimesh_collision()
+	return street

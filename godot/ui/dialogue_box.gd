@@ -61,10 +61,15 @@ func show_node(id: String) -> void:
 		typing.kill()
 	typing = create_tween()
 	typing.tween_property(text_label, "visible_ratio", 1.0, text_label.text.length() / CHARS_PER_SECOND)
-	if node.has("voice") and voice:
-		var files: Array = node["voice"]
-		voice.stream = load(folder.path_join(files.pick_random()))
-		voice.play()
+	if voice:
+		voice.stop()
+		var files: Array = node.get("voice", [])
+		if not files.is_empty():
+			var path := folder.path_join(files.pick_random())
+			if ResourceLoader.exists(path):
+				voice.stream = load(path) as AudioStream
+				if voice.stream:
+					voice.play()
 	for child in choice_list.get_children():
 		child.queue_free()
 	if node.get("end", false) or not node.has("choices"):

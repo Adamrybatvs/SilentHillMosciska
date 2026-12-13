@@ -19,7 +19,7 @@
 ## nightfall and 20 s after each attack), 40 % of their roaming walks lead somewhere
 ## NEAR_WANDER of the player, and one that strays beyond LEASH (and does not see the player) is
 ## taken off and brought back into the ring. Only one hunter at a time may go after the player
-## (claim_chase): from the scream through the chase, the search and the attack; after an attack
+## (claim_chase): from detection through the chase, the search and the attack; after an attack
 ## none may start for CHASE_REST seconds, time to get up, run and hide. A player who stands still for STILL_LIMIT seconds is heard: the
 ## nearest roaming hunter (or the one already after them) comes straight to the place, at any
 ## distance; again every STILL_LIMIT seconds while they stay put.
@@ -50,7 +50,7 @@ const STILL_LIMIT := 8.0
 const NAV_BOX := AABB(Vector3(-110, -6, -25), Vector3(340, 22, 85))
 const ROAD := Vector3(0, 0, 9)                    # a point on the road by the shop: every place a
 												  # spider walks to must connect to it
-const AREA := Rect2(-95.0, -8.0, 305.0, 50.0)   # Godot x, z of the sampled area
+const AREA := Rect2(-95.0, -8.0, 282.0, 50.0)   # Godot x, z of the sampled area
 const TRIES := 9000
 const MIN_GAP := 16.0
 const START_CLEAR := 20.0                         # metres kept free round the player's start
@@ -68,6 +68,7 @@ var main: Node
 var atmo: Node
 var spiders: Array = []
 var hunters: Array = []
+var score := 0
 var attacker: Node = null
 var chaser: Node = null                           # the one hunter after the player
 var grace := 0.0
@@ -322,6 +323,35 @@ func claim_chase(s: Node) -> bool:
 	return true
 
 
+func strike(cam: Camera3D) -> bool:
+	if atmo == null or atmo.mode != "night" or main.player.stunned > 0.0:
+		return false
+	var victim: Node3D
+	var best := INF
+	for s in spiders + hunters:
+		if not s.visible or s.state in ["off", "gone", "crushed", "latch"]:
+			continue
+		var centre: Vector3 = s.global_position + s.global_basis.y * 0.25
+		var delta := centre - cam.global_position
+		var distance := delta.length()
+		var alignment := -cam.global_basis.z.dot(delta.normalized())
+		if distance > 2.95 or alignment < 0.56 or not _ray(get_world_3d().direct_space_state, cam.global_position, centre).is_empty():
+			continue
+		var priority := distance - alignment - (3.0 if s == attacker else 0.0)
+		if priority < best:
+			victim = s
+			best = priority
+	if victim == null:
+		return false
+	if victim == attacker:
+		release_attack(victim, false)
+	if victim == chaser:
+		chaser = null
+	victim.crush()
+	score += 1
+	return true
+
+
 func claim_attack(s: Node) -> bool:
 	if grace > 0.0:
 		return false
@@ -347,6 +377,7 @@ func release_attack(s: Node, hit_player: bool) -> void:
 
 ## Every spider back on its spot (a restart after game over).
 func reset_all() -> void:
+	score = 0
 	attacker = null
 	chaser = null
 	fx_target = 0.0
@@ -429,6 +460,8 @@ func nav_path(from: Vector3, to: Vector3) -> PackedVector3Array:
 
 ## True when a hunter can walk from `p` to the road (not a roof or a closed yard).
 func _connected(p: Vector3) -> bool:
+	if not Geometry2D.is_point_in_polygon(Vector2(p.x, p.z), preload("res://atmosphere/perimeter.gd").EDGE):
+		return false
 	var q := NavigationServer3D.map_get_path(nav_map, p, road, true)
 	return q.size() > 0 and q[q.size() - 1].distance_to(road) < 1.0
 
@@ -458,8 +491,9 @@ func wander_point(from: Vector3) -> Vector3:
 ## Puts hunter `h` back in the village: out of sight, SPAWN_MIN-SPAWN_MAX from the player and 10 m
 ## from the other hunters (relaxed after many tries). Tries again a second later if nothing fits.
 func respawn(h: Node) -> void:
+	var replacing: bool = h.state == "crushed"
 	if not nav_ok or atmo.mode != "night" or respawn_budget <= 0:
-		h.state = "gone"
+		h.state = "crushed" if replacing else "gone"
 		h.timer = 1.0 if not nav_ok else randf_range(0.05, 0.3)
 		h.visible = false
 		return
@@ -476,6 +510,8 @@ func respawn(h: Node) -> void:
 			p = NavigationServer3D.map_get_closest_point(nav_map, me + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * r)
 		else:
 			p = NavigationServer3D.map_get_random_point(nav_map, 1, true)
+		if replacing and p.distance_to(h.global_position) < 12.0:
+			continue
 		if p.distance_to(me) < SPAWN_MIN * (0.6 if loose else 1.0) or not _connected(p):
 			continue
 		var crowded := false
@@ -485,9 +521,18 @@ func respawn(h: Node) -> void:
 			continue
 		if p.distance_to(eye) < 50.0 and _ray(space, eye, p + Vector3.UP * 0.4).is_empty():
 			continue                               # the player would see it appear
-		h.place_hunter(p)
+		if h.role == "hunter":
+			h.place_hunter(p)
+		else:
+			var floor_hit := _ray(space, p + Vector3.UP * 0.4, p + Vector3.DOWN)
+			if floor_hit.is_empty() or not _fits(space, floor_hit.position, Vector3.UP):
+				continue
+			h.setup(floor_hit.position, Vector3.UP, me - p)
+			h.set_meta("kind", "ground")
+			h.set_active(true)
+		h.parts["body"].scale = Vector3.ONE
 		return
-	h.state = "gone"
+	h.state = "crushed" if replacing else "gone"
 	h.timer = 1.0
 	h.visible = false
 

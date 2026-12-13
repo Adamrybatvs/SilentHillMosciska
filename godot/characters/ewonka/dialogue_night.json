@@ -1,0 +1,84 @@
+{
+  "speaker": "Ewonka — „Giniowo”",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "voice": ["voice/night_start_1.mp3", "voice/night_start_2.mp3"],
+      "text": "O, następny nocny marek. Ciemno jak w dupie, latarnia mruga jakby prąd na raty leciał, coś szura po ścianach, a ja nawet jednego szluga po zmroku nie mogę w spokoju wypalić. Czego chcesz?",
+      "choices": [
+        {"text": "Nie boisz się tych pająków z ludzkimi łbami?!", "next": "night_pajaki"},
+        {"text": "Widziałaś tego dzieciaka, co biega i wrzeszczy?", "next": "night_mikus"},
+        {"text": "Czemu w ogóle stoisz na ganku w taką noc?", "next": "night_ganek"},
+        {"text": "Latarnia ledwo świeci, ciemno na całej ulicy.", "next": "night_tusk"},
+        {"text": "Krzychu tam dalej stoi i świeci w ciemności.", "next": "night_krzychu"},
+        {"text": "Pani Ewo, nie lepiej zamknąć drzwi na klucz?", "next": "night_imie"},
+        {"text": "Dobra, lecę, zanim mnie coś zeżre.", "next": "bye"}
+      ]
+    },
+    "night_imie": {
+      "voice": ["voice/night_imie_1.mp3", "voice/night_imie_2.mp3"],
+      "text": "Jeszcze raz powiesz do mnie „Ewo”, to cię sama tym pająkom na kolację wystawię. Iwona jestem — Ewonka, albo Giniowo! Po nocy w środku jest Marian i Luna, tu przynajmniej wiem, na co mam się wkurwiać.",
+      "choices": [
+        {"text": "Dobra, Ewonka — serio nie boisz się tych pająków?", "next": "night_pajaki"},
+        {"text": "Zapytam o coś innego...", "next": "menu"}
+      ]
+    },
+    "night_pajaki": {
+      "voice": ["voice/night_pajaki_1.mp3", "voice/night_pajaki_2.mp3"],
+      "text": "Czego mam się bać, kurwa? Że na mnie popatrzy spode łba? Marian patrzy na mnie dokładnie tak samo od trzydziestu lat, jak pyta co jest na kolację, i jakoś żyję. Niech mi tylko który na świeżo umyty parapet wlezie, to go kapciem zdzielę aż mu wszystkie osiem nóg odpadnie.",
+      "choices": [
+        {"text": "Twarda jesteś. A ten wrzeszczący dzieciak?", "next": "night_mikus"},
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"}
+      ]
+    },
+    "night_mikus": {
+      "voice": ["voice/night_mikus_1.mp3", "voice/night_mikus_2.mp3"],
+      "text": "Przelatywał tu przed chwilą jakiś mały pojebaniec w brudnej koszulce i darł ryja na pół Mościsk. Luna w przedpokoju mało drzwi z zawiasów nie wyrwała, a Marian oczywiście głuchy jak pień — zapytał tylko, czy telewizor nie za głośno gra. Ręce, kurwa, opadają.",
+      "choices": [
+        {"text": "No to wesoło masz w domu.", "next": "night_ganek"},
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"}
+      ]
+    },
+    "night_ganek": {
+      "voice": ["voice/night_ganek_1.mp3", "voice/night_ganek_2.mp3"],
+      "text": "Bo w środku jest Marian, Luna i powtórki z Tuskiem w wiadomościach, a tu na zewnątrz tylko ciemność i jakieś pająki. Sam sobie policz, gdzie jest mniejszy wkurw. Jeden problem to nie problem... dwa problemy to jest problem.",
+      "choices": [
+        {"text": "Ciężko się kłócić z taką logiką. A ta latarnia?", "next": "night_tusk"},
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"}
+      ]
+    },
+    "night_tusk": {
+      "voice": ["voice/night_tusk_1.mp3", "voice/night_tusk_2.mp3"],
+      "text": "No widzisz — rachunki za prąd pod Tuskiem takie, że gmina chyba żarówki na pół gwizdka puszcza. Płacisz jak za zboże, a w nocy nawet własnych schodów nie widać, wszystko mruga i bzyczy. W tym kraju nawet apokalipsa działa na odpierdol.",
+      "choices": [
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"},
+        {"text": "Lecę dalej z latarką.", "next": "bye"}
+      ]
+    },
+    "night_krzychu": {
+      "voice": ["voice/night_krzychu_1.mp3", "voice/night_krzychu_2.mp3"],
+      "text": "Taa, wielkie Dziecko Boga. Nachlał się tego swojego bimbru, to i świeci jak choinka w lipcu. Przynajmniej od niego jest jaśniej niż od tej gminnej latarni, chociaż drze ryja tak samo jak w dzień.",
+      "choices": [
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"},
+        {"text": "Lecę dalej.", "next": "bye"}
+      ]
+    },
+    "menu": {
+      "voice": ["voice/night_menu_1.mp3", "voice/night_menu_2.mp3"],
+      "text": "Gadaj, czego jeszcze chcesz, tylko nie świeć mi tą latarką po oczach, bo mnie szlag trafi.",
+      "choices": [
+        {"text": "Nie boisz się pająków?", "next": "night_pajaki"},
+        {"text": "Widziałaś tego wrzeszczącego dzieciaka?", "next": "night_mikus"},
+        {"text": "Czemu stoisz na ganku w taką noc?", "next": "night_ganek"},
+        {"text": "Czemu ta latarnia tak ledwo świeci?", "next": "night_tusk"},
+        {"text": "Co z tym świecącym Krzychem?", "next": "night_krzychu"},
+        {"text": "Dobra, spadam dalej.", "next": "bye"}
+      ]
+    },
+    "bye": {
+      "voice": ["voice/night_bye_1.mp3", "voice/night_bye_2.mp3"],
+      "text": "Leć, tylko nie stój w miejscu jak kołek, bo cię te pająki zeżrą i jeszcze będę musiała rano na to patrzeć z ganku.",
+      "end": true
+    }
+  }
+}

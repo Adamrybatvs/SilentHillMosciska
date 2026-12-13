@@ -8,7 +8,7 @@
     {
       "prompt": "Horror game creature sound: a monstrous spider with a human head screams, a grown man's agonised distorted shriek layered with wet insect chittering and fast clicking mandibles, sudden loud attack, inhuman and disgusting, dry close recording, no music",
       "files": ["scream_1.mp3", "scream_2.mp3", "scream_3.mp3", "scream_4.mp3"],
-      "trigger": "noticed (looked at or lit from 14 m or less) and then closer than 5 m, or closer than 2.2 m at all (spider.gd)"
+      "trigger": "once at takeoff for an attack, fading out before the spider disappears (spider.gd)"
     },
     {
       "prompt": "Horror game ambience: a hidden creature breathing slowly with a wet rasp and murmuring unintelligible whispers in a human voice, quiet faint insect clicking, close and intimate, steady and continuous, no music",
@@ -16,5 +16,5 @@
       "trigger": "looped quietly while a spider lurks; heard within about 9 m (spider.gd)"
     }
   ],
-  "procedural": "skittering: res://audio/spider_skitter.wav from sound_design/night_sounds.py"
+  "procedural": "res://audio/spider_skitter.wav from sound_design/night_sounds.py plays only during movement, with pitch and volume following speed (12 m range)"
 }

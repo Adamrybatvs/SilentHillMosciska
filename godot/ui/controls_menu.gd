@@ -18,8 +18,8 @@ const BASE_SENS := 0.0025
 const KEYS := [
 	["WASD / strzałki", "ruch"], ["Shift", "bieg"], ["Spacja", "skok"], ["F", "latanie"],
 	["E", "rozmowa (przy postaci) / wschód"], ["N", "klimat Silent Hill"], ["T", "noc"], ["Q", "latarka"],
-	["K", "do Krzycha"], ["M / G / H", "Mościska / 12 / kamienny"], ["1-0 / Tab", "ujęcia"],
-	["P / R / Y", "przystanek / sklep / łuk"], ["F11", "pełny ekran"], ["Esc", "to menu"],
+	["LPM", "nocą – zamach sztachetą"], ["K", "do Krzycha"], ["M / G / H", "Mościska / 12 / kamienny"], ["1-0 / Tab", "ujęcia"],
+	["P / R / Y / U", "przystanek / sklep / łuk / za sklepem"], ["F11", "pełny ekran"], ["Esc", "to menu"],
 ]
 
 var standalone := false

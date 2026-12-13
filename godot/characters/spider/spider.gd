@@ -8,10 +8,10 @@
 ## now and then and turns its head to follow the player once they are within 18 m.
 ## The player "notices" it by looking straight at it (within 15 degrees, or within the torch beam)
 ## from 14 m or less with a clear line of sight.
-## Attack: looked at from 6 m or less (or noticed and then closer than 5 m), it rears up screaming,
-## leaps at the player's face and clings to it: the player is knocked to the ground, the view shakes
+## Attack: looked at from 6 m or less (or noticed and then closer than 5 m), it rears up,
+## screams as it leaps at the player's face and clings to it: the player falls, the view shakes
 ## and goes red, the torch strobes. Then the torch dies, it is gone, and a heartbeat pounds while the
-## player gets up. Only one spider attacks at a time (spiders.gd); a second one just screams and flees.
+## player gets up. Only one spider attacks at a time (spiders.gd); a second one rears up and flees.
 ## It also attacks without being looked at once the player comes within 3.5 m in its line of sight.
 ## While it waits it scratches and chitters now and then (short sounds, heard from ~20 m).
 ## Each attack takes a quarter of the sanity bar (ui/sanity.gd); at zero the game is over.
@@ -20,8 +20,8 @@
 ## Hunters (role "hunter", spiders.gd makes them for the night survival) do not wait on a wall: they
 ## walk the village on the navigation mesh, stop now and then, and look ahead of them. They notice
 ## the player by sight (in front of them, clear line, 24 m with the torch on, 11 m with it off),
-## by the noise of running (13 m) or when the player is right by them (4 m). Then one rears up and
-## screams, runs at the player (3.9 m/s: the player runs at 4.5) and leaps at the face from 2.3 m,
+## by the noise of running (13 m) or when the player is right by them (4 m). Then one rears up,
+## runs at the player (3.9 m/s: the player runs at 4.5) and leaps at the face from 2.3 m,
 ## the same attack as above. Only one hunter goes after the player at a time (spiders.gd
 ## claim_chase); the others that see them keep roaming. Out of sight for 4 s it loses the player,
 ## runs to where they were last seen, looks round there and goes back to roaming. After an attack it is gone for 20 s and comes
@@ -30,7 +30,7 @@ extends Node3D
 
 const NOTICE_DIST := 14.0
 const NOTICE_ANGLE := 15.0
-const SCREAM_DIST := 5.0
+const NOTICED_ATTACK_DIST := 5.0
 const APPROACH_DIST := 3.5
 const FORGET_DIST := 25.0
 const COOLDOWN := 60.0
@@ -40,6 +40,7 @@ const ATTACK_DIST := 6.0
 const WINDUP_TIME := 0.5
 const LEAP_TIME := 0.38
 const LATCH_TIME := 1.6
+const SCREAM_DB := 4.0
 const LATCH_DIST := 0.665       # leaves room for the jaw and nose at full extension
 const FEMUR := 0.42
 const TIBIA := 0.6
@@ -58,13 +59,14 @@ const STRIKE_DIST := 2.3
 const SPOT_TIME := 0.7
 const HUNTER_COOLDOWN := 20.0
 
+var slime: MultiMeshInstance3D
 var atmo: Node
 var spot := Transform3D.IDENTITY
 var normal := Vector3.UP
-var state := "off"              # off, lurk, scream, flee, windup, leap, latch, gone
+var state := "off"              # off, lurk, rear, flee, windup, leap, latch, gone
 								# hunters also: wander, spot, chase, search
 var role := "lurker"            # lurker (waits on its spot) or hunter (roams, spiders.gd)
-var scream_len := 1.7
+var rear_time := 1.7
 var path := PackedVector3Array()
 var path_i := 0
 var target := Vector3.ZERO
@@ -91,6 +93,7 @@ var legs: Array = []            # {hip, femur, knee, yaw, lift, tilt, group}
 var whisper: AudioStreamPlayer3D
 var voice: AudioStreamPlayer3D
 var skitter: AudioStreamPlayer3D
+var step_speed := 0.0
 var scratcher: AudioStreamPlayer3D
 var scratches: Array[AudioStream] = []
 var scratch_left := 3.0
@@ -108,9 +111,9 @@ func _ready() -> void:
 				pair[1].append(load(path))
 	_build()
 	whisper = _player(Vector3(0, 0.25, -0.3), 1.2, -8.0, 9.0)
-	voice = _player(Vector3(0, 0.25, -0.3), 6.0, 4.0, 90.0)
+	voice = _player(Vector3(0, 0.25, -0.3), 6.0, SCREAM_DB, 90.0)
 	voice.max_db = 6.0
-	skitter = _player(Vector3(0, 0.1, 0), 2.0, -4.0, 25.0)
+	skitter = _player(Vector3(0, 0.1, 0), 2.2, -12.0, 12.0)
 	skitter.stream = preload("res://audio/spider_skitter.wav")
 	scratcher = _player(Vector3(0, 0.1, 0), 2.5, -2.0, 22.0)
 	for i in range(1, 5):
@@ -144,7 +147,33 @@ func _basis(up: Vector3, fwd: Vector3) -> Basis:
 	return Basis(up.cross(z).normalized(), up, z).orthonormalized()
 
 
+func crush() -> void:
+	# A leaping spider lands on the surface below the point of contact.
+	if state == "leap":
+		var hit := get_world_3d().direct_space_state.intersect_ray(
+			PhysicsRayQueryParameters3D.create(global_position, global_position + Vector3.DOWN * 12.0, 1))
+		if not hit.is_empty():
+			setup(hit.position, hit.normal, Vector3.FORWARD)
+		else:
+			global_transform = spot
+	state = "crushed"
+	timer = HUNTER_COOLDOWN
+	for sound in [voice, whisper, skitter, scratcher]:
+		sound.stop()
+	parts["body"].position = Vector3.ZERO
+	parts["body"].rotation = Vector3.ZERO
+	parts["glow"].light_energy = 0.0
+	_jaw(0.0)
+	global_position += global_basis.y * 0.025
+	slime = preload("res://characters/spider/slime.gd").new()
+	add_child(slime)
+
+
 func set_active(on: bool) -> void:
+	if is_instance_valid(slime):
+		slime.queue_free()
+		slime = null
+	parts["body"].scale = Vector3.ONE
 	if on:
 		if role == "hunter":
 			get_parent().respawn(self)
@@ -326,6 +355,7 @@ func _process(dt: float) -> void:
 	var cam := _cam()
 	var centre := global_position + normal * 0.25
 	var d := cam.global_position.distance_to(centre)
+	step_speed = 0.0
 	match state:
 		"wander", "spot", "chase", "search":
 			_hunt(dt, cam, d)
@@ -337,23 +367,19 @@ func _process(dt: float) -> void:
 				noticed = true
 			elif d > FORGET_DIST:
 				noticed = false
-			if (looking and d < ATTACK_DIST) or (noticed and d < SCREAM_DIST):
+			if (looking and d < ATTACK_DIST) or (noticed and d < NOTICED_ATTACK_DIST) \
+					or (d < APPROACH_DIST and _clear_to(cam, centre)):
 				if get_parent().claim_attack(self):
 					_windup()
 				else:
-					_scream(d)
-			elif d < APPROACH_DIST and _clear_to(cam, centre):
-				if get_parent().claim_attack(self):
-					_windup()
-				else:
-					_scream(d)
+					_rear_before_flee(d)
 			if state == "lurk":
 				_pose_lurk(dt, d)
 				_scratch(dt, d)
 		"windup":
-			_pose_scream(dt)
+			_pose_rear(dt)
 			if timer <= WINDUP_TIME-0.12 and timer+dt > WINDUP_TIME-0.12:
-				_cry()
+				_flicker(d)
 			if timer <= 0.0:
 				_leap()
 		"leap":
@@ -371,23 +397,42 @@ func _process(dt: float) -> void:
 				atmo.flicker(0.12)
 			if timer <= 0.0:
 				_end_attack(true)
-		"scream":
-			_pose_scream(dt)
+		"rear":
+			_pose_rear(dt)
 			if timer <= 0.0:
 				_flee(cam)
 		"flee":
 			_move_flee(dt)
 			if timer <= 0.0:
 				visible = false
-				skitter.stop()
 				state = "gone"
 				timer = COOLDOWN
+		"crushed":
+			var age := HUNTER_COOLDOWN - timer
+			parts["body"].scale = Vector3.ONE.lerp(Vector3(1.25, 0.065, 1.25), smoothstep(0.0, 0.11, age))
+			visible = age < 6.0
+			if timer <= 0.0:
+				get_parent().respawn(self)
 		"gone":
 			if role == "hunter":
 				if timer <= 0.0:
 					get_parent().respawn(self)
 			elif timer <= 0.0 and cam.global_position.distance_to(spot.origin) > RETURN_DIST:
 				_return()
+	_update_skitter(d)
+
+
+## Only frames that animated a step should sound, including during searches and escapes.
+func _update_skitter(d: float) -> void:
+	if step_speed <= 0.0 or d >= skitter.max_distance or not visible:
+		if skitter.playing:
+			skitter.stop()
+		return
+	var pace := smoothstep(WANDER_SPEED, CHASE_SPEED, step_speed)
+	skitter.pitch_scale = lerpf(0.58, 0.96, pace)
+	skitter.volume_db = lerpf(-12.0, -8.0, pace)
+	if not skitter.playing:
+		skitter.play(randf() * skitter.stream.get_length())
 
 
 ## Short claw scratching or chittering every few seconds, with a twitch of one leg to match.
@@ -437,8 +482,7 @@ func _latch_xform(cam: Camera3D) -> Transform3D:
 func _windup() -> void:
 	if role == "hunter":
 		spot = global_transform                    # the leap starts from here
-		skitter.stop()
-	scream_len = WINDUP_TIME
+	rear_time = WINDUP_TIME
 	noticed = true
 	whisper.stop()
 	scratcher.stop()
@@ -451,7 +495,11 @@ func _leap() -> void:
 	timer = LEAP_TIME
 	leap_from = global_position
 	parts["body"].rotation = Vector3.ZERO
-	skitter.stop()
+	if not screams.is_empty():
+		voice.stream = screams.pick_random()
+		voice.volume_db = SCREAM_DB
+		voice.pitch_scale = randf_range(0.9, 1.05)
+		voice.play()
 
 
 func _latch(cam: Camera3D) -> void:
@@ -467,6 +515,8 @@ func _latch(cam: Camera3D) -> void:
 
 ## Torch dies, the spider is gone; with `hit` false (night ended mid-attack) nothing else happens.
 func _end_attack(hit: bool) -> void:
+	voice.stop()
+	scratcher.stop()
 	var cam := _cam()
 	if cam:
 		cam.h_offset = 0.0
@@ -483,19 +533,16 @@ func _end_attack(hit: bool) -> void:
 	get_parent().release_attack(self, hit)
 
 
-func _scream(d: float) -> void:
-	state = "scream"
+func _rear_before_flee(d: float) -> void:
+	state = "rear"
 	timer = 1.7
-	scream_len = 1.7
+	rear_time = timer
 	whisper.stop()
-	_cry(d)
+	scratcher.stop()
+	_flicker(d)
 
 
-func _cry(d := 0.0) -> void:
-	if screams.size() > 0:
-		voice.stream = screams.pick_random()
-		voice.pitch_scale = randf_range(0.9, 1.05)
-		voice.play()
+func _flicker(d: float) -> void:
 	if atmo and d < 12.0:
 		atmo.flicker(1.1)
 
@@ -509,7 +556,6 @@ func _flee(cam: Camera3D) -> void:
 	flee_dir = (flee_dir.normalized() + global_basis.x * randf_range(-0.6, 0.6)).slide(normal).normalized()
 	global_basis = _basis(normal, flee_dir)
 	parts["body"].rotation = Vector3.ZERO
-	skitter.play()
 
 
 ## Runs along the surface; stops where the surface ends (no hit under it).
@@ -521,7 +567,7 @@ func _move_flee(dt: float) -> void:
 		timer = minf(timer, 0.05)
 		return
 	global_position = hit.position
-	_gait(dt, 9.0)
+	_gait(dt, FLEE_SPEED)
 
 
 # ---------------------------------------------------------------- poses
@@ -576,8 +622,8 @@ func _pose_lurk(dt: float, d: float) -> void:
 		_leg(legs[i], up, 0.0, clampf(dt * 18.0, 0.0, 1.0))
 
 
-func _pose_scream(dt: float) -> void:
-	var age := scream_len - timer
+func _pose_rear(dt: float) -> void:
+	var age := rear_time - timer
 	var rear := smoothstep(0.12,0.32,age)
 	var k := 1.0-exp(-24.0*dt)
 	parts["body"].rotation.x = -0.13*sin(PI*minf(age/0.2,1.0)) + rear*0.46
@@ -599,6 +645,9 @@ func _pose_grab(dt: float) -> void:
 ## A hard impact, a held stare, then a second snap at the lens.
 func _pose_latch(dt: float) -> void:
 	var age := LATCH_TIME-timer
+	# The recorded screams outlast the attack. Fade before the spider disappears.
+	if timer < 0.2:
+		voice.volume_db = SCREAM_DB + linear_to_db(maxf(0.001, smoothstep(0.0, 0.2, timer)))
 	if age >= 1.07 and age-dt < 1.07:
 		scratcher.stream = scratches.pick_random()
 		scratcher.pitch_scale = 0.78
@@ -620,7 +669,9 @@ func _pose_latch(dt: float) -> void:
 	get_parent().hit(0.53+0.46*strike)
 
 
-func _gait(dt: float, freq: float) -> void:
+func _gait(dt: float, speed: float) -> void:
+	step_speed = speed
+	var freq := 9.0 if state == "flee" else 1.4 + speed * 1.25
 	var k := clampf(dt * 25.0, 0.0, 1.0)
 	for l in legs:
 		var p: float = t * freq * TAU + (PI if l["group"] == 1 else 0.0)
@@ -645,9 +696,6 @@ func place_hunter(pos: Vector3) -> void:
 	path = PackedVector3Array()
 	pause_left = randf_range(0.0, 3.0)
 	lost_t = 0.0
-	if whispers.size() > 0:
-		whisper.stream = whispers.pick_random()
-		whisper.play(randf() * 3.0)
 
 
 ## Someone heard the player (they stood still too long): go and look there.
@@ -687,23 +735,15 @@ func _hunt(dt: float, cam: Camera3D, d: float) -> void:
 					repath_left = 0.0
 			elif _walk(dt, WANDER_SPEED):
 				pause_left = randf_range(1.0, 4.5)
-			_scratch(dt, d)
-			if not whisper.playing and whispers.size() > 0 and randf() < dt * 0.1:
-				whisper.stream = whispers.pick_random()
-				whisper.play()
 		"spot":
-			_pose_scream(dt)
+			_pose_rear(dt)
 			if timer <= 0.0:
 				state = "chase"
 				repath_left = 0.0
-				skitter.play()
 		"chase":
 			if lost_t > LOSE_TIME:
-				skitter.stop()
 				_search()
 				return
-			if not skitter.playing:
-				skitter.play()
 			var ok_height := absf(feet.y - global_position.y) < 1.3
 			var down: bool = pl != null and pl.get("stunned") != null and pl.stunned > 0.0
 			if flat < STRIKE_DIST and ok_height and seen and not down:
@@ -719,7 +759,7 @@ func _hunt(dt: float, cam: Camera3D, d: float) -> void:
 			_look(dt, 6.0)
 		"search":
 			if seen and get_parent().claim_chase(self):
-				_cry(d)
+				_flicker(d)
 				state = "chase"
 				repath_left = 0.0
 				return
@@ -737,12 +777,10 @@ func _hunt(dt: float, cam: Camera3D, d: float) -> void:
 
 
 func _spotted(d: float) -> void:
-	whisper.stop()
-	scratcher.stop()
 	state = "spot"
 	timer = SPOT_TIME
-	scream_len = SPOT_TIME
-	_cry(d)
+	rear_time = SPOT_TIME
+	_flicker(d)
 
 
 ## True when this hunter notices the player now.
@@ -799,7 +837,7 @@ func _walk(dt: float, speed: float) -> bool:
 		pos.y = lerpf(pos.y, path[path_i].y, clampf(dt * 8.0, 0.0, 1.0))
 	normal = normal.lerp(n, clampf(dt * 10.0, 0.0, 1.0)).normalized()
 	global_transform = Transform3D(_basis(normal, heading), pos)
-	_gait(dt, 1.4 + speed * 1.25)
+	_gait(dt, speed)
 	return false
 
 

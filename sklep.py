@@ -299,7 +299,7 @@ for i,(tx,ty,th,tr) in enumerate([(gx1+.6,5.8,3.6,1.45),(gx1+.4,9.8,4.0,1.65)]):
 for side in (-1,1):
     off=side*.82
     pad('Tory do bramy bliźniaka %d'%(side+1),[
-        (-134.8+off,-3.6),(-134.05+off,-3.6),
+        (-134.8+off,road_y(134.8-off,3.11)),(-134.05+off,road_y(134.05-off,3.11)),
         (gxm+.35+off,fy_dup+.2),(gxm-.40+off,fy_dup+.2)],aggregate,.020)
 pad('Podjazd za bramą bliźniaka',[(gx0-.1,fy_dup+.1),(gx1+.1,fy_dup+.1),(gx1-.2,16.5),(gx0+.2,16.5)],aggregate,.018)
 
@@ -307,16 +307,6 @@ pad('Podjazd za bramą bliźniaka',[(gx0-.1,fy_dup+.1),(gx1+.1,fy_dup+.1),(gx1-.
 stonework('Słupek przy bliźniaku',[
     (dx0+2.1,dx0+2.21,2.65,2.75,0,.64,0),(dx0+2.09,dx0+2.22,2.64,2.76,.46,.62,1)],
     [blue,white])
-# Gravel driveway west of the duplex, parked silver hatchback, conifers and distant grey house.
-pad('Podjazd obok bliźniaka',[(-148.2,2.6),(-142.8,2.6),(-142.8,18.5),(-148.5,18.5)],aggregate,.02)
-estate('Srebrny hatchback przy podjeździe',-146.4,8.2,175,silver)
-for i,(tx,ty,th,tr) in enumerate([(-148.2,13.8,4.2,1.15),(-147.4,16.0,4.8,1.25),(-149.0,17.6,3.8,1.05)]):
-    thuja('Iglaki za podjazdem %d'%i,tx,ty,th,tr,2800,770+i)
-flat('Szopka za podjazdem',-148.5,-144.2,14.2,17.2,2.2,M['shed'])
-gable_body('Dom za zakrętem',-155.5,-145.0,20.5,27.8,3.6,7.1,M['render_grey'])
-gable_roof('Dach domu za zakrętem',-155.5,-145.0,20.5,27.8,3.6,7.1,tile,ov=.28,gov=.22)
-casements('Okna domu za zakrętem',[(x,1.15,1.45,1.28,'lace') for x in (-152.8,-149.8,-147.2)]+[(-150.2,4.3,1.2,1.1,'')],20.5,-1)
-flat('Garaż domu za zakrętem',-150.5,-145.2,17.2,20.5,2.7,white)
 # Red fire hydrant on concrete pad & marker post in front of the PRL block (Photo 1) + green hydrant on grass triangle.
 bm=bmesh.new()
 for x,y,m in [(-119.2,-5.6,0),(-115,-19,1)]:
@@ -616,9 +606,9 @@ pad('Pas trawy przy sklepie',[(-158.6,-6.2),(-156.2,-5.33),(-146.1,-5.33),(-146.
 grass('Trawa przy opasce sklepu',-158.0,-146.3,-5.30,-3.85,115,seed=891,hmul=1.45)
 
 # Expanded gravel parking apron + narrow side lane running behind the shop (Photos 1, 2, 4).
-pad('Plac przy łuku',[
-    (-156.8,-17.5),(-147,-18),(-138,-17),(-134,-11),(-125,-14.45),(-131,-11.72),
-    (-136,-8.25),(-141,-4.48),(-146,1.2),(-153,8.5),(-158.5,5.5),(-157.5,-3.6),(-156.5,-5.2)],aggregate,.016)
+lip=[(-i/2,road_y(i/2,-3.14-.035*sin(i))) for i in range(250,300)]
+pad('Plac przy łuku',[(-156.8,-17.5),(-147,-18),(-138,-17),(-134,-15.8)]
+    +lip+[(-154,4.6),(-158.5,4.2),(-157.5,-3.6),(-156.5,-5.2)],aggregate,.016)
 pad('Droga boczna za sklepem',[
     (-156.2,-3.8),(-157.8,6.0),(-161.6,4.5),(-160.8,-5.5),(-161.2,-18.5),(-162.5,-30.0),
     (-158.2,-30.0),(-157.2,-18.0)],dust,.019)
@@ -656,8 +646,8 @@ chainlink('Ogrodzenie parku za murem',(-161.6,1.2),(-161.2,9.2),1.55,2.4,mesh_ma
 stonework('Tabliczki na płocie parku',[
     (-161.52,-161.46,2.8,3.22,1.02,1.32,0),(-161.46,-161.40,4.6,5.02,1.02,1.32,0)],[white])
 
-stonework('Chodnik i parking',[(-145.7,-139.45,-16.92,-9.6,0,.05),(-144,-135.92,-9.15,-7.12,0,.062),
-    (-144,-135.93,-9.1,-8.98,.061,.071,1),(-144,-135.93,-7.32,-7.2,.061,.071,1),
+stonework('Chodnik i parking',[(-145.7,-139.45,-16.92,-9.6,0,.05),(-144,-140.6,-9.15,-7.12,0,.062),
+    (-144,-140.6,-9.1,-8.98,.061,.071,1),(-144,-140.6,-7.32,-7.2,.061,.071,1),
     (-139.45,-138.99,-9.83,-9.37,0,.82,2),(-139.49,-138.94,-9.86,-9.34,.82,.9,3)],
     [M['pavers'],white,M['post_green'],edge])
 bm=bmesh.new()
@@ -668,7 +658,7 @@ for j in range(20):
 beam(bm,(-139.38,-16.95,.58),(-139.38,-9.75,.58),.049)
 detail('Barierka sklepu',bm,edge)
 van('Granatowy bus',-142.23,-13.75,simple('Granat',(.021,.029,.045)),-pi/2)
-estate('Auto klienta',-142.6,-5.1,162,silver)
+estate('Auto klienta',-144.1,-5.78,-39,silver)
 stonework('Łaty przed łukiem',[(-107,-98,-11.7,-10.51,-.08,-.028),(-104,-102,-12.8,-9.33,-.08,-.029)],M['asphalt_patch'])
 van('Furgon przy murze',-131,-33.12,white)
 estate('Auto na bocznej drodze',-108.4,-56.0,90,silver)
@@ -704,22 +694,16 @@ for j in range(9):
     shrub('Podszyt parku %d'%j,-163.4-pr.uniform(0,2.2),-16.5+j*2.9,1.1+pr.uniform(-.25,.35),(.085,.19,.026),1200,940+j,squash=1.65)
 birch_tree('Brzoza przy sklepie',-122,-25.3,12.4)
 bm=bmesh.new()
-for x,y,d in [(-124,PY,1.98),(-117,-21.5,-2.16)]:
+for x,y,d in [(-124,road_y(124,6.6),1.98),(-117,-21.5,-2.16)]:
     beam(bm,(x+d,y,0),(x,y,8.78),.17)
     if x==-117:
         beam(bm,(x,y,0),(x,y,9),.17)
         beam(bm,(x,y,8.91),(x+1,y,9.43),.061)
         box(bm,x+.81,x+1.3,y-.11,y+.11,9.34,9.51,1)
         box(bm,x-.11,x+.11,y+.09,y+.11,1.28,1.65,1)
-# Concrete streetlamp pole across the road bend (Photo 4).
-bx,by=-147.2,11.2
-beam(bm,(bx,by,0),(bx,by,9.2),.16)
-beam(bm,(bx+1.6,by+.4,0),(bx,by,8.8),.14)
-beam(bm,(bx,by,9.1),(bx-.35,by-1.15,9.65),.055)
-box(bm,bx-.55,bx-.15,by-1.38,by-.95,9.56,9.72,1)
 detail('Podpory przy łuku',bm,[M['pole'],white])
-wire('Przewód do sklepu',sag((-124,PY,8.74),(-117,-21.5,8.83),.54))
-wire('Przewód za zakręt',sag((-124,PY,8.74),(-147.2,11.2,8.85),.62))
+wire('Przewód do sklepu',sag((-124,road_y(124,6.6),8.74),(-117,-21.5,8.83),.54))
+wire('Przewód za zakręt',sag((-124,road_y(124,6.6),8.74),(-149,road_y(149,6.6),8.85),.62))
 views=[(-86.1,-11.4,-86.34,-22,3.31,15.2),(-91.6,-9.24,-92.1,-25,4.31,15.6),
 (-106.45,-11.5,-106,2,4.25,17),(-113,-11.4,-102,1,4.78,16),(-116.7,-11.43,-116.7,2,4.83,16),
 (-116,-11.28,-126,1,5,16),(-116,-11.45,-134,-9,4.36,17),(-115,-11.4,-134,-17,5.31,16),

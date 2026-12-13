@@ -102,6 +102,7 @@ var main: Node
 var mode := "day"
 var before_night := "day"
 var saved_env := {}
+var day_basis: Basis
 var saved_sun := {}
 var saved_wind := 0.0
 var ash: GPUParticles3D
@@ -173,6 +174,7 @@ func set_mode(m: String) -> void:
 	if m == "night" and mode != "night":
 		before_night = mode
 	mode = m
+	sun.basis = day_basis if m == "day" else main.weather_sun_basis
 	main.mats.set_weather(m)
 	if m != "day":
 		var e: Dictionary = ENV_FOG if m == "fog" else ENV_NIGHT
@@ -212,6 +214,7 @@ func _save_day() -> void:
 	var wind: AudioStreamPlayer = main.get_node_or_null("Wind")
 	saved_env.clear()
 	saved_sun.clear()
+	day_basis = sun.basis
 	for d in [ENV_FOG, ENV_NIGHT, BLEND_EXTRA]:
 		for k in d:
 			if not saved_env.has(k):
@@ -243,7 +246,7 @@ func blend_to_fog(seconds: float) -> void:
 	blend_from["tonemap_exposure"] = env.tonemap_exposure
 	blend_from["ssao_intensity"] = env.ssao_intensity
 	# switched now, invisible at the start values: exponential fog as thin as the day haze,
-	# empty volumetric fog, neutral colour adjustment, ambient still fully from the sky
+	# empty volumetric fog, retaining the current daylight grade and sky contribution
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	env.fog_density = 0.0015
 	env.volumetric_fog_enabled = true
@@ -252,9 +255,6 @@ func blend_to_fog(seconds: float) -> void:
 		env.set(k, ENV_FOG[k])
 	env.volumetric_fog_density = 0.0
 	env.adjustment_enabled = true
-	env.adjustment_brightness = 1.0
-	env.adjustment_contrast = 1.0
-	env.adjustment_saturation = 1.0
 	env.ambient_light_color = ENV_FOG["ambient_light_color"]
 	env.ambient_light_sky_contribution = 1.0
 	post_mat.set_shader_parameter("tint", Color.WHITE)
@@ -279,11 +279,12 @@ func _blend(delta: float) -> void:
 	env.fog_light_color = (blend_from["fog_light_color"] as Color).lerp(FOG, p)
 	env.ambient_light_sky_contribution = 1.0 - p
 	env.ambient_light_energy = lerpf(blend_from["ambient_light_energy"], ENV_FOG["ambient_light_energy"], p)
-	env.adjustment_brightness = lerpf(1.0, ENV_FOG["adjustment_brightness"], p)
-	env.adjustment_contrast = lerpf(1.0, ENV_FOG["adjustment_contrast"], p)
-	env.adjustment_saturation = lerpf(1.0, ENV_FOG["adjustment_saturation"], p)
+	env.adjustment_brightness = lerpf(saved_env["adjustment_brightness"], ENV_FOG["adjustment_brightness"], p)
+	env.adjustment_contrast = lerpf(saved_env["adjustment_contrast"], ENV_FOG["adjustment_contrast"], p)
+	env.adjustment_saturation = lerpf(saved_env["adjustment_saturation"], ENV_FOG["adjustment_saturation"], p)
 	env.tonemap_exposure = lerpf(blend_from["tonemap_exposure"], ENV_FOG["tonemap_exposure"], p)
 	env.ssao_intensity = lerpf(blend_from["ssao_intensity"], ENV_FOG["ssao_intensity"], p)
+	sun.basis = day_basis.slerp(main.weather_sun_basis, p)
 	for k in SUN_FOG:
 		var a = blend_from["sun"][k]
 		sun.set(k, a.lerp(SUN_FOG[k], p) if a is Color else lerpf(a, SUN_FOG[k], p))
@@ -304,6 +305,7 @@ func _end_blend() -> void:
 	blend_t = -1.0
 	var env: Environment = main.env
 	var sun: DirectionalLight3D = main.sun
+	sun.basis = main.weather_sun_basis
 	for k in BLEND_EXTRA:                   # not part of the fog look: back to day values
 		env.set(k, saved_env[k])
 	for k in ENV_FOG:

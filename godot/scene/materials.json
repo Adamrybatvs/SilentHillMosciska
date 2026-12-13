@@ -3105,6 +3105,28 @@
   ],
   "scale": 9.0
  },
+ "Zbo\u017ce na wyje\u017adzie": {
+  "roughness": 0.97,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.32,
+   0.29,
+   0.061
+  ],
+  "c2": [
+   0.56,
+   0.51,
+   0.137
+  ],
+  "scale": 4.0
+ },
  "Zielony tynk": {
   "roughness": 0.8,
   "metallic": 0.0,

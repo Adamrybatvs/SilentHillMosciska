@@ -2,20 +2,23 @@
 ## F to toggle flying (noclip), Esc to free the mouse, 1-9/0 or Tab to jump between the render viewpoints.
 extends CharacterBody3D
 
+const Perimeter = preload("res://atmosphere/perimeter.gd")
 const WALK := 1.6
 const RUN := 4.5
+const FOOTSTEP_GAIN_DB := -6.0206  # 50% linear gain
 const FLY := 8.0
 const JUMP := 4.2
 const EYE := 1.65
 const SENS := 0.0025
 
+var plank: Node3D
 var cam: Camera3D
 var flying := false
 var viewpoints: Array = []
 var current_view := -1
 var view_names: Dictionary = {}
 var inspecting := false
-const SHORTCUTS := {KEY_Y: "CamSklep13", KEY_R: "CamSklep01", KEY_P: "CamPrzystanek1", KEY_Z: "CamZjazd1", KEY_B: "CamBrama1", KEY_M: "CamMosciska", KEY_E: "CamWschod1", KEY_G: "CamNr12_1", KEY_H: "CamKamienny1", KEY_L: "CamWiata10", KEY_J: "CamWiata1"}
+const SHORTCUTS := {KEY_U: "CamSklep26", KEY_Y: "CamSklep13", KEY_R: "CamSklep01", KEY_P: "CamPrzystanek1", KEY_Z: "CamZjazd1", KEY_B: "CamBrama1", KEY_M: "CamMosciska", KEY_E: "CamWschod1", KEY_G: "CamNr12_1", KEY_H: "CamKamienny1", KEY_L: "CamWiata10", KEY_J: "CamWiata1"}
 var krzychu: Node3D
 # knocked down (a spider's attack): the view falls sideways to the ground, stays there, gets up
 var stunned := 0.0
@@ -47,11 +50,14 @@ func _ready() -> void:
 	cam.far = 900.0
 	add_child(cam)
 	cam.make_current()
+	plank = preload("res://night_plank.gd").new()
+	cam.add_child(plank)
 	feet = Footsteps.new()
 	feet.name = "Feet"
 	feet.position = Vector3(0, 0.05, 0)
 	feet.exclude = [get_rid()]
 	feet.unit_size = 3.0
+	feet.gain_db = FOOTSTEP_GAIN_DB
 	add_child(feet)
 	if not Array(OS.get_cmdline_user_args()).any(func(arg): return arg.begins_with("--shots=")):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -75,7 +81,7 @@ func end_inspection() -> void:
 func place(pos: Vector3, forward: Vector3) -> void:
 	end_inspection()
 	_stand_up_now()
-	global_position = pos - Vector3(0, EYE, 0)
+	global_position = Perimeter.confine(pos - Vector3(0, EYE, 0))
 	velocity = Vector3.ZERO
 	var flat := Vector3(forward.x, 0, forward.z).normalized()
 	rotation.y = atan2(-flat.x, -flat.z)
@@ -93,6 +99,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		rotation.y -= e.relative.x * SENS
 		cam.rotation.x = clamp(cam.rotation.x - e.relative.y * SENS, -1.5, 1.5)
 	elif e is InputEventMouseButton and e.pressed:
+		if e.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+			plank.swing()
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif e is InputEventKey and e.pressed and not e.echo:
 		match e.keycode:
@@ -105,7 +113,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_K:
 				if is_instance_valid(krzychu):
 					place(krzychu.global_position + Vector3(0, 1.71, 2.68), Vector3(0, -.19, -1))
-			KEY_M, KEY_E, KEY_G, KEY_H, KEY_J, KEY_L, KEY_B, KEY_Z, KEY_P, KEY_R, KEY_Y:
+			KEY_M, KEY_E, KEY_G, KEY_H, KEY_J, KEY_L, KEY_B, KEY_Z, KEY_P, KEY_R, KEY_Y, KEY_U:
 				jump_to_view(SHORTCUTS[e.keycode])
 			KEY_TAB:
 				if viewpoints.size() > 0:
@@ -154,6 +162,16 @@ func _process(dt: float) -> void:
 
 
 func _physics_process(dt: float) -> void:
+	_move_player(dt)
+	# Keep sliding along the edge, including while flying or getting up.
+	var bounded := Perimeter.confine(global_position)
+	if flying:
+		bounded.y = clampf(bounded.y, -0.5, 18.0)
+	if bounded != global_position:
+		global_position = bounded
+
+
+func _move_player(dt: float) -> void:
 	if stunned > 0.0:
 		stunned -= dt
 		velocity.x = 0.0
@@ -212,7 +230,7 @@ func _footsteps(before: Vector3, run: bool, inp: Vector2) -> void:
 		feet.reset()
 		return
 	feet.stride = 2.8 if run else 1.5
-	feet.gain_db = 2.0 if run else -1.0
+	feet.gain_db = FOOTSTEP_GAIN_DB + (2.0 if run else -1.0)
 	var moved := global_position - before
 	moved.y = 0.0
 	feet.walked(moved.length())

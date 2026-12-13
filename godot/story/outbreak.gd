@@ -108,7 +108,7 @@ func _make_hud() -> void:
 
 ## Shop, on the ground, eyes opening: black, two slow blinks, then the street.
 func _wake_up() -> void:
-	var starts := ["--bend", "--shop", "--stop", "--drive", "--gate", "--playground", "--barn", "--stone",
+	var starts := ["--curve", "--bend", "--shop", "--stop", "--drive", "--gate", "--playground", "--barn", "--stone",
 		"--nr12", "--east", "--west"]
 	var player = main.player
 	if not Array(OS.get_cmdline_user_args()).any(func(a): return a in starts):

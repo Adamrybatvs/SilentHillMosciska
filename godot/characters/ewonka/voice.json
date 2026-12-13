@@ -7,6 +7,24 @@
   "prompt_template": "[hoarse smoker's voice, casual] <line>",
   "flow_url": "https://elevenlabs.io/app/flows/VtiT6mwFHt0XBfLt5V5F",
   "lines": [
-    {"text": "Chcesz zagepardzić?", "files": ["zagepardzic_1.mp3", "zagepardzic_2.mp3"], "trigger": "player comes within 3 m in front of her; again only after he has gone 5 m away (ewonka.gd _look)"}
-  ]
+    {
+      "text": "Chcesz zagepardzić?",
+      "files": [
+        "zagepardzic_1.mp3",
+        "zagepardzic_2.mp3"
+      ],
+      "trigger": "player comes within 3 m in front of her; again only after he has gone 5 m away (ewonka.gd _look)"
+    }
+  ],
+  "dialogue_lines": {
+    "files": "voice/<mode>_<node>_1.mp3 and _2.mp3, two takes per line; dialogue_box.gd picks one at random",
+    "prompt": "[hoarse smoker's voice, casual] [<emotion tag per line>] <text from dialogue*.json>",
+    "sources": [
+      "dialogue.json",
+      "dialogue_fog.json",
+      "dialogue_night.json"
+    ],
+    "count": 39,
+    "recorded": "2026-12-13"
+  }
 }

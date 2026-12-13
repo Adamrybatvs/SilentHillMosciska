@@ -1,0 +1,92 @@
+{
+  "speaker": "Ewonka — „Giniowo”",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "voice": ["voice/fog_start_1.mp3", "voice/fog_start_2.mp3"],
+      "text": "No pięknie, jeszcze tego brakowało. Popiół leci z nieba jak z pieca u sąsiada, mleko takie, że płotu nie widać, a ty akurat teraz przyszedłeś mi truć dupę. Czego chcesz?",
+      "choices": [
+        {"text": "Nie boisz się tej mgły? Wygląda jak koniec świata.", "next": "fog_strach"},
+        {"text": "Jak tam Marian i Luna w taką pogodę?", "next": "fog_dom"},
+        {"text": "Pewnie ta mgła to też wina Tuska?", "next": "fog_tusk"},
+        {"text": "Widziałaś Krzycha albo Jacka w tym mleku?", "next": "fog_sasiedzi"},
+        {"text": "Pani Ewo, nie lepiej wejść do środka?", "next": "fog_imie"},
+        {"text": "Dobra, idę dalej w tę mgłę.", "next": "bye"}
+      ]
+    },
+    "fog_imie": {
+      "voice": ["voice/fog_imie_1.mp3", "voice/fog_imie_2.mp3"],
+      "text": "Jakie, kurwa, „pani Ewo”?! Mgła ci rozum zasłoniła? Iwona jestem — Ewonka, albo Giniowo. A do środka nie wejdę, bo tam jest Marian, Luna i telewizor. Tu chociaż mam świeży popiół zamiast ich gadania.",
+      "choices": [
+        {"text": "Dobra, Ewonka — co robią Marian i Luna?", "next": "fog_dom"},
+        {"text": "Zapytam o coś innego...", "next": "menu"}
+      ]
+    },
+    "fog_strach": {
+      "voice": ["voice/fog_strach_1.mp3", "voice/fog_strach_2.mp3"],
+      "text": "Koniec świata to ja mam codziennie rano, jak Marian szuka skarpetek, które ma na nogach. Mgła mi nie straszna — przynajmniej połowy tej wsi nie muszę oglądać. Tylko ten jebany popiół mi na fajkę leci i wszystko mnie wkurwia dwa razy bardziej.",
+      "choices": [
+        {"text": "To chociaż spokojniej na ulicy.", "next": "fog_spokoj"},
+        {"text": "A co na to Marian i Luna?", "next": "fog_dom"},
+        {"text": "Zapytam o coś innego...", "next": "menu"}
+      ]
+    },
+    "fog_spokoj": {
+      "voice": ["voice/fog_spokoj_1.mp3", "voice/fog_spokoj_2.mp3"],
+      "text": "Spokojniej?! Wyła jakaś syrena jakby nalot szedł, a potem ty się tu pojawiłeś. Spokój to w tej wsi ostatnio widzieli przed wojną.",
+      "choices": [
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"},
+        {"text": "Idę dalej w tę mgłę.", "next": "bye"}
+      ]
+    },
+    "fog_dom": {
+      "voice": ["voice/fog_dom_1.mp3", "voice/fog_dom_2.mp3"],
+      "text": "Marian siedzi w środku i drze się z korytarza, żebym drzwi zamknęła, bo wilgoć wchodzi — jakby sam kiedykolwiek dupę ruszył zobaczyć, co się dzieje. A Luna stoi przy szybie i szczeka na mgłę. Szczeka, kurwa, na powietrze. Jeden problem to nie problem... dwa problemy to jest problem.",
+      "choices": [
+        {"text": "Przynajmniej pilnuje domu.", "next": "fog_luna"},
+        {"text": "A Tusk pewnie też w tym palce maczał?", "next": "fog_tusk"},
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"}
+      ]
+    },
+    "fog_luna": {
+      "voice": ["voice/fog_luna_1.mp3", "voice/fog_luna_2.mp3"],
+      "text": "Pilnuje?! Jakby tu potwór z tej mgły wyszedł, to by mu ogonem pomachała i jeszcze pokazała, gdzie Marian trzyma kiełbasę. Taki to pies obronny.",
+      "choices": [
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"},
+        {"text": "Idę dalej.", "next": "bye"}
+      ]
+    },
+    "fog_tusk": {
+      "voice": ["voice/fog_tusk_1.mp3", "voice/fog_tusk_2.mp3"],
+      "text": "A czyja, kurwa, moja? Zobaczysz, jeszcze tydzień takiej mgły i Tusk ogłosi program „Popiół Plus” albo doliczy opłatę klimatyczną za wdychanie tego syfu. Wszystko rozpieprzą, a potem się uśmiechają z ekranu jakby deszcz padał.",
+      "choices": [
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"},
+        {"text": "Idę w tę mgłę.", "next": "bye"}
+      ]
+    },
+    "fog_sasiedzi": {
+      "voice": ["voice/fog_sasiedzi_1.mp3", "voice/fog_sasiedzi_2.mp3"],
+      "text": "Krzycha nie trzeba widzieć, wystarczy go słyszeć — stoi w tym mleku jak latarnia na bimbrze i wrzeszczy o Chinach. A Jacek pewnie skitrany przy płocie układa nową piosenkę o wierzbie we mgle. Sami normalni ludzie na tej ulicy.",
+      "choices": [
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"},
+        {"text": "Spadam dalej.", "next": "bye"}
+      ]
+    },
+    "menu": {
+      "voice": ["voice/fog_menu_1.mp3", "voice/fog_menu_2.mp3"],
+      "text": "Gadaj szybciej, bo mnie już ten popiół w oczy gryzie i nerwy mi puszczają.",
+      "choices": [
+        {"text": "Nie boisz się tej mgły?", "next": "fog_strach"},
+        {"text": "Co robią Marian i Luna?", "next": "fog_dom"},
+        {"text": "Co z Tuskiem i tą pogodą?", "next": "fog_tusk"},
+        {"text": "Widziałaś Krzycha albo Jacka?", "next": "fog_sasiedzi"},
+        {"text": "Dobra, idę dalej w mgłę.", "next": "bye"}
+      ]
+    },
+    "bye": {
+      "voice": ["voice/fog_bye_1.mp3", "voice/fog_bye_2.mp3"],
+      "text": "Idź, idź, tylko się nie zgub na prostej drodze. I daj mi w końcu zapalić w tym jebanym popiele.",
+      "end": true
+    }
+  }
+}

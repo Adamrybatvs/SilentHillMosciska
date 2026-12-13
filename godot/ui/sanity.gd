@@ -149,6 +149,7 @@ func hurt(amount: float) -> bool:
 
 func _game_over() -> void:
 	over = true
+	sub.text = "Obłęd cię pochłonął.   •   Zabite pająki: %d" % main.get_node("Spiders").score
 	_refresh()
 	add_to_group("modal")                        # Esc must not open the menu and unpause the game
 	get_tree().paused = true

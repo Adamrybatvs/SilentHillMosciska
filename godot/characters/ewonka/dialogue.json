@@ -1,0 +1,185 @@
+{
+  "speaker": "Ewonka — „Giniowo”",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "voice": ["voice/day_start_1.mp3", "voice/day_start_2.mp3"],
+      "text": "Czego tu stoisz i się gapisz? Jak chcesz zagepardzić, to mów od razu, a jak przyszedłeś mi truć dupę, to stań w kolejce — za Marianem, Luną i Tuskiem.",
+      "choices": [
+        {"text": "Pani Ewo, czemu pani taka wkurzona od rana?", "next": "imie"},
+        {"text": "Co znowu Marian przeskrobał?", "next": "marian"},
+        {"text": "A Luna? Przecież to sympatyczny pies.", "next": "luna"},
+        {"text": "A Tusk czym ci dzisiaj podpadł?", "next": "tusk"},
+        {"text": "Wszystko cię w ogóle wkurwia, co?", "next": "wszystko"},
+        {"text": "Dużo tu palisz na tym ganku.", "next": "fajki"},
+        {"text": "Co sądzisz o Krzychu i Jacku Helikopterze?", "next": "sasiedzi"},
+        {"text": "Dobra, nie przeszkadzam. Spadam.", "next": "bye"}
+      ]
+    },
+    "imie": {
+      "voice": ["voice/day_imie_1.mp3", "voice/day_imie_2.mp3"],
+      "text": "Jaka, kurwa, Ewa?! Co ty, ślepy czy głuchy? Iwona jestem — Ewonka, albo Giniowo, jak już musisz coś wymyślać. Następnym razem jak mi tu wyskoczysz z jakąś Ewą, to ci tego papierosa na czole zgaszę i będziesz miał pieczątkę na pamięć.",
+      "choices": [
+        {"text": "Dobra, przepraszam — Ewonka. Skąd w ogóle „Giniowo”?", "next": "giniowo"},
+        {"text": "Ostro. Ale serio, czemu cię dzisiaj wszystko nosi?", "next": "wszystko"},
+        {"text": "Zapytam o coś innego, zanim oberwę...", "next": "menu"}
+      ]
+    },
+    "giniowo": {
+      "voice": ["voice/day_giniowo_1.mp3", "voice/day_giniowo_2.mp3"],
+      "text": "A bo tak się przyjęło i tyle — Ewonka od Iwony, czasem Giniowo. Przynajmniej nikt normalny nie myli mnie z żadną Ewą. Tylko przyjezdni i tacy jak ty mają problem z zapamiętaniem dwóch sylab.",
+      "choices": [
+        {"text": "Zapamiętam. A co z Marianem?", "next": "marian"},
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"},
+        {"text": "To ja już lepiej pójdę.", "next": "bye"}
+      ]
+    },
+    "marian": {
+      "voice": ["voice/day_marian_1.mp3", "voice/day_marian_2.mp3"],
+      "text": "Marian?! Chłopie, nie zaczynaj nawet, bo mi żyłka pęknie. Ten człowiek potrafi stanąć przed otwartą lodówką i drzeć się przez pół domu, gdzie jest masło, jak mu dosłownie w oczy patrzy. A jak trzeba coś zrobić, to nagle głuchy, ślepy i kręgosłup go łupie.",
+      "choices": [
+        {"text": "A co on w ogóle teraz robi w środku?", "next": "marian_teraz"},
+        {"text": "To czemu go jeszcze z domu nie wywaliłaś?", "next": "marian_czemu"},
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"}
+      ]
+    },
+    "marian_teraz": {
+      "voice": ["voice/day_marian_teraz_1.mp3", "voice/day_marian_teraz_2.mp3"],
+      "text": "Pewnie siedzi jak król na tronie, przełącza kanały albo kręci się po kuchni i udaje strasznie zajętego. A jak tylko drzwi uchylę, żeby zapalić, to zaraz jęczy: „Ewonka, zamknij, bo ciągnie!”. Mózg mu, kurwa, przeciąg przewiał.",
+      "choices": [
+        {"text": "To czemu z nim jeszcze wytrzymujesz?", "next": "marian_czemu"},
+        {"text": "A Luna też ci tak dokłada?", "next": "luna"},
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"}
+      ]
+    },
+    "marian_czemu": {
+      "voice": ["voice/day_marian_czemu_1.mp3", "voice/day_marian_czemu_2.mp3"],
+      "text": "Bo kawa dzisiaj droga jak cholera, a Marian za darmo podnosi mi ciśnienie lepiej niż podwójne espresso. Poza tym po tylu latach to już człowiek nawet nie ma siły nowego idioty od zera tresować.",
+      "choices": [
+        {"text": "Uczciwy argument. Zapytam o coś innego...", "next": "menu"},
+        {"text": "Dobra, spadam dalej.", "next": "bye"}
+      ]
+    },
+    "luna": {
+      "voice": ["voice/day_luna_1.mp3", "voice/day_luna_2.mp3"],
+      "text": "Sympatyczny pies?! Weź ją sobie na dwa dni, to mi ją w zębach z powrotem przyniesiesz. Tylko drzwi otworzę — już pod nogami, prawie zęby wybiłam na schodach. Drapie w framugę, szczeka na przelatujące muchy, a jak ją wołam, to nagle nie zna własnego imienia.",
+      "choices": [
+        {"text": "Ale w przedpokoju tak słodko merda ogonem...", "next": "luna_ogon"},
+        {"text": "Czyli Marian i Luna grają do jednej bramki?", "next": "luna_marian"},
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"}
+      ]
+    },
+    "luna_ogon": {
+      "voice": ["voice/day_luna_ogon_1.mp3", "voice/day_luna_ogon_2.mp3"],
+      "text": "Taa, aniołek z obrazka — dopóki nie wyjdzie na podwórko albo nie zobaczy listonosza, wtedy drze ryja jakby wojna wybuchła. A potem wraca z tą swoją niewinną mordą i się gapi, jakby tydzień nic nie żarła. Wkurwia mnie ten kundel jak mało co.",
+      "choices": [
+        {"text": "Czyli z Marianem tworzą zgrany duet?", "next": "luna_marian"},
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"}
+      ]
+    },
+    "luna_marian": {
+      "voice": ["voice/day_luna_marian_1.mp3", "voice/day_luna_marian_2.mp3"],
+      "text": "Zgrany jak diabli. Marian ją dokarmia pod stołem, a potem udaje zdziwionego, że pies głupieje. Słuchaj, zasada jest prosta: jeden problem to nie problem... dwa problemy to jest problem. A z tym dwojgiem pod jednym dachem ja mam codziennie abonament na problemy.",
+      "choices": [
+        {"text": "Mocna filozofia. A co z Tuskiem?", "next": "tusk"},
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"},
+        {"text": "Idę już, zanim mnie też dopiszesz do listy.", "next": "bye"}
+      ]
+    },
+    "tusk": {
+      "voice": ["voice/day_tusk_1.mp3", "voice/day_tusk_2.mp3"],
+      "text": "Czym mi podpadł?! A na co ty, kurwa, patrzysz — na chmury? Zobacz ceny w sklepie, zobacz ile teraz kosztuje paczka fajek, rachunek za prąd, za wszystko! Włączysz telewizor — Tusk się uśmiecha. Pójdziesz do sklepu — Tusk cię w portfel kopie. Obiecywali złote góry, a człowiek niedługo za powietrze na własnym ganku będzie płacił.",
+      "choices": [
+        {"text": "To może nie włączaj telewizora?", "next": "tusk_tv"},
+        {"text": "Brzmi jakby wszystko cię dzisiaj wkurwiało.", "next": "wszystko"},
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"}
+      ]
+    },
+    "tusk_tv": {
+      "voice": ["voice/day_tusk_tv_1.mp3", "voice/day_tusk_tv_2.mp3"],
+      "text": "Mądry się znalazł, patrzcie go! Wyłączę telewizor, to Marian zaczyna gadać. Wyjdę przed dom, to Krzychu drze mordę pod płotem albo ty mi tu stoisz i zadajesz głupie pytania. Z deszczu pod rynnę, kurwa mać.",
+      "choices": [
+        {"text": "Racja, już siedzę cicho. Zapytam o coś innego...", "next": "menu"},
+        {"text": "To ja już lecę.", "next": "bye"}
+      ]
+    },
+    "wszystko": {
+      "voice": ["voice/day_wszystko_1.mp3", "voice/day_wszystko_2.mp3"],
+      "text": "A co ma mnie nie wkurwiać?! Marian mnie wkurwia. Luna mnie wkurwia. Tusk mnie wkurwia. Ta pogoda mnie wkurwia, ta cała wieś mnie wkurwia, i to, że stoję tu z papierosem, a ludzie się gapią jak na wystawę. Jeden problem to nie problem... dwa problemy to jest problem. A u mnie od rana uzbierało się ich ze dwanaście.",
+      "choices": [
+        {"text": "Ciężki dzień, co?", "next": "wszystko_dzien"},
+        {"text": "A fajki chociaż pomagają?", "next": "fajki"},
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"}
+      ]
+    },
+    "wszystko_dzien": {
+      "voice": ["voice/day_wszystko_dzien_1.mp3", "voice/day_wszystko_dzien_2.mp3"],
+      "text": "Jaki dzień?! Tak jest codziennie, tylko dzisiaj jeszcze ty doszedłeś do kompletu. Ale gadaj, co tam jeszcze chciałeś, bo papieros sam się nie wypali.",
+      "choices": [
+        {"text": "Zapytam o coś innego...", "next": "menu"},
+        {"text": "Dobra, nie będę już dokładał. Nara.", "next": "bye"}
+      ]
+    },
+    "fajki": {
+      "voice": ["voice/day_fajki_1.mp3", "voice/day_fajki_2.mp3"],
+      "text": "Bo jakbym nie wyszła co chwilę na tego szluga, to by w Mościskach przybyło jednego zaginionego męża i psa do oddania w dobre ręce. To jest moja jedyna chwila spokoju — dopóki ktoś nie podejdzie i nie zacznie ględzić.",
+      "choices": [
+        {"text": "To znaczy „zagepardzić” — zapalić?", "next": "zagepardzic"},
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"},
+        {"text": "To pal w spokoju, spadam.", "next": "bye"}
+      ]
+    },
+    "zagepardzic": {
+      "voice": ["voice/day_zagepardzic_1.mp3", "voice/day_zagepardzic_2.mp3"],
+      "text": "No a co innego, Sherlocku? Na maraton się ze mną nie wybierasz. Chcesz zagepardzić, to stój i pal, a nie analizuj słownika jak polonista za dychę.",
+      "choices": [
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"},
+        {"text": "Lecę dalej.", "next": "bye"}
+      ]
+    },
+    "sasiedzi": {
+      "voice": ["voice/day_sasiedzi_1.mp3", "voice/day_sasiedzi_2.mp3"],
+      "text": "Święta trójca naszej ulicy, brakuje tylko cyrku pod sklepem. Krzychu — wielkie Dziecko Boga — stoi przy płocie i od rana wrzeszczy, że wszystkich do Chin wyśle. Niech zacznie od Mariana i Tuska, jeszcze mu na bilet dołożę. A Jacek Helikopter? Niby grzeczny, niby „pani Ewonko”, ale jak zacznie zawodzić o tej swojej wierzbie, to Luna dostaje pierdolca w przedpokoju i mam koncert na dwa głosy.",
+      "choices": [
+        {"text": "Jacek mówi o tobie z dużym szacunkiem.", "next": "jacek_szacunek"},
+        {"text": "A Krzychu się ciebie nie czepia?", "next": "krzychu_relacja"},
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"}
+      ]
+    },
+    "jacek_szacunek": {
+      "voice": ["voice/day_jacek_szacunek_1.mp3", "voice/day_jacek_szacunek_2.mp3"],
+      "text": "I bardzo dobrze, przynajmniej jeden chłop na tej ulicy zna swoje miejsce i nie włazi mi na schody. Niech sobie śpiewa, byle trzy domy dalej.",
+      "choices": [
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"},
+        {"text": "Spadam dalej.", "next": "bye"}
+      ]
+    },
+    "krzychu_relacja": {
+      "voice": ["voice/day_krzychu_relacja_1.mp3", "voice/day_krzychu_relacja_2.mp3"],
+      "text": "Spróbowałby się przypierdolić, to by sam do tych swoich Chin piechotą poleciał, bez gaci i bez bimbru. Wie, z kim nie zaczynać.",
+      "choices": [
+        {"text": "Wierzę na słowo. Zapytam o coś innego...", "next": "menu"},
+        {"text": "Trzymaj się, lecę.", "next": "bye"}
+      ]
+    },
+    "menu": {
+      "voice": ["voice/day_menu_1.mp3", "voice/day_menu_2.mp3"],
+      "text": "No dawaj, co jeszcze? Tylko streszczaj się, bo mi fajka przygasa.",
+      "choices": [
+        {"text": "Skąd „Ewonka” i „Giniowo”?", "next": "giniowo"},
+        {"text": "Co z Marianem?", "next": "marian"},
+        {"text": "Co z Luną?", "next": "luna"},
+        {"text": "Co z Tuskiem?", "next": "tusk"},
+        {"text": "Czemu cię dzisiaj wszystko wkurwia?", "next": "wszystko"},
+        {"text": "Czemu tyle palisz na ganku?", "next": "fajki"},
+        {"text": "Co sądzisz o Krzychu i Jacku?", "next": "sasiedzi"},
+        {"text": "Nic więcej, spadam.", "next": "bye"}
+      ]
+    },
+    "bye": {
+      "voice": ["voice/day_bye_1.mp3", "voice/day_bye_2.mp3"],
+      "text": "No i nareszcie jakaś mądra decyzja. Idź w pizdu, daj człowiekowi dopalić w spokoju.",
+      "end": true
+    }
+  }
+}

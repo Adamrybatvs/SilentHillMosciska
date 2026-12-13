@@ -792,7 +792,7 @@ make_obj("Fence", bm, M["fence"], c=C_SITE)
 
 # utility poles with street lamps + wires
 PX, PY = -6.9, FENCE_Y - 0.45
-POLES = [-208.0, -168.0, -124.0, -96.7, -55.94, PX, 28.7, 74.0, 118.5, 152.0, 192.0, 232.0]
+POLES = [-208.0, -178.0, -160.0, -149.0, -124.0, -96.7, -55.94, PX, 28.7, 74.0, 118.5, 152.0, 192.0, 232.0]
 
 
 def pole(name, x, y):
@@ -1580,24 +1580,8 @@ for i, (bx, by, bz, r) in enumerate([(38.0, -29.5, 5.5, 4.5), (-5.3, -27.0, 4.7,
                                      (-77.0, 15.0, 5.0, 4.5), (-45.0, 16.0, 5.5, 5.0)]):
     tree(f"TreeS{i}", bx, by, bz, r, 200 + i)
 
-# distant houses and tree masses along the street (simple shapes, seen only from far away)
+# Only vegetation beyond the photographed plots. No generic house silhouettes.
 rf = random.Random(500)
-FAR_WALLS = ["render_grey", "render_light", "render_beige", "brick", "render_khaki"]
-FAR_ROOFS = ["roof", "metal_anthracite", "roof"]
-for side, xs, (y0, y1) in (("N", (-135, -170, -205, 106, 132, 165, 200, 235), (-0.5, 8.5)),
-                           ("S", (-95, -128, -160, -195, 78, 110, 142, 175, 210), (-34.0, -25.0))):
-    for k, x in enumerate(xs):
-        w = rf.uniform(9.0, 13.0)
-        eav, rid = rf.uniform(3.0, 3.6), rf.uniform(6.8, 8.2)
-        if x in (-95,-128,-135,-160,78,106,110,132,142,165,175):
-            rf.choice(FAR_WALLS)
-            rf.choice(FAR_ROOFS)
-            continue
-        gable_body(f"FarHouse{side}{k}", x - w / 2, x + w / 2, y0, y1, eav, rid, M[rf.choice(FAR_WALLS)])
-        gable_roof(f"FarHouse{side}{k}Roof", x - w / 2, x + w / 2, y0, y1, eav, rid, M[rf.choice(FAR_ROOFS)], ov=0.4, gov=0.3)
-        yf = y0 if side == "N" else y1
-        flat_windows(f"FarHouse{side}{k}Win", [(x - w / 2 + 1.0, x - w / 2 + 2.3, 1.0, 2.3), (x - 0.65, x + 0.65, 1.0, 2.3),
-                                              (x + w / 2 - 2.3, x + w / 2 - 1.0, 1.0, 2.3)], yf, sign=-1 if side == "N" else 1)
 bm = bmesh.new()
 for k in range(60):
     x = rf.choice([-1, 1]) * rf.uniform(80, 245)

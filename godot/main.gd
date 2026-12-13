@@ -2,12 +2,11 @@
 ## Run with   -- --shots=<folder>   to save one PNG per Blender render camera and quit.
 extends Node3D
 
-const SCENE := "res://scene/street.glb"
-
 var mats := StreetMaterials.new()
 var info: Dictionary
 var player: CharacterBody3D
 var sun: DirectionalLight3D
+var weather_sun_basis: Basis
 var env: Environment
 var walker: Node3D
 # pedestrian loop in Blender ground coordinates: east along our pavement, across the road,
@@ -19,28 +18,20 @@ const WALK_LOOP := [Vector2(-8.0, -7.0), Vector2(40.0, -7.0), Vector2(42.0, -10.
 
 func _ready() -> void:
 	info = JSON.parse_string(FileAccess.get_file_as_string("res://scene/scene.json"))
-	mats.build(JSON.parse_string(FileAccess.get_file_as_string("res://scene/materials.json")))
-	var street: Node3D = load(SCENE).instantiate()
+	var street := mats.create_street()
 	add_child(street)
-	var touched := mats.apply(street)
-	for mi in touched:
-		var ks: Array = mats.surface_kinds(mi)
-		if "foliage" in ks:
-			# grass blades: no shadows (cheap); bushes and trees keep them
-			if mi.name.begins_with("Grass") or mi.name in ["Edge tufts", "Clipped garden", "Track margin", "Field margin"]:
-				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			continue
-		if "wire_mesh" in ks:
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if mi.name not in ["Loose aggregate and gravel heap", "Rutted verge", "Loose stones east", "Loose stones field", "Road seam", "RoadPatches"]:
-			mi.create_trimesh_collision()
-	_make_environment()
-	_make_sun()
+	env = get_node("Oświetlenie").env
+	sun = get_node("Oświetlenie").sun
+	var direction := _v3(info["sun"]["direction"]).normalized()
+	weather_sun_basis = Basis.looking_at(direction, Vector3.UP if absf(direction.y) < 0.99 else Vector3.FORWARD)
+	var perimeter := preload("res://atmosphere/perimeter.gd").new()
+	perimeter.name = "VillageMist"
+	add_child(perimeter)
 	player = preload("res://player.gd").new()
 	player.name = "Player"
 	player.krzychu = $Krzychu
 	add_child(player)
-	var starts := {"--bend": "CamSklep13", "--shop": "CamSklep01", "--stop": "CamPrzystanek1", "--drive": "CamZjazd1", "--gate": "CamBrama1", "--playground": "CamWiata10", "--barn": "CamWiata1", "--stone": "CamKamienny1", "--nr12": "CamNr12_1", "--east": "CamWschod1", "--west": "CamZachod1"}
+	var starts := {"--curve": "CamSklep26", "--bend": "CamSklep13", "--shop": "CamSklep01", "--stop": "CamPrzystanek1", "--drive": "CamZjazd1", "--gate": "CamBrama1", "--playground": "CamWiata10", "--barn": "CamWiata1", "--stone": "CamKamienny1", "--nr12": "CamNr12_1", "--east": "CamWschod1", "--west": "CamZachod1"}
 	for c in info["cameras"]:
 		player.view_names[c["name"]] = player.viewpoints.size()
 		player.viewpoints.append({"gate_fov": c["hfov"] if str(c["name"]).begins_with("CamBrama") or str(c["name"]).begins_with("CamZjazd") or str(c["name"]).begins_with("CamPrzystanek") or str(c["name"]).begins_with("CamSklep") else 0.0, "position": _v3(c["position"]), "forward": _v3(c["forward"])})
@@ -78,55 +69,9 @@ func _v3(a) -> Vector3:
 	return Vector3(a[0], a[1], a[2])
 
 
-func _make_environment() -> void:
-	var sky_mat := ShaderMaterial.new()
-	sky_mat.shader = preload("res://shaders/cloudy_sky.gdshader")
-	var sky := Sky.new()
-	sky.sky_material = sky_mat
-	sky.radiance_size = Sky.RADIANCE_SIZE_256
-	sky.process_mode = Sky.PROCESS_MODE_REALTIME          # clouds drift, so the ambient follows them
-	env = Environment.new()
-	env.background_mode = Environment.BG_SKY
-	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 1.0
-	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure = 1.0
-	env.ssao_enabled = true
-	env.ssao_radius = 1.2
-	env.ssao_intensity = 1.6
-	env.ssil_enabled = true
-	env.fog_enabled = true
-	env.fog_mode = Environment.FOG_MODE_DEPTH
-	env.fog_depth_begin = 80.0
-	env.fog_depth_end = 600.0
-	env.fog_light_color = Color(0.76, 0.80, 0.86)
-	env.fog_density = 0.6
-	env.fog_sky_affect = 0.0
-	var we := WorldEnvironment.new()
-	we.environment = env
-	add_child(we)
-
-
-func _make_sun() -> void:
-	sun = DirectionalLight3D.new()
-	var d: Vector3 = _v3(info["sun"]["direction"]).normalized()
-	var up := Vector3.UP if absf(d.y) < 0.99 else Vector3.FORWARD
-	sun.basis = Basis.looking_at(d, up)
-	sun.light_energy = 1.6
-	sun.light_color = Color(1.0, 0.97, 0.92)
-	sun.light_angular_distance = info["sun"]["angle_deg"]
-	sun.shadow_enabled = true
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sun.directional_shadow_max_distance = 90.0
-	sun.shadow_blur = 1.0
-	add_child(sun)
-
-
 func _make_hud() -> void:
 	var lbl := Label.new()
-	lbl.text = "WASD - ruch   Shift - bieg   Spacja - skok   F - latanie   K - Krzychu   N - mgła   T - noc   Q - latarka   F11 - pełny ekran   Esc - menu\nM - Mościska   E - wschód   G - 12   H - kamienny   J - zakręt   L - wiata   B - brama   Z - zjazd   P - przystanek   R - sklep   Y - łuk   1-0 / Tab - ujęcia"
+	lbl.text = "WASD - ruch   Shift - bieg   Spacja - skok   F - latanie   K - Krzychu   N - mgła   T - noc   Q - latarka   F11 - pełny ekran   Esc - menu\nM - Mościska   E - wschód   G - 12   H - kamienny   J - zakręt   L - wiata   B - brama   Z - zjazd   P - przystanek   R - sklep   Y - łuk   U - za sklepem   1-0 / Tab - ujęcia"
 	lbl.position = Vector2(12, 8)
 	lbl.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))
 	lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
@@ -189,5 +134,3 @@ func _take_shots(folder: String) -> void:
 		print("SHOT ", p2)
 		vp2.queue_free()
 		await get_tree().process_frame
-
-

@@ -374,35 +374,55 @@ with open(stop_script,encoding="utf-8-sig") as source:
     cam_stop=stop_namespace["cam_stop"]
 # Preserve metre-scale UVs while bending both ends outside the reference area.
 import numpy as np
-def bend(x):
-    def turn(d):
-        return .006*np.clip(d,0,32)**2+.384*np.maximum(d-32,0)
-    return turn(x-174) + .028*np.clip(-x-122,0,19)**2 + 1.064*np.maximum(-x-141,0)
+# Incoming and outgoing tangents in the satellite view differ by ~62 degrees.
+# Use concentric circles for the road edges. At fixed x each edge joins its
+# tangent at a different station, preserving the width even on the straight.
+def bend(x,y):
+    east=x-174
+    run=np.maximum(-x-115,0)
+    radius=42-np.clip(y+11.35,-4,8)
+    angle=np.deg2rad(62)
+    arc=np.minimum(run,radius*np.sin(angle))
+    return (.006*np.clip(east,0,32)**2+.384*np.maximum(east-32,0)
+            +radius-np.sqrt(radius**2-arc**2)+(run-arc)*np.tan(angle))
+
+def road_y(s,d=0):
+    return float(-11.35+d+bend(-s,-11.35+d))
+
+def road_point(s,d=0):
+    # Station s is the negative x coordinate of the centreline.
+    a=math.asin(min(math.sin(math.radians(62)),max(0,(s-115)/42)))
+    return (-s+d*math.sin(a),road_y(s)+d*math.cos(a))
+
+stop_namespace.update(road_y=road_y,road_point=road_point)
 for ob in list(scene.objects):
     if ob.type=="CAMERA":
         ob.data.clip_end=450
     if ob.type=="CURVE":
         for spline in ob.data.splines:
             for pt in spline.points:
-                pt.co.y+=float(bend(pt.co.x))
+                pt.co.y+=float(bend(pt.co.x,pt.co.y))
     if ob.type!="MESH" or ob.location.length>.001: continue
     mesh=ob.data
     if ob.name in {"Sidewalk","Chodnik przy polu","Road","Shoulder","Curb","Lawn","LawnFarSide"}:
         bm=bmesh.new()
         bm.from_mesh(mesh)
         edges=[e for e in bm.edges if abs(e.verts[1].co.x-e.verts[0].co.x)>55]
-        bmesh.ops.subdivide_edges(bm,edges=edges,cuts=128,use_grid_fill=True)
+        bmesh.ops.subdivide_edges(bm,edges=edges,cuts=639,use_grid_fill=True)
         bm.to_mesh(mesh)
         bm.free()
     co=np.empty(len(mesh.vertices)*3,dtype=np.float32)
     mesh.vertices.foreach_get("co",co)
     if np.any(np.abs(co[::3])>72):
-        co[1::3]+=bend(co[::3])
+        co[1::3]+=bend(co[::3],co[1::3])
         mesh.vertices.foreach_set("co",co)
         mesh.update()
 shop_script=os.path.join(os.path.dirname(detail_script),"sklep.py")
 with open(shop_script,encoding="utf-8-sig") as source:
     exec(compile(source.read(),shop_script,"exec"),stop_namespace)
+curve_script=os.path.join(os.path.dirname(detail_script),"luk.py")
+with open(curve_script,encoding="utf-8-sig") as source:
+    exec(compile(source.read(),curve_script,"exec"),stop_namespace)
     cam_shop=stop_namespace["cam_shop"]
 for area in bpy.context.screen.areas:
     if area.type=="VIEW_3D":
