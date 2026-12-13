@@ -21,6 +21,7 @@ void vertex() {
 }
 
 void fragment() {
+	vec3 fields = surface_fields(wpos, mat3(INV_VIEW_MATRIX) * NORMAL);
 	vec3 b = to_blender(wpos);
 	vec2 p = mode == 0 ? vec2(b.x + b.y, b.z) : (mode == 1 ? b.xy : UV);
 	vec3 k = brick(p, cell, offset, mortar);
@@ -29,7 +30,9 @@ void fragment() {
 	vec3 c = mix(mix(c1, c2, k.y), mortar_color, joint);
 	float n = fbm(b * 1.2, 4);
 	c *= mix(vec3(1.0 - dirt), vec3(1.0), ramp2(n, 0.35, 0.7));
-	ALBEDO = c;
+	ALBEDO = c * (1.0 - 0.15 * joint);
 	ROUGHNESS = roughness;
 	SPECULAR = specular;
+	finish_surface(fields, ALBEDO, ROUGHNESS);
+	NORMAL = bump_surface(VERTEX, NORMAL, fields.x * 0.001 - joint * min(mortar, 0.003));
 }

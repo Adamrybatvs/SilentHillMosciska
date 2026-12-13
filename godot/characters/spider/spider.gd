@@ -1,7 +1,7 @@
 ## One spider with a human head. Built here from primitives (no glb): a black, glossy spider about
 ## 1.5 m across the legs, with a life-size, sickly human head where the jaws should be; eye whites
 ## that catch the torch, a mouth that opens far too wide.
-## spiders.gd creates five of them and calls setup() with a surface point, its normal and a forward hint.
+## spiders.gd creates ten of them and calls setup() with a surface point, its normal and a forward hint.
 ## Model frame: +Y is the surface normal, the head points to -Z.
 ##
 ## Night only. While it lurks it whispers and breathes (quietly, heard within ~9 m), twitches a leg
@@ -30,7 +30,7 @@ const ATTACK_DIST := 6.0
 const WINDUP_TIME := 0.5
 const LEAP_TIME := 0.38
 const LATCH_TIME := 1.6
-const LATCH_DIST := 0.78        # spider origin in front of the camera; puts the face ~0.45 m from the eye
+const LATCH_DIST := 0.665       # leaves room for the jaw and nose at full extension
 const FEMUR := 0.42
 const TIBIA := 0.6
 const HIP_Y := 0.2
@@ -47,6 +47,10 @@ var flee_dir := Vector3.ZERO
 var twitch_left := 1.0
 var twitch_leg := -1
 var twitch_time := 0.0
+const Anatomy = preload("res://characters/spider/anatomy.gd")
+var gape := 0.0
+var fangs: Array[MeshInstance3D] = []
+var fang_roots: Array[Vector3] = []
 var parts := {}
 var legs: Array = []            # {hip, femur, knee, yaw, lift, tilt, group}
 var whisper: AudioStreamPlayer3D
@@ -60,6 +64,7 @@ var whispers: Array[AudioStream] = []
 
 
 func _ready() -> void:
+	process_priority = 1  # follow the camera after the player rolls onto their side
 	visible = false
 	for i in range(1, 9):
 		for pair in [["scream_", screams], ["whisper_", whispers]]:
@@ -123,7 +128,7 @@ func _return() -> void:
 	noticed = false
 	visible = true
 	parts["body"].rotation = Vector3.ZERO
-	parts["mouth"].position.y = -0.045
+	_jaw(0.0)
 	if whispers.size() > 0:
 		whisper.stream = whispers.pick_random()
 		whisper.play(randf() * 3.0)
@@ -182,11 +187,8 @@ func _build() -> void:
 	var skin := _mat(Color(0.50, 0.42, 0.34), 0.55)                   # sallow, waxy
 	skin.subsurf_scatter_enabled = true
 	skin.subsurf_scatter_strength = 0.25
-	var sclera := _mat(Color(0.82, 0.79, 0.66), 0.15)
+	var sclera := _mat(Color(0.55, 0.52, 0.45), 0.15)
 	var pupil := _mat(Color(0.02, 0.015, 0.01), 0.1)
-	var hole := StandardMaterial3D.new()
-	hole.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	hole.albedo_color = Color(0, 0, 0)
 	var teeth := _mat(Color(0.62, 0.56, 0.38), 0.4)
 	var hair := _mat(Color(0.03, 0.025, 0.02), 0.45)
 	hair.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -218,14 +220,14 @@ func _build() -> void:
 			var femur := Node3D.new()
 			femur.rotation.z = lift
 			hip.add_child(femur)
-			_mesh(femur, _rod(0.022, FEMUR), Vector3(FEMUR * 0.5, 0, 0), chitin, Vector3.ONE, Vector3(0, 0, -PI / 2))
+			_mesh(femur, Anatomy.limb(FEMUR, 0.029, false), Vector3.ZERO, chitin)
 			var knee := Node3D.new()
 			knee.position = Vector3(FEMUR, 0, 0)
 			var drop := asin(clampf((HIP_Y + FEMUR * sin(lift)) / TIBIA, -1.0, 1.0))
 			knee.rotation.z = -(lift + drop)
 			femur.add_child(knee)
 			_mesh(knee, _sphere(0.028), Vector3.ZERO, chitin)
-			_mesh(knee, _rod(0.014, TIBIA), Vector3(TIBIA * 0.5, 0, 0), chitin, Vector3.ONE, Vector3(0, 0, -PI / 2))
+			_mesh(knee, Anatomy.limb(TIBIA, 0.021, true), Vector3.ZERO, chitin)
 			legs.append({"hip": hip, "femur": femur, "knee": knee, "yaw": yaw, "lift": lift,
 				"tilt": -(lift + drop), "group": (i + (1 if side > 0 else 0)) % 2, "front": i < 2})
 	# the human head, life size, on a short neck where the jaws should be
@@ -235,32 +237,36 @@ func _build() -> void:
 	# lights the face from below while it clings to the player's face (the torch is at the chest)
 	var glow := OmniLight3D.new()
 	glow.name = "FaceGlow"
-	glow.position = Vector3(0, -0.18, -0.32)
-	glow.light_color = Color(0.9, 0.85, 0.55)              # sickly yellow
+	glow.position = Vector3(-0.155, -0.11, -0.29)
+	glow.light_color = Color(0.86, 0.93, 0.77)              # sickly yellow
 	glow.light_energy = 0.0
 	glow.omni_range = 0.9
 	glow.omni_attenuation = 1.6
 	head.add_child(glow)
 	parts["glow"] = glow
-	_mesh(head, _sphere(0.115), Vector3(0, 0.01, -0.02), skin, Vector3(0.86, 1.08, 1.0))
-	for s: int in [-1, 1]:
-		_mesh(head, _sphere(0.021), Vector3(0.039 * s, 0.035, -0.112), sclera, Vector3(1.0, 0.8, 0.55))
-		_mesh(head, _sphere(0.0085), Vector3(0.039 * s, 0.035, -0.124), pupil)
-		_mesh(head, _sphere(0.024), Vector3(0.101 * s, 0.01, -0.01), skin, Vector3(0.35, 1.0, 0.7))      # ears
-		_mesh(head, _sphere(0.03), Vector3(0.04 * s, 0.058, -0.103), skin, Vector3(1.1, 0.35, 0.6))      # brow
-	_mesh(head, _sphere(0.02), Vector3(0, 0.002, -0.13), skin, Vector3(0.8, 1.4, 1.1))                 # nose
-	parts["mouth"] = _mesh(head, _sphere(0.036), Vector3(0, -0.045, -0.112), hole, Vector3(1.1, 0.14, 0.4))
-	for k in 7:                                                        # crooked yellow teeth on top
-		var tooth := BoxMesh.new()
-		tooth.size = Vector3(0.008, 0.012, 0.006)
-		_mesh(head, tooth, Vector3(-0.027 + 0.009 * k, -0.04, -0.126 + 0.004 * absf(k - 3)), teeth, Vector3.ONE, Vector3(0, 0, rng.randf_range(-0.2, 0.2)))
-	for k in 14:                                                       # thin greasy hair, long, matted
-		var a := rng.randf_range(-2.2, 2.2)
-		var strand := BoxMesh.new()
-		var l := rng.randf_range(0.14, 0.3)
-		strand.size = Vector3(0.016, l, 0.004)
-		_mesh(head, strand, Vector3(sin(a) * 0.1, 0.05 - l * 0.35, 0.03 + cos(a) * 0.06), hair, Vector3.ONE,
-			Vector3(rng.randf_range(0.3, 0.7), a, rng.randf_range(-0.2, 0.2)))
+	parts["face"] = _mesh(head, Anatomy.face(), Vector3.ZERO, Anatomy.skin_material())
+	_mesh(head, Anatomy.hair(), Vector3.ZERO, hair)
+	var iris := _mat(Color(0.18,0.16,0.12),0.18)
+	for side in [-1,1]:
+		var eye := Vector3(0.038*side, 0.033, -0.101)
+		_mesh(head, _sphere(0.018), eye, sclera, Vector3(1,0.62,0.90))
+		eye += Vector3(-0.002*side,0,-0.015)
+		_mesh(head, _sphere(0.007), eye, iris, Vector3(1,1,0.36))
+		_mesh(head, _sphere(0.0038), eye + Vector3(0,0,-0.002), pupil, Vector3(1,1,0.4))
+	for row: int in [-1,1]:
+		for i in range(-5,6):
+			var x := i*0.007
+			var y := -0.084 - x*0.09 + row*0.054*sqrt(1.0-pow(x/0.045,2))
+			var length := rng.randf_range(0.011,0.019)
+			var tooth := CylinderMesh.new()
+			tooth.radial_segments = 6
+			tooth.top_radius = 0.004 if row > 0 else 0.001
+			tooth.bottom_radius = 0.001 if row > 0 else 0.004
+			tooth.height = length
+			var root_pos := Vector3(x, y, -0.122 + x*x*3)
+			fang_roots.append(root_pos)
+			fangs.append(_mesh(head, tooth, root_pos, teeth, Vector3(1,1,0.68),
+				Vector3(0,0,-row*x*12+rng.randf_range(-0.2,0.2))))
 	head.rotation.z = 0.5                                              # held at a wrong angle
 	for mi in find_children("*", "MeshInstance3D", true, false):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -291,12 +297,12 @@ func _process(dt: float) -> void:
 				noticed = false
 			if (looking and d < ATTACK_DIST) or (noticed and d < SCREAM_DIST):
 				if get_parent().claim_attack(self):
-					_windup(d)
+					_windup()
 				else:
 					_scream(d)
 			elif d < APPROACH_DIST and _clear_to(cam, centre):
 				if get_parent().claim_attack(self):
-					_windup(d)
+					_windup()
 				else:
 					_scream(d)
 			if state == "lurk":
@@ -304,24 +310,21 @@ func _process(dt: float) -> void:
 				_scratch(dt, d)
 		"windup":
 			_pose_scream(dt)
+			if timer <= WINDUP_TIME-0.12 and timer+dt > WINDUP_TIME-0.12:
+				_cry()
 			if timer <= 0.0:
 				_leap()
 		"leap":
 			var u := clampf(1.0 - timer / LEAP_TIME, 0.0, 1.0)
 			var to := _latch_xform(cam)
 			var p := leap_from.lerp(to.origin, u * u) + Vector3.UP * sin(PI * u) * 0.5
-			global_transform = Transform3D(Basis.looking_at(cam.global_position - p, Vector3.UP), p)
+			global_transform = Transform3D(spot.basis.slerp(to.basis, smoothstep(0.0,0.88,u)), p)
 			_pose_grab(dt)
 			if timer <= 0.0:
 				_latch(cam)
 		"latch":
-			var x := _latch_xform(cam)
-			x.origin += Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)) * 0.015
-			global_transform = x
+			global_transform = _latch_xform(cam)
 			_pose_latch(dt)
-			cam.h_offset = randf_range(-0.03, 0.03)
-			cam.v_offset = randf_range(-0.03, 0.03)
-			get_parent().hit(0.75 + 0.25 * sin(t * 14.0))
 			if randf() < dt * 6.0:
 				atmo.flicker(0.12)
 			if timer <= 0.0:
@@ -379,12 +382,17 @@ func _sees(cam: Camera3D, centre: Vector3, d: float) -> bool:
 func _latch_xform(cam: Camera3D) -> Transform3D:
 	var b := cam.global_basis
 	var origin := cam.global_position - b.z * LATCH_DIST - b.y * 0.22
-	return Transform3D(Basis.looking_at(cam.global_position - origin, b.y), origin)
+	if state == "latch":
+		var age := LATCH_TIME-timer
+		origin += b.z*(0.052*exp(-pow((age-1.11)/0.13,2))-0.046*sin(age*PI/LATCH_TIME))
+		origin += b.x*0.018*sin(age*7.0)
+	return Transform3D(b.rotated(b.y, PI), origin)
 
 
-func _windup(d: float) -> void:
+func _windup() -> void:
 	noticed = true
-	_scream(d)
+	whisper.stop()
+	scratcher.stop()
 	state = "windup"
 	timer = WINDUP_TIME
 
@@ -399,7 +407,7 @@ func _leap() -> void:
 
 func _latch(cam: Camera3D) -> void:
 	state = "latch"
-	parts["glow"].light_energy = 0.6
+	parts["glow"].light_energy = 0.225
 	timer = LATCH_TIME
 	get_parent().bite()
 	atmo.flicker(0.4)
@@ -430,6 +438,10 @@ func _scream(d: float) -> void:
 	state = "scream"
 	timer = 1.7
 	whisper.stop()
+	_cry(d)
+
+
+func _cry(d := 0.0) -> void:
 	if screams.size() > 0:
 		voice.stream = screams.pick_random()
 		voice.pitch_scale = randf_range(0.9, 1.05)
@@ -481,13 +493,27 @@ func _look(dt: float, rate: float) -> void:
 	head.rotation.x = lerp_angle(head.rotation.x, pitch, k)
 
 
+func _jaw(amount: float) -> void:
+	gape = clampf(amount,0,1)
+	parts["face"].set_instance_shader_parameter("gape", gape)
+	# Follow the same lip deformation as the face shader, including the corners.
+	for i in fangs.size():
+		var base := fang_roots[i]
+		var weight := clampf((-base.y-0.029-base.x*0.09)/0.11, 0, 1)
+		var fang := fangs[i]
+		fang.scale.y = lerpf(0.28, 1.0, smoothstep(0.0, 0.48, gape))
+		var direction := 1.0 if weight > 0.5 else -1.0
+		fang.position = base + Vector3.UP*weight*0.085*(1.0-gape)
+		fang.position += fang.basis.y * direction * (fang.mesh as CylinderMesh).height * 0.42
+
+
 func _pose_lurk(dt: float, d: float) -> void:
 	var k := clampf(dt * 6.0, 0.0, 1.0)
 	parts["abdomen"].scale = Vector3.ONE * (1.0 + 0.04 * sin(t * 1.9))     # breathing
 	if d < 18.0:
 		_look(dt, 1.1 if not noticed else 2.5)                               # slowly turns to you
 		parts["head"].rotation.z = lerpf(parts["head"].rotation.z, 0.5 + 0.08 * sin(t * 0.7), k)
-	parts["mouth"].scale.y = lerpf(parts["mouth"].scale.y, 0.14 + (0.1 if noticed else 0.0), k)
+	_jaw(lerpf(gape, (0.19 if noticed else 0.04) + 0.035*sin(t*3.1), k))
 	# one leg at a time lifts and taps
 	twitch_left -= dt
 	if twitch_left <= 0.0:
@@ -501,37 +527,47 @@ func _pose_lurk(dt: float, d: float) -> void:
 
 
 func _pose_scream(dt: float) -> void:
-	var k := clampf(dt * 12.0, 0.0, 1.0)
-	parts["body"].rotation.x = lerpf(parts["body"].rotation.x, 0.4, k)        # rears up on its back legs
+	var age := (WINDUP_TIME if state == "windup" else 1.7) - timer
+	var rear := smoothstep(0.12,0.32,age)
+	var k := 1.0-exp(-24.0*dt)
+	parts["body"].rotation.x = -0.13*sin(PI*minf(age/0.2,1.0)) + rear*0.46
 	for l in legs:
-		_leg(l, (1.1 if l["front"] else -0.05) + randf_range(-0.12, 0.12), randf_range(-0.1, 0.1), k)
-	_look(dt, 8.0)
-	parts["head"].rotation.z = randf_range(-0.25, 0.75)                     # violent shaking
-	parts["mouth"].scale.y = lerpf(parts["mouth"].scale.y, 1.55, k)
-	parts["mouth"].position.y = -0.045 - 0.03 * parts["mouth"].scale.y / 1.55
+		_leg(l, rear*(0.95 if l.front else -0.08), 0.0, k)
+	_look(dt, 22.0)
+	parts["head"].rotation.z = lerpf(0.53,-0.19,rear) + rear*0.06*sin(age*58.0)
+	_jaw(smoothstep(0.10,0.29,age))
 
 
-## Mid-leap: every leg thrown forward and open, ready to wrap round a head.
 func _pose_grab(dt: float) -> void:
-	var k := clampf(dt * 20.0, 0.0, 1.0)
+	var k := 1.0-exp(-20.0*dt)
 	for l in legs:
-		_leg(l, 0.9, -0.35 if l["yaw"] < PI / 2.0 else 0.35, k)
-	_look(dt, 10.0)
-	parts["mouth"].scale.y = lerpf(parts["mouth"].scale.y, 1.55, k)
+		_leg(l, 0.36, (PI/2-l.yaw)*0.46, k)
+	_look(dt, 18.0)
+	_jaw(1.0)
 
 
-## On the face: legs clawing, head thrashing, mouth wide open.
+## A hard impact, a held stare, then a second snap at the lens.
 func _pose_latch(dt: float) -> void:
-	var k := clampf(dt * 25.0, 0.0, 1.0)
+	var age := LATCH_TIME-timer
+	if age >= 1.07 and age-dt < 1.07:
+		scratcher.stream = scratches.pick_random()
+		scratcher.pitch_scale = 0.78
+		scratcher.play()
+	var strike := exp(-age*9.0) + exp(-pow((age-1.11)/0.12,2))
+	var k := 1.0-exp(-24.0*dt)
 	for i in legs.size():
-		_leg(legs[i], 0.75 + 0.35 * sin(t * 22.0 + i * 1.3), 0.35 * sin(t * 17.0 + i), k)
-	_look(dt, 12.0)
-	parts["head"].rotation.z = randf_range(-0.35, 0.35)
-	parts["head"].rotation.x += randf_range(-0.12, 0.12)
-	parts["mouth"].scale.y = 1.45 + randf_range(0.0, 0.25)
-	parts["mouth"].position.y = -0.075
-	parts["abdomen"].scale = Vector3.ONE * (1.0 + 0.08 * sin(t * 30.0))
-	parts["glow"].light_energy = 0.0 if randf() < 0.12 else randf_range(0.35, 0.7)
+		var l: Dictionary = legs[i]
+		var rake := sin(age*18+i*1.3)
+		_leg(l, -0.28 + 0.32*rake, (PI/2-l.yaw)*0.48 + 0.11*sin(age*15+i), k)
+	_look(dt, 26.0)
+	parts["head"].rotation.z = -0.18 + 0.49*smoothstep(0.57,0.66,age) - 0.38*smoothstep(1.0,1.09,age) + strike*0.09*sin(age*48)
+	_jaw(1.0-0.78*smoothstep(0.21,0.55,age)+0.78*smoothstep(0.92,1.07,age))
+	parts["abdomen"].scale = Vector3.ONE * (1.0 + 0.08*sin(t*30.0))
+	parts["glow"].light_energy = 0.15 + 0.075*strike
+	var cam := _cam()
+	cam.h_offset = (0.002+0.013*strike)*sin(age*57)
+	cam.v_offset = (0.002+0.011*strike)*sin(age*43)
+	get_parent().hit(0.53+0.46*strike)
 
 
 func _gait(dt: float, freq: float) -> void:
@@ -540,4 +576,4 @@ func _gait(dt: float, freq: float) -> void:
 		var p: float = t * freq * TAU + (PI if l["group"] == 1 else 0.0)
 		_leg(l, 0.45 * maxf(0.0, sin(p)), 0.28 * cos(p), k)
 	parts["body"].position.y = 0.025 * absf(sin(t * freq * TAU))
-	parts["mouth"].scale.y = lerpf(parts["mouth"].scale.y, 0.9, k)
+	_jaw(lerpf(gape,0.45,k))

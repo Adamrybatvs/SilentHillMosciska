@@ -9,6 +9,10 @@ const SH_BRICK := preload("res://shaders/brick.gdshader")
 const SH_METAL := preload("res://shaders/metal_wave.gdshader")
 const SH_WIRE := preload("res://shaders/wire_mesh.gdshader")
 
+const SH_PAINT := preload("res://shaders/paint.gdshader")
+const SH_VERTEX := preload("res://shaders/vertex_surface.gdshader")
+const MASKS := preload("res://textures/surface_masks.png")
+
 var by_name := {}
 var kinds := {}
 
@@ -17,14 +21,16 @@ func _v3(a) -> Vector3:
 	return Vector3(a[0], a[1], a[2])
 
 
-func _lin(a) -> Color:
-	# Blender colours are linear; StandardMaterial3D albedo is sRGB.
-	return Color(a[0], a[1], a[2]).linear_to_srgb()
+func set_weather(mode: String) -> void:
+	var wet: float = {"day": 0.0, "fog": 0.87, "night": 0.68}[mode]
+	for material: ShaderMaterial in by_name.values():
+		material.set_shader_parameter("dampness", wet)
 
 
 func _shader(sh: Shader, params: Dictionary) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = sh
+	m.set_shader_parameter("surface_masks", MASKS)
 	for k in params:
 		m.set_shader_parameter(k, params[k])
 	return m
@@ -33,7 +39,7 @@ func _shader(sh: Shader, params: Dictionary) -> ShaderMaterial:
 func build(defs: Dictionary) -> void:
 	for name in defs:
 		var d: Dictionary = defs[name]
-		var m: Material
+		var m: ShaderMaterial
 		match d["kind"]:
 			"pbr":
 				m = _shader(SH_PBR, {
@@ -62,21 +68,21 @@ func build(defs: Dictionary) -> void:
 					"wire": d["mortar_size"], "rotation": d["rotation"],
 					"metallic": d["metallic"], "roughness": d["roughness"]})
 			"foliage", "vertex_color":
-				var f := StandardMaterial3D.new()
-				f.vertex_color_use_as_albedo = true
-				f.albedo_color = Color.WHITE
-				f.cull_mode = BaseMaterial3D.CULL_DISABLED
-				f.roughness = d["roughness"]
-				f.backlight_enabled = d["kind"] == "foliage"
-				f.backlight = Color(0.35, 0.35, 0.35)
-				m = f
+				m = _shader(SH_VERTEX, {"leaves": d["kind"] == "foliage", "roughness": d["roughness"]})
 			_:
-				var s := StandardMaterial3D.new()
-				s.albedo_color = _lin(d["color"])
-				s.roughness = d["roughness"]
-				s.metallic = d["metallic"]
-				s.metallic_specular = d["specular"]
-				m = s
+				m = _shader(SH_PAINT, {"color": _v3(d["color"]), "roughness": d["roughness"],
+					"metallic": d["metallic"], "specular": d["specular"],
+					"relief": clampf(d["roughness"] * 0.65, 0.06, 0.52)})
+		if d["kind"] == "noisy":
+			var wood := ["Bark", "Kora", "Wood", "Stained boards", "Stara sosna", "Deski", "Modrzew"]
+			if wood.any(func(prefix): return name.begins_with(prefix)):
+				m.set_shader_parameter("fibres", 0.92)
+			m.set_shader_parameter("relief", clampf(d["roughness"] * 1.25, 0.18, 1.1))
+		if d["kind"] == "pbr":
+			m.set_shader_parameter("aggregate", d["diff"].begins_with("asphalt_"))
+			m.set_shader_parameter("paving", d["diff"].begins_with("asphalt_") or "pavers" in d["diff"] or "concrete_floor" in d["diff"])
+			if name == "GroundGrass":
+				m.set_shader_parameter("absorbent", true)
 		m.resource_name = name
 		by_name[name] = m
 		kinds[name] = d["kind"]

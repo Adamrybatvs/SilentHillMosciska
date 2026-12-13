@@ -328,7 +328,7 @@ grass("Clipped garden",17.1,31.98,face+.05,fy-.03,380,seed=817,hmul=.46)
 grass("Edge tufts",14,41,-16.34,-14.53,300,seed=617,hmul=.39,
       skip=lambda x,y: 32<x<38 or abs(y+14.84-.125*math.sin(x*.67))<.32 or abs(y+15.88-.125*math.sin(x*.67))<.13)
 # Fill the sight lines beyond the core street. The bend is an estimate.
-for k,(x,y) in enumerate([(-79,-29),(-87,15),(-104,-24),(-119,-4),(-120,-20),
+for k,(x,y) in enumerate([(-83.2,-31.6),(-87,15),(-104,-34),(-120,17),(-126,-52),
                           (54,16),(68,-25),(77,13),(87,-21),(94,16),(110,-23),
                           (-57,-49),(-52,-52),(-42,-47),(49,14),(34,6)]):
     tree("Roadside canopy %02d"%k,x,y,rng.uniform(4.6,6.6),rng.uniform(3.55,5.2),806+k)
@@ -366,12 +366,18 @@ drive_script=os.path.join(os.path.dirname(detail_script),"zjazd.py")
 with open(drive_script,encoding="utf-8-sig") as source:
     exec(compile(source.read(),drive_script,"exec"),barn_namespace)
     cam_drive=barn_namespace["cam_drive"]
+stop_script=os.path.join(os.path.dirname(detail_script),"przystanek.py")
+with open(stop_script,encoding="utf-8-sig") as source:
+    stop_namespace=west_namespace.copy()
+    stop_namespace.update(beam=barn_namespace["beam"])
+    exec(compile(source.read(),stop_script,"exec"),stop_namespace)
+    cam_stop=stop_namespace["cam_stop"]
 # Preserve metre-scale UVs while bending both ends outside the reference area.
 import numpy as np
 def bend(x):
     def turn(d):
         return .006*np.clip(d,0,32)**2+.384*np.maximum(d-32,0)
-    return turn(x-174)-turn(-x-119)
+    return turn(x-174) + .028*np.clip(-x-122,0,19)**2 + 1.064*np.maximum(-x-141,0)
 for ob in list(scene.objects):
     if ob.type=="CAMERA":
         ob.data.clip_end=450
@@ -394,6 +400,10 @@ for ob in list(scene.objects):
         co[1::3]+=bend(co[::3])
         mesh.vertices.foreach_set("co",co)
         mesh.update()
+shop_script=os.path.join(os.path.dirname(detail_script),"sklep.py")
+with open(shop_script,encoding="utf-8-sig") as source:
+    exec(compile(source.read(),shop_script,"exec"),stop_namespace)
+    cam_shop=stop_namespace["cam_shop"]
 for area in bpy.context.screen.areas:
     if area.type=="VIEW_3D":
         area.spaces.active.region_3d.view_perspective="CAMERA"

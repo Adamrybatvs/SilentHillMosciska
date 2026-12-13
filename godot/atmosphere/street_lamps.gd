@@ -9,7 +9,11 @@ extends Node3D
 const SODIUM := Color(1.0, 0.60, 0.28)
 # Godot (x, y, z) of the lamp head underside, kind, shadows
 const LAMPS := [
-	[Vector3(-48.0, 10.2, 6.33), "on", false],
+	[Vector3(-147.55, 9.50, -10.03), "on", false],
+	[Vector3(-124, 10.2, 5.93), "on", false],
+	[Vector3(-116, 9.28, 21.5), "on", false],
+	[Vector3(-96.7, 10.2, 6.33), "on", false],
+	[Vector3(-55.94, 10.2, 6.33), "on", false],
 	[Vector3(-6.9, 10.2, 6.33), "flicker", true],
 	[Vector3(28.7, 10.2, 6.33), "on", true],
 	[Vector3(74.0, 10.45, 6.30), "on", false],

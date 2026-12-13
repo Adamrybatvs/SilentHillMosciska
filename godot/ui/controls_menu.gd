@@ -13,7 +13,7 @@ const KEYS := [
 	["WASD / strzałki", "ruch"], ["Shift", "bieg"], ["Spacja", "skok"], ["F", "latanie"],
 	["E", "rozmowa (przy postaci) / wschód"], ["N", "klimat Silent Hill"], ["T", "noc"], ["Q", "latarka"],
 	["K", "do Krzycha"], ["M / G / H", "Mościska / 12 / kamienny"], ["1-0 / Tab", "ujęcia"],
-	["F11", "pełny ekran"], ["Esc", "to menu"],
+	["P / R / Y", "przystanek / sklep / łuk"], ["F11", "pełny ekran"], ["Esc", "to menu"],
 ]
 
 var invert_y := false

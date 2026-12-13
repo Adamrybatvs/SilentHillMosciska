@@ -1,6 +1,6 @@
 # Mościska street study
 
-Open `out/mosciska.blend` in Blender 5.3. Keep the adjacent `textures` directory in the project root. Use F12 for the active view or switch to Rendered shading to see the procedural materials. The original `out/house.blend` and Godot export remain separate.
+Open `out/mosciska.blend` in Blender 5.3. Keep the `textures` directory and `godot/textures/surface_masks.png` in the project root layout. The shared mask contains linear grain, weathering and fibre channels. Regenerate it with Blender’s bundled Python by running `bake_surface_masks.py`. The scene builder applies `surface_detail.py` after assembling the street. Godot uses the mask in its street shaders and varies dampness with the day, fog and night modes. Use F12 for the active view or switch to Rendered shading to see the procedural materials. The original `out/house.blend` and Godot export remain separate.
 
 The scene uses local metres. The main brick house is at the origin and positive X follows the street toward the solar panels. The camera positions are visual estimates from the linked panorama and five May 2025 screenshots. The field, hidden walls, outbuildings and road bends are inferred. Street View imagery is not embedded in the model.
 
@@ -85,9 +85,25 @@ Klawisz J lub parametr `-- --barn` przenosi do początku serii CamWiata1–9. L 
 
 `zjazd.py` uzupełnia teren między hydrantem a biało-szarym domem naprzeciwko numeru 17. Klawisz Z lub parametr `-- --drive` ustawia pierwszy widok. Tab i Shift+Tab przełączają ujęcia CamZjazd1–4. Ruch przywraca zwykłe pole widzenia. Wymiary oraz położenie altany, schodów i składziku w głębi ogrodu są przybliżone. Kopia sprzed zmian znajduje się w `out/mosciska_przed_zjazdem.blend`.
 
+## Podwórze między szeregowcami i przystanek
+
+W Godocie **P** lub parametr `-- --stop` przenosi na wprost wjazdu. Tab i Shift+Tab przełączają widoki. Ruch przywraca zwykłe pole widzenia.
+
+Kamery `CamPrzystanek1`–`CamPrzystanek7` odpowiadają siedmiu zdjęciom z maja 2025 r. Pierwsze trzy pokazują wjazd, ogródek z hydrantem i front zielonego szeregu. Czwarte prowadzi wzrok wzdłuż drogi. Dwa następne pokazują brzozę, polanę i drewno przy garażu. W ostatnim widać murowany przystanek z ławką i koszem.
+
+`zachod.py` ustala układ szeregu, ogrodzeń i aut. `przystanek.py` uzupełnia podwórze, polanę, przystanek i widoki. Wymiary oraz położenie obiektów w głębi działek oszacowano ze zdjęć. Wersja sprzed zmian jest w `out/mosciska_przed_przystankiem.blend`.
+
+## Od przystanku do sklepu
+
+**Y** lub `-- --bend` pokazuje sklep z osi ulicy na wysokości wiaty. Tab prowadzi do szerszego planu, zbliżenia, widoku wejścia, pięciu ujęć bocznej elewacji sklepu, muru parkowego i zakrętu (CamSklep13–21) oraz czterech ujęć bliźniaka z fotowoltaiką, podwórza przy bloku i przeciwnej strony drogi przy rozwidleniu (CamSklep22–25). Środek frontu sklepu leży na przedłużeniu osi prostej. Skręt i odległość od sklepu oszacowano ze zdjęć.
+
+**R** albo `-- --shop` otwiera pierwsze ujęcie przy wiacie. Tab i Shift+Tab przełączają kamery CamSklep01–12 w kolejności zdjęć. Widać z nich przystanek, domy, warsztaty, bliźniak z fotowoltaiką, sklep oraz rozwidlenie przy murze. N przełącza mgłę.
+
+`sklep.py` korzysta ze współrzędnych po wygięciu drogi. Boczny baner usługowy sklepu korzysta z `textures/shop_banner_vertices.npy`, a baner na bramie bliźniaka z `textures/gate_banner_vertices.npy`. Przebieg zakrętu, odległości, napis na szyldzie i zasłonięte zabudowania są przybliżone. Kopia poprzedniej sceny znajduje się w `out/mosciska_przed_sklepem.blend`.
+
 ## Noc, latarka i dziecko
 
-T przełącza noc: prawie czarne niebo, słabe niebieskie światło księżyca, ciemna mgła wolumetryczna, sodowe latarnie na słupach przy drodze (wszystkie 7 świecą; słup przy domu mruga i brzęczy, słup 118,5 czasem się zacina), niski szum w tle i mocniejsze ziarno. W mniej więcej co piątym oknie (zestawie szyb jednej siatki) pali się ciepłe światło, a w jednym migocze niebieski telewizor (`godot/atmosphere/window_lights.gd`). Okna dostają wtedy świecący materiał, a mniejsze z nich także słabe światło na ziemię przed domem. Które okna się palą, zależy od nazwy siatki, więc każdej nocy wieś wygląda tak samo. Latarka włącza się razem z nocą. Q włącza i wyłącza ją w każdym trybie (wcześniej L, który przenosi też na plac zabaw). N nadal przełącza mgłę. Parametr `-- --night` uruchamia grę nocą. F11 albo pole „Pełny ekran” w menu (Esc) przełącza pełny ekran. Wybór zapisuje się w `user://settings.cfg` i działa przy następnym uruchomieniu, poza uruchomieniami z `--shots`.
+T przełącza noc: prawie czarne niebo, słabe niebieskie światło księżyca, ciemna mgła wolumetryczna, sodowe latarnie na słupach przy drodze (wszystkie 10 świecą; słup przy domu mruga i brzęczy, słup 118,5 czasem się zacina), niski szum w tle i mocniejsze ziarno. W mniej więcej co piątym oknie (zestawie szyb jednej siatki) pali się ciepłe światło, a w jednym migocze niebieski telewizor (`godot/atmosphere/window_lights.gd`). Okna dostają wtedy świecący materiał, a mniejsze z nich także słabe światło na ziemię przed domem. Które okna się palą, zależy od nazwy siatki, więc każdej nocy wieś wygląda tak samo. Latarka włącza się razem z nocą. Q włącza i wyłącza ją w każdym trybie (wcześniej L, który przenosi też na plac zabaw). N nadal przełącza mgłę. Parametr `-- --night` uruchamia grę nocą. F11 albo pole „Pełny ekran” w menu (Esc) przełącza pełny ekran. Wybór zapisuje się w `user://settings.cfg` i działa przy następnym uruchomieniu, poza uruchomieniami z `--shots`.
 
 Nocą pojawia się Mikuś, chłopiec w za dużej brudnej koszulce i spodenkach (`godot/characters/mikus/mikus.gd`, model złożony w kodzie z prostych brył). Stoi i patrzy, przebiega z wrzaskiem obok gracza albo przed nim, chichocze za plecami. Ucieka z krzykiem, gdy gracz podejdzie na 4 m albo poświeci na niego latarką. Pojawia się co 18–40 s, a jego wrzask jest cichszy i urwany po 1,3–1,9 s, choć nagrania trwają 4–5 s. W dzień i we mgle go nie ma. Wrzaski i chichoty to efekty ElevenLabs (`characters/mikus/sounds.json`). Szum nocy, brzęczenie lampy i kroki generuje `py sound_design/night_sounds.py`. Krzychu co 20–40 s mówi nocą „Kurwa, co tu tak ciemno, do chuja?” (`ciemno_1.mp3`, `ciemno_2.mp3`).
 

@@ -17,8 +17,10 @@ const FX_SHADER := """
 shader_type canvas_item;
 uniform float amount = 0.0;
 void fragment() {
-	float edge = smoothstep(0.15, 0.75, length(UV - 0.5));
-	COLOR = vec4(0.32, 0.0, 0.0, amount * (0.3 + 0.7 * edge));
+	vec2 p = (UV - 0.5) * vec2(1.35, 1.0);
+	float edge = smoothstep(0.17, 0.68, length(p));
+	vec3 tint = mix(vec3(0.34, 0.006, 0.0), vec3(0.045, 0.0, 0.0), edge);
+	COLOR = vec4(tint, amount * (0.12 + 0.88 * edge));
 }
 """
 

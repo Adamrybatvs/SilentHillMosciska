@@ -93,8 +93,8 @@ const SUN_NIGHT := {                     # the sun becomes a faint moon
 	"light_volumetric_fog_energy": 0.4,
 }
 const POST := {                          # film look per mode: tint, grain, vignette
-	"fog": [Color(1.0, 0.985, 0.93), 0.07, 0.6],
-	"night": [Color(0.88, 0.94, 1.04), 0.13, 0.88],
+	"fog": [Color(1.0, 0.985, 0.93), 0.052, 0.6],
+	"night": [Color(0.88, 0.94, 1.04), 0.092, 0.88],
 }
 
 var main: Node
@@ -177,6 +177,7 @@ func set_mode(m: String) -> void:
 	if m == "night" and mode != "night":
 		before_night = mode
 	mode = m
+	main.mats.set_weather(m)
 	if m != "day":
 		var e: Dictionary = ENV_FOG if m == "fog" else ENV_NIGHT
 		var s: Dictionary = SUN_FOG if m == "fog" else SUN_NIGHT

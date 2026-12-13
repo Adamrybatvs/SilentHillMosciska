@@ -18,16 +18,20 @@ void vertex() {
 }
 
 void fragment() {
+	vec3 fields = surface_fields(wpos, mat3(INV_VIEW_MATRIX) * NORMAL);
 	float u = fract(wpos.x / pitch);
 	float rising = (u > ramp.x && u < ramp.y) ? 1.0 : 0.0;
 	float dhdx = rising / ((ramp.y - ramp.x) * pitch);
 	vec3 n = normalize(wnormal);
-	vec3 grad = vec3(dhdx * bump, 0.0, 0.0);
+	float resolved = 1.0 - smoothstep(0.12, 0.5, fwidth(wpos.x / pitch));
+	vec3 grad = vec3(resolved * dhdx * bump, 0.0, 0.0);
 	grad -= dot(grad, n) * n;
 	vec3 nb = normalize(n - grad);
 	NORMAL = normalize((VIEW_MATRIX * vec4(nb, 0.0)).xyz);
 	float edge = ramp2(u, ramp.y, ramp.y + 0.02) * (1.0 - ramp2(u, 0.97, 1.0));
-	ALBEDO = color * (1.0 - 0.25 * edge);
+	ALBEDO = color * (1.0 - 0.25 * edge * resolved);
 	ROUGHNESS = roughness;
 	METALLIC = metallic;
+	finish_surface(fields, ALBEDO, ROUGHNESS);
+	NORMAL = bump_surface(VERTEX, NORMAL, fields.x * 0.0004);
 }

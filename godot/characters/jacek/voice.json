@@ -1,0 +1,35 @@
+{
+  "character": "Jacek Helikopter",
+  "provider": "Windows SAPI OneCore (MSTTS_V110_plPL_AdamM) + outdoor post-processing (matches wierzba.wav)",
+  "scripts": [
+    "sound_design/jacek_voices.ps1",
+    "sound_design/process_jacek_voice.py"
+  ],
+  "lines": [
+    {
+      "text": "No siema, kurwa! Co tam słychać na rewirze? / O, kurwa, żyjesz jeszcze? Chodź, pogadamy chwilę.",
+      "files": ["hej_1.wav", "hej_2.wav"],
+      "trigger": "player approaches from the front within 3.6 m (npc.gd)"
+    },
+    {
+      "text": "O, kurwa, czekaj... masz jakąś sprawę czy co?",
+      "files": ["stoj_1.wav"],
+      "trigger": "player approaches within 3.0 m while Jacek is strolling (npc.gd)"
+    },
+    {
+      "text": "Ja pierdolę, ale ciemno jak w dupie... wracam pod płot.",
+      "files": ["ciemno_1.wav"],
+      "trigger": "occasional night-mode line when not talking (npc.gd)"
+    },
+    {
+      "text": "Full multi-branch voiced dialogue tree (16 nodes, 21 clips total)",
+      "files": [
+        "start_1.wav", "menu.wav", "helikopter.wav", "melina.wav", "grzecznie.wav",
+        "wierzba.wav", "glos.wav", "zaspiewaj.wav", "ewonka.wav", "ewonka_pali.wav",
+        "krzychu.wav", "krzychu_relacja.wav", "noc.wav", "noc_co.wav", "sklep.wav",
+        "nara_1.wav", "nara_2.wav"
+      ],
+      "trigger": "interactive dialogue nodes in characters/jacek/dialogue.json"
+    }
+  ]
+}

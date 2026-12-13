@@ -15,7 +15,7 @@ var viewpoints: Array = []
 var current_view := -1
 var view_names: Dictionary = {}
 var inspecting := false
-const SHORTCUTS := {KEY_Z: "CamZjazd1", KEY_B: "CamBrama1", KEY_M: "CamMosciska", KEY_E: "CamWschod1", KEY_G: "CamNr12_1", KEY_H: "CamKamienny1", KEY_L: "CamWiata10", KEY_J: "CamWiata1"}
+const SHORTCUTS := {KEY_Y: "CamSklep13", KEY_R: "CamSklep01", KEY_P: "CamPrzystanek1", KEY_Z: "CamZjazd1", KEY_B: "CamBrama1", KEY_M: "CamMosciska", KEY_E: "CamWschod1", KEY_G: "CamNr12_1", KEY_H: "CamKamienny1", KEY_L: "CamWiata10", KEY_J: "CamWiata1"}
 var krzychu: Node3D
 # knocked down (a spider's attack): the view falls sideways to the ground, stays there, gets up
 var stunned := 0.0
@@ -96,7 +96,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_K:
 				if is_instance_valid(krzychu):
 					place(krzychu.global_position + Vector3(0, 1.71, 2.68), Vector3(0, -.19, -1))
-			KEY_M, KEY_E, KEY_G, KEY_H, KEY_J, KEY_L, KEY_B, KEY_Z:
+			KEY_M, KEY_E, KEY_G, KEY_H, KEY_J, KEY_L, KEY_B, KEY_Z, KEY_P, KEY_R, KEY_Y:
 				jump_to_view(SHORTCUTS[e.keycode])
 			KEY_TAB:
 				if viewpoints.size() > 0:

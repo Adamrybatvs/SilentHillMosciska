@@ -792,7 +792,7 @@ make_obj("Fence", bm, M["fence"], c=C_SITE)
 
 # utility poles with street lamps + wires
 PX, PY = -6.9, FENCE_Y - 0.45
-POLES = [-208.0, -168.0, -133.0, -94.0, -48.0, PX, 28.7, 74.0, 118.5, 152.0, 192.0, 232.0]
+POLES = [-208.0, -168.0, -124.0, -96.7, -55.94, PX, 28.7, 74.0, 118.5, 152.0, 192.0, 232.0]
 
 
 def pole(name, x, y):
@@ -1038,7 +1038,7 @@ cylinder(bm, (HX0 - 0.35, HYM, HR + 0.06), (HX1 + 0.35, HYM, HR + 0.06), 0.11, 8
 make_obj("House17Ridge", bm, M["ridge"], c=C_SITE)
 
 W17 = []   # (name, facing, h0, h1, z0, z1, mullions, frame)
-for i, (cx, fr) in enumerate([(-60.6, "pvc"), (-57.3, "pvc"), (-52.3, "pvc"), (-47.6, "pvc"), (-43.2, "pvc"),
+for i, (cx, fr) in enumerate([(-59.2, "pvc"), (-52.3, "pvc"), (-47.6, "pvc"), (-43.2, "pvc"),
                               (-37.3, "pvc"), (-32.6, "frame_brown"), (-28.6, "pvc"), (-25.4, "pvc"),
                               (-19.9, "pvc"), (-16.9, "pvc")]):
     W17.append((f"W17g{i}", "front", cx - 0.7, cx + 0.7, 0.95, 2.2, (0.5,), M[fr]))
@@ -1095,7 +1095,7 @@ def dish(bm, x, y_wall, z, r=0.3, yaw=0.3):
     cylinder(bm, f - d * 0.04, f + d * 0.06, 0.035, 8)             # LNB
 
 bm = bmesh.new()
-for x, z, r in ((-61.9, 2.5, 0.3), (-58.6, 2.6, 0.28), (-53.9, 4.95, 0.32), (-38.4, 4.9, 0.3),
+for x, z, r in ((-61.9, 2.5, 0.3), (-53.9, 4.95, 0.32), (-38.4, 4.9, 0.3),
                 (-34.0, 2.45, 0.3), (-24.0, 2.55, 0.28)):
     dish(bm, x, HY0, z, r)
 make_obj("House17Dishes", bm, M["pvc"], c=C_SITE)
@@ -1140,8 +1140,7 @@ cu.materials.append(M["dark_trim"])
 chainlink("Fence17", (-62.0, FENCE_Y), (-18.0, FENCE_Y), h=1.1, mesh_mat=M["chainlink_green"], kerb=False)
 chainlink("Fence17Ret", (-18.0, FENCE_Y), (-18.0, -3.4), h=1.1, mesh_mat=M["chainlink_green"], kerb=False)
 chainlink("Fence17RetW", (-62.0, FENCE_Y), (-62.0, HY0 - 0.1), h=1.1, mesh_mat=M["chainlink_green"], kerb=False)
-bm = bmesh.new(); box(bm, -72.0, -62.3, ROAD_Y1, -0.8, -0.2, 0.012)
-make_obj("Parking17", bm, M["sand"], c=C_SITE)
+
 
 
 def car(name, x0, y0, body_mat):
@@ -1577,8 +1576,8 @@ def tree(name, bx, by, bz, r, seed, trunk_r=0.25):
 
 
 for i, (bx, by, bz, r) in enumerate([(38.0, -29.5, 5.5, 4.5), (-5.3, -27.0, 4.7, 3.6), (-46.5, -40.5, 5.7, 3.4),
-                                     (-49.0, -47.5, 5.0, 4.1), (62.0, -28.0, 5.0, 4.5), (-74.0, -39.5, 4.5, 3.6),
-                                     (-75.0, 15.0, 5.0, 4.5), (-45.0, 16.0, 5.5, 5.0)]):
+                                     (-49.0, -47.5, 5.0, 4.1), (62.0, -28.0, 5.0, 4.5), (-76.5, -40.5, 4.5, 3.6),
+                                     (-77.0, 15.0, 5.0, 4.5), (-45.0, 16.0, 5.5, 5.0)]):
     tree(f"TreeS{i}", bx, by, bz, r, 200 + i)
 
 # distant houses and tree masses along the street (simple shapes, seen only from far away)
@@ -1590,7 +1589,7 @@ for side, xs, (y0, y1) in (("N", (-135, -170, -205, 106, 132, 165, 200, 235), (-
     for k, x in enumerate(xs):
         w = rf.uniform(9.0, 13.0)
         eav, rid = rf.uniform(3.0, 3.6), rf.uniform(6.8, 8.2)
-        if x in (78,106,110,132,142,165,175):
+        if x in (-95,-128,-135,-160,78,106,110,132,142,165,175):
             rf.choice(FAR_WALLS)
             rf.choice(FAR_ROOFS)
             continue
@@ -1603,6 +1602,7 @@ bm = bmesh.new()
 for k in range(60):
     x = rf.choice([-1, 1]) * rf.uniform(80, 245)
     y = rf.choice([rf.uniform(14, 40), rf.uniform(-60, -38)])
+    if -185<x<-90: y+=57 if y>0 else -54
     if 110<x<189 and y>0: y+=18
     r = rf.uniform(3.5, 6.5)
     bmesh.ops.create_icosphere(bm, subdivisions=3, radius=r,
@@ -1670,7 +1670,7 @@ grass("GrassVerge17", -78.0, LANE_X0, FENCE_Y - 3.2, FENCE_Y - 1.58, 550, skip=_
 
 
 def _no_grass_s(x, y):
-    return (32 < x < 38 or 53 < x < 59) or (1 < x < 8.6) or (15 < x < 40 and y > -16.3) or (-20.1 < x < -15.9) or (-45.3<x<-42.0) or (-67.4<x<-64.4)
+    return (32 < x < 38 or 53 < x < 59) or (1 < x < 8.6) or (15 < x < 40 and y > -16.3) or (-20.1 < x < -15.9) or (-45.3<x<-42.0) or (-84.5<x<-78 and y<-18.8)
 
 grass("GrassVergeS", -80.0, 70.0, FY_S + 0.05, SY - 0.8, 260, skip=_no_grass_s, seed=7, flowers=lambda x, y: True, hmul=.47)
 grass("TallGrassS", -12.0, 1.5, FY_S + 0.2, FY_S + 1.4, 140, seed=8, hmul=6.0)
@@ -1798,8 +1798,10 @@ r.image_settings.file_format = "PNG"
 detail_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mosciska.py")
 with open(detail_script, encoding="utf8") as source:
     exec(compile(source.read(), detail_script, "exec"), globals())
+import runpy
+runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), "surface_detail.py"))["apply_detail"]()
 blend_path = os.path.join(OUT, "mosciska.blend")
-scene.camera = cam_drive
+scene.camera = cam_shop
 r.resolution_x, r.resolution_y, r.resolution_percentage = 1700, 1000, 100
 for image in bpy.data.images:
     if image.source=="FILE" and image.filepath:

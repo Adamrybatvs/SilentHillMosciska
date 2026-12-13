@@ -1,0 +1,141 @@
+{
+  "speaker": "Jacek Helikopter",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "text": "No siema, kurwa! Stoję sobie przy płocie, bo gdzie mam, chuj, iść. Czasem się kawałek przejdę i tyle. O co ci chodzi?",
+      "voice": ["start_1.wav"],
+      "choices": [
+        {"text": "Skąd ksywka Helikopter?", "next": "helikopter"},
+        {"text": "Czemu czasem śpiewasz o tej wierzbie?", "next": "wierzba"},
+        {"text": "Co słychać u pani Ewonki obok?", "next": "ewonka"},
+        {"text": "Co z tym Krzychem na ulicy?", "next": "krzychu"},
+        {"text": "Dzieje się tu coś po zmroku?", "next": "noc"},
+        {"text": "Gdzie tu jest jakiś sklep?", "next": "sklep"},
+        {"text": "Dobra, spadam dalej.", "next": "bye"}
+      ]
+    },
+    "helikopter": {
+      "text": "A bo kiedyś, kurwa, po tygodniowym chlaniu na melinie wyszedłem na światło dzienne, to miałem włosy rozjebane na wszystkie strony jak śmigło od helikoptera. Wszyscy jak mnie zobaczyli, to ryczeli ze śmiechu i tak już, kurwa, zostało — Jacek Helikopter.",
+      "voice": ["helikopter.wav"],
+      "choices": [
+        {"text": "Tydzień na melinie? Nieźle cię przeciągnęło.", "next": "melina"},
+        {"text": "A teraz już grzecznie?", "next": "grzecznie"},
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"}
+      ]
+    },
+    "melina": {
+      "text": "Chłopie, tam przez trzy dni nikt nie wiedział, czy jest wtorek, czy piątek. Wóda się lała, a na koniec nawet grzebień się na moim łbie połamał, kurwa jego mać.",
+      "voice": ["melina.wav"],
+      "choices": [
+        {"text": "A teraz już grzecznie?", "next": "grzecznie"},
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"},
+        {"text": "Trzymaj się, lecę dalej.", "next": "bye"}
+      ]
+    },
+    "grzecznie": {
+      "text": "No w miarę, kurwa... czasem człowiek coś chlapnie dla zdrowotności, ale już nie na tydzień, bo wątroba by mnie wyjebała z domu.",
+      "voice": ["grzecznie.wav"],
+      "choices": [
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"},
+        {"text": "Spadam dalej.", "next": "bye"}
+      ]
+    },
+    "wierzba": {
+      "text": "Bo mnie czasem taka, kurwa, melancholia najdzie, jak patrzę na tę wieś. Zanucić sobie o starej wierzbie to od razu lżej na wątrobie. Tylko nie cały czas, bo bym się zajebał tym śpiewaniem.",
+      "voice": ["wierzba.wav"],
+      "choices": [
+        {"text": "Zaśpiewasz kawałek teraz?", "next": "zaspiewaj"},
+        {"text": "Masz niezły głos jak na po melinie.", "next": "glos"},
+        {"text": "Zapytam o coś innego...", "next": "menu"}
+      ]
+    },
+    "glos": {
+      "text": "No a jak, kurwa! Przepity baryton, najlepszy w powiecie. Nawet psy pod płotem czasem wyją ze mną.",
+      "voice": ["glos.wav"],
+      "choices": [
+        {"text": "Zaśpiewasz kawałek teraz?", "next": "zaspiewaj"},
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"}
+      ]
+    },
+    "zaspiewaj": {
+      "text": "Dobra, chuj, jak już prosisz, to zaraz ci coś cicho zanucę.",
+      "voice": ["zaspiewaj.wav"],
+      "end": true
+    },
+    "ewonka": {
+      "text": "O, pani Ewonka to złota kobieta, kurwa, złego słowa nie powiem! Stoi sobie na progu i kurzy jednego za drugim, ale porządek trzyma. Razem z Luną pilnują całej ulicy lepiej niż policja.",
+      "voice": ["ewonka.wav"],
+      "choices": [
+        {"text": "Dużo pali pani Ewonka?", "next": "ewonka_pali"},
+        {"text": "Zapytam o coś innego...", "next": "menu"}
+      ]
+    },
+    "ewonka_pali": {
+      "text": "Pani Ewonka? Chłopie, ona ma płuca ze stali. Jak zaciągnie, to chmura idzie aż pod mój płot, ale z panią Ewonką to trzeba z szacunkiem, bo fajna babka jest.",
+      "voice": ["ewonka_pali.wav"],
+      "choices": [
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"},
+        {"text": "Lecę dalej.", "next": "bye"}
+      ]
+    },
+    "krzychu": {
+      "text": "A pierdol go, Krzycha... Znowu stoi przy płocie i wszystkich, kurwa, na wycieczkę do Chin wysyła. Niby Dziecko Boga, a drze ryja od rana, jakby mu kto wino wylał.",
+      "voice": ["krzychu.wav"],
+      "choices": [
+        {"text": "Dogadujecie się w ogóle?", "next": "krzychu_relacja"},
+        {"text": "Zapytam o coś innego...", "next": "menu"}
+      ]
+    },
+    "krzychu_relacja": {
+      "text": "No czasem jak przechodzę obok domu pani Ewonki, to mu machnę, a on mi krzyknie „do Chin, kurwa!” i tyle z naszej gadki. Ale swój chłop, przynajmniej się coś dzieje.",
+      "voice": ["krzychu_relacja.wav"],
+      "choices": [
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"},
+        {"text": "Spadam dalej.", "next": "bye"}
+      ]
+    },
+    "noc": {
+      "text": "Stary, po zmroku to tu jest jakiś pojebany cyrk. Jak ta gęsta mgła wjedzie i latarnie zaczną bzyczeć, to jakieś skurwysyństwo po ścianach łazi i szepcze w krzakach. Ja wtedy nawet do alejki się nie zapuszczam, chuj z takim spacerem.",
+      "voice": ["noc.wav"],
+      "choices": [
+        {"text": "Widziałeś co tam dokładnie łazi?", "next": "noc_co"},
+        {"text": "Zapytam o coś innego...", "next": "menu"}
+      ]
+    },
+    "noc_co": {
+      "text": "Raz mi coś z dachu spojrzało prosto w oczy i jakiś mały gówniarz przebiegł z wrzaskiem przez środek drogi. Ja pierdolę, myślałem, że znowu delirkę mam po melinie, ale nie — to coś tu naprawdę siedzi.",
+      "voice": ["noc_co.wav"],
+      "choices": [
+        {"text": "Brzmi grubo. Zapytam o coś innego...", "next": "menu"},
+        {"text": "Dobra, uważaj na siebie.", "next": "bye"}
+      ]
+    },
+    "sklep": {
+      "text": "Sklep masz kawałek dalej, za przystankiem i zakrętem, numer dwadzieścia dwa. Wszystko tam jest, od bułek po flaszkę, tylko kurwa jak się spóźnisz, to pocałujesz klamkę i chuj.",
+      "voice": ["sklep.wav"],
+      "choices": [
+        {"text": "Dobra, zapytam o coś innego...", "next": "menu"},
+        {"text": "Dzięki, lecę.", "next": "bye"}
+      ]
+    },
+    "menu": {
+      "text": "No gadaj, kurwa, o co jeszcze chcesz zapytać?",
+      "voice": ["menu.wav"],
+      "choices": [
+        {"text": "Skąd ksywka Helikopter?", "next": "helikopter"},
+        {"text": "Czemu śpiewasz o wierzbie?", "next": "wierzba"},
+        {"text": "Co słychać u pani Ewonki?", "next": "ewonka"},
+        {"text": "Co z Krzychem?", "next": "krzychu"},
+        {"text": "Co się tu dzieje w nocy?", "next": "noc"},
+        {"text": "Gdzie jest sklep?", "next": "sklep"},
+        {"text": "To wszystko, spadam.", "next": "bye"}
+      ]
+    },
+    "bye": {
+      "text": "No to trzymaj się, kurwa, i nie daj się zeżreć w nocy!",
+      "voice": ["nara_1.wav", "nara_2.wav"],
+      "end": true
+    }
+  }
+}

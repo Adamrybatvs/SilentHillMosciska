@@ -40,10 +40,10 @@ func _ready() -> void:
 	player.name = "Player"
 	player.krzychu = $Krzychu
 	add_child(player)
-	var starts := {"--drive": "CamZjazd1", "--gate": "CamBrama1", "--playground": "CamWiata10", "--barn": "CamWiata1", "--stone": "CamKamienny1", "--nr12": "CamNr12_1", "--east": "CamWschod1", "--west": "CamZachod1"}
+	var starts := {"--bend": "CamSklep13", "--shop": "CamSklep01", "--stop": "CamPrzystanek1", "--drive": "CamZjazd1", "--gate": "CamBrama1", "--playground": "CamWiata10", "--barn": "CamWiata1", "--stone": "CamKamienny1", "--nr12": "CamNr12_1", "--east": "CamWschod1", "--west": "CamZachod1"}
 	for c in info["cameras"]:
 		player.view_names[c["name"]] = player.viewpoints.size()
-		player.viewpoints.append({"gate_fov": c["hfov"] if str(c["name"]).begins_with("CamBrama") or str(c["name"]).begins_with("CamZjazd") else 0.0, "position": _v3(c["position"]), "forward": _v3(c["forward"])})
+		player.viewpoints.append({"gate_fov": c["hfov"] if str(c["name"]).begins_with("CamBrama") or str(c["name"]).begins_with("CamZjazd") or str(c["name"]).begins_with("CamPrzystanek") or str(c["name"]).begins_with("CamSklep") else 0.0, "position": _v3(c["position"]), "forward": _v3(c["forward"])})
 	player.place(Vector3(0.0, 1.7, 9.0), Vector3(0, 0, -1))
 	for arg in starts:
 		if arg in OS.get_cmdline_user_args():
@@ -52,8 +52,6 @@ func _ready() -> void:
 	player.collision_layer = 2                             # keeps the walker's ground ray off the player
 	walker = preload("res://npc.gd").new()
 	walker.name = "Walker"
-	for p in WALK_LOOP:                                    # Blender (x, y) -> Godot (x, 0, -y)
-		walker.waypoints.append(Vector3(p.x, 0.0, -p.y))
 	add_child(walker)
 	var wind := AudioStreamPlayer.new()
 	wind.name = "Wind"
@@ -123,7 +121,7 @@ func _make_sun() -> void:
 
 func _make_hud() -> void:
 	var lbl := Label.new()
-	lbl.text = "WASD - ruch   Shift - bieg   Spacja - skok   F - latanie   K - Krzychu   N - mgła   T - noc   Q - latarka   F11 - pełny ekran   Esc - menu\nM - Mościska   E - wschód   G - 12   H - kamienny   J - zakręt   L - wiata   B - brama   Z - zjazd   1-0 / Tab - ujęcia"
+	lbl.text = "WASD - ruch   Shift - bieg   Spacja - skok   F - latanie   K - Krzychu   N - mgła   T - noc   Q - latarka   F11 - pełny ekran   Esc - menu\nM - Mościska   E - wschód   G - 12   H - kamienny   J - zakręt   L - wiata   B - brama   Z - zjazd   P - przystanek   R - sklep   Y - łuk   1-0 / Tab - ujęcia"
 	lbl.position = Vector2(12, 8)
 	lbl.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))
 	lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))

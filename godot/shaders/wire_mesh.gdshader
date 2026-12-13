@@ -18,6 +18,7 @@ void vertex() {
 }
 
 void fragment() {
+	vec3 fields = surface_fields(wpos, mat3(INV_VIEW_MATRIX) * NORMAL);
 	vec3 b = to_blender(wpos);
 	vec2 p = vec2(b.x + b.y, b.z);
 	float a = radians(rotation);
@@ -28,7 +29,8 @@ void fragment() {
 	float avg = clamp(2.0 * wire / cell.x + 2.0 * wire / cell.y, 0.0, 1.0);
 	float far = clamp(aa / (min(cell.x, cell.y) * 0.5), 0.0, 1.0);
 	ALPHA = mix(sharp, avg * 0.9, far);
-	ALBEDO = color;
+	ALBEDO = color * (1.0 + (1.0 - far) * (0.25 - 0.55 * k.z / wire));
 	METALLIC = metallic;
 	ROUGHNESS = roughness;
+	finish_surface(fields, ALBEDO, ROUGHNESS);
 }

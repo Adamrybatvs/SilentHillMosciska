@@ -16,8 +16,11 @@ void vertex() {
 }
 
 void fragment() {
+	vec3 fields = surface_fields(wpos, mat3(INV_VIEW_MATRIX) * NORMAL);
 	float n = fbm(to_blender(wpos) * scale, 5);
 	ALBEDO = mix(c1, c2, clamp((n - transition.x) / max(0.001, transition.y - transition.x), 0.0, 1.0));
 	ROUGHNESS = roughness;
 	METALLIC = metallic;
+	finish_surface(fields, ALBEDO, ROUGHNESS);
+	NORMAL = bump_surface(VERTEX, NORMAL, fields.x * 0.0024 * relief);
 }
