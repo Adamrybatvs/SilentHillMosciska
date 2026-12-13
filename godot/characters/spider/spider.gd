@@ -16,6 +16,16 @@
 ## While it waits it scratches and chitters now and then (short sounds, heard from ~20 m).
 ## Each attack takes a quarter of the sanity bar (ui/sanity.gd); at zero the game is over.
 ## It comes back to its spot after 60 s, once the player is more than 30 m away.
+##
+## Hunters (role "hunter", spiders.gd makes them for the night survival) do not wait on a wall: they
+## walk the village on the navigation mesh, stop now and then, and look ahead of them. They notice
+## the player by sight (in front of them, clear line, 24 m with the torch on, 11 m with it off),
+## by the noise of running (13 m) or when the player is right by them (4 m). Then one rears up and
+## screams, runs at the player (3.9 m/s: the player runs at 4.5) and leaps at the face from 2.3 m,
+## the same attack as above. Only one hunter goes after the player at a time (spiders.gd
+## claim_chase); the others that see them keep roaming. Out of sight for 4 s it loses the player,
+## runs to where they were last seen, looks round there and goes back to roaming. After an attack it is gone for 20 s and comes
+## back somewhere out of sight at least 35 m away.
 extends Node3D
 
 const NOTICE_DIST := 14.0
@@ -34,11 +44,36 @@ const LATCH_DIST := 0.665       # leaves room for the jaw and nose at full exten
 const FEMUR := 0.42
 const TIBIA := 0.6
 const HIP_Y := 0.2
+# hunters
+const WANDER_SPEED := 1.1
+const SEARCH_SPEED := 3.0
+const CHASE_SPEED := 3.9
+const SIGHT_TORCH := 24.0       # how far a hunter sees the player with the torch on
+const SIGHT_DARK := 11.0        # ... and with it off
+const SIGHT_FOV := 70.0         # degrees either side of where it faces, while roaming
+const FEEL_DIST := 4.0
+const HEAR_RUN := 13.0
+const LOSE_TIME := 4.0
+const STRIKE_DIST := 2.3
+const SPOT_TIME := 0.7
+const HUNTER_COOLDOWN := 20.0
 
 var atmo: Node
 var spot := Transform3D.IDENTITY
 var normal := Vector3.UP
 var state := "off"              # off, lurk, scream, flee, windup, leap, latch, gone
+								# hunters also: wander, spot, chase, search
+var role := "lurker"            # lurker (waits on its spot) or hunter (roams, spiders.gd)
+var scream_len := 1.7
+var path := PackedVector3Array()
+var path_i := 0
+var target := Vector3.ZERO
+var repath_left := 0.0
+var heading := Vector3.FORWARD
+var last_seen := Vector3.ZERO
+var lost_t := 0.0
+var pause_left := 0.0
+var look_left := 0.0
 var leap_from := Vector3.ZERO
 var noticed := false
 var timer := 0.0
@@ -111,7 +146,10 @@ func _basis(up: Vector3, fwd: Vector3) -> Basis:
 
 func set_active(on: bool) -> void:
 	if on:
-		_return()
+		if role == "hunter":
+			get_parent().respawn(self)
+		else:
+			_return()
 	else:
 		if state in ["windup", "leap", "latch"]:
 			_end_attack(false)
@@ -271,6 +309,7 @@ func _build() -> void:
 	head.rotation.z = 0.5                                              # held at a wrong angle
 	for mi in find_children("*", "MeshInstance3D", true, false):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		mi.visibility_range_end = 45.0                                  # lost in the night fog anyway
 
 
 # ---------------------------------------------------------------- behaviour
@@ -288,6 +327,8 @@ func _process(dt: float) -> void:
 	var centre := global_position + normal * 0.25
 	var d := cam.global_position.distance_to(centre)
 	match state:
+		"wander", "spot", "chase", "search":
+			_hunt(dt, cam, d)
 		"lurk":
 			if d > 60.0:
 				return
@@ -342,7 +383,10 @@ func _process(dt: float) -> void:
 				state = "gone"
 				timer = COOLDOWN
 		"gone":
-			if timer <= 0.0 and cam.global_position.distance_to(spot.origin) > RETURN_DIST:
+			if role == "hunter":
+				if timer <= 0.0:
+					get_parent().respawn(self)
+			elif timer <= 0.0 and cam.global_position.distance_to(spot.origin) > RETURN_DIST:
 				_return()
 
 
@@ -391,6 +435,10 @@ func _latch_xform(cam: Camera3D) -> Transform3D:
 
 
 func _windup() -> void:
+	if role == "hunter":
+		spot = global_transform                    # the leap starts from here
+		skitter.stop()
+	scream_len = WINDUP_TIME
 	noticed = true
 	whisper.stop()
 	scratcher.stop()
@@ -431,13 +479,14 @@ func _end_attack(hit: bool) -> void:
 	parts["body"].rotation = Vector3.ZERO
 	parts["body"].position = Vector3.ZERO
 	state = "gone"
-	timer = COOLDOWN
+	timer = HUNTER_COOLDOWN if role == "hunter" else COOLDOWN
 	get_parent().release_attack(self, hit)
 
 
 func _scream(d: float) -> void:
 	state = "scream"
 	timer = 1.7
+	scream_len = 1.7
 	whisper.stop()
 	_cry(d)
 
@@ -528,7 +577,7 @@ func _pose_lurk(dt: float, d: float) -> void:
 
 
 func _pose_scream(dt: float) -> void:
-	var age := (WINDUP_TIME if state == "windup" else 1.7) - timer
+	var age := scream_len - timer
 	var rear := smoothstep(0.12,0.32,age)
 	var k := 1.0-exp(-24.0*dt)
 	parts["body"].rotation.x = -0.13*sin(PI*minf(age/0.2,1.0)) + rear*0.46
@@ -578,3 +627,184 @@ func _gait(dt: float, freq: float) -> void:
 		_leg(l, 0.45 * maxf(0.0, sin(p)), 0.28 * cos(p), k)
 	parts["body"].position.y = 0.025 * absf(sin(t * freq * TAU))
 	_jaw(lerpf(gape,0.45,k))
+
+
+# ---------------------------------------------------------------- hunters
+
+## Puts a hunter on the ground at `pos` (spiders.gd) and lets it roam.
+func place_hunter(pos: Vector3) -> void:
+	heading = Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU)
+	normal = Vector3.UP
+	global_transform = Transform3D(_basis(normal, heading), pos)
+	parts["body"].rotation = Vector3.ZERO
+	parts["body"].position = Vector3.ZERO
+	_jaw(0.0)
+	state = "wander"
+	visible = true
+	noticed = false
+	path = PackedVector3Array()
+	pause_left = randf_range(0.0, 3.0)
+	lost_t = 0.0
+	if whispers.size() > 0:
+		whisper.stream = whispers.pick_random()
+		whisper.play(randf() * 3.0)
+
+
+## Someone heard the player (they stood still too long): go and look there.
+func alert(pos: Vector3) -> void:
+	if state in ["wander", "search"]:
+		last_seen = pos
+		_search()
+
+
+func _search() -> void:
+	state = "search"
+	target = last_seen
+	repath_left = 0.0
+	look_left = -1.0
+
+
+func _hunt(dt: float, cam: Camera3D, d: float) -> void:
+	var pl := cam.get_parent() as Node3D
+	var feet := pl.global_position if pl else cam.global_position - Vector3(0, 1.65, 0)
+	var flat := Vector2(feet.x - global_position.x, feet.z - global_position.z).length()
+	var seen := flat < 60.0 and _detects(pl, cam, flat)
+	if seen:
+		last_seen = feet
+		lost_t = 0.0
+	else:
+		lost_t += dt
+	match state:
+		"wander":
+			if seen and get_parent().claim_chase(self):     # one hunter after the player at a time
+				_spotted(d)
+				return
+			if pause_left > 0.0:
+				pause_left -= dt
+				_pose_lurk(dt, d)
+				if pause_left <= 0.0:
+					target = get_parent().wander_point(global_position)
+					repath_left = 0.0
+			elif _walk(dt, WANDER_SPEED):
+				pause_left = randf_range(1.0, 4.5)
+			_scratch(dt, d)
+			if not whisper.playing and whispers.size() > 0 and randf() < dt * 0.1:
+				whisper.stream = whispers.pick_random()
+				whisper.play()
+		"spot":
+			_pose_scream(dt)
+			if timer <= 0.0:
+				state = "chase"
+				repath_left = 0.0
+				skitter.play()
+		"chase":
+			if lost_t > LOSE_TIME:
+				skitter.stop()
+				_search()
+				return
+			if not skitter.playing:
+				skitter.play()
+			var ok_height := absf(feet.y - global_position.y) < 1.3
+			var down: bool = pl != null and pl.get("stunned") != null and pl.stunned > 0.0
+			if flat < STRIKE_DIST and ok_height and seen and not down:
+				if get_parent().claim_attack(self):
+					_windup()
+					return
+			if flat < STRIKE_DIST:
+				_face(feet, dt)
+				_pose_lurk(dt, d)                        # waits its turn, staring
+				return
+			target = last_seen
+			_walk(dt, CHASE_SPEED)
+			_look(dt, 6.0)
+		"search":
+			if seen and get_parent().claim_chase(self):
+				_cry(d)
+				state = "chase"
+				repath_left = 0.0
+				return
+			if look_left < 0.0:
+				if _walk(dt, SEARCH_SPEED):
+					look_left = 3.0
+			else:
+				look_left -= dt
+				_pose_lurk(dt, d)
+				global_basis = global_basis.rotated(normal, dt * 0.9 * sin(t * 1.3))   # looks round
+				heading = -global_basis.z
+				if look_left <= 0.0:
+					state = "wander"
+					pause_left = 0.5
+
+
+func _spotted(d: float) -> void:
+	whisper.stop()
+	scratcher.stop()
+	state = "spot"
+	timer = SPOT_TIME
+	scream_len = SPOT_TIME
+	_cry(d)
+
+
+## True when this hunter notices the player now.
+func _detects(pl: Node3D, cam: Camera3D, flat: float) -> bool:
+	if flat < FEEL_DIST:
+		return true
+	if pl is CharacterBody3D:
+		var v: Vector3 = (pl as CharacterBody3D).velocity
+		if Vector2(v.x, v.z).length() > 3.0 and flat < HEAR_RUN:
+			return true
+	var eye := global_position + normal * 0.45
+	var aim := cam.global_position - Vector3(0, 0.45, 0)
+	var to := aim - eye
+	var dist := to.length()
+	var reach := SIGHT_TORCH if atmo and atmo.torch_on else SIGHT_DARK
+	if state != "wander":
+		reach *= 1.4                                       # it knows where to look
+	if dist > reach:
+		return false
+	if state == "wander" and (-global_basis.z).dot(to / dist) < cos(deg_to_rad(SIGHT_FOV)):
+		return false
+	var q := PhysicsRayQueryParameters3D.create(eye, aim, 1)
+	return get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+
+
+## Walks the path to `target`; true once it is there.
+func _walk(dt: float, speed: float) -> bool:
+	repath_left -= dt
+	if repath_left <= 0.0:
+		path = get_parent().nav_path(global_position, target)
+		path_i = 1
+		repath_left = 0.3 if state == "chase" else 4.0
+	while path_i < path.size():
+		var step := path[path_i] - global_position
+		step.y = 0.0
+		if step.length() > 0.25:
+			break
+		path_i += 1
+	if path_i >= path.size():
+		return true
+	var step := path[path_i] - global_position
+	step.y = 0.0
+	var dist := step.length()
+	var dir := step / dist
+	heading = heading.lerp(dir, clampf(dt * 7.0, 0.0, 1.0)).normalized()
+	var pos := global_position + dir * minf(speed * dt, dist)
+	var q := PhysicsRayQueryParameters3D.create(pos + Vector3.UP * 1.2, pos + Vector3.DOWN * 2.0, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	var n := Vector3.UP
+	if not hit.is_empty() and absf(hit.position.y - path[path_i].y) < 0.8:
+		pos.y = hit.position.y
+		n = hit.normal
+	else:
+		pos.y = lerpf(pos.y, path[path_i].y, clampf(dt * 8.0, 0.0, 1.0))
+	normal = normal.lerp(n, clampf(dt * 10.0, 0.0, 1.0)).normalized()
+	global_transform = Transform3D(_basis(normal, heading), pos)
+	_gait(dt, 1.4 + speed * 1.25)
+	return false
+
+
+func _face(point: Vector3, dt: float) -> void:
+	var to := (point - global_position).slide(normal)
+	if to.length() > 0.1:
+		heading = heading.lerp(to.normalized(), clampf(dt * 8.0, 0.0, 1.0)).normalized()
+		global_basis = _basis(normal, heading)

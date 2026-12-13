@@ -2,7 +2,8 @@
 ## It fills from 0 % (green) to 100 % (red); each spider attack adds ATTACK_COST (spiders.gd calls
 ## hurt()) and it never goes down by itself. At 100 % the screen goes black, GAME OVER, the game pauses;
 ## Enter restarts: empty bar, player back at the place they started from, every spider back on its
-## spot, still night. From 75 % on the bar trembles and pulses.
+## spot, still night (story/outbreak.gd starts the night clock again). From 75 % on the bar trembles
+## and pulses. Dawn clears it (clear()).
 extends CanvasLayer
 
 const MAX := 100.0
@@ -177,7 +178,16 @@ func restart() -> void:
 	var sp := main.get_node_or_null("Spiders")
 	if sp:
 		sp.reset_all()
+	var story := main.get_node_or_null("Outbreak")
+	if story:
+		story.restart_night()
 	_refresh()
+
+
+## Empty bar (the night is survived).
+func clear() -> void:
+	madness = 0.0
+	shown = 0.0
 
 
 func _input(e: InputEvent) -> void:

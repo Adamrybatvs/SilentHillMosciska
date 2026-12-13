@@ -11,6 +11,18 @@
 ## all, the hand-picked SPOTS do (re-cast against their surfaces).
 ## Also owns what the attacks share: only one spider may attack at a time (claim_attack), the red
 ## pulsing screen while one clings to the face (hit), the bite and the heartbeat afterwards.
+## After an attack no spider may attack for GRACE seconds, so the player can get up and run.
+##
+## Night survival: besides the ten that wait in hiding, HUNTERS more roam the village on a
+## navigation mesh baked at start from the street's collision (spider.gd, role "hunter"). The pack
+## keeps to the player: hunters come in out of sight SPAWN_MIN-SPAWN_MAX from the player (at
+## nightfall and 20 s after each attack), 40 % of their roaming walks lead somewhere
+## NEAR_WANDER of the player, and one that strays beyond LEASH (and does not see the player) is
+## taken off and brought back into the ring. Only one hunter at a time may go after the player
+## (claim_chase): from the scream through the chase, the search and the attack; after an attack
+## none may start for CHASE_REST seconds, time to get up, run and hide. A player who stands still for STILL_LIMIT seconds is heard: the
+## nearest roaming hunter (or the one already after them) comes straight to the place, at any
+## distance; again every STILL_LIMIT seconds while they stay put.
 extends Node3D
 
 const FX_SHADER := """
@@ -26,6 +38,18 @@ void fragment() {
 
 const QUOTA := {"high": 3, "low": 2, "ground": 3, "ceiling": 2}
 const COUNT := 10
+const HUNTERS := 16
+const GRACE := 4.5
+const CHASE_REST := 10.0
+const SPAWN_MIN := 35.0
+const SPAWN_MAX := 70.0
+const LEASH := 90.0
+const NEAR_CHANCE := 0.4                          # share of roaming walks that head for the player
+const NEAR_WANDER := Vector2(12.0, 35.0)
+const STILL_LIMIT := 8.0
+const NAV_BOX := AABB(Vector3(-110, -6, -25), Vector3(340, 22, 85))
+const ROAD := Vector3(0, 0, 9)                    # a point on the road by the shop: every place a
+												  # spider walks to must connect to it
 const AREA := Rect2(-95.0, -8.0, 305.0, 50.0)   # Godot x, z of the sampled area
 const TRIES := 9000
 const MIN_GAP := 16.0
@@ -43,7 +67,18 @@ const SPOTS := [
 var main: Node
 var atmo: Node
 var spiders: Array = []
+var hunters: Array = []
 var attacker: Node = null
+var chaser: Node = null                           # the one hunter after the player
+var grace := 0.0
+var rest := 0.0
+var still_t := 0.0
+var leash_left := 4.0
+var respawn_budget := 2                           # places looked for per frame (each costs path queries)
+var report_left := 15.0
+var nav_map: RID
+var nav_ok := false
+var road := Vector3.ZERO
 var fx: ColorRect
 var fx_amount := 0.0
 var fx_target := 0.0
@@ -64,7 +99,15 @@ func _ready() -> void:
 		add_child(spider)
 		spider.atmo = atmo
 		spiders.append(spider)
+	for i in HUNTERS:
+		var hunter: Node3D = preload("res://characters/spider/spider.gd").new()
+		hunter.name = "Hunter%d" % i
+		hunter.role = "hunter"
+		add_child(hunter)
+		hunter.atmo = atmo
+		hunters.append(hunter)
 	scatter()
+	_bake_nav()
 	atmo.mode_changed.connect(_on_mode)
 	_on_mode(atmo.mode)
 
@@ -265,7 +308,23 @@ func _make_fx() -> void:
 	add_child(heart)
 
 
+## True when hunter `s` may go after the player: nobody else is (a chaser that went back to
+## roaming, was taken off or finished its attack no longer counts) and no attack just happened.
+func claim_chase(s: Node) -> bool:
+	if chaser == s:
+		return true
+	if rest > 0.0:
+		return false
+	if chaser != null and is_instance_valid(chaser) and chaser.visible \
+			and chaser.state in ["spot", "chase", "search", "windup", "leap", "latch"]:
+		return false
+	chaser = s
+	return true
+
+
 func claim_attack(s: Node) -> bool:
+	if grace > 0.0:
+		return false
 	if attacker != null and attacker != s:
 		return false
 	attacker = s
@@ -278,6 +337,8 @@ func release_attack(s: Node, hit_player: bool) -> void:
 	fx_target = 0.0
 	if not hit_player:
 		return
+	grace = GRACE
+	rest = CHASE_REST
 	var sanity := main.get_node_or_null("Sanity")
 	if sanity and sanity.hurt(sanity.ATTACK_COST):
 		return                                 # game over: the sanity screen takes it from here
@@ -287,12 +348,16 @@ func release_attack(s: Node, hit_player: bool) -> void:
 ## Every spider back on its spot (a restart after game over).
 func reset_all() -> void:
 	attacker = null
+	chaser = null
 	fx_target = 0.0
 	fx_amount = 0.0
-	for s in spiders:
+	grace = 0.0
+	rest = 0.0
+	still_t = 0.0
+	for s in spiders + hunters:
 		s.set_active(false)
 	scatter()
-	for s in spiders:
+	for s in spiders + hunters:
 		s.set_active(atmo.mode == "night")
 
 
@@ -307,11 +372,178 @@ func bite() -> void:
 func _process(delta: float) -> void:
 	if fx == null:
 		return
+	respawn_budget = 2
+	grace = maxf(0.0, grace - delta)
+	_report(delta)
+	rest = maxf(0.0, rest - delta)
+	_check_still(delta)
+	_keep_close(delta)
 	fx_amount = move_toward(fx_amount, fx_target, delta * (6.0 if fx_target > fx_amount else 0.7))
 	fx.visible = fx_amount > 0.01
 	(fx.material as ShaderMaterial).set_shader_parameter("amount", fx_amount)
 
 
 func _on_mode(m: String) -> void:
-	for s in spiders:
+	for s in spiders + hunters:
 		s.set_active(m == "night")
+
+
+# ---------------------------------------------------------------- hunters
+
+func _bake_nav() -> void:
+	var nm := NavigationMesh.new()
+	nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	nm.geometry_collision_mask = 1
+	nm.cell_size = 0.25
+	nm.cell_height = 0.1
+	nm.agent_radius = 0.5                         # keeps the legs off the walls
+	nm.agent_height = 0.7
+	nm.agent_max_climb = 0.3
+	nm.agent_max_slope = 40.0
+	nm.filter_baking_aabb = NAV_BOX
+	var src := NavigationMeshSourceGeometryData3D.new()
+	NavigationServer3D.parse_source_geometry_data(nm, src, main)
+	NavigationServer3D.bake_from_source_geometry_data(nm, src)
+	nav_map = get_world_3d().navigation_map
+	NavigationServer3D.map_set_cell_size(nav_map, nm.cell_size)
+	NavigationServer3D.map_set_cell_height(nav_map, nm.cell_height)
+	var region := NavigationRegion3D.new()
+	region.name = "SpiderNav"
+	region.navigation_mesh = nm
+	add_child(region)
+	for i in 600:                                 # the map answers after its first sync
+		await get_tree().physics_frame
+		if NavigationServer3D.map_get_iteration_id(nav_map) > 0:
+			road = NavigationServer3D.map_get_closest_point(nav_map, ROAD)
+			if road != Vector3.ZERO:
+				break
+	nav_ok = road != Vector3.ZERO
+	print("Spider navigation: %d polygons, %s" % [nm.get_polygon_count(), "ready" if nav_ok else "NOT READY"])
+
+
+func nav_path(from: Vector3, to: Vector3) -> PackedVector3Array:
+	if not nav_ok:
+		return PackedVector3Array()
+	return NavigationServer3D.map_get_path(nav_map, from, to, true)
+
+
+## True when a hunter can walk from `p` to the road (not a roof or a closed yard).
+func _connected(p: Vector3) -> bool:
+	var q := NavigationServer3D.map_get_path(nav_map, p, road, true)
+	return q.size() > 0 and q[q.size() - 1].distance_to(road) < 1.0
+
+
+func _player_pos() -> Vector3:
+	var pl = main.get("player")
+	return pl.global_position if pl else ROAD
+
+
+## A place a roaming hunter at `from` can walk to: often 12-35 m from the player, otherwise 8-25 m
+## from where it is.
+func wander_point(from: Vector3) -> Vector3:
+	if not nav_ok:
+		return from
+	var me := _player_pos()
+	for i in 12:
+		var near := randf() < NEAR_CHANCE
+		var around := me if near else from
+		var r := randf_range(NEAR_WANDER.x, NEAR_WANDER.y) if near else randf_range(8.0, 25.0)
+		var p := NavigationServer3D.map_get_closest_point(nav_map, around + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * r)
+		var q := NavigationServer3D.map_get_path(nav_map, from, p, true)
+		if q.size() > 1 and q[q.size() - 1].distance_to(p) < 1.0:
+			return p
+	return from
+
+
+## Puts hunter `h` back in the village: out of sight, SPAWN_MIN-SPAWN_MAX from the player and 10 m
+## from the other hunters (relaxed after many tries). Tries again a second later if nothing fits.
+func respawn(h: Node) -> void:
+	if not nav_ok or atmo.mode != "night" or respawn_budget <= 0:
+		h.state = "gone"
+		h.timer = 1.0 if not nav_ok else randf_range(0.05, 0.3)
+		h.visible = false
+		return
+	respawn_budget -= 1
+	var cam := get_viewport().get_camera_3d()
+	var eye: Vector3 = cam.global_position if cam else ROAD
+	var me := _player_pos()
+	var space := get_world_3d().direct_space_state
+	for i in 40:
+		var loose := i >= 25
+		var p: Vector3
+		if i < 35:
+			var r := randf_range(SPAWN_MIN, SPAWN_MAX * (1.5 if loose else 1.0))
+			p = NavigationServer3D.map_get_closest_point(nav_map, me + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * r)
+		else:
+			p = NavigationServer3D.map_get_random_point(nav_map, 1, true)
+		if p.distance_to(me) < SPAWN_MIN * (0.6 if loose else 1.0) or not _connected(p):
+			continue
+		var crowded := false
+		for o in hunters:
+			crowded = crowded or (o != h and o.visible and (o.global_position as Vector3).distance_to(p) < 10.0)
+		if crowded and not loose:
+			continue
+		if p.distance_to(eye) < 50.0 and _ray(space, eye, p + Vector3.UP * 0.4).is_empty():
+			continue                               # the player would see it appear
+		h.place_hunter(p)
+		return
+	h.state = "gone"
+	h.timer = 1.0
+	h.visible = false
+
+
+## One line in the log every 15 s at night (where the player is, what the hunters do), so a log
+## cut short shows the last moment before it.
+func _report(delta: float) -> void:
+	if atmo == null or atmo.mode != "night":
+		return
+	report_left -= delta
+	if report_left > 0.0:
+		return
+	report_left = 15.0
+	var c := {}
+	for h in hunters:
+		c[h.state] = c.get(h.state, 0) + 1
+	var sanity := main.get_node_or_null("Sanity")
+	print("Night: player %s, hunters %s, chaser %s, madness %s" % [_player_pos().snapped(Vector3.ONE),
+		c, chaser.name if chaser and is_instance_valid(chaser) else "-", sanity.madness if sanity else "?"])
+
+
+## Every few seconds: a roaming hunter that has strayed beyond LEASH is brought back into the ring.
+func _keep_close(delta: float) -> void:
+	leash_left -= delta
+	if leash_left > 0.0 or atmo == null or atmo.mode != "night" or not nav_ok:
+		return
+	leash_left = 4.0
+	var me := _player_pos()
+	for h in hunters:
+		if h.state in ["wander", "search"] and (h.global_position as Vector3).distance_to(me) > LEASH:
+			h.set_active(false)
+			respawn(h)
+
+
+## Standing still at night is heard: every STILL_LIMIT seconds without moving, the hunter already
+## after the player, or else the nearest roaming one, comes to the place, however far it is.
+func _check_still(delta: float) -> void:
+	var pl = main.get("player")
+	if pl == null or atmo == null or atmo.mode != "night" or not nav_ok:
+		still_t = 0.0
+		return
+	var v: Vector3 = pl.velocity
+	if Vector2(v.x, v.z).length() < 0.4 and pl.stunned <= 0.0 and not pl.flying:
+		still_t += delta
+	else:
+		still_t = 0.0
+	if still_t < STILL_LIMIT:
+		return
+	still_t = 0.0
+	var free := hunters.filter(func(h): return h.state in ["wander", "search"])
+	free.sort_custom(func(a, b): return (a.global_position as Vector3).distance_to(pl.global_position) \
+		< (b.global_position as Vector3).distance_to(pl.global_position))
+	if chaser in free:
+		free.erase(chaser)
+		free.push_front(chaser)                      # the one already after them comes first
+	for h in free:
+		if claim_chase(h):
+			h.alert(pl.global_position)
+			return
