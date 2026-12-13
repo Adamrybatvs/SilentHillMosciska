@@ -8,8 +8,9 @@
 ## Q switches the flashlight in any look. It hangs from the camera, lags a little behind it when
 ## turning and flickers now and then at night; flicker() lets other nodes make it stutter.
 ## main.gd's environment values are saved the first time a look is switched on and put back for day.
-## In --shots runs it starts in day (so Godot shots still match the Blender renders) unless --dark or
-## --night is given; --night starts any run at night.
+## Every run starts in day; --dark starts in fog, --night at night. In normal play
+## story/outbreak.gd later turns day into fog with blend_to_fog(): the same end state as N, reached
+## gradually over some seconds.
 extends Node
 
 signal mode_changed(mode: String)
@@ -116,6 +117,9 @@ var torch_q := Quaternion.IDENTITY
 var flicker_left := 0.0
 var flicker_next := 30.0
 var blackout_left := 0.0
+var blend_t := -1.0                       # >= 0 while blend_to_fog runs
+var blend_len := 1.0
+var blend_from := {}                      # env/sun/post values when the blend started
 var dark: bool:                          # true in fog or night (kept for older callers)
 	get: return mode != "day"
 
@@ -138,10 +142,9 @@ func _ready() -> void:
 	drone.volume_db = -14.0
 	add_child(drone)
 	var args := OS.get_cmdline_user_args()
-	var shots := Array(args).any(func(a): return a.begins_with("--shots="))
 	if "--night" in args:
 		set_mode("night")
-	elif "--dark" in args or not shots:
+	elif "--dark" in args:
 		set_mode("fog")
 
 
@@ -156,20 +159,12 @@ func set_mode(m: String) -> void:
 	var env: Environment = main.env
 	var sun: DirectionalLight3D = main.sun
 	var wind: AudioStreamPlayer = main.get_node_or_null("Wind")
+	if blend_t >= 0.0:
+		_end_blend()                     # a key during the blend: finish it, then switch
+		if m == mode:
+			return
 	if mode == "day":
-		# first time away from day: save main.gd's values for every key either look changes
-		# (read them all before setting any, see the fog_mode note above)
-		saved_env.clear()
-		saved_sun.clear()
-		for d in [ENV_FOG, ENV_NIGHT]:
-			for k in d:
-				if not saved_env.has(k):
-					saved_env[k] = env.get(k)
-		for d in [SUN_FOG, SUN_NIGHT]:
-			for k in d:
-				saved_sun[k] = sun.get(k)
-		if wind:
-			saved_wind = wind.volume_db
+		_save_day()
 	else:
 		for k in saved_env:              # back to day first, then the new look on top
 			env.set(k, saved_env[k])
@@ -209,6 +204,124 @@ func set_mode(m: String) -> void:
 	mode_changed.emit(m)
 
 
+## Saves main.gd's day values for every key a look changes (read them all before setting any,
+## see the fog_mode note above). The blend also moves the depth-fog range and sky contribution.
+func _save_day() -> void:
+	var env: Environment = main.env
+	var sun: DirectionalLight3D = main.sun
+	var wind: AudioStreamPlayer = main.get_node_or_null("Wind")
+	saved_env.clear()
+	saved_sun.clear()
+	for d in [ENV_FOG, ENV_NIGHT, BLEND_EXTRA]:
+		for k in d:
+			if not saved_env.has(k):
+				saved_env[k] = env.get(k)
+	for d in [SUN_FOG, SUN_NIGHT]:
+		for k in d:
+			saved_sun[k] = sun.get(k)
+	if wind:
+		saved_wind = wind.volume_db
+
+
+const BLEND_EXTRA := {"fog_depth_begin": 0, "fog_depth_end": 0, "ambient_light_sky_contribution": 0}
+
+
+## Day turns into the fog look over `seconds`: the fog thickens and covers the sky, light and
+## colour drain, the street gets wet, ash starts falling, grain and vignette creep in. Ends in exactly
+## the state set_mode("fog") gives. Only from day.
+func blend_to_fog(seconds: float) -> void:
+	if mode != "day" or blend_t >= 0.0:
+		return
+	var env: Environment = main.env
+	var sun: DirectionalLight3D = main.sun
+	_save_day()
+	blend_from = {"sun": {}, "wind": saved_wind}
+	for k in SUN_FOG:
+		blend_from["sun"][k] = sun.get(k)
+	blend_from["fog_light_color"] = env.fog_light_color
+	blend_from["ambient_light_energy"] = env.ambient_light_energy
+	blend_from["tonemap_exposure"] = env.tonemap_exposure
+	blend_from["ssao_intensity"] = env.ssao_intensity
+	# switched now, invisible at the start values: exponential fog as thin as the day haze,
+	# empty volumetric fog, neutral colour adjustment, ambient still fully from the sky
+	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
+	env.fog_density = 0.0015
+	env.volumetric_fog_enabled = true
+	for k in ["volumetric_fog_albedo", "volumetric_fog_emission", "volumetric_fog_ambient_inject",
+			"volumetric_fog_anisotropy", "volumetric_fog_length"]:
+		env.set(k, ENV_FOG[k])
+	env.volumetric_fog_density = 0.0
+	env.adjustment_enabled = true
+	env.adjustment_brightness = 1.0
+	env.adjustment_contrast = 1.0
+	env.adjustment_saturation = 1.0
+	env.ambient_light_color = ENV_FOG["ambient_light_color"]
+	env.ambient_light_sky_contribution = 1.0
+	post_mat.set_shader_parameter("tint", Color.WHITE)
+	post_mat.set_shader_parameter("grain", 0.0)
+	post_mat.set_shader_parameter("vignette", 0.0)
+	post.visible = true
+	ash.visible = true
+	ash.emitting = true
+	ash.amount_ratio = 0.0
+	blend_len = maxf(seconds, 0.1)
+	blend_t = 0.0
+
+
+func _blend(delta: float) -> void:
+	blend_t += delta
+	var p := smoothstep(0.0, 1.0, clampf(blend_t / blend_len, 0.0, 1.0))
+	var env: Environment = main.env
+	var sun: DirectionalLight3D = main.sun
+	env.fog_density = 0.0015 * pow(ENV_FOG["fog_density"] / 0.0015, p)        # thickens evenly to the eye
+	env.volumetric_fog_density = ENV_FOG["volumetric_fog_density"] * p
+	env.fog_sky_affect = p
+	env.fog_light_color = (blend_from["fog_light_color"] as Color).lerp(FOG, p)
+	env.ambient_light_sky_contribution = 1.0 - p
+	env.ambient_light_energy = lerpf(blend_from["ambient_light_energy"], ENV_FOG["ambient_light_energy"], p)
+	env.adjustment_brightness = lerpf(1.0, ENV_FOG["adjustment_brightness"], p)
+	env.adjustment_contrast = lerpf(1.0, ENV_FOG["adjustment_contrast"], p)
+	env.adjustment_saturation = lerpf(1.0, ENV_FOG["adjustment_saturation"], p)
+	env.tonemap_exposure = lerpf(blend_from["tonemap_exposure"], ENV_FOG["tonemap_exposure"], p)
+	env.ssao_intensity = lerpf(blend_from["ssao_intensity"], ENV_FOG["ssao_intensity"], p)
+	for k in SUN_FOG:
+		var a = blend_from["sun"][k]
+		sun.set(k, a.lerp(SUN_FOG[k], p) if a is Color else lerpf(a, SUN_FOG[k], p))
+	main.mats.set_dampness(0.87 * p)
+	post_mat.set_shader_parameter("tint", Color.WHITE.lerp(POST["fog"][0], p))
+	post_mat.set_shader_parameter("grain", POST["fog"][1] * p)
+	post_mat.set_shader_parameter("vignette", POST["fog"][2] * p)
+	ash.amount_ratio = p
+	var wind: AudioStreamPlayer = main.get_node_or_null("Wind")
+	if wind:
+		wind.volume_db = lerpf(blend_from["wind"], -11.0, p)
+	if blend_t >= blend_len:
+		_end_blend()
+
+
+## Puts the full fog look in place (also when a key cuts the blend short) and announces it.
+func _end_blend() -> void:
+	blend_t = -1.0
+	var env: Environment = main.env
+	var sun: DirectionalLight3D = main.sun
+	for k in BLEND_EXTRA:                   # not part of the fog look: back to day values
+		env.set(k, saved_env[k])
+	for k in ENV_FOG:
+		env.set(k, ENV_FOG[k])
+	for k in SUN_FOG:
+		sun.set(k, SUN_FOG[k])
+	ash.amount_ratio = 1.0
+	mode = "fog"
+	main.mats.set_weather("fog")
+	post_mat.set_shader_parameter("tint", POST["fog"][0])
+	post_mat.set_shader_parameter("grain", POST["fog"][1])
+	post_mat.set_shader_parameter("vignette", POST["fog"][2])
+	var wind: AudioStreamPlayer = main.get_node_or_null("Wind")
+	if wind:
+		wind.volume_db = -11.0
+	mode_changed.emit("fog")
+
+
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventKey and e.pressed and not e.echo:
 		match e.keycode:
@@ -221,6 +334,8 @@ func _unhandled_input(e: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if blend_t >= 0.0:
+		_blend(delta)
 	var cam := get_viewport().get_camera_3d()
 	if cam and ash.visible:
 		ash.global_position = cam.global_position + Vector3.UP * 4.0

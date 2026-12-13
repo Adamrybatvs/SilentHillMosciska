@@ -61,6 +61,10 @@ func _ready() -> void:
 	add_child(wind)
 	wind.play()
 	_make_hud()
+	if preload("res://story/outbreak.gd").wanted():
+		var story: Node = preload("res://story/outbreak.gd").new()
+		story.name = "Outbreak"
+		add_child(story)
 	var shots := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shots="):

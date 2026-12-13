@@ -126,6 +126,13 @@ func knock_down(seconds: float) -> void:
 	stunned = DOWN_FALL + seconds + DOWN_RISE
 
 
+## Starts the game lying on the ground: `lying` seconds down, then the slow get-up of knock_down.
+func wake_up(lying: float) -> void:
+	knock_down(lying)
+	down_t = DOWN_FALL                                               # already down, no fall
+	stunned = lying + DOWN_RISE
+
+
 func _stand_up_now() -> void:
 	down_t = -1.0
 	stunned = 0.0

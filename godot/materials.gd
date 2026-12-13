@@ -22,7 +22,11 @@ func _v3(a) -> Vector3:
 
 
 func set_weather(mode: String) -> void:
-	var wet: float = {"day": 0.0, "fog": 0.87, "night": 0.68}[mode]
+	set_dampness({"day": 0.0, "fog": 0.87, "night": 0.68}[mode])
+
+
+## Wet look of every street material, 0 dry .. 1 soaked (fog_town.gd blends it during the change).
+func set_dampness(wet: float) -> void:
 	for material: ShaderMaterial in by_name.values():
 		material.set_shader_parameter("dampness", wet)
 

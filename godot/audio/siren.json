@@ -1,0 +1,7 @@
+{
+  "what": "Distant air-raid siren that starts the change to fog (story/outbreak.gd)",
+  "source": "synthesised by sound_design/siren.py (Blender Python, numpy)",
+  "shape": "per siren: 5 s spin-up from a low flutter, 15 s wail on a sine between 205 and 420 Hz (lower rotor, period 7.5 s, two full cycles), 8 s run-down after the motor is cut; three sirens start 0, 1.6 and 3.1 s apart; 5 s echo tail; 36 s stereo",
+  "sound": "electromechanical two-rotor sirens: rounded-square chopped-air pulses plus turbulent breath gated by each pulse, rotors on one shaft at a fixed 6:5 ratio (minor third); rotating heads swell and dull the level; nearest siren slightly left, one by the church to the right (pitch x0.962, period 7.9 s), one far off to the left (x1.035, 7.2 s); air absorption low-pass 1250-2300 Hz, wind gusts, four slap-back echoes per channel and a 4.5 s diffuse tail, more of it for the farther sirens; loudest second -13 dBFS RMS",
+  "replaces": "the ElevenLabs take (flow https://elevenlabs.io/app/flows/56iwOULjbhxg3XOBPfv2), whose pitch did not rise and fall; those takes are in out/siren_raw/ (not in git)"
+}
