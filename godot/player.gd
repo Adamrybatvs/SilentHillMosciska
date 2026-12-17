@@ -1,5 +1,8 @@
 ## First-person walker: WASD / arrows, Shift to run, Space to jump, mouse to look,
-## F to toggle flying (noclip), Esc to free the mouse, 1-9/0 or Tab to jump between the render viewpoints.
+## F to toggle flying (noclip), Esc to free the mouse, E (input action "interact") to use the
+## Interactable in front (pick up, read, ...). Talking to a character on E is handled by that
+## character's own _input, which runs first. There are no keys that jump to the render
+## viewpoints; those are reached only by command-line arguments (main.gd) and story scripts.
 extends CharacterBody3D
 
 const Perimeter = preload("res://atmosphere/perimeter.gd")
@@ -18,8 +21,9 @@ var viewpoints: Array = []
 var current_view := -1
 var view_names: Dictionary = {}
 var inspecting := false
-const SHORTCUTS := {KEY_HOME: "CamTrasa01", KEY_U: "CamSklep26", KEY_Y: "CamSklep13", KEY_R: "CamSklep01", KEY_P: "CamPrzystanek1", KEY_Z: "CamZjazd1", KEY_B: "CamBrama1", KEY_M: "CamMosciska", KEY_E: "CamWschod1", KEY_G: "CamNr12_1", KEY_H: "CamKamienny1", KEY_L: "CamWiata10", KEY_J: "CamWiata1"}
-var krzychu: Node3D
+var inventory: Array[String] = []    # names of the things picked up with E
+var focus: Interactable              # the thing E would use now, or null
+var use_hint: Label
 # knocked down (a spider's attack): the view falls sideways to the ground, stays there, gets up
 var stunned := 0.0
 var down_t := -1.0                 # seconds since the fall began, -1 = standing
@@ -59,6 +63,16 @@ func _ready() -> void:
 	feet.unit_size = 3.0
 	feet.gain_db = FOOTSTEP_GAIN_DB
 	add_child(feet)
+	var hint_layer := CanvasLayer.new()           # "[E]  ..." prompt, same look as the characters' one
+	add_child(hint_layer)
+	use_hint = Label.new()
+	use_hint.add_theme_font_size_override("font_size", 22)
+	use_hint.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	use_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	use_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	use_hint.offset_top = -120
+	use_hint.visible = false
+	hint_layer.add_child(use_hint)
 	if not Array(OS.get_cmdline_user_args()).any(func(arg): return arg.begins_with("--shots=")):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -102,6 +116,12 @@ func _unhandled_input(e: InputEvent) -> void:
 		if e.button_index == MOUSE_BUTTON_LEFT and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			plank.swing()
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	elif e.is_action_pressed("interact"):
+		if is_instance_valid(focus) and stunned <= 0.0:
+			get_viewport().set_input_as_handled()
+			focus.interact(self)
+			focus = null
+			use_hint.visible = false
 	elif e is InputEventKey and e.pressed and not e.echo:
 		match e.keycode:
 			KEY_ESCAPE:
@@ -110,28 +130,7 @@ func _unhandled_input(e: InputEvent) -> void:
 				end_inspection()
 				flying = not flying
 				$CollisionShape3D.disabled = flying
-			KEY_K:
-				if is_instance_valid(krzychu):
-					# in front of him if that is clear, else to the +Z, behind or to a side
-					var chest := krzychu.global_position + Vector3.UP * 1.2
-					for a in [krzychu.rotation.y, 0.0, krzychu.rotation.y + PI, krzychu.rotation.y + PI / 2, krzychu.rotation.y - PI / 2]:
-						var f := Vector3(sin(a), 0, cos(a))
-						var q := PhysicsRayQueryParameters3D.create(chest, chest + f * 3.2)
-						q.exclude = [get_rid()]
-						if get_world_3d().direct_space_state.intersect_ray(q).is_empty():
-							place(krzychu.global_position + f * 2.68 + Vector3.UP * 1.71, Vector3(-f.x, -.19, -f.z))
-							break
-			KEY_HOME, KEY_M, KEY_E, KEY_G, KEY_H, KEY_J, KEY_L, KEY_B, KEY_Z, KEY_P, KEY_R, KEY_Y, KEY_U:
-				jump_to_view(SHORTCUTS[e.keycode])
-			KEY_TAB:
-				if viewpoints.size() > 0:
-					current_view = (current_view + (viewpoints.size() - 1 if e.shift_pressed else 1)) % viewpoints.size()
-					show_view()
-			_:
-				var i: int = 9 if e.keycode == KEY_0 else e.keycode - KEY_1
-				if i >= 0 and i < viewpoints.size() and (e.keycode == KEY_0 or i < 9):
-					current_view = i
-					place(viewpoints[i]["position"], viewpoints[i]["forward"])
+
 
 
 ## Knocks the player to the ground for `seconds`; no walking until they are back up.
@@ -158,6 +157,7 @@ func _stand_up_now() -> void:
 
 
 func _process(dt: float) -> void:
+	_update_focus()
 	if down_t < 0.0:
 		return
 	down_t += dt
@@ -167,6 +167,47 @@ func _process(dt: float) -> void:
 	cam.rotation.z = 1.2 * down_side * a                              # lying on one side
 	if down_t > DOWN_FALL + down_len + DOWN_RISE:
 		_stand_up_now()
+
+
+## Picks the Interactable that E would use: within its reach of the eye, roughly in the middle
+## of the view and not hidden behind a wall. None while a conversation or another window is open,
+## while knocked down, or while a character offers its own "[E] talk" (talking comes first).
+func _update_focus() -> void:
+	focus = null
+	if stunned <= 0.0 and is_processing_unhandled_input() and get_tree().get_nodes_in_group("modal").is_empty() \
+			and not _someone_offers_talk():
+		var eye := cam.global_position
+		var ahead := -cam.global_basis.z
+		var best := 0.0
+		for n in get_tree().get_nodes_in_group("interactable"):
+			var it := n as Interactable
+			if it == null or not it.enabled or not it.is_visible_in_tree():
+				continue
+			var to := it.global_position - eye
+			var d := to.length()
+			if d > it.reach or d < 0.001:
+				continue
+			var aim := ahead.dot(to / d)
+			if aim < 0.85 or aim - d * 0.02 <= best:
+				continue
+			var q := PhysicsRayQueryParameters3D.create(eye, it.global_position)
+			q.exclude = [get_rid()]
+			var hit := get_world_3d().direct_space_state.intersect_ray(q)
+			if hit and not it.is_ancestor_of(hit.collider) and hit.collider != it \
+					and eye.distance_to(hit.position) < d - 0.15:
+				continue
+			best = aim - d * 0.02
+			focus = it
+	use_hint.visible = focus != null
+	if focus:
+		use_hint.text = "[E]  " + focus.get_prompt()
+
+
+func _someone_offers_talk() -> bool:
+	for n in get_parent().get_children():
+		if n != self and n.get("can_talk") == true:
+			return true
+	return false
 
 
 func _physics_process(dt: float) -> void:

@@ -353,7 +353,7 @@ func _update_night(dt: float, talking: bool) -> void:
 
 
 func _input(e: InputEvent) -> void:
-	if can_talk and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_E:
+	if can_talk and e.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()
 		start_dialogue()
 

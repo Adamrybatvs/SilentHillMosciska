@@ -2,7 +2,8 @@
 ## ({"speaker", "start", "nodes": {id: {"text", "choices": [{"text", "next"}], "voice": [mp3...], "end"}}}),
 ## types each line out, and lists the answers as buttons (click or keys 1-9).
 ## While it is open the player cannot walk or turn and the mouse is free; every key press is
-## swallowed so the player's viewpoint keys do not fire. Esc closes it.
+## swallowed so the player's own keys do not fire. Esc closes it; E ("interact"), Space or Enter
+## first shows the whole line, then ends a closing line.
 class_name DialogueBox
 extends CanvasLayer
 
@@ -102,12 +103,13 @@ func _input(e: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	var node: Dictionary = data["nodes"][node_id]
 	var ending: bool = node.get("end", false) or not node.has("choices")
+	var go: bool = e.is_action("interact") or e.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]
 	if e.keycode == KEY_ESCAPE:
 		close()
-	elif text_label.visible_ratio < 1.0 and e.keycode in [KEY_E, KEY_SPACE, KEY_ENTER]:
+	elif text_label.visible_ratio < 1.0 and go:
 		typing.kill()
 		text_label.visible_ratio = 1.0                  # first press shows the whole line
-	elif ending and e.keycode in [KEY_E, KEY_SPACE, KEY_ENTER, KEY_1]:
+	elif ending and (go or e.keycode == KEY_1):
 		close()
 	elif e.keycode >= KEY_1 and e.keycode <= KEY_9:
 		choose(e.keycode - KEY_1)

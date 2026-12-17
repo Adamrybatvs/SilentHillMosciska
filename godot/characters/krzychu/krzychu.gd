@@ -325,7 +325,7 @@ func _check_stare(camera: Camera3D, delta: float) -> void:
 ## E next to him opens the conversation. _input runs before the player's _unhandled_input,
 ## so here E talks instead of jumping to the east viewpoint.
 func _input(e: InputEvent) -> void:
-	if can_talk and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_E:
+	if can_talk and e.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()
 		start_dialogue()
 

@@ -2,7 +2,7 @@
 
 ## Przejazd od boiska za sklep
 
-W grze **Home** przenosi na początek trasy. **Tab** i **Shift+Tab** przełączają kolejne widoki. Kamery `CamTrasa01`–`CamTrasa25` znajdują się za dotychczasowymi ujęciami. Aby oglądać teren w dzień bez cyklu fabularnego, uruchom projekt z parametrami `-- --route --no-story` i wybierz nową grę. Lokalny [przegląd ujęć](out/trasa.html) korzysta z obrazów `out/trasa01.png`–`out/trasa25.png`.
+Parametr `-- --route` uruchamia grę na początku trasy. Kamery `CamTrasa01`–`CamTrasa25` znajdują się za dotychczasowymi ujęciami. Aby oglądać teren w dzień bez cyklu fabularnego, uruchom projekt z parametrami `-- --route --no-story` i wybierz nową grę. Lokalny [przegląd ujęć](out/trasa.html) korzysta z obrazów `out/trasa01.png`–`out/trasa25.png`.
 
 | Fragment nagrania | Kamery | Punkty orientacyjne |
 | --- | --- | --- |
@@ -59,7 +59,7 @@ Poprzednią wersję zachowano w `out/mosciska_przed_zachodem.blend`. Godot zawie
 
 Moduł `wschod.py` uzupełnia scenę o dom nr 14 i sąsiedni segment z dwoma oknami dachowymi, wejście po stronie szczytowej zielonego domu, budynek gospodarczy, wjazdy i hydrant. Układ podwórza, wymiary, odległości i niewidoczne fragmenty zabudowy są szacunkowe. Kopia sprzed zmian znajduje się w `out/mosciska_przed_wschodem.blend`.
 
-Siedem kamer CamWschod1–CamWschod7 odpowiada kolejności zdjęć. Dwa ostatnie zdjęcia mają wspólny widok. W Godocie E przenosi pod nr 14, Tab przełącza ujęcia, Shift+Tab wraca. Parametr `-- --east` uruchamia grę w tym miejscu.
+Siedem kamer CamWschod1–CamWschod7 odpowiada kolejności zdjęć. Dwa ostatnie zdjęcia mają wspólny widok. Parametr `-- --east` uruchamia grę w tym miejscu.
 
 ~~~powershell
 & $blender -b out/mosciska.blend --python-exit-code 1 -P preview.py -- Wschod1 Wschod2 Wschod3 Wschod4 Wschod5 Wschod6 Wschod7
@@ -69,7 +69,7 @@ Siedem kamer CamWschod1–CamWschod7 odpowiada kolejności zdjęć. Dwa ostatnie
 
 Moduł `nr12.py` uzupełnia odcinek za nr 14 na podstawie czterech ujęć z maja 2025 r. Wymiary, układ podwórza, dalsza zabudowa i położenie zakrętu są przybliżone. Kopia poprzedniej wersji znajduje się w `out/mosciska_przed_nr12.blend`.
 
-W Godocie G ustawia pierwszy widok przy słupie, Tab przełącza kolejne ujęcia. Parametr `-- --nr12` uruchamia grę na tym odcinku. E nadal przenosi pod nr 14.
+Parametr `-- --nr12` uruchamia grę przy słupie, na tym odcinku.
 
 ~~~powershell
 & $blender -b out/mosciska.blend --python-exit-code 1 -P preview.py -- Nr12_1 Nr12_2 Nr12_3 Nr12_4
@@ -101,7 +101,7 @@ Klawisz J lub parametr `-- --barn` przenosi do początku serii CamWiata1–9. L 
 
 ## Zjazd na pole i ogród bliźniaka
 
-`zjazd.py` uzupełnia teren między hydrantem a biało-szarym domem naprzeciwko numeru 17. Klawisz Z lub parametr `-- --drive` ustawia pierwszy widok. Tab i Shift+Tab przełączają ujęcia CamZjazd1–4. Ruch przywraca zwykłe pole widzenia. Wymiary oraz położenie altany, schodów i składziku w głębi ogrodu są przybliżone. Kopia sprzed zmian znajduje się w `out/mosciska_przed_zjazdem.blend`.
+`zjazd.py` uzupełnia teren między hydrantem a biało-szarym domem naprzeciwko numeru 17. Parametr `-- --drive` ustawia pierwszy widok (CamZjazd1). Ruch przywraca zwykłe pole widzenia. Wymiary oraz położenie altany, schodów i składziku w głębi ogrodu są przybliżone. Kopia sprzed zmian znajduje się w `out/mosciska_przed_zjazdem.blend`.
 
 ## Podwórze między szeregowcami i przystanek
 
@@ -113,7 +113,7 @@ Kamery `CamPrzystanek1`–`CamPrzystanek7` odpowiadają siedmiu zdjęciom z maja
 
 ## Od przystanku do sklepu
 
-**U** lub `-- --curve` przenosi na zakręt przy sklepie. Tab przełącza ujęcia CamSklep26–30 od parkingu do prostej przy polach. W `mosciska.py` łuk o promieniu 42 m zmienia kierunek drogi o 62°. To przybliżenie na podstawie zdjęcia satelitarnego i widoków z ulicy. Szerokość jezdni wynosi 6,2 m. Plik `luk.py` dodaje wjazd między domami 20 i 21, przyczepę, ogrodzenia, zieleń i pole.
+`-- --curve` przenosi na zakręt przy sklepie (CamSklep26; ujęcia CamSklep26–30 biegną od parkingu do prostej przy polach). W `mosciska.py` łuk o promieniu 42 m zmienia kierunek drogi o 62°. To przybliżenie na podstawie zdjęcia satelitarnego i widoków z ulicy. Szerokość jezdni wynosi 6,2 m. Plik `luk.py` dodaje wjazd między domami 20 i 21, przyczepę, ogrodzenia, zieleń i pole.
 
 **Y** lub `-- --bend` pokazuje sklep z osi ulicy na wysokości wiaty. Tab prowadzi do szerszego planu, zbliżenia, widoku wejścia, pięciu ujęć bocznej elewacji sklepu, muru parkowego i zakrętu (CamSklep13–21) oraz czterech ujęć bliźniaka z fotowoltaiką, podwórza przy bloku i przeciwnej strony drogi przy rozwidleniu (CamSklep22–25). Środek frontu sklepu leży na przedłużeniu osi prostej. Skręt i odległość od sklepu oszacowano ze zdjęć.
 
@@ -287,3 +287,9 @@ Oprócz dziesięciu pająków w kryjówkach nocą po wsi chodzi szesnaście łow
 - Po ataku łowca znika na 20 s i wraca w innym miejscu poza wzrokiem.
 
 Nowe miejsce dla łowców gra szuka najwyżej dla dwóch na klatkę, żeby nigdy nie liczyć setek tras naraz. Nocą co 15 s do logu (`%APPDATA%\Godot\app_userdata\Ulica - dom z Blendera\logs\godot.log`) trafia linia `Night: ...` z pozycją gracza i stanami łowców; log zapisuje się na dysk po każdej linii (`run/flush_stdout_on_print` w `project.godot`), więc po zawieszeniu widać ostatnią chwilę przed nim. Części pająków nie są rysowane dalej niż 45 m (i tak ginęłyby w nocnej mgle). Test w oknie 1280×720: noc ze wszystkimi 26 pająkami chodziła w 141 klatkach na sekundę na tym komputerze. Testy bez okna, przyspieszone, 4 minuty nocy: gracz stojący na przystanku — GAME OVER po 73 s; bot, który idzie albo biegnie w kółko po drodze, nie omijając pająków — GAME OVER po 96–98 s; w żadnym teście więcej niż jeden łowca naraz nie gonił gracza. Gracza, który ucieka i się chowa, nie testowano. Do strojenia: `NEAR_CHANCE`, `NEAR_WANDER`, `LEASH`, `STILL_LIMIT`, `GRACE`, `CHASE_REST` w `spiders.gd`, prędkości i zasięgi wzroku na początku `spider.gd`.
+
+## Sterowanie: klawisz E i brak skrótów kamer
+
+Skróty klawiszowe do kamer usunięto (Home, Tab, 1–0, K oraz litery M, E, G, H, J, L, B, Z, P, R, Y, U). Ujęcia z Blendera są dostępne tylko przez parametry uruchomienia (`-- --route`, `--east`, `--shop` itd., lista w `godot/main.gd`) i skrypty fabuły.
+
+E to akcja `interact` w `project.godot` (klawisz fizyczny E). Rozmowę obsługuje postać (`can_talk`), która ma pierwszeństwo. Inne rzeczy to węzły `Interactable` (`godot/interactable.gd`): `kind` = `pickup` (dodaje `item_name` do `player.inventory` i ukrywa węzeł), `read` (okno z `title` i `text`) albo `use` (tylko sygnał `used`). Gracz pokazuje „[E] …”, gdy rzecz jest w zasięgu `reach`, blisko środka widoku i nie za ścianą. Test: `check_interact.gd`.

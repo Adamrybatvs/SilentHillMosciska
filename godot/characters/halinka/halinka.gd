@@ -345,7 +345,7 @@ func _current_mode() -> String:
 
 ## E at the counter talks to her (runs before the player's _unhandled_input).
 func _input(e: InputEvent) -> void:
-	if can_talk and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_E:
+	if can_talk and e.is_action_pressed("interact"):
 		get_viewport().set_input_as_handled()
 		start_dialogue()
 
