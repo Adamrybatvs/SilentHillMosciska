@@ -220,6 +220,45 @@ Model buduje `build_marysia.py` (Blender, `blender -b --factory-startup -P build
 
 Głos: ElevenLabs „Sofia – Natural & Expressiva” (pt-BR), model `eleven_v4`, polskie zdania z kierunkiem „strong Brazilian Portuguese accent, broken Polish”. Ustawienia i teksty są w `voice.json`. Surowe nagrania leżą w `out/marysia_raw/`, a `py sound_design/marysia_voice.py` kopiuje je do gry i ucina ramki MP3 przed pierwszym słowem. Test trasy, drzwi, sklepu i zdjęcia kontrolne: `Godot_console --path godot --script ../check_marysia.gd -- --shots=` (zrzuty w `out/godot/marysia_*.png`).
 
+## Stasiu, brat Krzycha
+
+Stasiu (węzeł "Stasiu" w `main.tscn`, scena `godot/characters/stasiu/stasiu.tscn`, zachowanie w `stasiu.gd`) kręci się po tym samym podwórku przy warsztatach co Krzychu. Gdy Krzychu stanie na którymś ze swoich miejsc, Stasiu po 1,5–4 s idzie do niego po grafie Krzycha (`_route`, `EDGES`) i staje 1,3 m od niego, na odcinku, którym przyszedł, czyli tam, gdzie nie ma ścian ani aut. Gdy Krzychu idzie do Ewonki, Stasiu zostaje na podwórku. Chodzi wolno (0,85 m/s), lekko się kołysze i zbacza z kursu.
+
+W dzień, gdy obaj stoją razem, co 40–80 s (pierwszy raz po 15–30 s) bracia rozmawiają. Są trzy sceny (`SCENES`), odtwarzane w losowej kolejności:
+
+- „a”: co dziś pijemy (jabol czy wódeczka za rentę Krzycha);
+- „b”: flaszka się skończyła, kto idzie do Grabowna;
+- „c”: o której zamykają w Grabownie, „jutro pójdziemy”.
+
+Kwestie Krzycha grają z jego własnego odtwarzacza (`Voice` w `krzychu.gd`). Podczas sceny Krzychu odwraca się do brata, nie odchodzi z miejsca i macha ręką przy swoich kwestiach. Stasiu gestykuluje prawą ręką, a przy „pierwszy łyk mój” pociąga z butelki. Napisy z imieniem mówiącego pokazują się, gdy gracz jest bliżej niż 15 m.
+
+Po scenie „a” albo „b” Stasiu idzie do Grabowna: wylotem podjazdu na główną drogę i na wschód po trasie Krzycha do Ewonki (r1–r7), dalej do x 30, i mamrocze „Zawsze Stasiu musi do Grabowna zapierdalać”. Za x −79 znika, gdy tylko kamera go nie widzi (albo na końcu trasy). Po 2–3 minutach pojawia się w tym samym miejscu, też poza wzrokiem gracza, wraca tą samą drogą i przy Krzychu mówi „Jest towar! Krzychu, otwieraj, bo się zagrzeje!”. Odcinka od x −1,4 do x 30 nikt nie sprawdzał raycastami pod kątem przeszkód: Stasiu przechodzi przez obiekty, bo nie ma fizyki ruchu.
+
+We mgle i nocą nie ma scen ani wypraw. Jeśli Stasiu jest w drodze, zawraca, a jeśli „jest w Grabownie”, wraca od razu. Co 15–30 s we mgle i co 25–45 s nocą mówi coś złowieszczego, na przykład:
+
+- „To nie jest zwykła mgła…”;
+- „Ktoś rzucił klątwę na Mościska”;
+- „jak mgła przyjdzie w biały dzień, to umarli wracają po swoje”;
+- „Tam w tej mgle coś chodzi…”;
+- „To kara za grzechy całej wsi”.
+
+Gracz, który podejdzie do niego z przodu na 3,5 m, słyszy w dzień „A ty czyj jesteś? Nie znam cię.”, a we mgle jedną z kwestii o mgle. Stasiu w drodze zatrzymuje się przed graczem (2,2 m) i rusza, gdy ten odejdzie na 4 m. Klawisz E otwiera `dialogue.json`, a we mgle i nocą `dialogue_fog.json` (klątwa „baby z Grabowna”, popiół z nieba). Gdy bracia stoją razem, E trafia do tego, który jest bliżej kamery: Krzychu oddaje E Stasiowi, gdy Stasiu jest bliżej, i na odwrót. W uruchomieniach z `--shots` Stasiu stoi przy Krzychu na rogu bloku.
+
+Model buduje `build_stasiu.py` (Blender, `blender -b --factory-startup -P build_stasiu.py [-- --render <bezwzględna ścieżka>]`), tak samo jak Mariannę: bryły na osiach `hip_*`, `knee_*`, `shoulder_*`, `elbow_*`, `Head`. Wysokość to około 1,73 m, a model ma około 24 tys. wierzchołków. Stasiu ma łysinę z siwym wiankiem włosów, krzaczaste siwe brwi, gęste siwe wąsy i zmarszczki. Nosi brązowy rozpinany sweter z guzikami na jasnej koszuli, ciemnoszare spodnie z kantem, pasek i czarne buty, a z prawej kieszeni swetra wystaje szyjka zielonej butelki. Zdjęcie od użytkownika posłużyło tylko za ogólny typ (starszy, łysy, siwe wąsy). Twarz jest modelowana, bez tekstury ze zdjęcia, bez nazwiska i bez stroju sportowego.
+
+Głos: ElevenLabs „Dziadek Wiktor – spokojny i przyjazny” (pl), model `eleven_v4`, kierunek „[tipsy, hoarse old village man, <nastrój>]”. Kwestie Krzycha w scenach są nagrane jego zatwierdzonym głosem. Wszystkie 38 kwestii, po dwa ujęcia, leży w `godot/characters/stasiu/voice/`, a teksty i identyfikatory generacji są w `voice.json`. Surowe nagrania są w `out/stasiu_raw/`. Użytkownik nie zatwierdził jeszcze głosu Stasia.
+
+Sprawdzenie: `Godot_console --path godot --script ../check_stasiu.gd -- --shots=`. Test sprawdza osie modelu, wszystkie 76 ujęć (razem 393 s) i pliki dialogów. Przy `time_scale` 6–8 sprawdza też:
+
+- pójście za Krzychem do wrót;
+- scenę „a” od początku do końca;
+- zniknięcie w drodze do Grabowna (przy x −79);
+- powrót i „Jest towar!” przy Krzychu na rogu bloku;
+- kwestię we mgle z napisem;
+- dialog we mgle.
+
+Zrzuty zapisują się w `out/godot/stasiu_*.png`. Ostatni przebieg: test zaliczony. W `check_krzychu_yard.gd` Stasiu jest teraz wyłączony z raycastów tak jak Krzychu, bo stoi na odcinku róg–j1. Po tej zmianie ten test przechodzi z 0 problemami na trasie, a `check_krzychu.gd` też przechodzi.
+
 ## Ekran tytułowy i menu główne
 
 Gra startuje od `godot/ui/title/title.tscn`. Tłem jest malowany ekran tytułowy (`textures/title_source.webp`). Skrypt `title_screen.py` (Python Blendera) zamalowuje w nim wtopione menu i napis „PRESS ANY KEY”, zapisuje `godot/ui/title/title_bg.png` i maluje czerwoną smugę pędzla `title_stroke.png` pod wybraną pozycją. Najpierw pulsuje „Naciśnij dowolny klawisz”, a w tle wątek wczytuje `main.tscn`. Dowolny klawisz albo klik pokazuje menu po prawej: Nowa gra, Wczytaj grę (wyszarzone, bo gra nie ma jeszcze zapisów), Ustawienia (ten sam panel co Esc w grze, `controls_menu.gd` z `standalone = true`), Autorzy (tekst z `godot/ui/title/credits.txt`) i Wyjście. Nowa gra pokazuje „Wczytywanie…” na tym samym obrazie, zanim `main.gd` zbuduje ulicę (około 6 s). W grze menu Esc ma przycisk „Menu główne”, który wraca od razu do menu, bez „Naciśnij dowolny klawisz”. Uruchomienia z `--shots` pomijają ekran tytułowy.

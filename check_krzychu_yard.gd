@@ -59,7 +59,7 @@ func run():
 		for i in n + 1:
 			var p2 := a2.lerp(b2, float(i) / n)
 			var q := PhysicsRayQueryParameters3D.create(Vector3(p2.x, prev_y + 1.1, p2.y), Vector3(p2.x, prev_y - 1.9, p2.y), 1)
-			q.exclude = [k.get_rid()]
+			q.exclude = [k.get_rid(), game.get_node("Stasiu").get_rid()]   # NPCs move; only walls and cars count
 			var hit = space.intersect_ray(q)
 			var y: float = hit.position.y if hit else prev_y
 			if i > 0 and absf(y - prev_y) > 0.26:
@@ -74,7 +74,7 @@ func run():
 					for side in [-1.0, 0.0, 1.0]:
 						var o: Vector2 = d * side
 						var r := PhysicsRayQueryParameters3D.create(Vector3(p2.x + o.x, y + h, p2.y + o.y), Vector3(c2.x + o.x, y + h, c2.y + o.y), 1)
-						r.exclude = [k.get_rid()]
+						r.exclude = [k.get_rid(), game.get_node("Stasiu").get_rid()]
 						var w = space.intersect_ray(r)
 						if w and w.collider.name not in ["Collision"]:
 							print("BLOCKED %s-%s at (%.2f, %.2f, %.2f) by %s" % [e[0], e[1], w.position.x, w.position.y, w.position.z, w.collider.name])

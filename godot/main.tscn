@@ -13,6 +13,7 @@
 [ext_resource type="Script" path="res://characters/marysia/marysia.gd" id="11_marysia"]
 [ext_resource type="Script" path="res://shop/shop_interior.gd" id="12_shop"]
 [ext_resource type="PackedScene" path="res://characters/halinka/halinka.tscn" id="13_halinka"]
+[ext_resource type="PackedScene" path="res://characters/stasiu/stasiu.tscn" id="14_stasiu"]
 
 [node name="Main" type="Node3D" unique_id=85092073]
 script = ExtResource("1")
@@ -34,6 +35,9 @@ predkosc_chmur = 0.12
 
 [node name="Krzychu" parent="." unique_id=1266472010 instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -110.4, 0, -0.6)
+
+[node name="Stasiu" parent="." unique_id=1730492230 instance=ExtResource("14_stasiu")]
+transform = Transform3D(0.3507, 0, -0.9365, 0, 1, 0, 0.9365, 0, 0.3507, -109.2, 0, -0.14)
 
 [node name="Ewonka" parent="." unique_id=416244834 instance=ExtResource("3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.69, 0.04)

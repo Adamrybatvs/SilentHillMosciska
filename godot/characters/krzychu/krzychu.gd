@@ -6,6 +6,8 @@
 ## asks "Co jest kurwa?!"; then E starts the conversation as usual.
 ## At night (T) he grumbles "Kurwa, co tu tak ciemno, do chuja?" every 20-40 s.
 ## Not in --shots runs: there he stays where main.tscn puts him, facing +Z.
+## Stasiu (characters/stasiu) follows him round the yard; while the brothers talk he sets
+## `talk_partner`, and Krzychu turns to him and stays on his spot. E goes to the nearer of the two.
 extends StaticBody3D
 
 const DISPLAY_NAME := "Krzychu Manikowski"
@@ -106,6 +108,7 @@ var was_night := false
 var aura_light: OmniLight3D
 var aura_halo: MeshInstance3D
 var aura_mat: StandardMaterial3D
+var talk_partner: Node3D                     # set by Stasiu while the brothers talk: face him, stay put
 
 func _ready() -> void:
 	var straight := ShaderMaterial.new()
@@ -233,21 +236,29 @@ func _process(delta: float) -> void:
 		nearby = true                          # no "Do chin" greeting on the move
 	elif not nearby and in_front and distance < 3.8:
 		nearby = true
-		wave_time = 0.0
-		var mode_now := _current_mode()
-		voice.stream = FEARLESS_LINES.pick_random() if mode_now == "night" else LINES.pick_random()
-		voice.play()
+		if not voice.playing:                  # not over his own line in a talk with Stasiu
+			wave_time = 0.0
+			var mode_now := _current_mode()
+			voice.stream = FEARLESS_LINES.pick_random() if mode_now == "night" else LINES.pick_random()
+			voice.play()
 	elif distance > 5.0:
 		nearby = false
 	tag.visible = watching and distance < 4.5
 	var flat := Vector2(eye.x, eye.z)
 	var reach := STOP_DISTANCE + 0.3 if state == "stopped" else TALK_DISTANCE   # he stopped for you: talk from there
 	can_talk = not talking and in_front and flat.length() < reach and state != "walk"
+	var brother := get_parent().get_node_or_null("Stasiu") as Node3D
+	if can_talk and brother and brother.visible and brother.global_position.distance_to(camera.global_position) < global_position.distance_to(camera.global_position):
+		can_talk = false                       # Stasiu is the closer one: E is his
 	talk_hint.visible = can_talk
 	if not talking and state != "walk":
 		_check_stare(camera, delta)
-	var yaw := clampf(atan2(eye.x,eye.z),-.82,.82) if watching else .11*sin(.72*elapsed)
-	var pitch := clampf(-atan2(eye.y,eye.length()),-.32,.35) if watching else .04
+	var look := eye
+	if talk_partner and not talking and not (in_front and distance < 3.0):
+		look = to_local(talk_partner.global_position + Vector3.UP * 1.55) - Vector3.UP * 1.65
+		watching = true
+	var yaw := clampf(atan2(look.x,look.z),-.82,.82) if watching else .11*sin(.72*elapsed)
+	var pitch := clampf(-atan2(look.y,look.length()),-.32,.35) if watching else .04
 	var follow := 1.0-exp(-5.0*delta)
 	head.rotation.y = lerp_angle(head.rotation.y,yaw,follow)
 	head.rotation.x = lerpf(head.rotation.x,pitch,follow)+.002*sin(2.1*elapsed)*follow
@@ -354,6 +365,10 @@ func _move(camera: Camera3D, delta: float, talking: bool) -> void:
 	match state:
 		"stand":
 			stand_left -= delta
+			if talk_partner:                     # talking to Stasiu: turn to him and stay
+				stand_left = maxf(stand_left, 3.0)
+				var d := talk_partner.global_position - global_position
+				rotation.y = lerp_angle(rotation.y, atan2(d.x, d.z), clampf(delta * 2.0, 0.0, 1.0))
 			if stand_left <= 0.0 and not talking and dialogue == null and player_far > STOP_DISTANCE:
 				_go(_next_spot())
 		"walk":

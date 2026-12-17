@@ -1,0 +1,402 @@
+{
+  "character": "Stasiu, brat Krzycha",
+  "provider": "ElevenLabs",
+  "model_id": "eleven_v4",
+  "flow_id": "vrOr2tgFtz8fqRjsVN4l",
+  "voices": {
+    "Stasiu": {
+      "voice_id": "GYIFzZqrrlcE48raxPZg",
+      "voice_name": "Dziadek Wiktor - spokojny i przyjazny (pl, old male)",
+      "direction": "[tipsy, hoarse old village man, <mood>]"
+    },
+    "Krzychu": {
+      "voice_id": "emx2zGfwHEge0NfDgmgA",
+      "voice_name": "Krzychu's approved voice (see characters/krzychu/voice.json)",
+      "direction": "[drunk, slurring, hoarse rural voice, <mood>]"
+    }
+  },
+  "files": "voice/<name>_1.mp3 and _2.mp3, copied untrimmed from out/stasiu_raw; the k lines are Krzychu's voice and play from his player",
+  "approved": false,
+  "lines": [
+    {
+      "name": "greet",
+      "speaker": "Stasiu",
+      "text": "A ty czyj jesteś? Nie znam cię.",
+      "use": "greeting when the player comes up to him by day",
+      "generations": [
+        "CMKGLQcKq1RYqM28Feko",
+        "4nxF3XQQJ9vZ2MhuzTgo"
+      ]
+    },
+    {
+      "name": "mutter",
+      "speaker": "Stasiu",
+      "text": "Zawsze ja... Zawsze Stasiu musi do Grabowna zapierdalać.",
+      "use": "muttered on the way out to Grabowno",
+      "generations": [
+        "z0CS9vilOCyZY2EY8sUK",
+        "nkSAX8tkwfeRPP07kYOE"
+      ]
+    },
+    {
+      "name": "back",
+      "speaker": "Stasiu",
+      "text": "Jest towar! Krzychu, otwieraj, bo się zagrzeje!",
+      "use": "back from Grabowno, next to Krzychu",
+      "generations": [
+        "dxsOmeuVOdVUe73NHILE",
+        "aJKQOCIPJwgNYSzm3ZBU"
+      ]
+    },
+    {
+      "name": "fog_1",
+      "speaker": "Stasiu",
+      "text": "To nie jest zwykła mgła... Mówiłem, że to się źle skończy.",
+      "use": "fog/night bark",
+      "generations": [
+        "5rCUZ5QjYrIgBijLQI0A",
+        "lpIlcJYhtVmW9z8RALQd"
+      ]
+    },
+    {
+      "name": "fog_2",
+      "speaker": "Stasiu",
+      "text": "Czary jakieś... Ktoś rzucił klątwę na Mościska, jak Boga kocham.",
+      "use": "fog/night bark",
+      "generations": [
+        "wAcgCIRaU7FSBfIhmX3X",
+        "R1hygKyGh38zbqBeNy2z"
+      ]
+    },
+    {
+      "name": "fog_3",
+      "speaker": "Stasiu",
+      "text": "Babka mi mówiła... jak mgła przyjdzie w biały dzień, to umarli wracają po swoje.",
+      "use": "fog/night bark",
+      "generations": [
+        "m5YsYBZBeCkPlH92crwf",
+        "nsUpRCV3jbbCnO5qhZ0H"
+      ]
+    },
+    {
+      "name": "fog_4",
+      "speaker": "Stasiu",
+      "text": "Słyszysz? Tam w tej mgle coś chodzi... i to nie jest żaden pies.",
+      "use": "fog/night bark",
+      "generations": [
+        "MC40Yfs2qfkbXQ0AWI9V",
+        "h4iYpAmZaSS4LSkZOQou"
+      ]
+    },
+    {
+      "name": "fog_5",
+      "speaker": "Stasiu",
+      "text": "Matko Przenajświętsza... To kara za grzechy całej wsi.",
+      "use": "fog/night bark",
+      "generations": [
+        "rHDjWhebnomWsUuWntvn",
+        "CxwBZbY3srgqnufbWpCc"
+      ]
+    },
+    {
+      "name": "a_s1",
+      "speaker": "Stasiu",
+      "text": "Krzychu, co dzisiaj pijemy?",
+      "use": "scene A with Krzychu",
+      "generations": [
+        "ecQrtZHYYwt0iOUJBNtL",
+        "nDe6oVE7eGovu5tC6FQk"
+      ]
+    },
+    {
+      "name": "a_k1",
+      "speaker": "Krzychu",
+      "text": "Jak to co? Jabola, kurwa! Jak zawsze.",
+      "use": "scene A with Krzychu",
+      "generations": [
+        "rLbt3RAoWF8E0Kn6w88t",
+        "N1jinFI5fVAm2DUQkDY8"
+      ]
+    },
+    {
+      "name": "a_s2",
+      "speaker": "Stasiu",
+      "text": "Jabola to wczoraj było. Dzisiaj się należy wódeczka.",
+      "use": "scene A with Krzychu",
+      "generations": [
+        "LmgSdhD2HsUzzuzxY0Ul",
+        "LppcxIVPkbZDSPls2oV9"
+      ]
+    },
+    {
+      "name": "a_k2",
+      "speaker": "Krzychu",
+      "text": "A za co, kurwa, wódeczka? Ty masz pieniądze?",
+      "use": "scene A with Krzychu",
+      "generations": [
+        "zMiYVA4lkn4E3w6tQCnn",
+        "cCzzpxPqH0Zu4RkjzDnC"
+      ]
+    },
+    {
+      "name": "a_s3",
+      "speaker": "Stasiu",
+      "text": "Ja nie mam. Ale ty od wczoraj masz rentę.",
+      "use": "scene A with Krzychu",
+      "generations": [
+        "wM4Rm3mPN9MP9t1iBpMQ",
+        "BQvnYI3F81TF18jVrXFs"
+      ]
+    },
+    {
+      "name": "a_k3",
+      "speaker": "Krzychu",
+      "text": "Dobra, kurwa... Ale do Grabowna ty idziesz!",
+      "use": "scene A with Krzychu",
+      "generations": [
+        "KQnMztPXO8dxrXyyvFGz",
+        "yWynVVg9h7MUJBxuAyHh"
+      ]
+    },
+    {
+      "name": "a_s4",
+      "speaker": "Stasiu",
+      "text": "No dobra, dobra, pójdę. Ale pierwszy łyk mój.",
+      "use": "scene A with Krzychu",
+      "generations": [
+        "Bcq4st05ZKptMmuTfcjb",
+        "4PgdhZv4n3hKJrq8mMow"
+      ]
+    },
+    {
+      "name": "b_k1",
+      "speaker": "Krzychu",
+      "text": "Stasiu, skończyło się.",
+      "use": "scene B with Krzychu",
+      "generations": [
+        "y1yFGtUEu14pxiim2xV6",
+        "DFUuCyJdiGGd7m3lFM2g"
+      ]
+    },
+    {
+      "name": "b_s1",
+      "speaker": "Stasiu",
+      "text": "Jak to się skończyło? Przecież była cała flaszka!",
+      "use": "scene B with Krzychu",
+      "generations": [
+        "MBZtfklwawIE49zzByJL",
+        "W3IAGiIvBUkQyQ2XFUZd"
+      ]
+    },
+    {
+      "name": "b_k2",
+      "speaker": "Krzychu",
+      "text": "Była. Teraz jej nie ma. Ktoś musi iść do Grabowna.",
+      "use": "scene B with Krzychu",
+      "generations": [
+        "jhhZhPizG6Gc8TCZ56Oc",
+        "Yd0JeE3tv1AmJ2PrsLSI"
+      ]
+    },
+    {
+      "name": "b_s2",
+      "speaker": "Stasiu",
+      "text": "Ja wczoraj szedłem. Teraz twoja kolej.",
+      "use": "scene B with Krzychu",
+      "generations": [
+        "ziP7OcLN0sGHHuWXyTUm",
+        "pazxEEAlGYpntBAdIvrQ"
+      ]
+    },
+    {
+      "name": "b_k3",
+      "speaker": "Krzychu",
+      "text": "Ja nie mogę, kurwa! Dziecko Boga po sklepach nie lata!",
+      "use": "scene B with Krzychu",
+      "generations": [
+        "9i9PSQckzy0j8Hl6yE2r",
+        "tUNKe4tVQC0XMHz9h0nM"
+      ]
+    },
+    {
+      "name": "b_s3",
+      "speaker": "Stasiu",
+      "text": "Dziecko Boga... A kto cię wczoraj z rowu wyciągał?",
+      "use": "scene B with Krzychu",
+      "generations": [
+        "Gic1oOxWPm5X8JMvBWjq",
+        "Zzei5WMvHQVAkCae2yxz"
+      ]
+    },
+    {
+      "name": "b_k4",
+      "speaker": "Krzychu",
+      "text": "Idziesz czy nie, kurwa?",
+      "use": "scene B with Krzychu",
+      "generations": [
+        "PoUSuNsJqqHbeI97dzMq",
+        "adNVkDfW2LXiA8HrCl88"
+      ]
+    },
+    {
+      "name": "b_s4",
+      "speaker": "Stasiu",
+      "text": "Idę już, idę... Trzy jabole i dla mnie piwo.",
+      "use": "scene B with Krzychu",
+      "generations": [
+        "jUkNRLnROt69WlDJcq62",
+        "jVXNne4o0Mnhg2mAUa0r"
+      ]
+    },
+    {
+      "name": "c_s1",
+      "speaker": "Stasiu",
+      "text": "Krzychu, która to godzina?",
+      "use": "scene C with Krzychu",
+      "generations": [
+        "zn2n6Vc2LMSupIkfM5x7",
+        "CSusFa7kkHixrCC24Qlo"
+      ]
+    },
+    {
+      "name": "c_k1",
+      "speaker": "Krzychu",
+      "text": "Pora na piwo, kurwa.",
+      "use": "scene C with Krzychu",
+      "generations": [
+        "Qt8khG0HNXhac6Ul8eem",
+        "5IxynFt0wd0ySZt6MzW4"
+      ]
+    },
+    {
+      "name": "c_s2",
+      "speaker": "Stasiu",
+      "text": "W Grabownie zamykają o szóstej. Zdążysz?",
+      "use": "scene C with Krzychu",
+      "generations": [
+        "tMy1M1QCtI7CXqdVkl4f",
+        "sI8qd99cA9SHnh6DTeS6"
+      ]
+    },
+    {
+      "name": "c_k2",
+      "speaker": "Krzychu",
+      "text": "Ja zdążę wszędzie! Dawaj kasę, lecę!",
+      "use": "scene C with Krzychu",
+      "generations": [
+        "idoFMOSNTkoZGxbwU9ZD",
+        "jB7OdDlk0gV0n4eh2mmL"
+      ]
+    },
+    {
+      "name": "c_s3",
+      "speaker": "Stasiu",
+      "text": "Kasy nie mam. Weź na zeszyt.",
+      "use": "scene C with Krzychu",
+      "generations": [
+        "TO0iwEcqSHwUXjIMPJ93",
+        "rVmfoGfa1E4FfVtKJhA4"
+      ]
+    },
+    {
+      "name": "c_k3",
+      "speaker": "Krzychu",
+      "text": "W Grabownie na zeszyt nie dają, kurwa! Dobra... jutro pójdziemy.",
+      "use": "scene C with Krzychu",
+      "generations": [
+        "VtOUu7uVM49ViPKAmdIe",
+        "48zNCqxjVt4UOwZXfP34"
+      ]
+    },
+    {
+      "name": "d_start",
+      "speaker": "Stasiu",
+      "text": "A ty kto? Nie stąd jesteś. Ja jestem Stasiu, brat Krzycha. Jak coś chcesz, to mów szybko, bo nam się kończy.",
+      "use": "dialogue.json",
+      "generations": [
+        "QLLZpZzjFSWflsMinapG",
+        "Nd18RoUro92PgksbZbim"
+      ]
+    },
+    {
+      "name": "d_brat",
+      "speaker": "Stasiu",
+      "text": "Bo on się w ojca wdał, a ja w matkę. Matka była mądra kobieta. A ojciec... też był Dzieckiem Boga.",
+      "use": "dialogue.json",
+      "generations": [
+        "ESv4BFoRnO5DlySlA1if",
+        "bppIgGUgqLqcqCgjjN9E"
+      ]
+    },
+    {
+      "name": "d_konczy",
+      "speaker": "Stasiu",
+      "text": "No jak co? Zapasy! U Halinki na zeszyt nie dają, to trzeba do Grabowna zapierdalać. Pięć kilometrów w jedną stronę.",
+      "use": "dialogue.json",
+      "generations": [
+        "MsIBsJkNJEXffDmF08JJ",
+        "tYUVVDdQqdzKTrsulxQ4"
+      ]
+    },
+    {
+      "name": "d_grabowno",
+      "speaker": "Stasiu",
+      "text": "Tu jest GS, ale tam Halinka. W Grabownie wybór większy i nikt nie pamięta, ileśmy winni.",
+      "use": "dialogue.json",
+      "generations": [
+        "qkLZ4WSB2dswNIa61vUo",
+        "McTmFKkgcExEnULXvtaZ"
+      ]
+    },
+    {
+      "name": "d_bye",
+      "speaker": "Stasiu",
+      "text": "No to idź z Bogiem. I uważaj na mgłę.",
+      "use": "dialogue.json",
+      "generations": [
+        "F3pg5A538YMLTAp74UXR",
+        "3WFYfGv3oNkb956OA5Pr"
+      ]
+    },
+    {
+      "name": "f_start",
+      "speaker": "Stasiu",
+      "text": "Widzisz to? Mówię ci, to nie jest zwykła mgła. To klątwa. Ktoś przeklął Mościska.",
+      "use": "dialogue_fog.json",
+      "generations": [
+        "myftjqyrPD3B1N2YEk91",
+        "ymfwYfBAp2qLszEdWU6t"
+      ]
+    },
+    {
+      "name": "f_klatwa",
+      "speaker": "Stasiu",
+      "text": "Za dawnych czasów jedna baba przeklęła tę wieś. Że jak mgła przyjdzie, to umarli wrócą po swoje. I patrz... przyszła.",
+      "use": "dialogue_fog.json",
+      "generations": [
+        "AaaV6B3Y6RB7DQEdViIs",
+        "IqciU2g8qYb7sOS8ReNK"
+      ]
+    },
+    {
+      "name": "f_pogoda",
+      "speaker": "Stasiu",
+      "text": "Pogoda?! Sześćdziesiąt lat tu żyję, takiej pogody nie było. Popiół z nieba leci, synku. Czary to są.",
+      "use": "dialogue_fog.json",
+      "generations": [
+        "ex8VDy1DupXXImdvP462",
+        "8Yo50AdwjLX6trqmS8ew"
+      ]
+    },
+    {
+      "name": "f_bye",
+      "speaker": "Stasiu",
+      "text": "Idź... ale jak coś zawoła cię z mgły po imieniu, to się nie odwracaj.",
+      "use": "dialogue_fog.json",
+      "generations": [
+        "xnoVclAlcIfG05jTREJ0",
+        "UiT7lB1mSi3hH0sVxKyq"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "speaker": "Stasiu — brat Krzycha",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "text": "A ty kto? Nie stąd jesteś. Ja jestem Stasiu, brat Krzycha. Jak coś chcesz, to mów szybko, bo nam się kończy.",
+      "voice": ["voice/d_start_1.mp3", "voice/d_start_2.mp3"],
+      "choices": [
+        {"text": "Brat Krzycha? Nie jesteście podobni.", "next": "brat"},
+        {"text": "Co się wam kończy?", "next": "konczy"},
+        {"text": "Gdzie tu się robi zakupy?", "next": "grabowno"},
+        {"text": "Nic, idę dalej.", "next": "bye"}
+      ]
+    },
+    "brat": {
+      "text": "Bo on się w ojca wdał, a ja w matkę. Matka była mądra kobieta. A ojciec... też był Dzieckiem Boga.",
+      "voice": ["voice/d_brat_1.mp3", "voice/d_brat_2.mp3"],
+      "choices": [
+        {"text": "Co się wam kończy?", "next": "konczy"},
+        {"text": "Idę już.", "next": "bye"}
+      ]
+    },
+    "konczy": {
+      "text": "No jak co? Zapasy! U Halinki na zeszyt nie dają, to trzeba do Grabowna zapierdalać. Pięć kilometrów w jedną stronę.",
+      "voice": ["voice/d_konczy_1.mp3", "voice/d_konczy_2.mp3"],
+      "choices": [
+        {"text": "A nie lepiej w GS-ie?", "next": "grabowno"},
+        {"text": "Idę już.", "next": "bye"}
+      ]
+    },
+    "grabowno": {
+      "text": "Tu jest GS, ale tam Halinka. W Grabownie wybór większy i nikt nie pamięta, ileśmy winni.",
+      "voice": ["voice/d_grabowno_1.mp3", "voice/d_grabowno_2.mp3"],
+      "choices": [
+        {"text": "Brat Krzycha? Nie jesteście podobni.", "next": "brat"},
+        {"text": "Idę już.", "next": "bye"}
+      ]
+    },
+    "bye": {
+      "text": "No to idź z Bogiem. I uważaj na mgłę.",
+      "voice": ["voice/d_bye_1.mp3", "voice/d_bye_2.mp3"],
+      "end": true
+    }
+  }
+}

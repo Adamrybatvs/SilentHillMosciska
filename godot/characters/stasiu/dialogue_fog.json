@@ -1,0 +1,36 @@
+{
+  "speaker": "Stasiu — brat Krzycha",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "text": "Widzisz to? Mówię ci, to nie jest zwykła mgła. To klątwa. Ktoś przeklął Mościska.",
+      "voice": ["voice/f_start_1.mp3", "voice/f_start_2.mp3"],
+      "choices": [
+        {"text": "Jaka klątwa?", "next": "klatwa"},
+        {"text": "Może to tylko pogoda?", "next": "pogoda"},
+        {"text": "Idę stąd.", "next": "bye"}
+      ]
+    },
+    "klatwa": {
+      "text": "Za dawnych czasów jedna baba przeklęła tę wieś. Że jak mgła przyjdzie, to umarli wrócą po swoje. I patrz... przyszła.",
+      "voice": ["voice/f_klatwa_1.mp3", "voice/f_klatwa_2.mp3"],
+      "choices": [
+        {"text": "Może to tylko pogoda?", "next": "pogoda"},
+        {"text": "Idę stąd.", "next": "bye"}
+      ]
+    },
+    "pogoda": {
+      "text": "Pogoda?! Sześćdziesiąt lat tu żyję, takiej pogody nie było. Popiół z nieba leci, synku. Czary to są.",
+      "voice": ["voice/f_pogoda_1.mp3", "voice/f_pogoda_2.mp3"],
+      "choices": [
+        {"text": "Jaka klątwa?", "next": "klatwa"},
+        {"text": "Idę stąd.", "next": "bye"}
+      ]
+    },
+    "bye": {
+      "text": "Idź... ale jak coś zawoła cię z mgły po imieniu, to się nie odwracaj.",
+      "voice": ["voice/f_bye_1.mp3", "voice/f_bye_2.mp3"],
+      "end": true
+    }
+  }
+}
