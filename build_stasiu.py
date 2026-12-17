@@ -9,7 +9,7 @@ An original, stylised village man in his late sixties: a bald crown with a short
 the back and over the ears, a bushy grey moustache, heavy grey brows, a lined face, big ears, a
 reddish nose. He wears a brown knitted cardigan with buttons over a light shirt, grey trousers with
 a crease and black leather shoes; the neck of a cheap wine bottle sticks out of the right pocket.
-The face is modelled (no photo texture) and is not meant as a portrait of anyone.
+The facial relief uses the portrait in textures/stasiu.png.
 """
 import bpy, math, os, random, sys
 from math import sin, cos, pi, exp, asin
@@ -87,7 +87,7 @@ def loft(parent, material, profile, n=24, warp=None, caps=True):
             if warp:
                 v = warp(v, t, j)
             vs.append(v)
-            uv.append((t * .19, v.z))
+            uv.append(portrait_uv(v, t) if material == "Portrait" else (t * .19, v.z))
             a = j * (n + 1) + i
             if i and j:
                 fs.append((a - n - 2, a - n - 1, a, a - 1))
@@ -228,8 +228,8 @@ def face(v, t, j):
 
     if cos(t) > 0:
         fold = exp(-((abs(x) - (.022 + .35 * (NOSE_Z - z))) / .004) ** 2) if MOUTH_Z - .02 < z < NOSE_Z else 0
-        v.y += cos(t) * (.0085 * bump(.03, EYE_Z, .015, .009)                     # deep-set eyes
-                         - .0055 * bump(.03, EYE_Z + .02, .022, .007)              # heavy brow ridge
+        v.y += cos(t) * (.004 * bump(.03, EYE_Z, .015, .009)                     # deep-set eyes
+                         - .003 * bump(.03, EYE_Z + .02, .022, .007)              # heavy brow ridge
                          - .009 * bump(0, NOSE_Z + .025, .0075, .024)              # bridge
                          - .019 * bump(0, NOSE_Z + .002, .011, .011)               # big, round tip
                          - .007 * bump(.013, NOSE_Z - .002, .006, .006)            # nostril wings
@@ -254,16 +254,27 @@ def skull(z):
     return (z, 0, y, w * 1.06 * jaw(z), d)
 
 
-loft(head, "Skin", [skull(profile[0][0] + i * (TOP - profile[0][0]) / 56) for i in range(57)], 72, face)
+def portrait_uv(v, t):
+    # Match the eye line, nose tip and smile to the sculpt.
+    anchors = [(-.01, 307), (MOUTH_Z, 234), (NOSE_Z, 191), (EYE_Z, 139), (.22, 6)]
+    for (a, row), (b, end) in zip(anchors, anchors[1:]):
+        if v.z <= b:
+            y = row + (end - row) * (v.z - a) / (b - a)
+            break
+    x = v.x * 1390
+    if abs(t) > 1:
+        # Continue into plain skin at the temples without repeating the face.
+        f = min(1, (abs(t) - 1) / .48)
+        x = x * (1 - f) + math.copysign(155 * f, t)
+    return ((160 + x) / 320, 1 - y / 320)
 
 
-def head_pt(x, z, off):
-    w, yc, d = dims(z)
-    W = w * 1.06 * jaw(z)
-    t = asin(max(-.99, min(.99, x / W)))
-    v = face(Vector((W * sin(t), yc - d * cos(t), z)), t, 0)
-    n = Vector((sin(t) / W, -cos(t) / d, 0)).normalized()
-    return v + n * off
+mat("Portrait", (1, 1, 1))
+tree = mats["Portrait"].node_tree
+tex = tree.nodes.new("ShaderNodeTexImage")
+tex.image = bpy.data.images.load(os.path.join(ROOT, "textures", "stasiu.png"))
+tree.links.new(tex.outputs["Color"], tree.nodes["Principled BSDF"].inputs["Base Color"])
+loft(head, "Portrait", [skull(profile[0][0] + i * (TOP - profile[0][0]) / 56) for i in range(57)], 72, face)
 
 
 # big ears with a rim
@@ -273,83 +284,6 @@ for s in [-1, 1]:
     rim = [c + Vector((s * .006, .018 * sin(a), .03 * cos(a))) for a in [(-.3 + 3.6 * k / 12) for k in range(13)]]
     cord(head, "Skin", rim, [.004 + .002 * sin(pi * k / 12) for k in range(13)], 6)
 
-
-def shell(p, m, c, r, lat0, lat1, lon0, lon1, nlat=6, nlon=12):
-    vs = []; fs = []
-    for i in range(nlat + 1):
-        la = lat0 + (lat1 - lat0) * i / nlat
-        for k in range(nlon + 1):
-            lo = lon0 + (lon1 - lon0) * k / nlon
-            vs.append(Vector((c.x + r[0] * cos(la) * sin(lo), c.y - r[1] * cos(la) * cos(lo), c.z + r[2] * sin(la))))
-            if i and k:
-                a = i * (nlon + 1) + k
-                fs.append((a - 1, a, a - nlon - 1, a - nlon - 2))
-    surface(p, m, vs, fs)
-
-
-def add_face():
-    for s in (-1, 1):
-        x = s * .031
-        e = head_pt(x, EYE_Z, 0)
-        c = Vector((x, e.y + .0068, EYE_Z))
-        R = .0115
-        oval(head, "Sclera", c, (R, R, R), 16)
-        f = Vector((s * .05, -1, .03)).normalized()
-        ic = c + f * (R - .0009)
-        oval(head, "Iris", ic, (.0048, .0014, .0048), 14)
-        oval(head, "Pupil", ic + f * .0009, (.0021, .0008, .0021), 10)
-        # heavy upper lids (an older man's hooded eyes), a lower lid with a bag under it
-        shell(head, "Lid", c, (R + .0013, R + .0013, R + .0013), .22, 1.45, -1.55, 1.55)
-        shell(head, "Lid", c, (R + .0011, R + .0011, R + .0011), -1.45, -.5, -1.45, 1.45)
-        cord(head, "Wrinkle", [c + Vector((R * 1.15 * sin(lo), -R * 1.15 * cos(lo), R * 1.15 * sin(.22) + .0006))
-                               for lo in [(-1.4 + 2.8 * k / 10) for k in range(11)]], [.0009] * 11, 5)
-        # crow's feet
-        for k in range(3):
-            a = head_pt(s * .046, EYE_Z + .004 - k * .006, .0004)
-            b = head_pt(s * .058, EYE_Z + .009 - k * .009, .0002)
-            cord(head, "Wrinkle", [a, b], [.0007, .0004], 4)
-        # bushy grey brows: many short strands along an arch
-        for k in range(46):
-            u = rnd.random()
-            bx = s * (.01 + .048 * u)
-            bz = EYE_Z + .018 + .006 * sin(pi * min(1, u * 1.2)) - .002 * u + rnd.uniform(-.003, .003)
-            p0 = head_pt(bx, bz, .0012)
-            p1 = head_pt(bx + s * rnd.uniform(.004, .009), bz + rnd.uniform(-.001, .004), .0035)
-            cord(head, rnd.choice(["Brow", "Brow", "HairHi"]), [p0, p1], [.0011, .0006], 4)
-        n = head_pt(s * .0075, NOSE_Z - .008, -.0012)
-        oval(head, "Nostril", n, (.0038, .0026, .0018), 10)
-    # thin lips, a little smile at the corners, mostly under the moustache
-    upper = []; lower = []; ru = []; rl = []
-    for k in range(13):
-        u = (k / 12) * 2 - 1
-        x = .024 * u
-        lift = .002 * u * u
-        upper.append(head_pt(x, MOUTH_Z + .003 + lift, .0012))
-        lower.append(head_pt(x, MOUTH_Z - .0035 + lift * .8, .0015))
-        ru.append(.001 + .0018 * (1 - u * u))
-        rl.append(.0011 + .0028 * (1 - u * u))
-    cord(head, "Lip", upper, ru, 8)
-    cord(head, "Lip", lower, rl, 8)
-    # forehead creases
-    for k in range(3):
-        z = .158 + k * .013
-        cord(head, "Wrinkle", [head_pt(x, z + .002 * cos(x * 40), .0002) for x in [-.045 + .009 * i for i in range(11)]],
-             [.0007] * 11, 4)
-
-
-add_face()
-
-# bushy grey moustache: a padded base over the upper lip and strands combed down and out
-mb = [head_pt(.03 * ((k / 10) * 2 - 1), MOUTH_Z + .011 - .006 * ((k / 10) * 2 - 1) ** 2, .0045) for k in range(11)]
-cord(head, "TacheDark", mb, [.004 + .0035 * sin(pi * k / 10) for k in range(11)], 8)
-for k in range(150):
-    u = rnd.uniform(-1, 1)
-    x0 = .027 * u
-    z0 = MOUTH_Z + .016 - .004 * u * u + rnd.uniform(-.003, .002)
-    a = head_pt(x0, z0, .006)
-    b = head_pt(x0 * 1.08 + u * .004, z0 - rnd.uniform(.011, .017) - .004 * abs(u), .0065)
-    m = head_pt(x0 * 1.04, (z0 * 2 + b.z) / 3, .0085)
-    cord(head, rnd.choice(["Tache", "Tache", "HairHi", "TacheDark"]), [a, m, b], [.0014, .0012, .0005], 4)
 
 # ---------------------------------------------------------------- hair: bald crown, a short grey fringe
 def fringe_band(t):
@@ -496,7 +430,7 @@ if "--render" in ARGS:
     world = bpy.data.worlds.new("W"); scene.world = world
     world.color = (.35, .35, .38)
     sun = bpy.data.objects.new("Sun", bpy.data.lights.new("Sun", "SUN"))
-    sun.data.energy = 3.0; sun.rotation_euler = (math.radians(50), 0, math.radians(-30))
+    sun.data.energy = 3.0; sun.rotation_euler = (math.radians(-55), 0, math.radians(-30))
     scene.collection.objects.link(sun)
     cam = bpy.data.objects.new("Cam", bpy.data.cameras.new("Cam")); scene.collection.objects.link(cam)
     scene.camera = cam
