@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://elrqk1dvay5f" path="res://ui/sanity.gd" id="9"]
 [ext_resource type="Script" uid="uid://da2r7qk5n1b74" path="res://atmosphere/daylight.gd" id="10_day"]
 [ext_resource type="Script" path="res://characters/marysia/marysia.gd" id="11_marysia"]
+[ext_resource type="Script" path="res://shop/shop_interior.gd" id="12_shop"]
 
 [node name="Main" type="Node3D" unique_id=85092073]
 script = ExtResource("1")
@@ -53,6 +54,9 @@ script = ExtResource("8")
 
 [node name="Sanity" type="CanvasLayer" parent="." unique_id=2007311404]
 script = ExtResource("9")
+
+[node name="Shop" type="Node3D" parent="." unique_id=1730492215]
+script = ExtResource("12_shop")
 
 [node name="Marysia" type="Node3D" parent="." unique_id=2107311405]
 script = ExtResource("11_marysia")

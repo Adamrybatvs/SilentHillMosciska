@@ -28,6 +28,8 @@ const OUT_PATH := [Vector3(-0.2, 0.0, 1.5), Vector3(0.0, 0.0, 4.3), Vector3(-0.6
 	Vector3(-120.0, 0.0, 7.7), Vector3(-141.0, 0.0, 7.95)]
 const SHOP_DOOR := Vector3(-145.75, 0.0, 8.0)    # in front of the shop door (front at x -146.1)
 const SHOP_YAW := PI / 2                         # facing -X, the door
+const SHOP_IN := Vector3(-147.4, 0.0, 8.0)       # just inside the door (shop/shop_interior.gd)
+const COUNTER := Vector3(-152.45, 0.0, 10.75)    # in front of the scale on the counter
 
 const HOME_TIME := Vector2(35.0, 70.0)           # seconds at home between errands
 const SHOP_TIME := Vector2(18.0, 35.0)           # seconds inside the shop
@@ -50,7 +52,7 @@ var door: Node
 var ewonka: Node
 var atmosphere: Node
 
-var state := "to_shop"           # home, open_out, leave, to_shop, at_shop, in_shop, to_home, open_in, enter, stopped
+var state := "to_shop"           # home, open_out, leave, to_shop, at_shop, shop_in, in_shop, shop_out, to_home, open_in, enter, stopped
 var resume := "to_shop"
 var state_time := 0.0
 var wait := 0.0
@@ -173,7 +175,7 @@ func _physics_process(dt: float) -> void:
 	var to_player := camera.global_position - global_position
 	to_player.y = 0.0
 	var near := to_player.length()
-	var outside := state not in ["home", "in_shop"]
+	var outside := state != "home"
 	if not _day() and not hurry:
 		if state in ["to_shop", "at_shop", "stopped"]:
 			_go_home(true)
@@ -228,23 +230,45 @@ func _physics_process(dt: float) -> void:
 			away = away + dt if near > RESUME_DISTANCE else 0.0
 			if away > 1.2 and not voice.playing:
 				_set_state(resume)
-		"at_shop":
+		"at_shop":                              # the shop door opens as she comes near it
 			_settle(dt)
 			rotation.y = lerp_angle(rotation.y, SHOP_YAW, clampf(dt * 4.0, 0.0, 1.0))
-			if state_time > 1.3:
-				visible = false
-				body_col.process_mode = Node.PROCESS_MODE_DISABLED
-				wait = randf_range(SHOP_TIME.x, SHOP_TIME.y)
-				_set_state("in_shop")
+			var shop := get_parent().get_node_or_null("Shop")
+			if shop == null or not shop.ready_done:
+				if state_time > 1.3:                # no shop interior: she just goes out of sight
+					visible = false
+					body_col.process_mode = Node.PROCESS_MODE_DISABLED
+					wait = randf_range(SHOP_TIME.x, SHOP_TIME.y)
+					_set_state("in_shop")
+			elif state_time > 0.8 and shop.is_open():
+				path.assign([SHOP_IN, COUNTER])
+				_set_state("shop_in")
+		"shop_in", "shop_out":
+			if near < 1.1 and _facing(to_player) > 0.3:   # someone in her way between the shelves
+				_settle(dt)
+				return
+			if _walk(dt, SPEED * 0.8):
+				if state == "shop_in":
+					wait = randf_range(SHOP_TIME.x, SHOP_TIME.y)
+					_set_state("in_shop")
+				else:
+					_go_home(not _day())
 		"in_shop":
+			if visible:                             # at the counter, facing the shelves
+				_settle(dt)
+				rotation.y = lerp_angle(rotation.y, SHOP_YAW, clampf(dt * 4.0, 0.0, 1.0))
 			if state_time > wait or not _day():
-				visible = true
-				body_col.process_mode = Node.PROCESS_MODE_INHERIT
 				jar.visible = true
-				rotation.y = -PI / 2                # out of the door, facing +X
 				if _day():
 					_say(GOT_IT)
-				_go_home(not _day())
+				if visible:
+					path.assign([SHOP_IN, SHOP_DOOR])
+					_set_state("shop_out")
+				else:
+					visible = true
+					body_col.process_mode = Node.PROCESS_MODE_INHERIT
+					rotation.y = -PI / 2            # out of the door, facing +X
+					_go_home(not _day())
 		"open_in":
 			_settle(dt)
 			rotation.y = lerp_angle(rotation.y, 0.0, clampf(dt * 4.0, 0.0, 1.0))
@@ -265,7 +289,7 @@ func _physics_process(dt: float) -> void:
 				_set_state("home")
 
 	var eye := to_local(camera.global_position) - Vector3.UP * 1.5
-	var walking := state in ["to_shop", "to_home", "leave", "enter"]
+	var walking := state in ["to_shop", "to_home", "leave", "enter", "shop_in", "shop_out"]
 	tag.visible = visible and outside and near < 4.5 and eye.z < 0.2
 	_head(dt, eye, near < 6.0 and eye.z < 0.1 and not hurry, walking)
 

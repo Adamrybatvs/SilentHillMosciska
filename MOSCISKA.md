@@ -131,6 +131,26 @@ Nocą po wsi ukrywa się dziesięć pająków z ludzką głową (`godot/characte
 
 Nocą w lewym dolnym rogu widać pasek obłąkania (`godot/ui/sanity.gd`, węzeł "Sanity"). Pasek rośnie od 0 % (zielony) do 100 % (czerwony), z liczbą procent obok. Każdy atak pająka dodaje 25 %, a pasek sam nie maleje. Od 75 % pasek drży i pulsuje. Przy 100 % ekran gaśnie, pojawia się GAME OVER i gra stoi. Enter zaczyna od nowa: pasek wraca do 0 %, gracz na miejsce startu, pająki na swoje miejsca, a noc zaczyna się od nowa (w normalnej grze zegar wraca do 4:00).
 
+## Wnętrze sklepu GS nr 22
+
+Sklep da się otworzyć i wejść do środka. Wnętrze buduje `build_shop_interior.py`: `blender -b --factory-startup --python build_shop_interior.py [-- --render out/shop]` zapisuje `godot/shop/sklep_wnetrze.glb`, około 97 tys. wierzchołków. Współrzędne w skrypcie to od razu współrzędne świata Godota: wierzchołek w Blenderze ma postać (x, −z, y), więc model nie potrzebuje transformacji. Układ wzorowany jest na zdjęciach wiejskich sklepów GS z lat 90 znalezionych w sieci (bez nazw firm):
+- lada w poprzek sali, x od −153,7 do −153,0, z trzech części: przeszklona witryna z cukierkami; lada z wagą z tarczą, kasą, tacką na drobne i stojakiem z cukierkami; chłodnicza lada z wędlinami, serem i szynką;
+- za ladą zielone regały z butelkami, słoikami, puszkami i paczkami, a na wysokości oczu rząd słoików z napisem „MAJONEZ”;
+- za chłodniczą ladą białe kafelki z drążkiem, na którym wiszą kiełbasy;
+- worki cukru i drzwi „ZAPLECZE”;
+- po stronie klientów szary regał z chemią, czerwona lodówka „ZIMNE NAPOJE” obok drzwi, zamrażarka „LODY”, drewniany regał „PIECZYWO”, skrzynki z ziemniakami, cebulą i jabłkami pod witryną, zgrzewki wody, pelargonie na parapecie i firanka;
+- lamperia do 1,5 m, podłoga z płytek PCV w szachownicę, sześć świetlówek, zegar, kalendarz „GRUDZIEŃ”, kartka „Nie sprzedajemy alkoholu…”, godziny otwarcia i szyld „GS SKLEP NR 22”.
+
+Węzeł `Shop` w `main.tscn` uruchamia `godot/shop/shop_interior.gd`. Po `_ready` w `main.gd` skrypt:
+- wycina z siatek ulicy przednią płaszczyznę bryły „Sklep” (powierzchnie „Tynk sklepu” i „Front sklepu” przy x > −146,30), stare skrzydło drzwi z „Wejście sklepu” i nieprzezroczyste szyby „Odbicie nieba” z „Witryna i gablotka”, a potem odbudowuje ich kolizje;
+- wstawia model, w którym zewnętrzna strona nowej ściany frontowej dostaje materiał „Front sklepu” z ulicy;
+- obsługuje drzwi na zawiasie przy z = 7,27. Otwierają się do środka (−1,45 rad), gdy gracz albo Marysia są bliżej niż 2,4 m od środka drzwi, a zamykają 1,2 s po odejściu. Przy otwieraniu dzwoni mosiężny dzwonek, generowany w kodzie z kilku tonów;
+- dodaje sześć reflektorów pod świetlówkami, światło w lodówce, sondę odbić z własnym kolorem otoczenia (`ReflectionProbe`, żeby niebo nie rozjaśniało wnętrza) i ujemny `FogVolume`, który nie wpuszcza mgły wolumetrycznej. Nocą jedna świetlówka z tyłu migocze.
+
+Jeśli w `sklep.py` przesunie się drzwi albo okna, trzeba zmienić stałe w obu skryptach.
+
+Marysia wchodzi teraz do sklepu: czeka przed drzwiami, aż się otworzą, idzie do punktu przy wadze (`COUNTER`), stoi tam 18–35 s i wychodzi drzwiami z majonezem. Gdy węzła `Shop` brak, znika przy drzwiach jak dawniej. Sprawdzenie: `Godot_console --path godot --script ../check_shop.gd -- --shots=`. Test sprawdza zamknięte drzwi, ścianę, podłogę, otwieranie z dzwonkiem, zamykanie i wejście Marysi, a zrzuty zapisuje w `out/godot/shop_*.png`. Ostatni przebieg: zaliczony, `check_marysia.gd` też.
+
 ## Rewir Krzycha
 
 Krzychu mieszka teraz na podwórku przy warsztatach (`godot/characters/krzychu/krzychu.gd`): na asfaltowym podjeździe między blokiem przy drodze (x od −122 do −111) a zachodnim szeregowcem (x −103) i na placu za nim, przy starych garażach, hali i stodole. Ma tam siedem miejsc (`SPOTS`): róg bloku przy podjeździe (ulubione, tam stoi w `main.tscn`), wylot podjazdu przy drodze, środek podjazdu, chodnik pod oknami bloku, róg przy garażach, ścianę stodoły i miejsce za białym autem na placu. Na każdym stoi 20–45 s, potem przechodzi na inne. Idzie po grafie (`JUNCTIONS`, `EDGES`, najkrótsza droga liczona algorytmem Dijkstry), który omija auto zaparkowane na placu. Co 4–8 minut idzie główną drogą (pas z = 8,4, obok aut przy x od −77 do −56 pas z = 10,3) na swoje stare miejsce pod płotem Ewonki, stoi tam 1–2 minuty i wraca na róg bloku. Droga w jedną stronę zajmuje około 3,5 minuty. Po drodze krzyczy jak dawniej, gracz może go zatrzymać, a rozmowa, „Do chin”, gapienie się i nocna aura działają w każdym miejscu. Klawisz K stawia gracza przed Krzychem, a jeśli tam jest przeszkoda, to od strony +Z, za nim albo z boku.
