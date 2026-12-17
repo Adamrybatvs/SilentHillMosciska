@@ -4,8 +4,10 @@
 ## opaque sky-reflection glass of "Witryna i gablotka"; their trimesh collisions are rebuilt. The model
 ## brings a new front wall with real openings (outer face in the street's own "Front sklepu" material),
 ## glass, the room, and a hinged door that opens when the player or Marysia comes within 2.4 m, with a
-## small bell over it. Fluorescent tubes light the room; a reflection probe replaces the sky ambient
-## inside and a negative fog volume keeps the volumetric fog out.
+## small bell over it. Its materials get the textures of shop/tex (TEXTURED: shop_textures.py sets with
+## UVs in metres; "Labels": the printed-label atlas of shop_labels.py). Fluorescent tubes light the room
+## with soft-shadowed spots, a VoxelGI baked when the shop loads gives the bounced light, a reflection
+## probe replaces the sky reflections inside and a negative fog volume keeps the volumetric fog out.
 extends Node3D
 
 const MODEL := preload("res://shop/sklep_wnetrze.glb")
@@ -20,6 +22,23 @@ const LAMPS := [Vector2(-148.4, 8.9), Vector2(-148.4, 13.4), Vector2(-151.0, 8.9
 const ROOM := AABB(Vector3(-155.56, 0.12, 6.35), Vector3(9.0, 2.83, 10.0))
 const CEILING := 2.95
 const COLLIDE := ["GS_Sciany", "GS_Podloga", "GS_Lada", "GS_Regaly", "GS_Wyposazenie", "GS_Szyby"]
+const TEX := "res://shop/tex/"
+## texture set and its repeat in metres (shop_textures.SIZES)
+const SETS := {"floor": 1.2, "lamperia": 1.5, "plaster": 1.5, "walltile": 0.6, "veneer": 1.0, "laminate": 0.8,
+	"steel": 0.5, "paint": 0.6, "pine": 1.0, "cardboard": 0.6}
+## material -> [set, tint]: tint true keeps the imported colour as a multiplier, a Color multiplies by
+## that, false uses the texture's own colour
+const TEXTURED := {
+	"Floor": ["floor", false], "WallLow": ["lamperia", false], "WallUp": ["plaster", false],
+	"Reveal": ["plaster", false], "Ceiling": ["plaster", false], "Tile": ["walltile", false],
+	"Veneer": ["veneer", false], "VeneerDark": ["veneer", Color(0.55, 0.5, 0.47)], "Laminate": ["laminate", false],
+	"Metal": ["steel", true], "Steel": ["steel", true], "Crate": ["pine", false], "Cardboard": ["cardboard", false],
+	"Enamel": ["paint", true], "ShelfGreen": ["paint", true], "ShelfGrey": ["paint", true],
+	"FridgeBody": ["paint", true], "LampHousing": ["paint", true], "DoorBrown": ["paint", true],
+	"Plastic": ["paint", true], "Skirting": ["paint", true], "DadoLine": ["paint", true],
+	"CrateRed": ["paint", true], "CrateYellow": ["paint", true], "Dial": ["paint", true], "Cable": ["paint", true],
+	"PriceStrip": ["paint", true],
+}
 
 var main: Node
 var model: Node3D
@@ -29,6 +48,8 @@ var close_wait := 0.0
 var was_closed := true
 var bell: AudioStreamPlayer3D
 var tubes: Array[SpotLight3D] = []
+var gi: VoxelGI
+var textured := {}               # material name -> the textured copy (shared by all surfaces)
 var flicker := 0.0
 var ready_done := false
 
@@ -128,44 +149,106 @@ func _fix_materials(front: Material) -> void:
 			var m := mi.mesh.surface_get_material(s) as StandardMaterial3D
 			if m == null:
 				continue
-			match m.resource_name:
-				"ShopFront":
-					if front:
-						mi.set_surface_override_material(s, front)
-				"Glass":
-					m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-					m.albedo_color = Color(0.78, 0.86, 0.86, 0.14)
-					m.roughness = 0.04
-					m.metallic_specular = 0.9
-					m.cull_mode = BaseMaterial3D.CULL_DISABLED
-				"Curtain":
-					m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-					m.albedo_color = Color(0.93, 0.93, 0.9, 0.55)
-					m.cull_mode = BaseMaterial3D.CULL_DISABLED
-				"Tube", "FridgeLight", "Display":
-					m.emission_enabled = true
-					m.emission_energy_multiplier = 2.5 if m.resource_name == "Tube" else 1.2
+			var n := m.resource_name
+			if n == "ShopFront":
+				if front:
+					mi.set_surface_override_material(s, front)
+				continue
+			if not textured.has(n):
+				textured[n] = _material(m)
+			mi.set_surface_override_material(s, textured[n])
+
+
+func _tex(file: String) -> Texture2D:
+	return load(TEX + file) as Texture2D
+
+
+func _material(src: StandardMaterial3D) -> StandardMaterial3D:
+	var n := src.resource_name
+	var m := src.duplicate() as StandardMaterial3D
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	if TEXTURED.has(n):
+		var set_name: String = TEXTURED[n][0]
+		var tint = TEXTURED[n][1]
+		m.albedo_texture = _tex(set_name + "_alb.png")
+		if tint is Color:
+			m.albedo_color = tint
+		elif not tint:
+			m.albedo_color = Color.WHITE
+		m.roughness_texture = _tex(set_name + "_rough.png")
+		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+		m.roughness = 1.0
+		m.normal_enabled = true
+		m.normal_texture = _tex(set_name + "_nor.png")
+		m.normal_scale = 1.0
+		var k := 1.0 / float(SETS[set_name])
+		m.uv1_scale = Vector3(k, k, 1.0)
+		return m
+	if n == "Labels":
+		m.albedo_texture = _tex("labels.png")
+		m.albedo_color = Color.WHITE
+		m.roughness = 0.5
+		m.metallic_specular = 0.45
+		return m
+	if n.begins_with("BottleGlass_") or n.begins_with("Jar_"):
+		# opaque stand-in for glass with something in it: darker than the tint, sharp reflections
+		var c := m.albedo_color
+		m.albedo_color = Color(c.r * 0.55, c.g * 0.55, c.b * 0.55)
+		m.roughness = 0.05
+		m.metallic_specular = 0.75
+		return m
+	if n.begins_with("Cap_") or n.begins_with("Lid_"):
+		m.albedo_texture = _tex("paint_alb.png")
+		m.roughness_texture = _tex("paint_rough.png")
+		m.roughness = 0.8
+		m.uv1_scale = Vector3(1.0 / 0.6, 1.0 / 0.6, 1.0)
+		return m
+	match n:
+		"Glass":
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.albedo_color = Color(0.78, 0.86, 0.86, 0.14)
+			m.roughness = 0.04
+			m.metallic_specular = 0.9
+			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		"Curtain":
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.albedo_color = Color(0.93, 0.93, 0.9, 0.55)
+			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		"Tube", "FridgeLight", "Display":
+			m.emission_enabled = true
+			m.emission_energy_multiplier = 4.0 if n == "Tube" else 1.2
+		"Sausage", "SausageDark", "Ham", "Cheese", "Fat":
+			m.roughness = 0.35
+			m.metallic_specular = 0.6
+	return m
 
 
 func _make_lights() -> void:
 	for p in LAMPS:
 		var l := SpotLight3D.new()
-		l.position = Vector3(p.x, CEILING - 0.12, p.y)
+		l.position = Vector3(p.x, CEILING - 0.11, p.y)
 		l.rotation.x = -PI / 2
-		l.spot_range = 4.2
-		l.spot_angle = 78.0
-		l.spot_attenuation = 0.6
-		l.light_energy = 2.4
-		l.light_color = Color(0.93, 0.97, 1.0)
-		l.shadow_enabled = false
+		l.spot_range = 5.0
+		l.spot_angle = 82.0
+		l.spot_attenuation = 0.35
+		l.light_energy = 2.2
+		l.light_color = Color(0.94, 0.97, 1.0)
+		l.light_size = 0.45                      # a tube fitting is big: soft shadows
+		l.shadow_enabled = true
+		l.shadow_blur = 1.5
+		l.shadow_bias = 0.06
+		l.shadow_normal_bias = 2.5
+		l.light_specular = 0.6
 		add_child(l)
 		tubes.append(l)
-	var fill := OmniLight3D.new()                    # light thrown back by the floor onto the ceiling
-	fill.position = ROOM.get_center() + Vector3(0, 0.2, 0)
-	fill.omni_range = 7.5
-	fill.light_energy = 0.45
-	fill.light_color = Color(0.95, 0.96, 0.92)
-	add_child(fill)
+		var up := OmniLight3D.new()            # open fittings also light the ceiling round them
+		up.position = Vector3(p.x, CEILING - 0.3, p.y)
+		up.omni_range = 2.4
+		up.omni_attenuation = 1.6
+		up.light_energy = 0.55
+		up.light_color = l.light_color
+		up.light_specular = 0.0
+		add_child(up)
 	var fridge := OmniLight3D.new()
 	fridge.position = Vector3(-147.7, 1.1, 6.6)
 	fridge.omni_range = 1.0
@@ -176,10 +259,25 @@ func _make_lights() -> void:
 	probe.size = ROOM.size + Vector3(0.1, 0.1, 0.1)
 	probe.interior = true
 	probe.box_projection = true
+	probe.update_mode = ReflectionProbe.UPDATE_ONCE
 	probe.ambient_mode = ReflectionProbe.AMBIENT_COLOR
-	probe.ambient_color = Color(0.40, 0.40, 0.38)
+	probe.ambient_color = Color(0.16, 0.16, 0.155)
 	probe.ambient_color_energy = 1.0
 	add_child(probe)
+	gi = VoxelGI.new()
+	gi.position = ROOM.get_center() + Vector3(0.15, 0.1, 0)
+	gi.size = ROOM.size + Vector3(0.6, 0.4, 0.4)
+	gi.subdiv = VoxelGI.SUBDIV_128
+	add_child(gi)
+	var t := Time.get_ticks_msec()
+	gi.bake(model, false)
+	gi.data.interior = true
+	gi.data.energy = 1.15
+	gi.data.propagation = 0.75
+	gi.data.bias = 1.5
+	gi.data.normal_bias = 1.2
+	print("Shop: VoxelGI baked in %d ms" % (Time.get_ticks_msec() - t))
+	_make_decals()
 	var clear := FogVolume.new()
 	clear.position = ROOM.get_center()
 	clear.size = ROOM.size
@@ -188,6 +286,41 @@ func _make_lights() -> void:
 	fm.density = -1.0
 	clear.material = fm
 	add_child(clear)
+
+
+## Dirt that makes the room lived in: a worn path from the door to the counter, grime along the foot
+## of the counter and in corners, water stains on the ceiling, scuffs low on the wall by the door.
+func _make_decals() -> void:
+	var grime := _tex("decal_grime.png")
+	var path := _tex("decal_path.png")
+	var stain := _tex("decal_stain.png")
+	var floor_y := ROOM.position.y
+	# [texture, centre, size (x across, y projection depth, z along), yaw, roll]
+	var list := [
+		[path, Vector3(-149.6, floor_y, 9.3), Vector3(6.6, 0.3, 2.0), atan2(-2.4, -6.0), 0.0],
+		[path, Vector3(-147.2, floor_y, 8.0), Vector3(1.6, 0.3, 1.3), 0.0, 0.0],
+		[grime, Vector3(-152.75, floor_y, 10.8), Vector3(0.7, 0.3, 9.4), 0.0, 0.0],
+		[grime, Vector3(-146.95, floor_y, 7.0), Vector3(1.0, 0.3, 1.2), 0.4, 0.0],
+		[grime, Vector3(-149.6, floor_y, 15.4), Vector3(1.8, 0.3, 0.7), 0.0, 0.0],
+		[grime, Vector3(-151.9, floor_y, 15.65), Vector3(2.2, 0.3, 0.6), 0.0, 0.0],
+		[grime, Vector3(-147.1, floor_y, 10.7), Vector3(0.9, 0.3, 2.6), 0.0, 0.0],
+		[grime, Vector3(-150.4, floor_y, 6.55), Vector3(4.6, 0.3, 0.5), 0.0, 0.0],
+		[stain, Vector3(-150.4, CEILING, 12.6), Vector3(1.3, 0.3, 1.1), 0.7, PI],
+		[stain, Vector3(-154.6, CEILING, 7.3), Vector3(0.8, 0.3, 0.9), 0.2, PI],
+		[stain, Vector3(-147.4, CEILING, 15.6), Vector3(1.0, 0.3, 0.8), 1.3, PI],
+		[grime, Vector3(-146.56, 0.45, 9.25), Vector3(0.7, 0.3, 0.9), 0.0, -PI / 2],
+		[grime, Vector3(-146.56, 0.4, 6.75), Vector3(0.6, 0.3, 0.7), 0.0, -PI / 2],
+	]
+	for e in list:
+		var d := Decal.new()
+		d.texture_albedo = e[0]
+		d.position = e[1]
+		d.size = e[2]
+		d.rotation = Vector3(0.0, e[3], e[4])
+		d.upper_fade = 0.2
+		d.lower_fade = 0.2
+		d.cull_mask = 1
+		add_child(d)
 
 
 ## A small brass shop bell: a few inharmonic partials with a fast decay, two strikes.
@@ -248,12 +381,12 @@ func _flicker(delta: float) -> void:
 	var night: bool = atm != null and String(atm.get("mode")) == "night"
 	var l := tubes[4]
 	if not night:
-		l.light_energy = 2.4
+		l.light_energy = 2.2
 		return
 	flicker -= delta
 	if flicker <= 0.0:
 		flicker = randf_range(0.04, 0.12) if randf() < 0.35 else randf_range(1.5, 6.0)
-		l.light_energy = randf_range(0.0, 0.6) if l.light_energy > 1.0 else 2.4
+		l.light_energy = randf_range(0.0, 0.6) if l.light_energy > 1.0 else 2.2
 
 
 func is_open() -> bool:

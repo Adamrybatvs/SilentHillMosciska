@@ -1,4 +1,4 @@
-"""Build the walking NPC "Marysia" (Mayanna). Run:
+"""Build the walking NPC Marianna (node and files "Marysia"). Run:
     blender -b --factory-startup -P build_marysia.py [-- --render <dir>]
 
 Same construction as build_jacek.py: lofted body parts on pivot empties (hip_l/r, knee_l/r,

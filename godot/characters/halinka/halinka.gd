@@ -4,7 +4,10 @@
 ##   - "Drzwi zamykać!" now and then when the player walks in,
 ##   - "Czego?" when he comes up to the counter,
 ##   - every 14-26 s while he hangs about inside ("Nie macać towaru!" only when he is at the shelves),
-##   - "Znowu majonez?" when Marysia reaches the counter.
+## When Marianna (node "Marysia") reaches the counter the two of them play the scene in SCENE
+## (lada/*.mp3, Marianna's lines from her own voice player): she asks for mayonnaise, gets lost in
+## Polish, and finally gets the jar on tick. Then `served` lets her go home. While the scene runs
+## the player's barks and E are held back; an open dialogue pauses it.
 ## E at the counter opens dialogue.json, starting at start / start_fog / start_night by the hour.
 extends StaticBody3D
 
@@ -25,8 +28,31 @@ const BARKS := {
 	"drobne": "Drobne proszę. Reszty nie mam.",
 	"zamykam": "Szybciej, szybciej, bo zamykam.",
 	"nie_ma": "Nie ma.",
-	"majonez": "Znowu majonez? Jeden? No jasne, że jeden.",
 }
+const SCENE_DIR := "res://characters/halinka/lada/"
+## [who, file key, subtitle]; "m" = Marianna, "h" = Halinka. The jar goes into Marianna's hand
+## on the line marked GIVE_KEY, and she flaps her elbows like a hen on FLAP_KEY.
+const SCENE := [
+	["m", "m_masz", "Masz majonez?"],
+	["h", "h_masz", "Znowu ty? Nie „masz”, tylko „ma pani”. Duży czy mały?"],
+	["m", "m_ma_pani", "Ma pani... majonez? Duży... mały... Średni!"],
+	["h", "h_sredni", "Średniego nie ma. Jest duży i jest mały."],
+	["m", "m_jajko", "To ten... z jajko! Jajko! Kura robi... ko-ko-ko!"],
+	["h", "h_kokocze", "Niech mi pani tu nie kokocze! Wszystkie są z jajka! Duży czy mały?!"],
+	["m", "m_jeden", "Jeden! Jeden majonez. Duży... jak mały."],
+	["h", "h_cena", "Matko Boska... Duży. Cztery dziewięćdziesiąt."],
+	["m", "m_sto", "Cztery... dziewięć... dziesiąt? Ja mam sto złotych!"],
+	["h", "h_sto", "Sto?! Za majonez? A drobnych to nie ma?"],
+	["m", "m_drobne", "Drobne? Co to jest drobne? Ja nie rozumiem... Tá bom, tá bom."],
+	["h", "h_zeszyt", "Dobra, bierz. Jutro oddasz. Ale nikomu ani słowa, że na zeszyt dałam."],
+	["m", "m_obrigada", "Obrigada! Dziękuję! Jutro... jeden majonez!"],
+	["h", "h_jezus", "Jezus Maria..."],
+]
+const GIVE_KEY := "h_zeszyt"
+const FLAP_KEY := "m_jajko"
+const SCENE_GAP := 0.35                  # pause between two lines
+const NAMES := {"h": "Ekspedientka:", "m": "Marianna:"}
+const NAME_COLORS := {"h": Color(0.85, 0.72, 0.42), "m": Color(0.55, 0.82, 0.62)}
 const IDLE_BARKS := ["zeszyt", "drobne", "zamykam", "nie_ma"]
 const IDLE_INTERVAL := Vector2(14.0, 26.0)
 
@@ -41,6 +67,7 @@ var can_talk := false
 var talk_hint: Label
 var sub_box: PanelContainer
 var sub_label: Label
+var sub_who: Label
 var sub_tween: Tween
 var was_inside := false
 var enter_left := -1.0
@@ -48,8 +75,8 @@ var greeted := false
 var idle_left := 0.0
 var last_bark := ""
 var marysia: Node3D
-var marysia_greeted := false
-var marysia_left := -1.0
+var scene_step := -1             # next SCENE line; -1 = Marianna not at the counter, SCENE.size() = done
+var scene_wait := 0.0
 var atmosphere: Node
 var clock := 0.0
 var head_yaw := 0.0
@@ -117,11 +144,9 @@ func _make_ui() -> void:
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", 8)
 	sub_box.add_child(row)
-	var who := Label.new()
-	who.text = "Ekspedientka:"
-	who.add_theme_font_size_override("font_size", 19)
-	who.add_theme_color_override("font_color", Color(0.85, 0.72, 0.42))
-	row.add_child(who)
+	sub_who = Label.new()
+	sub_who.add_theme_font_size_override("font_size", 19)
+	row.add_child(sub_who)
 	sub_label = Label.new()
 	sub_label.add_theme_font_size_override("font_size", 19)
 	sub_label.add_theme_color_override("font_color", Color(0.95, 0.94, 0.90))
@@ -133,6 +158,7 @@ func _process(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	var talking := dialogue != null
 	var modal_open := not get_tree().get_nodes_in_group("modal").is_empty()
+	var busy := scene_step >= 0 and scene_step < SCENE.size()     # serving Marianna
 	var look_at := Vector3.INF
 	can_talk = false
 	if camera:
@@ -145,7 +171,7 @@ func _process(delta: float) -> void:
 			enter_left = 0.8
 			idle_left = randf_range(IDLE_INTERVAL.x, IDLE_INTERVAL.y)
 		was_inside = inside
-		if not talking and not modal_open:
+		if not talking and not modal_open and not busy:
 			if enter_left > 0.0:
 				enter_left -= delta
 				if enter_left <= 0.0 and randf() < 0.6:
@@ -167,16 +193,16 @@ func _process(delta: float) -> void:
 					idle_left = randf_range(IDLE_INTERVAL.x, IDLE_INTERVAL.y)
 			can_talk = at_counter
 		tag.visible = inside and flat < 4.5 and not talking
-		if talking or (inside and flat < 7.0):
+		if talking or (inside and flat < 7.0 and not busy):
 			look_at = cam
 	talk_hint.visible = can_talk
 	var m := _marysia(delta)
-	if look_at == Vector3.INF and m != Vector3.INF:
+	if m != Vector3.INF and (busy or look_at == Vector3.INF):
 		look_at = m
 	_animate(delta, look_at)
 
 
-## Marysia at the counter: greets her once per visit, returns her head position to look at.
+## Marianna at the counter: runs SCENE once per visit, returns her head position to look at.
 func _marysia(delta: float) -> Vector3:
 	if marysia == null:
 		return Vector3.INF
@@ -184,17 +210,53 @@ func _marysia(delta: float) -> Vector3:
 	var here: bool = marysia.visible and state == "in_shop" \
 		and Vector2(marysia.global_position.x, marysia.global_position.z).distance_to(MARYSIA_SPOT) < 0.8
 	if not here:
-		marysia_greeted = false
-		marysia_left = -1.0
+		if scene_step >= 0:
+			scene_step = -1
+			marysia.set("look_target", Vector3.INF)
 		return Vector3.INF
-	if not marysia_greeted:
-		marysia_greeted = true
-		marysia_left = 0.9
-	if marysia_left > 0.0:
-		marysia_left -= delta
-		if marysia_left <= 0.0 and dialogue == null:
-			bark("majonez", true)
+	if scene_step < 0:
+		scene_step = 0
+		scene_wait = 0.9
+	if scene_step < SCENE.size():
+		marysia.set("look_target", global_position + Vector3.UP * HEAD_HEIGHT)
+		if dialogue == null:                      # the player's talk with her pauses the scene
+			scene_wait -= delta
+		if scene_wait <= 0.0:
+			if scene_step < SCENE.size():
+				scene_wait = _scene_line(SCENE[scene_step]) + SCENE_GAP
+			scene_step += 1
+	elif scene_wait > -1.0:                       # the last line has been said: let her go
+		scene_wait -= delta
+		if scene_wait <= 0.0:
+			scene_wait = -1.0
+			marysia.set("look_target", Vector3.INF)
+			marysia.set("served", true)
 	return marysia.global_position + Vector3.UP * 1.45
+
+
+## Plays one SCENE line from the right mouth with a subtitle; returns its length in seconds.
+func _scene_line(line: Array) -> float:
+	var key: String = line[1]
+	var path := SCENE_DIR + "%s_%d.mp3" % [key, randi_range(1, 2)]
+	var stream := load(path) as AudioStream
+	if stream == null:
+		push_warning("Missing " + path)
+		return 1.5
+	var length := stream.get_length()
+	var player: AudioStreamPlayer3D = voice if line[0] == "h" else marysia.get("voice")
+	if player == null:
+		player = voice
+	player.stream = stream
+	player.play()
+	if key == GIVE_KEY:
+		var jar = marysia.get("jar")
+		if jar:
+			jar.visible = true
+	if key == FLAP_KEY:
+		marysia.set("flap", length)
+	last_bark = key
+	_show_sub(line[2], length, line[0])
+	return length
 
 
 func _animate(delta: float, target: Vector3) -> void:
@@ -250,7 +312,9 @@ func bark(key: String, urgent := false) -> void:
 	_show_sub(BARKS.get(key, ""), stream.get_length())
 
 
-func _show_sub(line: String, length: float) -> void:
+func _show_sub(line: String, length: float, who := "h") -> void:
+	sub_who.text = NAMES[who]
+	sub_who.add_theme_color_override("font_color", NAME_COLORS[who])
 	sub_label.text = "„" + line + "”"
 	sub_box.visible = true
 	sub_box.modulate.a = 0.0

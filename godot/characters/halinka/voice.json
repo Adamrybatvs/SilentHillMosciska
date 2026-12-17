@@ -8,22 +8,178 @@
   "flow_id": "kLn54HG1jZ31G9QQO3td",
   "files": "voice/<name>_1.mp3 and _2.mp3, copied untrimmed from out/halinka_raw",
   "lines": [
-    {"name": "czego", "text": "Czego?", "mood": "bored, irritated, curt", "use": "bark when the player comes up to the counter; dialogue start (day)"},
-    {"name": "zeszyt", "text": "Na zeszyt nie daję!", "mood": "annoyed, sharp", "use": "idle bark"},
-    {"name": "drzwi", "text": "Drzwi zamykać! Nie w stodole!", "mood": "shouting, irritated", "use": "bark when the player walks in"},
-    {"name": "macac", "text": "Nie macać towaru! Nie macać!", "mood": "sharp, scolding", "use": "idle bark while the player is at the shelves, away from the counter"},
-    {"name": "drobne", "text": "Drobne proszę. Reszty nie mam.", "mood": "bored, dismissive", "use": "idle bark"},
-    {"name": "zamykam", "text": "Szybciej, szybciej, bo zamykam.", "mood": "impatient, sighs", "use": "idle bark"},
-    {"name": "nie_ma", "text": "Nie ma.", "mood": "flat, bored", "use": "idle bark"},
-    {"name": "majonez", "text": "Znowu majonez? Jeden? No jasne, że jeden.", "mood": "sarcastic, weary", "use": "when Marysia reaches the counter"},
-    {"name": "chleb", "text": "Chleba nie ma. Jest wczorajszy. Bierze pan, czy będzie pan tak stał?", "mood": "bored, unfriendly", "use": "dialogue"},
-    {"name": "piatek", "text": "Na zeszyt nie daję! Krzychu też miał oddać w piątek. Od dwóch lat ma piątek.", "mood": "annoyed, sharp", "use": "dialogue"},
-    {"name": "wies", "text": "A co ma być słychać? Mgła, Krzychu się drze po nocach, a Jacek śpiewa pod wierzbą. Kupuje pan coś, czy tylko się pan grzeje?", "mood": "grumbling, irritated", "use": "dialogue"},
-    {"name": "brazylijka", "text": "Ta Brazylijka? Codziennie jeden majonez. Jeden! Jakby nie mogła wziąć dwóch na zapas. Ja tam nie wnikam.", "mood": "gossiping, dismissive", "use": "dialogue"},
-    {"name": "bank", "text": "Drobnych nie ma. Tu jest sklep, a nie bank.", "mood": "dismissive, curt", "use": "dialogue"},
-    {"name": "nastepny", "text": "To niech pan patrzy na dworze. Następny!", "mood": "rude, loud", "use": "dialogue end"},
-    {"name": "co_jeszcze", "text": "No i co jeszcze?", "mood": "impatient, tapping", "use": "dialogue menu"},
-    {"name": "mgla", "text": "Czego? I drzwi zamykać, bo mi mgła na towar włazi.", "mood": "irritated, uneasy", "use": "dialogue start (fog)"},
-    {"name": "noc", "text": "Zamknięte by było, gdybym miała klucz. Czego pan po nocy chce? Szybko, bo coś mi pod oknem chodzi.", "mood": "tired, nervous, snapping", "use": "dialogue start (night)"}
-  ]
+    {
+      "name": "czego",
+      "text": "Czego?",
+      "mood": "bored, irritated, curt",
+      "use": "bark when the player comes up to the counter; dialogue start (day)"
+    },
+    {
+      "name": "zeszyt",
+      "text": "Na zeszyt nie daję!",
+      "mood": "annoyed, sharp",
+      "use": "idle bark"
+    },
+    {
+      "name": "drzwi",
+      "text": "Drzwi zamykać! Nie w stodole!",
+      "mood": "shouting, irritated",
+      "use": "bark when the player walks in"
+    },
+    {
+      "name": "macac",
+      "text": "Nie macać towaru! Nie macać!",
+      "mood": "sharp, scolding",
+      "use": "idle bark while the player is at the shelves, away from the counter"
+    },
+    {
+      "name": "drobne",
+      "text": "Drobne proszę. Reszty nie mam.",
+      "mood": "bored, dismissive",
+      "use": "idle bark"
+    },
+    {
+      "name": "zamykam",
+      "text": "Szybciej, szybciej, bo zamykam.",
+      "mood": "impatient, sighs",
+      "use": "idle bark"
+    },
+    {
+      "name": "nie_ma",
+      "text": "Nie ma.",
+      "mood": "flat, bored",
+      "use": "idle bark"
+    },
+    {
+      "name": "chleb",
+      "text": "Chleba nie ma. Jest wczorajszy. Bierze pan, czy będzie pan tak stał?",
+      "mood": "bored, unfriendly",
+      "use": "dialogue"
+    },
+    {
+      "name": "piatek",
+      "text": "Na zeszyt nie daję! Krzychu też miał oddać w piątek. Od dwóch lat ma piątek.",
+      "mood": "annoyed, sharp",
+      "use": "dialogue"
+    },
+    {
+      "name": "wies",
+      "text": "A co ma być słychać? Mgła, Krzychu się drze po nocach, a Jacek śpiewa pod wierzbą. Kupuje pan coś, czy tylko się pan grzeje?",
+      "mood": "grumbling, irritated",
+      "use": "dialogue"
+    },
+    {
+      "name": "brazylijka",
+      "text": "Ta Brazylijka? Codziennie jeden majonez. Jeden! Jakby nie mogła wziąć dwóch na zapas. Ja tam nie wnikam.",
+      "mood": "gossiping, dismissive",
+      "use": "dialogue"
+    },
+    {
+      "name": "bank",
+      "text": "Drobnych nie ma. Tu jest sklep, a nie bank.",
+      "mood": "dismissive, curt",
+      "use": "dialogue"
+    },
+    {
+      "name": "nastepny",
+      "text": "To niech pan patrzy na dworze. Następny!",
+      "mood": "rude, loud",
+      "use": "dialogue end"
+    },
+    {
+      "name": "co_jeszcze",
+      "text": "No i co jeszcze?",
+      "mood": "impatient, tapping",
+      "use": "dialogue menu"
+    },
+    {
+      "name": "mgla",
+      "text": "Czego? I drzwi zamykać, bo mi mgła na towar włazi.",
+      "mood": "irritated, uneasy",
+      "use": "dialogue start (fog)"
+    },
+    {
+      "name": "noc",
+      "text": "Zamknięte by było, gdybym miała klucz. Czego pan po nocy chce? Szybko, bo coś mi pod oknem chodzi.",
+      "mood": "tired, nervous, snapping",
+      "use": "dialogue start (night)"
+    }
+  ],
+  "scene": {
+    "title": "Majonez przy ladzie (halinka.gd SCENE, played when Marianna reaches the counter)",
+    "flow_id": "fLQWOQ79V5IkulPzE00z",
+    "files": "lada/<key>_1.mp3 and _2.mp3, copied untrimmed from out/lada_raw; m_* in Marianna's voice (characters/marysia/voice.json), h_* in this voice",
+    "lines": [
+      {
+        "key": "m_masz",
+        "mood": "cheerful, friendly",
+        "text": "Masz majonez?"
+      },
+      {
+        "key": "h_masz",
+        "mood": "annoyed, lecturing",
+        "text": "Znowu ty? Nie masz, tylko ma pani. Duży czy mały?"
+      },
+      {
+        "key": "m_ma_pani",
+        "mood": "confused, trying hard",
+        "text": "Ma pani... majonez? Duży... mały... Średni!"
+      },
+      {
+        "key": "h_sredni",
+        "mood": "flat, bored",
+        "text": "Średniego nie ma. Jest duży i jest mały."
+      },
+      {
+        "key": "m_jajko",
+        "mood": "enthusiastic, miming a chicken",
+        "text": "To ten... z jajko! Jajko! Kura robi... ko-ko-ko!"
+      },
+      {
+        "key": "h_kokocze",
+        "mood": "exasperated, raising voice",
+        "text": "Niech mi pani tu nie kokocze! Wszystkie są z jajka! Duży czy mały?!"
+      },
+      {
+        "key": "m_jeden",
+        "mood": "nervous, giggling",
+        "text": "Jeden! Jeden majonez. Duży... jak mały."
+      },
+      {
+        "key": "h_cena",
+        "mood": "sighs, resigned",
+        "text": "Matko Boska... Duży. Cztery dziewięćdziesiąt."
+      },
+      {
+        "key": "m_sto",
+        "mood": "counting slowly, then proud",
+        "text": "Cztery... dziewięć... dziesiąt? Ja mam sto złotych!"
+      },
+      {
+        "key": "h_sto",
+        "mood": "outraged",
+        "text": "Sto?! Za majonez? A drobnych to nie ma?"
+      },
+      {
+        "key": "m_drobne",
+        "mood": "puzzled, then cheerful",
+        "text": "Drobne? Co to jest drobne? Ja nie rozumiem... Tá bom, tá bom."
+      },
+      {
+        "key": "h_zeszyt",
+        "mood": "giving up, muttering",
+        "text": "Dobra, bierz. Jutro oddasz. Ale nikomu ani słowa, że na zeszyt dałam."
+      },
+      {
+        "key": "m_obrigada",
+        "mood": "happy, relieved",
+        "text": "Obrigada! Dziękuję! Jutro... jeden majonez!"
+      },
+      {
+        "key": "h_jezus",
+        "mood": "weary sigh",
+        "text": "Jezus Maria..."
+      }
+    ]
+  }
 }

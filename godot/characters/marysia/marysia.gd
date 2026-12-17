@@ -1,14 +1,15 @@
-## Marysia, called Mayanna (characters/marysia, built by build_marysia.py; hair and clothes from the
+## Marianna (node "Marysia", characters/marysia, built by build_marysia.py; hair and clothes from the
 ## user's photos, the face modelled).
 ## A Brazilian girl who lives at Ewonka's. By day she goes from Ewonka's front door out through the
 ## garden gate and west along the main street (about 146 m) to the shop, muttering "jeden majonez...
-## kupić majonez" to herself, goes in, comes out with a jar of mayonnaise and walks back home.
+## kupić majonez" to herself, goes in, buys the jar at the counter (the conversation with the shop
+## assistant is run by characters/halinka/halinka.gd, which sets `served`), and walks back home.
 ## She stops for the player (says "Oi! Przepraszam..."), and in fog or at night hurries home and
 ## stays inside until day. Uses Ewonka's door (sibling node "FrontDoor") only when Ewonka is not
 ## passing through it. Stays put in --shots runs.
 extends Node3D
 
-const DISPLAY_NAME := "Marysia (Mayanna)"
+const DISPLAY_NAME := "Marianna"
 
 const SPEED := 1.08                              # m/s, a steady errand pace
 const HURRY := 1.75                              # m/s, going home when the fog comes
@@ -64,6 +65,9 @@ var greeted := false
 var away := 0.0
 var hurry := false
 var frozen := false
+var served := false              # set by the shop assistant when the jar is handed over
+var look_target := Vector3.INF   # set by the shop assistant while they talk
+var flap := 0.0                  # seconds left of flapping her elbows like a hen ("ko-ko-ko")
 
 
 func _ready() -> void:
@@ -168,6 +172,7 @@ func _door_free() -> bool:
 
 func _physics_process(dt: float) -> void:
 	elapsed += dt
+	flap = maxf(0.0, flap - dt)
 	var camera := get_viewport().get_camera_3d()
 	if camera == null or frozen:
 		_settle(dt)
@@ -241,6 +246,7 @@ func _physics_process(dt: float) -> void:
 					wait = randf_range(SHOP_TIME.x, SHOP_TIME.y)
 					_set_state("in_shop")
 			elif state_time > 0.8 and shop.is_open():
+				served = false
 				path.assign([SHOP_IN, COUNTER])
 				_set_state("shop_in")
 		"shop_in", "shop_out":
@@ -257,7 +263,11 @@ func _physics_process(dt: float) -> void:
 			if visible:                             # at the counter, facing the shelves
 				_settle(dt)
 				rotation.y = lerp_angle(rotation.y, SHOP_YAW, clampf(dt * 4.0, 0.0, 1.0))
-			if state_time > wait or not _day():
+			# with a shop assistant there she leaves once served; without one, after `wait`
+			var talk := visible and get_parent().get_node_or_null("Halinka") != null
+			var done := (served or state_time > 240.0) if talk else state_time > wait
+			if done or not _day():
+				look_target = Vector3.INF
 				jar.visible = true
 				if _day():
 					_say(GOT_IT)
@@ -288,10 +298,11 @@ func _physics_process(dt: float) -> void:
 				wait = randf_range(HOME_TIME.x, HOME_TIME.y)
 				_set_state("home")
 
-	var eye := to_local(camera.global_position) - Vector3.UP * 1.5
+	var talking := look_target != Vector3.INF
+	var eye := to_local(look_target if talking else camera.global_position) - Vector3.UP * 1.5
 	var walking := state in ["to_shop", "to_home", "leave", "enter", "shop_in", "shop_out"]
-	tag.visible = visible and outside and near < 4.5 and eye.z < 0.2
-	_head(dt, eye, near < 6.0 and eye.z < 0.1 and not hurry, walking)
+	tag.visible = visible and outside and near < 4.5 and (eye.z < 0.2 or talking)
+	_head(dt, eye, talking or (near < 6.0 and eye.z < 0.1 and not hurry), walking)
 
 
 func _go_home(fast: bool) -> void:
@@ -379,6 +390,12 @@ func _settle(dt: float) -> void:
 		parts["shoulder_" + side].rotation.x = lerpf(parts["shoulder_" + side].rotation.x, 0.0, k)
 		parts["shoulder_" + side].rotation.z = lerpf(parts["shoulder_" + side].rotation.z, 0.04 * (-1.0 if side == "l" else 1.0), k)
 		var bend := 0.5 if (side == "r" and jar and jar.visible) else 0.12
+		if flap > 0.0:                          # hands in the armpits, elbows flapping
+			var sgn := -1.0 if side == "l" else 1.0
+			parts["shoulder_" + side].rotation.z = sgn * (0.45 + 0.35 * sin(elapsed * 16.0))
+			parts["shoulder_" + side].rotation.x = -0.25
+			bend = 2.1
+			k = clampf(dt * 14.0, 0.0, 1.0)
 		parts["elbow_" + side].rotation.x = lerpf(parts["elbow_" + side].rotation.x, bend, k)
 	var body: Node3D = parts["body"]
 	body.position.y = lerpf(body.position.y, 0.0, k)

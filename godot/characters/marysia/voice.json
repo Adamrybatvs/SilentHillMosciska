@@ -1,5 +1,5 @@
 {
-  "character": "Marysia (Mayanna)",
+  "character": "Marianna (node Marysia)",
   "provider": "ElevenLabs",
   "voice_id": "n2a9VtkZLl8j1FSXHsL7",
   "voice_name": "Sofia - Natural & Expressiva (pt-BR, young female)",
@@ -7,6 +7,7 @@
   "direction": "[<mood>, strong Brazilian Portuguese accent, broken Polish]",
   "flow_id": "94phk6YoGCUsYuJyrAnd",
   "trim": "sound_design/marysia_voice.py copies out/marysia_raw/*.mp3 here, cutting MP3 frames before the first spoken word",
+  "scene": "her lines in the counter scene are characters/halinka/lada/m_*.mp3, listed in characters/halinka/voice.json",
   "lines": [
     {"text": "Jeden majonez... kupować... kupić majonez. Jeden majonez.", "mood": "muttering to herself while walking, slightly distracted",
      "files": ["majonez_1.mp3", "majonez_2.mp3"], "trigger": "every 5-10 s on the way to the shop (marysia.gd)"},

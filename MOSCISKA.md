@@ -133,23 +133,32 @@ Nocą w lewym dolnym rogu widać pasek obłąkania (`godot/ui/sanity.gd`, węze�
 
 ## Wnętrze sklepu GS nr 22
 
-Sklep da się otworzyć i wejść do środka. Wnętrze buduje `build_shop_interior.py`: `blender -b --factory-startup --python build_shop_interior.py [-- --render out/shop]` zapisuje `godot/shop/sklep_wnetrze.glb`, około 97 tys. wierzchołków. Współrzędne w skrypcie to od razu współrzędne świata Godota: wierzchołek w Blenderze ma postać (x, −z, y), więc model nie potrzebuje transformacji. Układ wzorowany jest na zdjęciach wiejskich sklepów GS z lat 90 znalezionych w sieci (bez nazw firm):
+Sklep da się otworzyć i wejść do środka. Wnętrze buduje `build_shop_interior.py`: `blender -b --factory-startup --python build_shop_interior.py [-- --render out/shop]` zapisuje `godot/shop/sklep_wnetrze.glb`, około 266 tys. wierzchołków (z tego 222 tys. to towary). Współrzędne w skrypcie to od razu współrzędne świata Godota: wierzchołek w Blenderze ma postać (x, −z, y), więc model nie potrzebuje transformacji. Układ wzorowany jest na zdjęciach wiejskich sklepów GS z lat 90 znalezionych w sieci (bez nazw firm):
 - lada w poprzek sali, x od −153,7 do −153,0, z trzech części: przeszklona witryna z cukierkami; lada z wagą z tarczą, kasą, tacką na drobne i stojakiem z cukierkami; chłodnicza lada z wędlinami, serem i szynką;
 - za ladą zielone regały z butelkami, słoikami, puszkami i paczkami, a na wysokości oczu rząd słoików z napisem „MAJONEZ”;
 - za chłodniczą ladą białe kafelki z drążkiem, na którym wiszą kiełbasy;
 - worki cukru i drzwi „ZAPLECZE”;
 - po stronie klientów szary regał z chemią, czerwona lodówka „ZIMNE NAPOJE” obok drzwi, zamrażarka „LODY”, drewniany regał „PIECZYWO”, skrzynki z ziemniakami, cebulą i jabłkami pod witryną, zgrzewki wody, pelargonie na parapecie i firanka;
-- lamperia do 1,5 m, podłoga z płytek PCV w szachownicę, sześć świetlówek, zegar, kalendarz „GRUDZIEŃ”, kartka „Nie sprzedajemy alkoholu…”, godziny otwarcia i szyld „GS SKLEP NR 22”.
+- lamperia do 1,5 m z ciemnym cokołem, podłoga z płytek PCV w szachownicę, sześć świetlówek, zegar, kalendarz, plakat, cennik, kartka „Nie sprzedajemy alkoholu…”, godziny otwarcia, szyld „GS SKLEP NR 22”, kabel w listwie, włącznik i gniazdko, skrzynka po piwie i kartony na regałach.
+
+Każda ściana ma UV (w metrach albo w atlasie etykiet) i własne normalne: butelki, słoiki i puszki są gładkie, a krawędzie mebli fazowane o kilka milimetrów, żeby łapały światło. Towary są w trzech plikach:
+- `shop_goods.py`: około 50 produktów z wymyślonymi markami, z rozmiarem, kształtem (pudełko, torba, butelka, słoik, puszka) i kolorami; ceny i plakaty;
+- `shop_labels.py`: `blender -b --factory-startup --python shop_labels.py` rysuje wszystkie etykiety, cenówki i plakaty w atlas `godot/shop/tex/labels.png` (4096²) i zapisuje ich położenie w `shop_labels.json`. Czcionki tylko z polskimi znakami;
+- `build_shop_interior.py` ustawia towary w rzędy po 2–7 takich samych sztuk, z drobnym obrotem, lukami po wyprzedanych i ręcznie pisaną cenówką na listwie na początku każdej grupy. Słoiki majonezu stoją na wysokości oczu.
+
+Tekstury powierzchni robi `shop_textures.py` (numpy w Blenderze, nic nie jest pobierane): `blender -b --factory-startup --python shop_textures.py [-- floor paint decals ...]`, około 12 s. Każdy zestaw to `_alb`, `_rough` i `_nor` w `godot/shop/tex/`: podłoga z płytek (1,2 m), lamperia (1,5 m), tynk (1,5 m), kafelki (0,6 m), okleina drewniana (1,0 m), laminat (0,8 m), stal (0,5 m), farba (0,6 m), sosna (1,0 m) i karton (0,6 m). Do tego trzy kalkomanie z przezroczystością: brud, wydeptana ścieżka i zaciek na suficie.
 
 Węzeł `Shop` w `main.tscn` uruchamia `godot/shop/shop_interior.gd`. Po `_ready` w `main.gd` skrypt:
 - wycina z siatek ulicy przednią płaszczyznę bryły „Sklep” (powierzchnie „Tynk sklepu” i „Front sklepu” przy x > −146,30), stare skrzydło drzwi z „Wejście sklepu” i nieprzezroczyste szyby „Odbicie nieba” z „Witryna i gablotka”, a potem odbudowuje ich kolizje;
 - wstawia model, w którym zewnętrzna strona nowej ściany frontowej dostaje materiał „Front sklepu” z ulicy;
-- obsługuje drzwi na zawiasie przy z = 7,27. Otwierają się do środka (−1,45 rad), gdy gracz albo Marysia są bliżej niż 2,4 m od środka drzwi, a zamykają 1,2 s po odejściu. Przy otwieraniu dzwoni mosiężny dzwonek, generowany w kodzie z kilku tonów;
-- dodaje sześć reflektorów pod świetlówkami, światło w lodówce, sondę odbić z własnym kolorem otoczenia (`ReflectionProbe`, żeby niebo nie rozjaśniało wnętrza) i ujemny `FogVolume`, który nie wpuszcza mgły wolumetrycznej. Nocą jedna świetlówka z tyłu migocze.
+- obsługuje drzwi na zawiasie przy z = 7,27. Otwierają się do środka (−1,45 rad), gdy gracz albo Marianna są bliżej niż 2,4 m od środka drzwi, a zamykają 1,2 s po odejściu. Przy otwieraniu dzwoni mosiężny dzwonek, generowany w kodzie z kilku tonów;
+- daje materiałom tekstury według nazwy (`TEXTURED`, powtórzenie `uv1_scale = 1 / rozmiar`), etykietom atlas, a szkłu butelek ostre odbicia;
+- dodaje sześć reflektorów pod świetlówkami z miękkimi cieniami (`light_size` 0,45), przy każdym słabe światło na sufit, światło w lodówce, sondę odbić z własnym kolorem otoczenia (`ReflectionProbe`, żeby niebo nie rozjaśniało wnętrza), `VoxelGI` na całą salę wypiekany przy starcie (około 1,4 s na RTX 3070) i ujemny `FogVolume`, który nie wpuszcza mgły wolumetrycznej. Nocą jedna świetlówka z tyłu migocze;
+- kładzie kalkomanie brudu: ścieżkę od drzwi do lady, brud pod ladą i w kątach, zacieki na suficie, otarcia przy drzwiach.
 
 Jeśli w `sklep.py` przesunie się drzwi albo okna, trzeba zmienić stałe w obu skryptach.
 
-Marysia wchodzi teraz do sklepu: czeka przed drzwiami, aż się otworzą, idzie do punktu przy wadze (`COUNTER`), stoi tam 18–35 s i wychodzi drzwiami z majonezem. Gdy węzła `Shop` brak, znika przy drzwiach jak dawniej. Sprawdzenie: `Godot_console --path godot --script ../check_shop.gd -- --shots=`. Test sprawdza zamknięte drzwi, ścianę, podłogę, otwieranie z dzwonkiem, zamykanie i wejście Marysi, a zrzuty zapisuje w `out/godot/shop_*.png`. Ostatni przebieg: zaliczony, `check_marysia.gd` też.
+Marianna wchodzi teraz do sklepu: czeka przed drzwiami, aż się otworzą, idzie do punktu przy wadze (`COUNTER`), kupuje majonez u ekspedientki (scena niżej) i wychodzi drzwiami ze słoikiem. Bez ekspedientki stoi przy wadze 18–35 s. Gdy węzła `Shop` brak, znika przy drzwiach jak dawniej. Sprawdzenie: `Godot_console --path godot --script ../check_shop.gd -- --shots=`. Test sprawdza zamknięte drzwi, ścianę, podłogę, otwieranie z dzwonkiem, zamykanie i wejście Marianny, a zrzuty zapisuje w `out/godot/shop_*.png`. Ostatni przebieg: zaliczony, `check_marysia.gd` też.
 
 ### Ekspedientka, pani Halinka
 
@@ -160,14 +169,34 @@ Marysia wchodzi teraz do sklepu: czeka przed drzwiami, aż się otworzą, idzie 
 Ręce są założone, a poza siedzi w spoczynkowej rotacji pivotów, więc Godot dodaje do niej tylko drobne ruchy. Węzeł `Halinka` w `main.tscn` stoi za ladą w (−154,3; 0,12; 10,7), twarzą do drzwi.
 
 `halinka.gd`:
-- obraca głowę za klientem albo za Marysią, oddycha i lekko się kołysze;
+- obraca głowę za klientem albo za Marianną, oddycha i lekko się kołysze;
 - nikogo nie ma, to patrzy w ladę i czasem rozgląda się po sklepie.
 
 Mówi głosem z ElevenLabs („Pola”, `voice.json`), z napisem na dole ekranu:
 - „Drzwi zamykać! Nie w stodole!” — czasem, gdy gracz wchodzi;
 - „Czego?” — przy ladzie;
 - co 14–26 s, gdy gracz się kręci: „Na zeszyt nie daję!”, „Nie ma.”, „Drobne proszę…”, „Szybciej, bo zamykam.”, a przy regałach także „Nie macać towaru!”;
-- „Znowu majonez? Jeden?” — gdy Marysia staje przy wadze.
+
+#### Majonez przy ladzie
+
+Gdy Marianna stanie przy wadze, po 0,9 s obie odgrywają scenę `SCENE` z `halinka.gd`. Kwestie są w `godot/characters/halinka/lada/`, po dwa nagrania (`m_*` głosem Marianny z jej odtwarzacza, `h_*` głosem Halinki). Każdy podpis ma imię mówiącej:
+
+1. Marianna: „Masz majonez?”
+2. Halinka: „Znowu ty? Nie »masz«, tylko »ma pani«. Duży czy mały?”
+3. Marianna: „Ma pani… majonez? Duży… mały… Średni!”
+4. Halinka: „Średniego nie ma. Jest duży i jest mały.”
+5. Marianna: „To ten… z jajko! Jajko! Kura robi… ko-ko-ko!” (macha łokciami jak kura)
+6. Halinka: „Niech mi pani tu nie kokocze! Wszystkie są z jajka! Duży czy mały?!”
+7. Marianna: „Jeden! Jeden majonez. Duży… jak mały.”
+8. Halinka: „Matko Boska… Duży. Cztery dziewięćdziesiąt.”
+9. Marianna: „Cztery… dziewięć… dziesiąt? Ja mam sto złotych!”
+10. Halinka: „Sto?! Za majonez? A drobnych to nie ma?”
+11. Marianna: „Drobne? Co to jest drobne? Ja nie rozumiem… Tá bom, tá bom.”
+12. Halinka: „Dobra, bierz. Jutro oddasz. Ale nikomu ani słowa, że na zeszyt dałam.” (słoik pojawia się w ręce Marianny)
+13. Marianna: „Obrigada! Dziękuję! Jutro… jeden majonez!”
+14. Halinka: „Jezus Maria…”
+
+Kolejna kwestia rusza 0,35 s po końcu poprzedniej, więc scena trwa około minuty. Na koniec Halinka ustawia `served` w `marysia.gd` i Marianna wychodzi. Bez sceny wyszłaby po 240 s. W czasie sceny obie patrzą na siebie, Halinka nie rzuca uwag do gracza, a E nie działa. Rozmowa gracza otwarta wcześniej wstrzymuje scenę. Gdy Marianna wyjdzie przed końcem (noc), scena przerywa się i zaczyna od nowa przy następnej wizycie. Stara pojedyncza kwestia „Znowu majonez?” jest usunięta.
 
 E przy ladzie otwiera `dialogue.json`. Rozmowa zaczyna się od `start`, `start_fog` albo `start_night`, zależnie od pory.
 
@@ -181,9 +210,9 @@ Krzychu mieszka teraz na podwórku przy warsztatach (`godot/characters/krzychu/k
 
 Sprawdzenie: `Godot_console --path godot --script ../check_krzychu_yard.gd -- --shots=`. Test sprawdza raycastami każdy odcinek grafu w trzech pasach, bo Krzychu zatacza się do 0,28 m na boki. Sprawdza też, czy z każdego miejsca da się dojść do każdego. Potem Krzychu idzie do wrót, do Ewonki i z powrotem przy `time_scale` 6, a na koniec sprawdzamy, czy gracz go zatrzymuje. Zrzuty zapisują się w `out/godot/krzychu_yard/corner/gates/ewonka.png`. Ostatni przebieg: 0 problemów na trasie, test zaliczony. W `check_krzychu.gd` usunięty jest warunek, że Jacek śpiewa, bo Jacek śpiewa teraz tylko co jakiś czas.
 
-## Marysia (Mayanna) idzie po majonez
+## Marianna idzie po majonez
 
-Marysia, zwana Mayanną, to Brazylijka mieszkająca u Ewonki (węzeł "Marysia" w `main.tscn`, zachowanie w `godot/characters/marysia/marysia.gd`). W dzień wychodzi drzwiami Ewonki, schodzi po schodkach, przechodzi przez furtkę i idzie poboczem na zachód do sklepu, około 146 m. Przy dwóch zaparkowanych kombi (x od −62 do −58,5 i od −76 do −72,4) i hydrancie w kwietniku (x −71) schodzi na skraj jezdni (z = 9,7). Po drodze co 5–10 s mamrocze „Jeden majonez… kupować… kupić majonez”. Przy drzwiach sklepu staje, znika na 18–35 s, wychodzi ze słoikiem majonezu w prawej ręce („Mam majonez! … Tá bom”) i wraca do domu. W domu zostaje 35–70 s i idzie znowu. Na początku gry jest już w drodze, w losowym miejscu między x −60 a −14.
+Marianna to Brazylijka mieszkająca u Ewonki (węzeł "Marysia" w `main.tscn`, zachowanie w `godot/characters/marysia/marysia.gd`). W dzień wychodzi drzwiami Ewonki, schodzi po schodkach, przechodzi przez furtkę i idzie poboczem na zachód do sklepu, około 146 m. Przy dwóch zaparkowanych kombi (x od −62 do −58,5 i od −76 do −72,4) i hydrancie w kwietniku (x −71) schodzi na skraj jezdni (z = 9,7). Po drodze co 5–10 s mamrocze „Jeden majonez… kupować… kupić majonez”. Przy drzwiach sklepu czeka, aż się otworzą, kupuje majonez przy ladzie (scena „Majonez przy ladzie”), wychodzi ze słoikiem majonezu w prawej ręce („Mam majonez! … Tá bom”) i wraca do domu. W domu zostaje 35–70 s i idzie znowu. Na początku gry jest już w drodze, w losowym miejscu między x −60 a −14.
 
 Gdy gracz stanie przed nią bliżej niż 2,4 m, zatrzymuje się, odwraca do niego i mówi „Oi! Przepraszam… ja idę kupić majonez” (w drodze powrotnej „Mam majonez!”). Rusza dalej, gdy gracz odejdzie na 4,2 m. We mgle i nocą szybkim krokiem wraca do domu i zostaje w środku do dnia. Drzwi Ewonki (`FrontDoor`) otwiera tylko wtedy, gdy Ewonka stoi na schodach albo jest w środku. Przechodzi lewą połową drzwi, obok Ewonki. W uruchomieniach z `--shots` stoi w miejscu przy furtce.
 

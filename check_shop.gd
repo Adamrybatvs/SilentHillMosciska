@@ -107,11 +107,11 @@ func run():
 	look(Vector3(-149.6, 1.6, 9.6), Vector3(-153.0, 1.1, 10.9), 60.0)
 	await shot("marysia")
 	look(Vector3(-130, 30, 40), Vector3(-146, 0, 8))
-	m.wait = 0.0
+	m.wait = 0.0                     # ends her wait only without Halinka; with her, the counter scene does
 	Engine.time_scale = 4.0
 	t = 0.0
 	var left_shop := false
-	while t < 90.0 and not left_shop:
+	while t < 150.0 and not left_shop:
 		await physics_frame
 		t += 4.0 / 60.0
 		left_shop = m.state == "to_home" and m.global_position.x > -145.0
