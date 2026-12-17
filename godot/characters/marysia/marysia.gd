@@ -1,0 +1,375 @@
+## Marysia, called Mayanna (characters/marysia, built by build_marysia.py; hair and clothes from the
+## user's photos, the face modelled).
+## A Brazilian girl who lives at Ewonka's. By day she goes from Ewonka's front door out through the
+## garden gate and west along the main street (about 146 m) to the shop, muttering "jeden majonez...
+## kupić majonez" to herself, goes in, comes out with a jar of mayonnaise and walks back home.
+## She stops for the player (says "Oi! Przepraszam..."), and in fog or at night hurries home and
+## stays inside until day. Uses Ewonka's door (sibling node "FrontDoor") only when Ewonka is not
+## passing through it. Stays put in --shots runs.
+extends Node3D
+
+const DISPLAY_NAME := "Marysia (Mayanna)"
+
+const SPEED := 1.08                              # m/s, a steady errand pace
+const HURRY := 1.75                              # m/s, going home when the fog comes
+const STRIDE := 1.22
+const TURN := 3.6
+
+# Route in Main coordinates (Godot). Ewonka's landing is at y 0.69; she stands at x 0.25, so
+# Marysia passes on the left half of the door.
+const INSIDE := Vector3(-0.15, 0.69, -2.3)
+const DOORWAY := Vector3(-0.2, 0.69, -0.25)
+const LANDING := Vector3(-0.3, 0.69, 0.35)
+const OUT_PATH := [Vector3(-0.2, 0.0, 1.5), Vector3(0.0, 0.0, 4.3), Vector3(-0.6, 0.0, 6.9),
+	Vector3(-9.0, 0.0, 7.3), Vector3(-56.5, 0.0, 7.6),
+	# two estate cars parked on the verge (x -62..-58.5 and -76..-72.4) and a hydrant bed at x -71:
+	# round them on the edge of the road
+	Vector3(-58.0, 0.0, 9.7), Vector3(-76.8, 0.0, 9.7), Vector3(-78.3, 0.0, 7.7),
+	Vector3(-120.0, 0.0, 7.7), Vector3(-141.0, 0.0, 7.95)]
+const SHOP_DOOR := Vector3(-145.75, 0.0, 8.0)    # in front of the shop door (front at x -146.1)
+const SHOP_YAW := PI / 2                         # facing -X, the door
+
+const HOME_TIME := Vector2(35.0, 70.0)           # seconds at home between errands
+const SHOP_TIME := Vector2(18.0, 35.0)           # seconds inside the shop
+const MUTTER_GAP := Vector2(5.0, 10.0)           # seconds between muttered lines
+const STOP_DISTANCE := 2.4
+const RESUME_DISTANCE := 4.2
+
+const MUTTER := [preload("res://characters/marysia/majonez_1.mp3"), preload("res://characters/marysia/majonez_2.mp3"),
+	preload("res://characters/marysia/majonez_3.mp3"), preload("res://characters/marysia/majonez_4.mp3")]
+const GREET := [preload("res://characters/marysia/oi_1.mp3"), preload("res://characters/marysia/oi_2.mp3")]
+const GOT_IT := [preload("res://characters/marysia/mam_1.mp3"), preload("res://characters/marysia/mam_2.mp3")]
+
+var parts := {}
+var jar: Node3D
+var body_col: StaticBody3D
+var voice: AudioStreamPlayer3D
+var feet: Footsteps
+var tag: Label3D
+var door: Node
+var ewonka: Node
+var atmosphere: Node
+
+var state := "to_shop"           # home, open_out, leave, to_shop, at_shop, in_shop, to_home, open_in, enter, stopped
+var resume := "to_shop"
+var state_time := 0.0
+var wait := 0.0
+var path: Array[Vector3] = []
+var phase := 0.0
+var elapsed := 0.0
+var mutter_left := 3.0
+var greeted := false
+var away := 0.0
+var hurry := false
+var frozen := false
+
+
+func _ready() -> void:
+	var model: Node3D = preload("res://characters/marysia/marysia.glb").instantiate()
+	model.name = "body"
+	add_child(model)
+	parts["body"] = model.find_child("MarysiaModel", true, false)
+	parts["head"] = model.find_child("Head", true, false)
+	for side: String in ["l", "r"]:
+		for joint: String in ["hip_", "knee_", "shoulder_", "elbow_"]:
+			parts[joint + side] = model.find_child(joint + side, true, false)
+	jar = model.find_child("Majonez", true, false)
+	jar.visible = false
+
+	body_col = StaticBody3D.new()
+	body_col.name = "Collision"
+	var cs := CollisionShape3D.new()
+	var cyl := CylinderShape3D.new()
+	cyl.radius = 0.26
+	cyl.height = 1.6
+	cs.shape = cyl
+	cs.position.y = 0.8
+	body_col.add_child(cs)
+	add_child(body_col)
+
+	feet = Footsteps.new()
+	feet.name = "Feet"
+	feet.stride = STRIDE
+	feet.pitch_base = 1.12
+	feet.gain_db = -3.0
+	feet.position = Vector3(0, 0.05, 0)
+	feet.exclude = [body_col.get_rid()]
+	add_child(feet)
+
+	voice = AudioStreamPlayer3D.new()
+	voice.name = "Voice"
+	voice.position = Vector3(0, 1.5, -0.1)
+	voice.unit_size = 3.5
+	voice.max_distance = 26.0
+	add_child(voice)
+
+	tag = Label3D.new()
+	tag.text = DISPLAY_NAME
+	tag.position = Vector3(0, 1.9, 0)
+	tag.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+	tag.font_size = 34
+	tag.outline_size = 10
+	tag.pixel_size = 0.0045
+	tag.modulate = Color(0.96, 0.94, 0.86)
+	tag.visible = false
+	add_child(tag)
+
+	door = get_parent().get_node_or_null("FrontDoor")
+	ewonka = get_parent().get_node_or_null("Ewonka")
+	atmosphere = get_parent().get_node_or_null("Atmosphere")
+
+	# start somewhere along the street, already on her way to the shop
+	var x := randf_range(-60.0, -14.0)
+	global_position = Vector3(x, 0.0, 7.45)
+	rotation.y = SHOP_YAW
+	for p in OUT_PATH:
+		if p.x < x - 0.5:
+			path.append(p)
+	path.append(SHOP_DOOR)
+	_set_state("to_shop")
+	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--shots=")):
+		frozen = true
+		global_position = Vector3(-2.0, 0.0, 7.0)
+		rotation.y = PI * 0.8
+	global_position.y = _ground_y(global_position)
+
+
+func _ground_y(p: Vector3) -> float:
+	if not is_inside_tree():
+		return p.y
+	var top := maxf(p.y, global_position.y) + 1.1
+	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, top, p.z), Vector3(p.x, top - 3.0, p.z), 1)
+	if body_col:
+		q.exclude = [body_col.get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.position.y if hit else p.y
+
+
+func _set_state(next: String) -> void:
+	state = next
+	state_time = 0.0
+	away = 0.0
+
+
+func _day() -> bool:
+	return atmosphere == null or atmosphere.get("mode") == "day"
+
+
+func _door_free() -> bool:
+	if door == null or not door.ready_done:
+		return false
+	if door.tween and door.tween.is_running():
+		return false
+	var e: String = str(ewonka.get("state")) if ewonka else "out"
+	return e == "out" or e == "inside"
+
+
+func _physics_process(dt: float) -> void:
+	elapsed += dt
+	var camera := get_viewport().get_camera_3d()
+	if camera == null or frozen:
+		_settle(dt)
+		return
+	var to_player := camera.global_position - global_position
+	to_player.y = 0.0
+	var near := to_player.length()
+	var outside := state not in ["home", "in_shop"]
+	if not _day() and not hurry:
+		if state in ["to_shop", "at_shop", "stopped"]:
+			_go_home(true)
+		elif state in ["open_out", "leave"]:          # only just out of the door: straight back in
+			hurry = true
+			path.clear()
+			_set_state("open_in")
+	state_time += dt
+
+	match state:
+		"home":
+			visible = false
+			if state_time > wait and _day() and _door_free():
+				global_position = INSIDE
+				rotation.y = PI                    # facing +Z, out of the house
+				visible = true
+				body_col.process_mode = Node.PROCESS_MODE_INHERIT
+				door.swing(1.0, 1.3)
+				_set_state("open_out")
+		"open_out":
+			_settle(dt)
+			if state_time > 1.4:
+				path.assign([DOORWAY, LANDING])
+				_set_state("leave")
+		"leave":
+			if _walk(dt, SPEED * 0.8):
+				if door.angle < -1.0 and not door.tween.is_running():
+					door.swing(0.0, 1.5)
+				path.assign(OUT_PATH)
+				path.append(SHOP_DOOR)
+				mutter_left = 2.0
+				_set_state("to_shop")
+		"to_shop", "to_home":
+			if near < STOP_DISTANCE and not hurry and _facing(to_player) > -0.2:
+				resume = state
+				_set_state("stopped")
+				if not greeted:
+					greeted = true
+					_say(GOT_IT if jar.visible else GREET)
+				return
+			if near > RESUME_DISTANCE + 2.0:
+				greeted = false
+			_mutter(dt)
+			if _walk(dt, HURRY if hurry else SPEED):
+				if state == "to_shop":
+					_set_state("at_shop")
+				else:
+					_set_state("open_in")
+		"stopped":
+			_settle(dt)
+			rotation.y = lerp_angle(rotation.y, atan2(-to_player.x, -to_player.z), clampf(dt * 3.5, 0.0, 1.0))
+			away = away + dt if near > RESUME_DISTANCE else 0.0
+			if away > 1.2 and not voice.playing:
+				_set_state(resume)
+		"at_shop":
+			_settle(dt)
+			rotation.y = lerp_angle(rotation.y, SHOP_YAW, clampf(dt * 4.0, 0.0, 1.0))
+			if state_time > 1.3:
+				visible = false
+				body_col.process_mode = Node.PROCESS_MODE_DISABLED
+				wait = randf_range(SHOP_TIME.x, SHOP_TIME.y)
+				_set_state("in_shop")
+		"in_shop":
+			if state_time > wait or not _day():
+				visible = true
+				body_col.process_mode = Node.PROCESS_MODE_INHERIT
+				jar.visible = true
+				rotation.y = -PI / 2                # out of the door, facing +X
+				if _day():
+					_say(GOT_IT)
+				_go_home(not _day())
+		"open_in":
+			_settle(dt)
+			rotation.y = lerp_angle(rotation.y, 0.0, clampf(dt * 4.0, 0.0, 1.0))
+			if _door_free():
+				door.swing(1.0, 1.3)
+				path.assign([LANDING, DOORWAY, INSIDE])
+				_set_state("enter")
+		"enter":
+			var done := _walk(dt, SPEED * 0.8)
+			if global_position.z < -1.6 and door.angle < -1.0 and not door.tween.is_running():
+				door.swing(0.0, 1.4)
+			if done:
+				visible = false
+				body_col.process_mode = Node.PROCESS_MODE_DISABLED
+				jar.visible = false
+				hurry = false
+				wait = randf_range(HOME_TIME.x, HOME_TIME.y)
+				_set_state("home")
+
+	var eye := to_local(camera.global_position) - Vector3.UP * 1.5
+	var walking := state in ["to_shop", "to_home", "leave", "enter"]
+	tag.visible = visible and outside and near < 4.5 and eye.z < 0.2
+	_head(dt, eye, near < 6.0 and eye.z < 0.1 and not hurry, walking)
+
+
+func _go_home(fast: bool) -> void:
+	hurry = fast
+	path.clear()
+	var back := OUT_PATH.duplicate()
+	back.reverse()
+	for p: Vector3 in back:
+		if p.x > global_position.x + 0.5 or absf(p.x - global_position.x) < 0.5:
+			path.append(p)
+	_set_state("to_home")
+
+
+func _facing(to_player: Vector3) -> float:
+	var fwd := -global_basis.z
+	return Vector2(fwd.x, fwd.z).normalized().dot(Vector2(to_player.x, to_player.z).normalized())
+
+
+func _say(lines: Array) -> void:
+	voice.stream = lines.pick_random()
+	voice.play()
+	mutter_left = randf_range(MUTTER_GAP.x, MUTTER_GAP.y) + 3.0
+
+
+func _mutter(dt: float) -> void:
+	if hurry or voice.playing:
+		return
+	mutter_left -= dt
+	if mutter_left <= 0.0:
+		if state == "to_shop":
+			_say(MUTTER)
+		elif randf() < 0.3:                      # on the way back only now and then
+			_say(GOT_IT)
+		else:
+			mutter_left = randf_range(MUTTER_GAP.x, MUTTER_GAP.y)
+
+
+func _walk(dt: float, speed: float) -> bool:
+	if path.is_empty():
+		return true
+	var goal: Vector3 = path[0]
+	var flat := Vector3(goal.x - global_position.x, 0.0, goal.z - global_position.z)
+	if flat.length() < 0.3:
+		path.pop_front()
+		return path.is_empty()
+	var want := atan2(-flat.x, -flat.z)
+	var diff := wrapf(want - rotation.y, -PI, PI)
+	rotation.y += clampf(diff, -TURN * dt, TURN * dt)
+	var v := speed * clampf(1.0 - absf(diff) / PI, 0.3, 1.0)
+	var fwd := -global_basis.z
+	var p := global_position + Vector3(fwd.x, 0.0, fwd.z).normalized() * minf(v * dt, flat.length())
+	p.y = lerpf(global_position.y, _ground_y(p), clampf(dt * 12.0, 0.0, 1.0))
+	global_position = p
+	_animate_walk(v * dt, v / SPEED)
+	return false
+
+
+func _animate_walk(dist: float, pace: float) -> void:
+	phase = fmod(phase + dist / STRIDE * TAU, TAU)
+	feet.walked(dist)
+	var s := sin(phase)
+	var c := cos(phase)
+	var swing := clampf(pace, 0.8, 1.5)
+	for side: int in [-1, 1]:
+		var k := "l" if side < 0 else "r"
+		var ls: float = s * side
+		var lc: float = c * side
+		parts["hip_" + k].rotation.x = 0.38 * ls * swing
+		parts["knee_" + k].rotation.x = -(0.08 + 0.7 * swing * maxf(0.0, lc) * maxf(0.0, -ls + 0.4))
+		var arm := 0.12 if (k == "r" and jar.visible) else 0.3
+		parts["shoulder_" + k].rotation.x = -arm * ls * swing
+		parts["shoulder_" + k].rotation.z = 0.05 * side
+		parts["elbow_" + k].rotation.x = (0.55 if (k == "r" and jar.visible) else 0.22) + 0.15 * maxf(0.0, -ls)
+	var body: Node3D = parts["body"]
+	body.position.y = 0.02 * absf(c) - 0.01
+	body.rotation.z = 0.035 * s                  # a little hip sway
+	body.rotation.y = 0.04 * s
+
+
+func _settle(dt: float) -> void:
+	var k := clampf(dt * 6.0, 0.0, 1.0)
+	for side: String in ["l", "r"]:
+		parts["hip_" + side].rotation.x = lerpf(parts["hip_" + side].rotation.x, 0.0, k)
+		parts["knee_" + side].rotation.x = lerpf(parts["knee_" + side].rotation.x, 0.0, k)
+		parts["shoulder_" + side].rotation.x = lerpf(parts["shoulder_" + side].rotation.x, 0.0, k)
+		parts["shoulder_" + side].rotation.z = lerpf(parts["shoulder_" + side].rotation.z, 0.04 * (-1.0 if side == "l" else 1.0), k)
+		var bend := 0.5 if (side == "r" and jar and jar.visible) else 0.12
+		parts["elbow_" + side].rotation.x = lerpf(parts["elbow_" + side].rotation.x, bend, k)
+	var body: Node3D = parts["body"]
+	body.position.y = lerpf(body.position.y, 0.0, k)
+	body.rotation.z = lerpf(body.rotation.z, 0.01 * sin(elapsed * 1.2), k)
+	body.rotation.y = lerpf(body.rotation.y, 0.0, k)
+
+
+func _head(dt: float, eye: Vector3, watching: bool, walking: bool) -> void:
+	var head: Node3D = parts.get("head")
+	if head == null:
+		return
+	var follow := 1.0 - exp(-5.0 * dt)
+	# muttering: small nods while a line plays; the long curls keep the turn modest
+	var nod := 0.05 * sin(elapsed * 7.0) if voice.playing else 0.0
+	var yaw := clampf(atan2(-eye.x, -eye.z), -0.6, 0.6) if watching else (0.0 if walking else 0.12 * sin(0.6 * elapsed))
+	var pitch := clampf(atan2(eye.y, Vector2(eye.x, eye.z).length()), -0.25, 0.25) if watching else 0.06
+	head.rotation.y = lerp_angle(head.rotation.y, yaw, follow)
+	head.rotation.x = lerpf(head.rotation.x, pitch + nod, follow)

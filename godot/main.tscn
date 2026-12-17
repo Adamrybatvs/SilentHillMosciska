@@ -10,6 +10,7 @@
 [ext_resource type="Script" uid="uid://dfih65lqf3s8k" path="res://characters/spider/spiders.gd" id="8"]
 [ext_resource type="Script" uid="uid://elrqk1dvay5f" path="res://ui/sanity.gd" id="9"]
 [ext_resource type="Script" uid="uid://da2r7qk5n1b74" path="res://atmosphere/daylight.gd" id="10_day"]
+[ext_resource type="Script" path="res://characters/marysia/marysia.gd" id="11_marysia"]
 
 [node name="Main" type="Node3D" unique_id=85092073]
 script = ExtResource("1")
@@ -30,7 +31,7 @@ rozmiar_chmur = 0.25
 predkosc_chmur = 0.12
 
 [node name="Krzychu" parent="." unique_id=1266472010 instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1877549, 0, 5.18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -110.4, 0, -0.6)
 
 [node name="Ewonka" parent="." unique_id=416244834 instance=ExtResource("3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.69, 0.04)
@@ -52,3 +53,6 @@ script = ExtResource("8")
 
 [node name="Sanity" type="CanvasLayer" parent="." unique_id=2007311404]
 script = ExtResource("9")
+
+[node name="Marysia" type="Node3D" parent="." unique_id=2107311405]
+script = ExtResource("11_marysia")

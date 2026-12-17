@@ -1,7 +1,7 @@
 ## Night street lighting: sodium lamps on the concrete poles along the near verge.
 ## The pole heads come from build_house.py (POLES, PY = FENCE_Y - 0.45, head 1.29-1.86 m off the pole
-## towards the road, underside at 10.29 m) and nr12.py (the lamp on pole 74). Pole 152's lamp head is
-## not modelled in detail; its position is assumed from the other poles.
+## towards the road, underside at 10.29 m), nr12.py (74) and wiata.py (152).
+## At 232 the road bends by 1.875 m towards Blender +Y.
 ## One lamp near the house flickers and buzzes, one further east stutters now and then; the rest burn.
 ## fog_town.gd creates this node and calls set_on() when night starts or ends.
 extends Node3D
@@ -18,8 +18,9 @@ const LAMPS := [
 	[Vector3(28.7, 10.2, 6.33), "on", true],
 	[Vector3(74.0, 10.45, 6.30), "on", false],
 	[Vector3(118.5, 10.2, 7.55), "stutter", false],
-	[Vector3(152.0, 10.2, 6.33), "on", false],
-	[Vector3(192.0, 10.2, 6.33), "on", false],
+	[Vector3(152.0, 10.45, 5.41), "on", false],
+	[Vector3(185.5, 10.2, 6.33), "on", false],
+	[Vector3(232.0, 10.2, 4.45), "on", false],
 ]
 
 var lamps: Array = []          # {light, glow_mat, kind, level, timer, buzz}

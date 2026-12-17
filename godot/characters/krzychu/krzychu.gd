@@ -1,8 +1,11 @@
-## Krzychu stands by the fence; every 25-50 s he staggers out onto the main road, walks a lap
-## along it and comes back. While walking he shouts now and then. When the player comes close he
-## stops, turns to him and asks "Co jest kurwa?!"; then E starts the conversation as usual.
+## Krzychu lives in the yard by the workshops: the asphalt drive between the block (Blok przy drodze)
+## and the west terrace, and the yard behind it by the workshop gates and the barn. He stands on one
+## spot there for 20-45 s, then staggers to another one. Every 4-8 minutes he walks along the main
+## road to his old place by Ewonka's fence, hangs about there for 1-2 minutes and goes back.
+## While walking he shouts now and then. When the player comes close he stops, turns to him and
+## asks "Co jest kurwa?!"; then E starts the conversation as usual.
 ## At night (T) he grumbles "Kurwa, co tu tak ciemno, do chuja?" every 20-40 s.
-## Not in --shots runs (the shot cameras expect him by the fence).
+## Not in --shots runs: there he stays where main.tscn puts him, facing +Z.
 extends StaticBody3D
 
 const DISPLAY_NAME := "Krzychu Manikowski"
@@ -33,16 +36,38 @@ const WHAT_LINES := [preload("res://characters/krzychu/co_jest_1.mp3"), preload(
 const DARK_LINES := [preload("res://characters/krzychu/ciemno_1.mp3"), preload("res://characters/krzychu/ciemno_2.mp3")]
 const FEARLESS_LINES := [preload("res://characters/krzychu/nie_boje_1.mp3"), preload("res://characters/krzychu/nie_boje_2.mp3")]
 const DARK_TIME := Vector2(20.0, 40.0)       # seconds between the lines; the first comes 4-10 s after nightfall
-const STAND_TIME := Vector2(25.0, 50.0)      # seconds by the fence between laps
+const STAND_TIME := Vector2(20.0, 45.0)      # seconds on one spot in the yard
+const VISIT_TIME := Vector2(60.0, 120.0)     # seconds by Ewonka's fence
+const VISIT_EVERY := Vector2(240.0, 480.0)   # seconds of yard life between visits to Ewonka
 const SHOUT_TIME := Vector2(12.0, 25.0)      # seconds between shouts while walking
 const WALK_SPEED := 0.8
 const STRIDE := 1.2                          # metres per full step cycle
 const STOP_DISTANCE := 3.0                   # the player this close stops him
 const RESUME_DISTANCE := 5.0                 # and he walks on when the player is this far for 2 s
-# the lap, as offsets from his place by the fence (Godot x, z): onto the road (near lane,
-# z 8.25-14.45 world), east, over to the far side of the near lane, west, and back
-const LAP := [Vector2(0.4, 4.1), Vector2(25.0, 4.4), Vector2(25.4, 5.4), Vector2(-6.0, 5.2),
-	Vector2(-6.3, 4.1), Vector2(-0.4, 4.0), Vector2(0.0, 0.0)]
+# Spots he stands on (Godot x, z) and the way he faces there (yaw, 0 = +Z, towards the road).
+const SPOTS := {
+	"corner": [Vector2(-110.4, -0.6), 0.6],      # corner of the block by the drive, watching the road
+	"mouth": [Vector2(-106.0, 4.6), 0.0],        # end of the drive, at the road
+	"drive": [Vector2(-107.6, -7.0), 0.2],
+	"front": [Vector2(-115.0, -0.2), 1.4],       # under the block's windows
+	"gates": [Vector2(-109.2, -20.9), 0.8],      # by the old garages and the workshop, looking over the yard
+	"barn": [Vector2(-103.8, -15.5), 1.57],
+	"car": [Vector2(-112.5, -17.4), 0.5],        # behind the white car in the yard
+	"ewonka": [Vector2(-1.19, 5.18), 0.0],       # his old place by Ewonka's fence
+}
+const FAVOURITE := ["corner", "corner", "corner", "mouth", "mouth", "drive", "front", "gates", "barn", "car"]
+# junctions: j* in the yard (round the parked car), r* along the main road east to Ewonka's
+# (z 8.4, north of Marysia's lane; z 10.3 past the parked cars at x -77..-56)
+const JUNCTIONS := {
+	"j1": Vector2(-108.0, 0.3), "j2": Vector2(-106.5, -12.5), "j3": Vector2(-106.0, -19.5),
+	"j4": Vector2(-111.5, -12.7), "r1": Vector2(-105.0, 8.4), "r2": Vector2(-79.0, 8.4),
+	"r3": Vector2(-77.0, 10.3), "r4": Vector2(-58.0, 10.3), "r5": Vector2(-56.0, 8.3),
+	"r6": Vector2(-9.0, 8.0), "r7": Vector2(-1.4, 7.3),
+}
+const EDGES := [["corner", "j1"], ["mouth", "j1"], ["front", "j1"], ["drive", "j1"], ["drive", "j2"],
+	["j2", "j3"], ["j3", "gates"], ["j2", "barn"], ["j3", "barn"], ["j2", "j4"], ["j4", "car"],
+	["car", "gates"], ["mouth", "r1"], ["r1", "r2"], ["r2", "r3"], ["r3", "r4"], ["r4", "r5"],
+	["r5", "r6"], ["r6", "r7"], ["r7", "ewonka"]]
 
 @onready var model: Node3D = $Model
 @onready var head: Node3D = model.find_child("Head",true,false)
@@ -61,12 +86,15 @@ var since_stare_line := STARE_COOLDOWN
 var can_talk := false
 var dialogue: DialogueBox
 var talk_hint: Label
-var state := "stand"                         # stand, walk, stopped, home
+var state := "stand"                         # stand, walk, stopped, arrive
 var state_time := 0.0
 var stand_left := 0.0
 var shout_left := 0.0
-var home: Vector3
-var track: Vector3                           # point on the lap; he weaves around it
+var at := "corner"                           # the spot he stands on, or is walking to
+var visit_left := 0.0                        # seconds until the next walk to Ewonka's
+var walk_from: Vector3
+var walk_to: Vector3
+var track: Vector3                           # point on the path; he weaves around it
 var path: Array[Vector3] = []
 var walked := 0.0
 var gait := 0.0
@@ -123,12 +151,18 @@ func _ready() -> void:
 	for s in [["r", "-1"], ["l", "1"]]:
 		legs["hip_" + s[0]] = model.find_child("Leg" + s[1], true, false)
 		legs["knee_" + s[0]] = model.find_child("Knee" + s[1], true, false)
-	home = position
-	track = position
 	_make_night_aura()
-	stand_left = randf_range(15.0, 30.0)
+	visit_left = randf_range(VISIT_EVERY.x * 0.5, VISIT_EVERY.y)
+	stand_left = randf_range(10.0, 25.0)
 	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--shots=")):
 		stand_left = INF
+		at = _nearest_spot()
+	else:
+		at = FAVOURITE.pick_random()
+		var spot: Array = SPOTS[at]
+		position = Vector3(spot[0].x, 0.0, spot[0].y)
+		rotation.y = spot[1]
+	track = position
 
 
 func _make_night_aura() -> void:
@@ -309,9 +343,11 @@ func _on_dialogue_closed() -> void:
 	since_stare_line = 0.0
 
 
-# ---------------------------------------------------------------- walking the road
+# ---------------------------------------------------------------- life in the yard
 func _move(camera: Camera3D, delta: float, talking: bool) -> void:
 	state_time += delta
+	if at != "ewonka":
+		visit_left -= delta
 	var to_player := camera.global_position - global_position
 	to_player.y = 0.0
 	var player_far := to_player.length()
@@ -319,12 +355,7 @@ func _move(camera: Camera3D, delta: float, talking: bool) -> void:
 		"stand":
 			stand_left -= delta
 			if stand_left <= 0.0 and not talking and dialogue == null and player_far > STOP_DISTANCE:
-				path.clear()
-				for p in LAP:
-					path.append(home + Vector3(p.x, 0.0, p.y))
-				track = position
-				shout_left = randf_range(4.0, 9.0)
-				_set_state("walk")
+				_go(_next_spot())
 		"walk":
 			if player_far < STOP_DISTANCE:
 				_set_state("stopped")
@@ -339,7 +370,7 @@ func _move(camera: Camera3D, delta: float, talking: bool) -> void:
 				wave_time = 0.0
 				shout_left = randf_range(SHOUT_TIME.x, SHOUT_TIME.y)
 			if _walk(delta):
-				_set_state("home")
+				_set_state("arrive")
 		"stopped":                               # face the player and wait for him to go
 			var want := atan2(to_player.x, to_player.z)
 			rotation.y = lerp_angle(rotation.y, want, clampf(delta * 3.0, 0.0, 1.0))
@@ -347,14 +378,77 @@ func _move(camera: Camera3D, delta: float, talking: bool) -> void:
 			away = away + delta if player_far > RESUME_DISTANCE and not talking else 0.0
 			if away > 2.0 and not voice.playing:
 				_set_state("walk")
-		"home":                                  # turn back to the street
-			rotation.y = lerp_angle(rotation.y, 0.0, clampf(delta * 3.0, 0.0, 1.0))
+		"arrive":                                # turn the way he likes to stand there
+			rotation.y = lerp_angle(rotation.y, SPOTS[at][1], clampf(delta * 3.0, 0.0, 1.0))
 			_settle(delta)
 			if state_time > 1.2:
-				rotation.y = 0.0
-				stand_left = randf_range(STAND_TIME.x, STAND_TIME.y)
+				var t: Vector2 = VISIT_TIME if at == "ewonka" else STAND_TIME
+				stand_left = randf_range(t.x, t.y)
 				nearby = false
 				_set_state("stand")
+
+
+func _next_spot() -> String:
+	if at == "ewonka":
+		visit_left = randf_range(VISIT_EVERY.x, VISIT_EVERY.y)
+		return "corner"
+	if visit_left <= 0.0:
+		return "ewonka"
+	var pick: String = at
+	while pick == at:
+		pick = FAVOURITE.pick_random()
+	return pick
+
+
+func _go(target: String) -> void:
+	path.clear()
+	for n in _route(at, target):
+		path.append(Vector3(n.x, position.y, n.y))
+	at = target
+	walk_from = position
+	walk_to = path[-1] if not path.is_empty() else position
+	track = position
+	shout_left = randf_range(4.0, 9.0)
+	_set_state("walk")
+
+
+func _point(name: String) -> Vector2:
+	return SPOTS[name][0] if SPOTS.has(name) else JUNCTIONS[name]
+
+
+func _nearest_spot() -> String:
+	var best := "corner"
+	for n in SPOTS:
+		if _point(n).distance_to(Vector2(position.x, position.z)) < _point(best).distance_to(Vector2(position.x, position.z)):
+			best = n
+	return best
+
+
+## Shortest way between two spots over EDGES (Dijkstra; the graph is tiny), without the start point.
+func _route(from: String, to: String) -> Array[Vector2]:
+	var dist := {from: 0.0}
+	var prev := {}
+	var open := [from]
+	while not open.is_empty():
+		open.sort_custom(func(a, b): return dist[a] < dist[b])
+		var cur: String = open.pop_front()
+		if cur == to:
+			break
+		for e in EDGES:
+			var nxt: String = e[1] if e[0] == cur else (e[0] if e[1] == cur else "")
+			if nxt == "":
+				continue
+			var d: float = dist[cur] + _point(cur).distance_to(_point(nxt))
+			if not dist.has(nxt) or d < dist[nxt]:
+				dist[nxt] = d
+				prev[nxt] = cur
+				open.append(nxt)
+	var out: Array[Vector2] = []
+	var n := to
+	while prev.has(n):
+		out.push_front(_point(n))
+		n = prev[n]
+	return out
 
 
 func _set_state(next: String) -> void:
@@ -374,14 +468,14 @@ func _walk(delta: float) -> bool:
 		track = Vector3(path[0].x, track.y, path[0].z)
 		path.pop_front()
 		if path.is_empty():
-			position = Vector3(home.x, position.y, home.z)
+			position = Vector3(walk_to.x, position.y, walk_to.z)
 			return true
 		return false
 	var dir := to.normalized()
 	track += dir * step
 	walked += step
-	# the weave fades out near the ends of the lap, so he leaves and arrives on his spot
-	var ends := clampf(minf(track.distance_to(home), 1e9) / 1.5, 0.0, 1.0)
+	# the weave fades out near both ends, so he leaves and arrives on his spot
+	var ends := clampf(minf(track.distance_to(walk_from), track.distance_to(walk_to)) / 1.5, 0.0, 1.0)
 	var side := Vector3(dir.z, 0.0, -dir.x) * 0.28 * sin(walked * 0.85) * ends
 	var before := position
 	var p := track + side

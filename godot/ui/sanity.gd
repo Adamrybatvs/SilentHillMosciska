@@ -179,6 +179,12 @@ func restart() -> void:
 	var sp := main.get_node_or_null("Spiders")
 	if sp:
 		sp.reset_all()
+	var stork := main.get_node_or_null("Stork")
+	if stork:
+		stork.reset_perch()
+	var centipede := main.get_node_or_null("Centipede")
+	if centipede:
+		centipede.reset()
 	var story := main.get_node_or_null("Outbreak")
 	if story:
 		story.restart_night()

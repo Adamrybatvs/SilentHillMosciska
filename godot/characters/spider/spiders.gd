@@ -47,7 +47,7 @@ const LEASH := 90.0
 const NEAR_CHANCE := 0.4                          # share of roaming walks that head for the player
 const NEAR_WANDER := Vector2(12.0, 35.0)
 const STILL_LIMIT := 8.0
-const NAV_BOX := AABB(Vector3(-110, -6, -25), Vector3(340, 22, 85))
+const NAV_BOX := AABB(Vector3(-195, -6, -83), Vector3(443, 22, 152))
 const ROAD := Vector3(0, 0, 9)                    # a point on the road by the shop: every place a
 												  # spider walks to must connect to it
 const AREA := Rect2(-95.0, -8.0, 282.0, 50.0)   # Godot x, z of the sampled area

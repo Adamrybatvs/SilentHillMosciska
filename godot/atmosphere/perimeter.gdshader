@@ -4,7 +4,7 @@ render_mode unshaded, fog_disabled, cull_disabled, depth_draw_never, depth_test_
 uniform sampler2D depth_map : hint_depth_texture, repeat_disable, filter_nearest;
 uniform sampler2D wisps : repeat_enable, filter_linear_mipmap;
 uniform vec3 mist_color : source_color;
-uniform vec2 edge[9];
+uniform vec2 edge[11];
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy, 1.0, 1.0);

@@ -1,0 +1,32 @@
+{
+  "scene": "title screen (ui/title/title.gd)",
+  "provider": "ElevenLabs",
+  "flow_url": "https://elevenlabs.io/app/flows/teWxXjsi9NlPDQWjYNCi",
+  "created": "2026-12-15",
+  "music": {
+    "model_id": "eleven_music_v2_5",
+    "prompt": "Slow, unsettling dark ambient horror score, instrumental, no vocals, no drums, about 45 BPM. A sparse, slightly detuned old upright piano plays lonely minor-key notes with long gaps, over a low rusty string drone, faint distorted guitar feedback swelling and fading, tape hiss and warped analog warmth. Stays quiet and hypnotic for about two minutes, with slow uneasy swells and no climax, ending as softly as it starts so it can loop.",
+    "file": "music.mp3",
+    "note": "4 takes of 120 s were made; music.mp3 is take 1. All four are in out/title_music/ (git-ignored); copy another over music.mp3 to switch.",
+    "playback": "loops on the SFX bus, fades in from -50 to -13 dB over 8 s"
+  },
+  "far_sounds": {
+    "model_id": "eleven_text_to_sound_v3",
+    "prompt_influence": 0.3,
+    "playback": "one at a time through the TitleFar bus (low-pass 3.2 kHz, reverb, random pan -0.6..0.6), -12..-6 dB, pitch 0.92..1.02; first after 5-9 s, then 14-30 s of quiet after each",
+    "sounds": [
+      {
+        "prompt": "Lone dog howling very far away across empty fields at night, distant and faint, foggy open air, long natural echo",
+        "files": ["far_dog_1.mp3", "far_dog_2.mp3", "far_dog_3.mp3", "far_dog_4.mp3"]
+      },
+      {
+        "prompt": "Old cracked church bell tolling slowly three times far away in a village, deep muffled clang, distant and faint, long decaying echo",
+        "files": ["far_bell_1.mp3", "far_bell_2.mp3", "far_bell_3.mp3", "far_bell_4.mp3"]
+      },
+      {
+        "prompt": "Rusty metal gate slowly creaking open far away down the street, long low groaning squeal, distant, outdoor echo",
+        "files": ["far_gate_1.mp3", "far_gate_2.mp3", "far_gate_3.mp3", "far_gate_4.mp3"]
+      }
+    ]
+  }
+}

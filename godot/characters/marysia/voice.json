@@ -1,0 +1,20 @@
+{
+  "character": "Marysia (Mayanna)",
+  "provider": "ElevenLabs",
+  "voice_id": "n2a9VtkZLl8j1FSXHsL7",
+  "voice_name": "Sofia - Natural & Expressiva (pt-BR, young female)",
+  "model_id": "eleven_v4",
+  "direction": "[<mood>, strong Brazilian Portuguese accent, broken Polish]",
+  "flow_id": "94phk6YoGCUsYuJyrAnd",
+  "trim": "sound_design/marysia_voice.py copies out/marysia_raw/*.mp3 here, cutting MP3 frames before the first spoken word",
+  "lines": [
+    {"text": "Jeden majonez... kupować... kupić majonez. Jeden majonez.", "mood": "muttering to herself while walking, slightly distracted",
+     "files": ["majonez_1.mp3", "majonez_2.mp3"], "trigger": "every 5-10 s on the way to the shop (marysia.gd)"},
+    {"text": "Majonez, majonez... jeden. Nie dwa. Jeden majonez. Kupić... kupić majonez.", "mood": "muttering to herself while walking, concentrating",
+     "files": ["majonez_3.mp3", "majonez_4.mp3"], "trigger": "as above"},
+    {"text": "Oi! Przepraszam... ja idę kupić majonez. Jeden majonez!", "mood": "surprised, friendly",
+     "files": ["oi_1.mp3", "oi_2.mp3"], "trigger": "player within 2.4 m in front of her on the way to the shop"},
+    {"text": "Mam majonez! Jeden majonez... Tá bom, tá bom.", "mood": "happy, relieved",
+     "files": ["mam_1.mp3", "mam_2.mp3"], "trigger": "coming out of the shop, stopped by the player on the way back, now and then on the way back"}
+  ]
+}

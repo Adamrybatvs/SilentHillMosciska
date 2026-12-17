@@ -23,6 +23,15 @@ def van(name,x,y,paint,angle=0):
     box(bm,x+.5,x+2.42,y-.9,y+.9,.31,1.01)
     prism(bm,[(x+.48,.97),(x+1.94,.97),(x+.92,2.13),(x+.48,2.13)],'y',y-.88,y+.88,1)
     for d in (-1,1):
+        # Side windows, sliding-door seams, sill and mirror on both flanks.
+        for u,v in [(-2.16,-1.23),(-1.15,.22)]:
+            box(bm,x+u,x+v,y+d*.945-.011,y+d*.945+.011,1.14,1.97,1)
+        box(bm,x-2.28,x+2.25,y+d*.94-.022,y+d*.94+.022,.45,.52,2)
+        for u in (-1.20,.31):
+            box(bm,x+u,x+u+.023,y+d*.947-.009,y+d*.947+.009,.55,2.14,2)
+            box(bm,x+u+.05,x+u+.24,y+d*.962-.022,y+d*.962+.022,1,1.054,2)
+        beam(bm,(x+1.11,y+.87*d,1.15),(x+1.11,y+1.086*d,1.25),.037,2)
+        box(bm,x+.98,x+1.17,y+d*1.11-.059,y+d*1.11+.059,1.21,1.43,2)
         for u in (-1.53,1.57):
             cylinder(bm,(x+u,y+.71*d,.36),(x+u,y+.992*d,.36),.36,20,2)
             cylinder(bm,(x+u,y+.99*d,.36),(x+u,y+1*d,.36),.171,14,3)
@@ -102,7 +111,25 @@ casements('Drzwi balkonowe',[(3.9,3.34,1.46,1.85,'lace')],-103,-1,'x')
 stonework('Zielony balkon',[(-104.61,-103,1.72,6.07,2.81,3.64),(-104.69,-103,1.61,6.15,2.71,2.86,1)],[M['post_green'],M['concrete']])
 flat('Stare garaże',-122,-111,20.39,26,2.9,worn)
 flat('Czerwona hala',-116,-106,28,37,4.74,clay)
-for x in [-120,-116.8,-113.6]:stonework('Drzwi warsztatu',[(x-1.24,x+1.24,20.29,20.42,0,2.42)],wood)
+bm=bmesh.new()
+for x in [-120,-116.8,-113.6]:
+    box(bm,x-1.31,x+1.31,20.29,20.42,0,2.46,0)
+    for j in range(24):
+        u=x-1.25+j*.104
+        box(bm,u,u+.099,20.24,20.29,.032,2.37,1)
+    for d in (-1,1):
+        for z in (.45,1.84):
+            u=x+d*.93
+            box(bm,u-.32,u+.32,20.211,20.24,z,z+.056,0)
+        box(bm,x+d*.058-.019,x+d*.058+.019,20.16,20.24,.92,1.14,0)
+    box(bm,x-1.41,x+1.41,20.21,20.43,2.46,2.59,2)
+for j in range(4):
+    x=-114.44+j*2.15
+    box(bm,x-.85,x+.85,27.92,28.01,2.68,3.8,0)
+    for k in range(3):
+        u=x-.79+.536*k
+        box(bm,u,u+.49,27.90,27.92,2.74,3.74,3)
+detail('Wrota warsztatów i okna hali',bm,[edge,wood,M['concrete'],M['glass']])
 gable_body('Stodoła obok wjazdu',-102,-95,12,22,3,5.48,worn,axis='y')
 gable_roof('Pokrycie stodoły',-102,-95,12,22,3,5.48,M['metal'],axis='y')
 estate('Biały samochód dostawczy',-109.12,15.8,-103,white)
@@ -531,7 +558,14 @@ if os.path.isfile(sbanner_path):
                 f=bm.faces.new([rows[-1][k-1],row[k-1],row[k],rows[-1][k]])
                 for lp in f.loops:lp[cl]=colors[lp.vert]
         rows.append(row)
-    make_obj('Baner usługowy sklepu',bm,sb_mat,c=west,recalc=False,uv=False)
+    banner=make_obj('Baner usługowy sklepu',bm,sb_mat,c=west,recalc=False,uv=False)
+    # A smaller print is also visible head-on on the left wing at 02:28.
+    copy=banner.copy()
+    copy.name='Tablica na zapleczu sklepu'
+    west.objects.link(copy)
+    copy.matrix_world=(Matrix.Translation((-136.763,-27.42,2.52))
+        @ Matrix.Rotation(-pi/2,4,'Z') @ Matrix.Diagonal((.61,1,.68,1))
+        @ Matrix.Translation((-bx_left,-sy1-.024,-bz_top)))
     # Thin metal eyelets along banner top & bottom border.
     bm=bmesh.new()
     for u in [0.02,0.34,0.66,0.98]:
@@ -646,7 +680,8 @@ chainlink('Ogrodzenie parku za murem',(-161.6,1.2),(-161.2,9.2),1.55,2.4,mesh_ma
 stonework('Tabliczki na płocie parku',[
     (-161.52,-161.46,2.8,3.22,1.02,1.32,0),(-161.46,-161.40,4.6,5.02,1.02,1.32,0)],[white])
 
-stonework('Chodnik i parking',[(-145.7,-139.45,-16.92,-9.6,0,.05),(-144,-140.6,-9.15,-7.12,0,.062),
+stonework('Chodnik i parking',[(-145.7,-139.45,-16.92,-9.6,0,.05),(-145.89,-137.36,-9.15,-7.12,0,.062),
+    (-145.9,-137.36,-9.15,-9.03,.062,.077,1),(-145.9,-137.36,-7.24,-7.12,.062,.077,1),
     (-144,-140.6,-9.1,-8.98,.061,.071,1),(-144,-140.6,-7.32,-7.2,.061,.071,1),
     (-139.45,-138.99,-9.83,-9.37,0,.82,2),(-139.49,-138.94,-9.86,-9.34,.82,.9,3)],
     [M['pavers'],white,M['post_green'],edge])

@@ -184,7 +184,7 @@ for j in range(7):
 chainlink('Tył placu',(157,-47),(180,-47),1.35,2.4,M['chainlink_green'],False)
 for j in range(8):
     shrub('Zieleń placu '+str(j),158.35,-31.5-j*1.94,1.25,(.13,.23,.033),1300,803+j,squash=1.42)
-chainlink('Płot przy wiacie',(153,-18.48),(177,-18.48),1.16,2.4,M['chainlink_green'],False)
+chainlink('Płot przy wiacie',(153,-18.48),(174.4,-18.48),1.16,2.4,M['chainlink_green'],False)
 # Packing shed and stacked orchard bins
 batch('Hala',[(133,154.6,-41,-23.9,0,6.52),(132.6,155,-41.4,-23.55,6.52,6.68,1)],[M['metal_light'],steel])
 bm=bmesh.new()
@@ -199,6 +199,23 @@ for j in range(10):
             box(bm,x+1.4,x+1.45,-31,-29.98,h,h+.129,rng.randrange(4))
         for a in [x+.03,x+1.35]:box(bm,a,a+.075,-31,-29.91,z,z+1.13,2)
 finish('Skrzyniopalety',bm,timber+[black],farm).data.transform(Matrix.Translation((-5.1,7.23,0)))
+# The second stack turns the corner, facing the playground and the hall entrance.
+bm=bmesh.new()
+for j in range(10):
+    y=-25.54-j*1.48
+    for k in range(6 if j in (0,1,7) else 7):
+        x=154.66+.017*math.sin(11*j+k)
+        z=.032+k*1.126
+        box(bm,x,x+1.02,y,y+1.414,z+.143,z+1.094,4)
+        for i in range(6):
+            h=z+.155+i*.162
+            box(bm,x+1.02,x+1.08,y,y+1.44,h,h+.127,(i+j+k)%4)
+            box(bm,x,x+1.028,y+1.414,y+1.46,h,h+.127,(2*i+j+k)%4)
+        for u in (y+.03,y+.68,y+1.34):
+            box(bm,x,x+1.115,u,u+.067,z,z+1.121,2)
+finish('Skrzyniopalety od placu',bm,timber+[black],farm)
+batch('Obróbka hali',[(154.58,154.66,-41,-23.9,6.21,6.46,1)]+[
+    (154.59,154.68,-40.88+j*2.83,-40.74+j*2.83,0,6.5) for j in range(7)], [M['concrete'],redframe])
 batch('Drewniany płot',[(142+j*.136,142.13+j*.136,-19.3,-19.22,0,1.62) for j in range(33)],timber)
 # Entrance beside the packing shed
 batch('Wjazd do hali',[(126,131,-38,-14.45,-.08,.017)],[gravel])
@@ -214,15 +231,22 @@ birch_tree('Brzoza hali',144,-20.4,10)
 thuja('Świerk hali',150,-22,13,3,15500,883)
 for j in range(12):
     shrub('Żywopłot hali '+str(j),146+j*.91,-19.95,1.32,(.085,.185,.029),1700,599+j)
-for j,x in enumerate((169.7,173.55)):
+for j,x in enumerate((169.7,173.35)):
     bm=bmesh.new()
-    cylinder(bm,(x,-17.35,0),(x-.56,-17.31,1.65),.53,12,0,.362)
+    lean=1.09 if j else .42
+    height=1.93 if j else 1.36
+    cylinder(bm,(x,-17.35,0),(x-lean,-17.31,height),.49,12,0,.347)
+    for m in range(11):
+        a=m*math.tau/11
+        dx,dy=math.cos(a),math.sin(a)
+        cylinder(bm,(x+.86*dx,-17.35+.59*dy,.01),(x-.19*lean+.32*dx,-17.35+.32*dy,.42),.037,7,0,.144)
+        cylinder(bm,(x+.45*dx,-17.35+.45*dy,.04),(x-lean+.31*dx,-17.31+.31*dy,height),.09,7,0,.071)
     for k in range(5):
         a=k*1.26
-        tx=x-.55+1.09*math.cos(a)
+        tx=x-lean+.88*math.cos(a)
         ty=-17.33+.65*math.sin(a)
-        z=rng.uniform(1.82,2.68)
-        cylinder(bm,(x-.4,-17.34,1.18),(tx,ty,z),.23,9,0,.157)
+        z=height+rng.uniform(.09,.98)
+        cylinder(bm,(x-.78*lean,-17.34,.73*height),(tx,ty,z),.23,9,0,.157)
         name='Wierzba %s %s'%(j,k)
         shrub(name,tx,ty,.79,(.151,.276,.046),1150,201+j*10+k)
         for suffix in ['_core','_leaves']:
@@ -234,8 +258,8 @@ cylinder(bm,(168,-17,1.08),(168,-17,1.21),.116,12,0,.03)
 cylinder(bm,(167.83,-17,.92),(168.17,-17,.92),.069)
 box(bm,167.48,167.61,-17.11,-17,0,.63,1)
 finish('Hydrant przy wiacie',bm,[M['flag_red'],blue],farm)
-grass('GrassShelter',141,178,-18.41,-14.53,75,seed=821)
-for j,(x,y) in enumerate([(181,9),(189,5),(197,10),(207,2),(220,-21),(213,-24),(185,-28)]):
+grass('GrassShelter',141,174.35,-18.41,-14.53,75,seed=821)
+for j,(x,y) in enumerate([(180,8),(183,24),(197,43),(211,42),(220,-24),(213,-27),(187,-34)]):
     tree('Zadrzewienie na łuku '+str(j),x,y,4.35,3.65,1204+j)
 for ob in set(scene.objects)-existing:
     if farm not in ob.users_collection:

@@ -425,8 +425,8 @@ if os.path.exists(os.path.join(TEX_DIR, "manifest.json")):
     M["roof"] = M["roof_y"] = pbr("Roof", "asbestos_sheet_02", tint=(0.6, 0.58, 0.55), dirt=0.45, normal_strength=2.5)
     M["pavers"] = pbr("Pavers", "concrete_pavers_02")
     M["slabs"] = pbr("DriveSlabs", "overgrown_concrete_pavers")
-    M["asphalt"] = pbr("Asphalt", "asphalt_02", tint=(1.86, 1.63, 1.29), scale_mul=1.65)
-    M["grass"] = pbr("GroundGrass", "sparse_grass", tint=(1.28,2.1,.71),scale_mul=1.6)
+    M["asphalt"] = pbr("Asphalt", "asphalt_02", tint=(1.69, 1.60, 1.43), scale_mul=1.21)
+    M["grass"] = pbr("GroundGrass", "sparse_grass", tint=(.95,2.29,.68),scale_mul=1.6)
     M["shed"] = pbr("ShedBoards", "weathered_planks")
     print("Image textures loaded from", TEX_DIR)
 else:
@@ -792,7 +792,8 @@ make_obj("Fence", bm, M["fence"], c=C_SITE)
 
 # utility poles with street lamps + wires
 PX, PY = -6.9, FENCE_Y - 0.45
-POLES = [-208.0, -178.0, -160.0, -149.0, -124.0, -96.7, -55.94, PX, 28.7, 74.0, 118.5, 152.0, 192.0, 232.0]
+PITCH_POLE = 185.5
+POLES = [-208.0, -178.0, -160.0, -149.0, -124.0, -96.7, -55.94, PX, 28.7, 74.0, 118.5, 152.0, PITCH_POLE, 232.0]
 
 
 def pole(name, x, y):
@@ -1445,9 +1446,9 @@ def lilac(name, blobs, base, seed, n_leaves=26000, n_panicles=1700):
     foliage_obj(name + "_leaves", bm)
 
 # big lilac in front of the right half, crown lifted on leaning stems, reaching roof height
-lilac("Lilac", [((5.5, -2.7, 3.0), 1.3), ((6.1, -2.6, 4.6), 1.22), ((6.99, -1.2, 4.29), .86),
-                ((7.38, -1.6, 5.23), .95), ((8.05, -1.1, 5.72), .76), ((6.9, -1.8, 6.53), 1.14),
-                ((5.9, -2.5, 5.6), 1.2)], (7.35, -2.0), 21)
+lilac("Lilac", [((4.8, -2.7, 2.67), 1.32), ((5.24, -2.6, 4.14), 1.38), ((6.17, -1.2, 3.85), 1.12),
+                ((6.47, -1.6, 4.73), 1.07), ((7.26, -1.1, 5.29), .82), ((5.85, -1.8, 5.98), 1.14),
+                ((4.73, -2.5, 5.09), 1.28)], (6.28, -2.0), 21)
 
 
 # --- ornamental grass (pinkish plumes) in front of the right window
@@ -1483,15 +1484,17 @@ def shrub(name, cx, cy, r, base_col, n=2500, seed=0, variegated=False, squash=0.
     rnd = random.Random(seed)
     ctr = Vector((cx, cy, r * squash * .83))
     bm = bmesh.new()
-    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r * 0.85,
+    bmesh.ops.create_icosphere(bm, subdivisions=3 if r>1 else 2, radius=r * 0.82,
                                matrix=__import__("mathutils").Matrix.Translation(ctr))
     for v in bm.verts:
+        v.co += (v.co-ctr)*(.19*noise.noise(v.co*(2.5/r)))
         v.co.z = ctr.z + (v.co.z - ctr.z) * squash
     make_obj(name + "_core", bm, M["lilac_core"], c=C_PLANTS)
     bm = bmesh.new(); cl = bm.loops.layers.color.new("Col")
     for _ in range(n):
-        d = Vector((rnd.gauss(0, 1), rnd.gauss(0, 1), abs(rnd.gauss(0, 1)) * 0.9 - 0.15)).normalized()
-        p = ctr + Vector((d.x * r, d.y * r, d.z * r * squash)) * rnd.uniform(0.92, 1.04)
+        # Cover the lower half as well. At street height it fills the foreground.
+        d = Vector((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(.21, .94))).normalized()
+        p = ctr + Vector((d.x * r, d.y * r, d.z * r * squash)) * rnd.uniform(0.82, 1.05)
         if p.z < 0.04:
             continue
         col = jitter_col(base_col, 0.25, rnd)
@@ -1500,7 +1503,7 @@ def shrub(name, cx, cy, r, base_col, n=2500, seed=0, variegated=False, squash=0.
         elif flower and rnd.random() < flower[1]:
             col = jitter_col(flower[0], 0.12, rnd)
         leaf(bm, cl, p, d + Vector((rnd.uniform(-0.6, 0.6), rnd.uniform(-0.6, 0.6), rnd.uniform(0, 0.6))),
-             rnd.uniform(0.05, 0.08), col, IVY_SHAPE, rnd)
+             rnd.uniform(0.065, 0.102)*min(2.5,max(.85,r*1.35)), col, IVY_SHAPE, rnd)
     foliage_obj(name + "_leaves", bm)
 
 shrub("Shrub17Variegated", -19.0, -2.6, 0.85, (0.12, 0.25, 0.06), n=4500, seed=41, variegated=True)
@@ -1587,7 +1590,9 @@ for k in range(60):
     x = rf.choice([-1, 1]) * rf.uniform(80, 245)
     y = rf.choice([rf.uniform(14, 40), rf.uniform(-60, -38)])
     if -185<x<-90: y+=57 if y>0 else -54
-    if 110<x<189 and y>0: y+=18
+    if 110<x<175 and y>0: y+=18
+    if x>=175:
+        y = y+30 if y>0 else y-15
     r = rf.uniform(3.5, 6.5)
     bmesh.ops.create_icosphere(bm, subdivisions=3, radius=r,
                                matrix=__import__("mathutils").Matrix.Translation((x, y, r * 0.85)))

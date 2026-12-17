@@ -18,7 +18,7 @@ var viewpoints: Array = []
 var current_view := -1
 var view_names: Dictionary = {}
 var inspecting := false
-const SHORTCUTS := {KEY_U: "CamSklep26", KEY_Y: "CamSklep13", KEY_R: "CamSklep01", KEY_P: "CamPrzystanek1", KEY_Z: "CamZjazd1", KEY_B: "CamBrama1", KEY_M: "CamMosciska", KEY_E: "CamWschod1", KEY_G: "CamNr12_1", KEY_H: "CamKamienny1", KEY_L: "CamWiata10", KEY_J: "CamWiata1"}
+const SHORTCUTS := {KEY_HOME: "CamTrasa01", KEY_U: "CamSklep26", KEY_Y: "CamSklep13", KEY_R: "CamSklep01", KEY_P: "CamPrzystanek1", KEY_Z: "CamZjazd1", KEY_B: "CamBrama1", KEY_M: "CamMosciska", KEY_E: "CamWschod1", KEY_G: "CamNr12_1", KEY_H: "CamKamienny1", KEY_L: "CamWiata10", KEY_J: "CamWiata1"}
 var krzychu: Node3D
 # knocked down (a spider's attack): the view falls sideways to the ground, stays there, gets up
 var stunned := 0.0
@@ -112,8 +112,16 @@ func _unhandled_input(e: InputEvent) -> void:
 				$CollisionShape3D.disabled = flying
 			KEY_K:
 				if is_instance_valid(krzychu):
-					place(krzychu.global_position + Vector3(0, 1.71, 2.68), Vector3(0, -.19, -1))
-			KEY_M, KEY_E, KEY_G, KEY_H, KEY_J, KEY_L, KEY_B, KEY_Z, KEY_P, KEY_R, KEY_Y, KEY_U:
+					# in front of him if that is clear, else to the +Z, behind or to a side
+					var chest := krzychu.global_position + Vector3.UP * 1.2
+					for a in [krzychu.rotation.y, 0.0, krzychu.rotation.y + PI, krzychu.rotation.y + PI / 2, krzychu.rotation.y - PI / 2]:
+						var f := Vector3(sin(a), 0, cos(a))
+						var q := PhysicsRayQueryParameters3D.create(chest, chest + f * 3.2)
+						q.exclude = [get_rid()]
+						if get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+							place(krzychu.global_position + f * 2.68 + Vector3.UP * 1.71, Vector3(-f.x, -.19, -f.z))
+							break
+			KEY_HOME, KEY_M, KEY_E, KEY_G, KEY_H, KEY_J, KEY_L, KEY_B, KEY_Z, KEY_P, KEY_R, KEY_Y, KEY_U:
 				jump_to_view(SHORTCUTS[e.keycode])
 			KEY_TAB:
 				if viewpoints.size() > 0:

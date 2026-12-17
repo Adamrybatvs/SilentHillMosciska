@@ -1,4 +1,4 @@
-## One spider with a human head. Built here from primitives (no glb): a black, glossy spider about
+## One spider with a human head. Articulated meshes from nocturne.glb form a black spider about
 ## 1.5 m across the legs, with a life-size, sickly human head where the jaws should be; eye whites
 ## that catch the torch, a mouth that opens far too wide.
 ## spiders.gd creates ten of them and calls setup() with a surface point, its normal and a forward hint.
@@ -84,10 +84,8 @@ var flee_dir := Vector3.ZERO
 var twitch_left := 1.0
 var twitch_leg := -1
 var twitch_time := 0.0
-const Anatomy = preload("res://characters/spider/anatomy.gd")
+const Model = preload("res://characters/nocturne.gd")
 var gape := 0.0
-var fangs: Array[MeshInstance3D] = []
-var fang_roots: Array[Vector3] = []
 var parts := {}
 var legs: Array = []            # {hip, femur, knee, yaw, lift, tilt, group}
 var whisper: AudioStreamPlayer3D
@@ -204,42 +202,6 @@ func _return() -> void:
 
 # ---------------------------------------------------------------- model
 
-func _mat(c: Color, rough: float) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = c
-	m.roughness = rough
-	return m
-
-
-func _mesh(parent: Node3D, mesh: Mesh, pos: Vector3, mat: Material, scl := Vector3.ONE, rot := Vector3.ZERO) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.position = pos
-	mi.rotation = rot
-	mi.scale = scl
-	mi.material_override = mat
-	parent.add_child(mi)
-	return mi
-
-
-func _sphere(r: float) -> SphereMesh:
-	var s := SphereMesh.new()
-	s.radius = r
-	s.height = 2.0 * r
-	s.radial_segments = 18
-	s.rings = 10
-	return s
-
-
-func _rod(r: float, length: float) -> CapsuleMesh:
-	var c := CapsuleMesh.new()
-	c.radius = r
-	c.height = length + 2.0 * r
-	c.radial_segments = 8
-	c.rings = 2
-	return c
-
-
 func _pivot(parent: Node3D, n: String, pos: Vector3) -> Node3D:
 	var p := Node3D.new()
 	p.name = n
@@ -250,29 +212,12 @@ func _pivot(parent: Node3D, n: String, pos: Vector3) -> Node3D:
 
 
 func _build() -> void:
-	var chitin := _mat(Color(0.035, 0.03, 0.028), 0.5)               # wet black shell
-	var bristle := _mat(Color(0.09, 0.075, 0.06), 0.9)
-	var skin := _mat(Color(0.50, 0.42, 0.34), 0.55)                   # sallow, waxy
-	skin.subsurf_scatter_enabled = true
-	skin.subsurf_scatter_strength = 0.25
-	var sclera := _mat(Color(0.55, 0.52, 0.45), 0.15)
-	var pupil := _mat(Color(0.02, 0.015, 0.01), 0.1)
-	var teeth := _mat(Color(0.62, 0.56, 0.38), 0.4)
-	var hair := _mat(Color(0.03, 0.025, 0.02), 0.45)
-	hair.cull_mode = BaseMaterial3D.CULL_DISABLED
-
 	var body := _pivot(self, "body", Vector3.ZERO)
-	_mesh(body, _sphere(0.16), Vector3(0, HIP_Y, -0.02), chitin, Vector3(1.0, 0.7, 1.1))
+	Model.part(body,"Carapace").position = Vector3(0,HIP_Y,-0.02)
 	var abdomen := _pivot(body, "abdomen", Vector3(0, 0.26, 0.38))
-	_mesh(abdomen, _sphere(0.26), Vector3.ZERO, chitin, Vector3(1.0, 0.78, 1.25))
+	Model.part(abdomen,"Sac")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 41
-	for i in 26:                                                       # stiff bristles on the abdomen
-		var dir := Vector3(rng.randf_range(-1, 1), rng.randf_range(0.1, 1), rng.randf_range(-0.7, 1)).normalized()
-		var b := BoxMesh.new()
-		b.size = Vector3(0.006, rng.randf_range(0.05, 0.11), 0.006)
-		var mi := _mesh(abdomen, b, dir * Vector3(0.25, 0.19, 0.31), bristle)
-		mi.basis = Basis(Quaternion(Vector3.UP, dir)) * mi.basis
 	# legs: four a side, splayed from front to back; each hip turns about the normal,
 	# the femur rises from it and the tibia comes down to the surface
 	var angles := [62.0, 24.0, -14.0, -52.0]
@@ -288,19 +233,18 @@ func _build() -> void:
 			var femur := Node3D.new()
 			femur.rotation.z = lift
 			hip.add_child(femur)
-			_mesh(femur, Anatomy.limb(FEMUR, 0.029, false), Vector3.ZERO, chitin)
+			Model.part(femur,"Femur")
 			var knee := Node3D.new()
 			knee.position = Vector3(FEMUR, 0, 0)
 			var drop := asin(clampf((HIP_Y + FEMUR * sin(lift)) / TIBIA, -1.0, 1.0))
 			knee.rotation.z = -(lift + drop)
 			femur.add_child(knee)
-			_mesh(knee, _sphere(0.028), Vector3.ZERO, chitin)
-			_mesh(knee, Anatomy.limb(TIBIA, 0.021, true), Vector3.ZERO, chitin)
+			Model.part(knee,"Tibia")
 			legs.append({"hip": hip, "femur": femur, "knee": knee, "yaw": yaw, "lift": lift,
 				"tilt": -(lift + drop), "group": (i + (1 if side > 0 else 0)) % 2, "front": i < 2})
 	# the human head, life size, on a short neck where the jaws should be
 	var neck := _pivot(body, "neck", Vector3(0, 0.22, -0.17))
-	_mesh(neck, _rod(0.045, 0.1), Vector3(0, 0, -0.05), skin, Vector3.ONE, Vector3(PI / 2, 0, 0))
+	Model.span(Model.part(neck,"Gullet"),Vector3.ZERO,Vector3(0,0,-0.13))
 	var head := _pivot(neck, "head", Vector3(0, 0.0, -0.13))
 	# lights the face from below while it clings to the player's face (the torch is at the chest)
 	var glow := OmniLight3D.new()
@@ -312,29 +256,7 @@ func _build() -> void:
 	glow.omni_attenuation = 1.6
 	head.add_child(glow)
 	parts["glow"] = glow
-	parts["face"] = _mesh(head, Anatomy.face(), Vector3.ZERO, Anatomy.skin_material())
-	_mesh(head, Anatomy.hair(), Vector3.ZERO, hair)
-	var iris := _mat(Color(0.18,0.16,0.12),0.18)
-	for side in [-1,1]:
-		var eye := Vector3(0.038*side, 0.033, -0.101)
-		_mesh(head, _sphere(0.018), eye, sclera, Vector3(1,0.62,0.90))
-		eye += Vector3(-0.002*side,0,-0.015)
-		_mesh(head, _sphere(0.007), eye, iris, Vector3(1,1,0.36))
-		_mesh(head, _sphere(0.0038), eye + Vector3(0,0,-0.002), pupil, Vector3(1,1,0.4))
-	for row: int in [-1,1]:
-		for i in range(-5,6):
-			var x := i*0.007
-			var y := -0.084 - x*0.09 + row*0.054*sqrt(1.0-pow(x/0.045,2))
-			var length := rng.randf_range(0.011,0.019)
-			var tooth := CylinderMesh.new()
-			tooth.radial_segments = 6
-			tooth.top_radius = 0.004 if row > 0 else 0.001
-			tooth.bottom_radius = 0.001 if row > 0 else 0.004
-			tooth.height = length
-			var root_pos := Vector3(x, y, -0.122 + x*x*3)
-			fang_roots.append(root_pos)
-			fangs.append(_mesh(head, tooth, root_pos, teeth, Vector3(1,1,0.68),
-				Vector3(0,0,-row*x*12+rng.randf_range(-0.2,0.2))))
+	parts["face"] = Model.part(head,"Widow")
 	head.rotation.z = 0.5                                              # held at a wrong angle
 	for mi in find_children("*", "MeshInstance3D", true, false):
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -592,15 +514,6 @@ func _look(dt: float, rate: float) -> void:
 func _jaw(amount: float) -> void:
 	gape = clampf(amount,0,1)
 	parts["face"].set_instance_shader_parameter("gape", gape)
-	# Follow the same lip deformation as the face shader, including the corners.
-	for i in fangs.size():
-		var base := fang_roots[i]
-		var weight := clampf((-base.y-0.029-base.x*0.09)/0.11, 0, 1)
-		var fang := fangs[i]
-		fang.scale.y = lerpf(0.28, 1.0, smoothstep(0.0, 0.48, gape))
-		var direction := 1.0 if weight > 0.5 else -1.0
-		fang.position = base + Vector3.UP*weight*0.085*(1.0-gape)
-		fang.position += fang.basis.y * direction * (fang.mesh as CylinderMesh).height * 0.42
 
 
 func _pose_lurk(dt: float, d: float) -> void:

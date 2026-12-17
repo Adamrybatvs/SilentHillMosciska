@@ -372,18 +372,22 @@ with open(stop_script,encoding="utf-8-sig") as source:
     stop_namespace.update(beam=barn_namespace["beam"])
     exec(compile(source.read(),stop_script,"exec"),stop_namespace)
     cam_stop=stop_namespace["cam_stop"]
+route_script=os.path.join(os.path.dirname(detail_script),"trasa.py")
+with open(route_script,encoding="utf8") as source:
+    exec(compile(source.read(),route_script,"exec"),barn_namespace.copy())
 # Preserve metre-scale UVs while bending both ends outside the reference area.
 import numpy as np
 # Incoming and outgoing tangents in the satellite view differ by ~62 degrees.
 # Use concentric circles for the road edges. At fixed x each edge joins its
 # tangent at a different station, preserving the width even on the straight.
 def bend(x,y):
-    east=x-174
+    # Keep the new frontage straight. The mild turn begins beyond its annex.
+    east=x-207
     run=np.maximum(-x-115,0)
     radius=42-np.clip(y+11.35,-4,8)
     angle=np.deg2rad(62)
     arc=np.minimum(run,radius*np.sin(angle))
-    return (.006*np.clip(east,0,32)**2+.384*np.maximum(east-32,0)
+    return (.003*np.clip(east,0,32)**2+.192*np.maximum(east-32,0)
             +radius-np.sqrt(radius**2-arc**2)+(run-arc)*np.tan(angle))
 
 def road_y(s,d=0):

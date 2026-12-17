@@ -6,6 +6,7 @@
 ##    The selected item gets the red brush stroke (title_stroke.png). Mouse, arrows/WS, Enter.
 ## 3. Nowa gra shows "Wczytywanie…" and switches to main.tscn; the window holds this picture
 ##    while main.gd builds the street. "Menu główne" in the Esc menu comes back here, straight to 2.
+## Sound: wind, a slow looping score and now and then a far-off dog, bell or gate (_start_audio).
 ## Runs with --shots skip the title and go to main.tscn at once.
 extends Control
 
@@ -21,6 +22,15 @@ const PRESS_Y := 877.0
 const INK := Color(0.80, 0.78, 0.74)
 const INK_HOT := Color(0.97, 0.95, 0.90)
 const INK_OFF := Color(0.55, 0.53, 0.50, 0.55)
+# Title audio (ElevenLabs, see ui/title/audio/sounds.json): a slow looping score under the wind,
+# and now and then one far-off sound (dog, church bell, rusty gate) through the "TitleFar" bus,
+# which muffles it, adds a tail and pans it a little to a random side.
+const MUSIC := "res://ui/title/audio/music.mp3"
+const MUSIC_DB := -13.0
+const FAR_DIR := "res://ui/title/audio/"
+const FAR_KINDS := ["dog", "bell", "gate"]
+const FAR_GAP := Vector2(14.0, 30.0)             # seconds of quiet between far-off sounds
+const FAR_BUS := &"TitleFar"
 
 static var seen_intro := false                   # back from the game: skip "press any key"
 
@@ -34,6 +44,11 @@ var lines: Array[ColorRect] = []
 var credits: Control
 var settings: CanvasLayer
 var wind: AudioStreamPlayer
+var music: AudioStreamPlayer
+var far: AudioStreamPlayer
+var far_sounds: Array[AudioStream] = []
+var far_last := -1
+var far_timer: Timer
 var state := "press"                             # press, menu, panel, loading
 var t := 0.0
 var font: FontVariation
@@ -86,6 +101,7 @@ func _ready() -> void:
 	add_child(wind)
 	wind.play()
 	create_tween().tween_property(wind, "volume_db", -20.0, 3.0)
+	_start_audio()
 
 	resized.connect(_layout)
 	_layout()
@@ -94,6 +110,72 @@ func _ready() -> void:
 	else:
 		modulate = Color.BLACK
 		create_tween().tween_property(self, "modulate", Color.WHITE, 1.6)
+
+
+func _start_audio() -> void:
+	music = AudioStreamPlayer.new()
+	music.bus = &"SFX"
+	music.volume_db = -50.0
+	add_child(music)
+	if ResourceLoader.exists(MUSIC):
+		var s := load(MUSIC) as AudioStreamMP3
+		s.loop = true
+		music.stream = s
+		music.play()
+		create_tween().tween_property(music, "volume_db", MUSIC_DB, 8.0).set_trans(Tween.TRANS_SINE)
+
+	if AudioServer.get_bus_index(FAR_BUS) < 0:
+		AudioServer.add_bus()
+		var i := AudioServer.bus_count - 1
+		AudioServer.set_bus_name(i, FAR_BUS)
+		AudioServer.set_bus_send(i, &"SFX")
+		var lp := AudioEffectLowPassFilter.new()
+		lp.cutoff_hz = 3200.0
+		AudioServer.add_bus_effect(i, lp)
+		var verb := AudioEffectReverb.new()
+		verb.room_size = 0.85
+		verb.damping = 0.6
+		verb.wet = 0.25
+		verb.dry = 0.85
+		AudioServer.add_bus_effect(i, verb)
+		AudioServer.add_bus_effect(i, AudioEffectPanner.new())
+	for kind in FAR_KINDS:
+		for n in range(1, 5):
+			var path := "%sfar_%s_%d.mp3" % [FAR_DIR, kind, n]
+			if ResourceLoader.exists(path):
+				far_sounds.append(load(path))
+	far = AudioStreamPlayer.new()
+	far.bus = FAR_BUS
+	add_child(far)
+	far_timer = Timer.new()
+	far_timer.one_shot = true
+	far_timer.timeout.connect(_play_far)
+	add_child(far_timer)
+	if not far_sounds.is_empty():
+		far_timer.start(randf_range(5.0, 9.0))     # the first one comes soon after the screen opens
+
+
+func _play_far() -> void:
+	if state == "loading":
+		return
+	var pick := randi() % far_sounds.size()
+	if pick == far_last and far_sounds.size() > 1:
+		pick = (pick + 1 + randi() % (far_sounds.size() - 1)) % far_sounds.size()
+	far_last = pick
+	var bus := AudioServer.get_bus_index(FAR_BUS)
+	var pan := AudioServer.get_bus_effect(bus, 2) as AudioEffectPanner
+	pan.pan = randf_range(-0.6, 0.6)
+	far.stream = far_sounds[pick]
+	far.volume_db = randf_range(-12.0, -6.0)
+	far.pitch_scale = randf_range(0.92, 1.02)
+	far.play()
+	far_timer.start(far.stream.get_length() / far.pitch_scale + randf_range(FAR_GAP.x, FAR_GAP.y))
+
+
+func _exit_tree() -> void:
+	var bus := AudioServer.get_bus_index(FAR_BUS)
+	if bus >= 0:
+		AudioServer.remove_bus(bus)
 
 
 func _build_press() -> void:
@@ -314,6 +396,8 @@ func _new_game() -> void:
 	tw.tween_property(menu, "modulate:a", 0.0, 0.3)
 	tw.parallel().tween_property(press, "modulate:a", 1.0, 0.3)
 	tw.parallel().tween_property(wind, "volume_db", -40.0, 0.6)
+	tw.parallel().tween_property(music, "volume_db", -50.0, 0.6)
+	tw.parallel().tween_property(far, "volume_db", -50.0, 0.6)
 	await tw.finished
 	await get_tree().process_frame
 	await get_tree().process_frame                # the loading text is on screen before the freeze

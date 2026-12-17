@@ -12,16 +12,16 @@
   "diff": "asphalt_02_diff_2k.jpg",
   "rough": "asphalt_02_rough_2k.jpg",
   "normal": "asphalt_02_nor_gl_2k.jpg",
-  "uv_scale": 0.20202,
+  "uv_scale": 0.275482,
   "tint_low": [
-   1.395,
-   1.2225,
-   0.9675
+   1.2675,
+   1.2,
+   1.0725
   ],
   "tint": [
-   1.86,
-   1.63,
-   1.29
+   1.69,
+   1.6,
+   1.43
   ],
   "normal_strength": 1.0,
   "rough_mul": 1.0
@@ -507,6 +507,28 @@
   "normal_strength": 1.0,
   "rough_mul": 1.0
  },
+ "Czerwona blachodach\u00f3wka": {
+  "roughness": 0.48,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.225,
+   0.029,
+   0.019
+  ],
+  "c2": [
+   0.49,
+   0.087,
+   0.059
+  ],
+  "scale": 4.0
+ },
  "Czerwony dach z blachy": {
   "roughness": 0.8,
   "metallic": 0.0,
@@ -869,14 +891,14 @@
   "normal": "sparse_grass_nor_gl_2k.jpg",
   "uv_scale": 0.3125,
   "tint_low": [
-   0.96,
-   1.575,
-   0.5325
+   0.7125,
+   1.7175,
+   0.51
   ],
   "tint": [
-   1.28,
-   2.1,
-   0.71
+   0.95,
+   2.29,
+   0.68
   ],
   "normal_strength": 1.0,
   "rough_mul": 1.0
@@ -1502,6 +1524,28 @@
   ],
   "kind": "simple"
  },
+ "Niebieska folia": {
+  "roughness": 0.27,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.18,
+   0.32,
+   0.4
+  ],
+  "c2": [
+   0.58,
+   0.73,
+   0.77
+  ],
+  "scale": 2.0
+ },
  "Obramienie bramy": {
   "roughness": 0.8,
   "metallic": 0.0,
@@ -1567,6 +1611,28 @@
    0.031
   ],
   "scale": 4.0
+ },
+ "Oksydowana krata": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.042,
+   0.018,
+   0.012
+  ],
+  "c2": [
+   0.147,
+   0.055,
+   0.033
+  ],
+  "scale": 8.0
  },
  "Oxide panels": {
   "roughness": 0.8,
@@ -2647,6 +2713,28 @@
    0.39
   ],
   "scale": 2.6
+ },
+ "Szary tynk przy boisku": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.128,
+   0.12,
+   0.103
+  ],
+  "c2": [
+   0.4,
+   0.375,
+   0.327
+  ],
+  "scale": 2.8
  },
  "Szk\u0142o dachowe": {
   "roughness": 0.16,
