@@ -1,0 +1,99 @@
+{
+  "speaker": "Pani Halinka — ekspedientka",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "text": "Czego?",
+      "voice": ["voice/czego_1.mp3", "voice/czego_2.mp3"],
+      "choices": [
+        {"text": "Poproszę chleb.", "next": "chleb"},
+        {"text": "Dałaby pani na zeszyt? Oddam w piątek.", "next": "piatek"},
+        {"text": "Co słychać we wsi?", "next": "wies"},
+        {"text": "Co to za dziewczyna, co tu chodzi po majonez?", "next": "brazylijka"},
+        {"text": "Ma pani drobne do stówy?", "next": "bank"},
+        {"text": "Nic, tylko patrzę.", "next": "nastepny"}
+      ]
+    },
+    "start_fog": {
+      "text": "Czego? I drzwi zamykać, bo mi mgła na towar włazi.",
+      "voice": ["voice/mgla_1.mp3", "voice/mgla_2.mp3"],
+      "choices": [
+        {"text": "Poproszę chleb.", "next": "chleb"},
+        {"text": "Dałaby pani na zeszyt? Oddam w piątek.", "next": "piatek"},
+        {"text": "Co słychać we wsi?", "next": "wies"},
+        {"text": "Co to za dziewczyna, co tu chodzi po majonez?", "next": "brazylijka"},
+        {"text": "Ma pani drobne do stówy?", "next": "bank"},
+        {"text": "Nic, tylko patrzę.", "next": "nastepny"}
+      ]
+    },
+    "start_night": {
+      "text": "Zamknięte by było, gdybym miała klucz. Czego pan po nocy chce? Szybko, bo coś mi pod oknem chodzi.",
+      "voice": ["voice/noc_1.mp3", "voice/noc_2.mp3"],
+      "choices": [
+        {"text": "Poproszę chleb.", "next": "chleb"},
+        {"text": "Dałaby pani na zeszyt? Oddam w piątek.", "next": "piatek"},
+        {"text": "Co słychać we wsi?", "next": "wies"},
+        {"text": "Co to za dziewczyna, co tu chodzi po majonez?", "next": "brazylijka"},
+        {"text": "Ma pani drobne do stówy?", "next": "bank"},
+        {"text": "Nic, tylko patrzę.", "next": "nastepny"}
+      ]
+    },
+    "menu": {
+      "text": "No i co jeszcze?",
+      "voice": ["voice/co_jeszcze_1.mp3", "voice/co_jeszcze_2.mp3"],
+      "choices": [
+        {"text": "Poproszę chleb.", "next": "chleb"},
+        {"text": "Dałaby pani na zeszyt? Oddam w piątek.", "next": "piatek"},
+        {"text": "Co słychać we wsi?", "next": "wies"},
+        {"text": "Co to za dziewczyna, co tu chodzi po majonez?", "next": "brazylijka"},
+        {"text": "Ma pani drobne do stówy?", "next": "bank"},
+        {"text": "Nic, tylko patrzę.", "next": "nastepny"}
+      ]
+    },
+    "chleb": {
+      "text": "Chleba nie ma. Jest wczorajszy. Bierze pan, czy będzie pan tak stał?",
+      "voice": ["voice/chleb_1.mp3", "voice/chleb_2.mp3"],
+      "choices": [
+        {"text": "Jeszcze jedno...", "next": "menu"},
+        {"text": "Dziękuję, do widzenia.", "next": null}
+      ]
+    },
+    "piatek": {
+      "text": "Na zeszyt nie daję! Krzychu też miał oddać w piątek. Od dwóch lat ma piątek.",
+      "voice": ["voice/piatek_1.mp3", "voice/piatek_2.mp3"],
+      "choices": [
+        {"text": "Jeszcze jedno...", "next": "menu"},
+        {"text": "Dziękuję, do widzenia.", "next": null}
+      ]
+    },
+    "wies": {
+      "text": "A co ma być słychać? Mgła, Krzychu się drze po nocach, a Jacek śpiewa pod wierzbą. Kupuje pan coś, czy tylko się pan grzeje?",
+      "voice": ["voice/wies_1.mp3", "voice/wies_2.mp3"],
+      "choices": [
+        {"text": "Jeszcze jedno...", "next": "menu"},
+        {"text": "Dziękuję, do widzenia.", "next": null}
+      ]
+    },
+    "brazylijka": {
+      "text": "Ta Brazylijka? Codziennie jeden majonez. Jeden! Jakby nie mogła wziąć dwóch na zapas. Ja tam nie wnikam.",
+      "voice": ["voice/brazylijka_1.mp3", "voice/brazylijka_2.mp3"],
+      "choices": [
+        {"text": "Jeszcze jedno...", "next": "menu"},
+        {"text": "Dziękuję, do widzenia.", "next": null}
+      ]
+    },
+    "bank": {
+      "text": "Drobnych nie ma. Tu jest sklep, a nie bank.",
+      "voice": ["voice/bank_1.mp3", "voice/bank_2.mp3"],
+      "choices": [
+        {"text": "Jeszcze jedno...", "next": "menu"},
+        {"text": "Dziękuję, do widzenia.", "next": null}
+      ]
+    },
+    "nastepny": {
+      "text": "To niech pan patrzy na dworze. Następny!",
+      "voice": ["voice/nastepny_1.mp3", "voice/nastepny_2.mp3"],
+      "end": true
+    }
+  }
+}

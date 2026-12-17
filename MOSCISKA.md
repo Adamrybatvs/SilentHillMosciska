@@ -151,6 +151,30 @@ Jeśli w `sklep.py` przesunie się drzwi albo okna, trzeba zmienić stałe w obu
 
 Marysia wchodzi teraz do sklepu: czeka przed drzwiami, aż się otworzą, idzie do punktu przy wadze (`COUNTER`), stoi tam 18–35 s i wychodzi drzwiami z majonezem. Gdy węzła `Shop` brak, znika przy drzwiach jak dawniej. Sprawdzenie: `Godot_console --path godot --script ../check_shop.gd -- --shots=`. Test sprawdza zamknięte drzwi, ścianę, podłogę, otwieranie z dzwonkiem, zamykanie i wejście Marysi, a zrzuty zapisuje w `out/godot/shop_*.png`. Ostatni przebieg: zaliczony, `check_marysia.gd` też.
 
+### Ekspedientka, pani Halinka
+
+`build_halinka.py` buduje model w `godot/characters/halinka/halinka.glb`:
+- kobieta po pięćdziesiątce, rudo farbowana trwała, niebieski cień na powiekach, ciemna szminka z opuszczonymi kącikami ust;
+- bordowy sweter, błękitny fartuch z białą lamówką, długopis w kieszonce, okulary na łańcuszku, złote kolczyki i zegarek, rajstopy i kapcie.
+
+Ręce są założone, a poza siedzi w spoczynkowej rotacji pivotów, więc Godot dodaje do niej tylko drobne ruchy. Węzeł `Halinka` w `main.tscn` stoi za ladą w (−154,3; 0,12; 10,7), twarzą do drzwi.
+
+`halinka.gd`:
+- obraca głowę za klientem albo za Marysią, oddycha i lekko się kołysze;
+- nikogo nie ma, to patrzy w ladę i czasem rozgląda się po sklepie.
+
+Mówi głosem z ElevenLabs („Pola”, `voice.json`), z napisem na dole ekranu:
+- „Drzwi zamykać! Nie w stodole!” — czasem, gdy gracz wchodzi;
+- „Czego?” — przy ladzie;
+- co 14–26 s, gdy gracz się kręci: „Na zeszyt nie daję!”, „Nie ma.”, „Drobne proszę…”, „Szybciej, bo zamykam.”, a przy regałach także „Nie macać towaru!”;
+- „Znowu majonez? Jeden?” — gdy Marysia staje przy wadze.
+
+E przy ladzie otwiera `dialogue.json`. Rozmowa zaczyna się od `start`, `start_fog` albo `start_night`, zależnie od pory.
+
+Sprawdzenie: `Godot_console --path godot --script ../check_halinka.gd -- --shots=`. Zrzuty: `out/godot/halinka_*.png`. Ostatni przebieg: zaliczony, `check_shop.gd` też.
+
+Błąd nawigacji pająków „Invalid navigation index or connection pointers” wypada w około połowie przebiegów `check_shop.gd`, z ekspedientką i bez niej (sprawdzone 2026-12-17).
+
 ## Rewir Krzycha
 
 Krzychu mieszka teraz na podwórku przy warsztatach (`godot/characters/krzychu/krzychu.gd`): na asfaltowym podjeździe między blokiem przy drodze (x od −122 do −111) a zachodnim szeregowcem (x −103) i na placu za nim, przy starych garażach, hali i stodole. Ma tam siedem miejsc (`SPOTS`): róg bloku przy podjeździe (ulubione, tam stoi w `main.tscn`), wylot podjazdu przy drodze, środek podjazdu, chodnik pod oknami bloku, róg przy garażach, ścianę stodoły i miejsce za białym autem na placu. Na każdym stoi 20–45 s, potem przechodzi na inne. Idzie po grafie (`JUNCTIONS`, `EDGES`, najkrótsza droga liczona algorytmem Dijkstry), który omija auto zaparkowane na placu. Co 4–8 minut idzie główną drogą (pas z = 8,4, obok aut przy x od −77 do −56 pas z = 10,3) na swoje stare miejsce pod płotem Ewonki, stoi tam 1–2 minuty i wraca na róg bloku. Droga w jedną stronę zajmuje około 3,5 minuty. Po drodze krzyczy jak dawniej, gracz może go zatrzymać, a rozmowa, „Do chin”, gapienie się i nocna aura działają w każdym miejscu. Klawisz K stawia gracza przed Krzychem, a jeśli tam jest przeszkoda, to od strony +Z, za nim albo z boku.
