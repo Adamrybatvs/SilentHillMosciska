@@ -14,6 +14,7 @@
 extends Node
 
 signal mode_changed(mode: String)
+signal blend_started(seconds: float)     # blend_to_fog began; mode_changed("fog") follows at its end
 
 const FOG := Color(0.50, 0.51, 0.50)
 const NIGHT_FOG := Color(0.014, 0.016, 0.022)
@@ -147,6 +148,9 @@ func _ready() -> void:
 		set_mode("night")
 	elif "--dark" in args:
 		set_mode("fog")
+	var score := preload("res://atmosphere/soundtrack.gd").new()   # after the start look is set
+	score.name = "Soundtrack"
+	add_child(score)
 
 
 ## Kept for older callers: on = fog, off = day.
@@ -266,6 +270,7 @@ func blend_to_fog(seconds: float) -> void:
 	ash.amount_ratio = 0.0
 	blend_len = maxf(seconds, 0.1)
 	blend_t = 0.0
+	blend_started.emit(blend_len)
 
 
 func _blend(delta: float) -> void:

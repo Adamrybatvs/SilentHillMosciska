@@ -1,0 +1,13 @@
+{
+  "flow": "https://elevenlabs.io/app/flows/pxkJNEI3IkTRDFI3SQwW",
+  "generated": "2026-12-17",
+  "tracks": {
+    "day_music.mp3":          {"layer": "day, music",     "model": "eleven_music_v2_5",       "length_s": 120, "generation_id": "ZbrcMt02Uto1ixc35s0B", "prompt": "Gentle pastoral Eastern European folk, calm and warm, slow tempo around 70 BPM. Fingerpicked acoustic guitar, soft accordion pads, a simple wooden flute melody, light upright bass, no drums. Relaxed, sunny and slightly nostalgic, recorded with soft lo-fi warmth. Energy stays low and even the whole time, an unobtrusive background loop with no big build-ups."},
+    "day_farmyard.mp3":       {"layer": "day, ambience",  "model": "eleven_text_to_sound_v3", "length_s": 30, "loop": true, "generation_id": "46J5pnKqPNLaSaxf3aSG", "prompt": "Rural farmyard ambience, hens clucking and scratching, an occasional rooster crow, songbirds, light breeze, outdoor"},
+    "day_dogs.mp3":           {"layer": "day, ambience",  "model": "eleven_text_to_sound_v3", "length_s": 30, "loop": true, "generation_id": "JmhjbDhwzMbEyeQFSEHD", "prompt": "Village dogs barking in the distance, several dogs answering each other across open fields, far away, outdoor, sparse with pauses"},
+    "fog_music.mp3":          {"layer": "fog, music",     "model": "eleven_music_v2_5",       "length_s": 150, "generation_id": "T6TUaMSNjQ5hEKvg1t9u", "prompt": "Dark ambient horror soundscape, slow and deeply unsettling, no beat. Deep sub-bass drone, sparse detuned out-of-tune piano notes, warped tape-warble and pitch-bent dissonant strings, rusty metallic scrapes, reverse reverb swells, distant muffled industrial clangs and a faint music-box melody that slows down and goes off pitch. Tension creeps up gradually over the track, then sinks back into the drone. Lo-fi, grainy, heavily reverberant."},
+    "fog_whispers.mp3":       {"layer": "fog, ambience",  "model": "eleven_text_to_sound_v3", "length_s": 30, "loop": true, "generation_id": "uyNUpwFRdP5P89NBNpfN", "prompt": "Eerie overlapping whispers, unintelligible breathy voices drifting left and right, reverberant, creepy, quiet"},
+    "fog_distant_voices.mp3": {"layer": "fog, ambience",  "model": "eleven_text_to_sound_v3", "length_s": 30, "loop": true, "generation_id": "HUFm9YysWYqhNmS45AFl", "prompt": "Distant indistinct human voices calling out far away, faint muffled cries and moans echoing over an empty open space, long reverb"}
+  },
+  "note": "Batch ran with 4 variations per node by mistake; the account ran out of credits mid-batch. One completed take per asset is kept here, the rest stay on the flow."
+}
