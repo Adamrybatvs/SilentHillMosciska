@@ -133,5 +133,41 @@ func create_street() -> Node3D:
 		if "wire_mesh" in ks:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if not Engine.is_editor_hint() and mi.name not in ["Loose aggregate and gravel heap", "Rutted verge", "Loose stones east", "Loose stones field", "Road seam", "RoadPatches"]:
-			mi.create_trimesh_collision()
+			if is_dense_panel(mi):
+				add_box_collision(mi)
+			else:
+				mi.create_trimesh_collision()
 	return street
+
+
+## A thin flat thing made of many small triangles: wrought-iron fence panels and gates, banners,
+## sign boards. As a trimesh collider such a panel costs the player's move_and_slide tens to
+## hundreds of ms per physics step while the player leans on it (the twin-duplex gate in front of
+## Młody: 39 536 triangles, up to 274 ms per step), so it gets one box of its own size instead.
+const PANEL_THICKNESS := 0.12          # m, thinnest side of the mesh's box
+const PANEL_TRIANGLES := 2000
+
+
+func is_dense_panel(mi: MeshInstance3D) -> bool:
+	var size := mi.get_aabb().size
+	if minf(size.x, size.z) >= PANEL_THICKNESS or size.y < 0.3:
+		return false                       # only standing panels; flat patches on the ground stay trimesh
+	var tris := 0
+	for s in mi.mesh.get_surface_count():
+		var n: int = mi.mesh.surface_get_array_index_len(s)
+		tris += (n if n > 0 else mi.mesh.surface_get_array_len(s)) / 3
+	return tris > PANEL_TRIANGLES
+
+
+## Same node layout as create_trimesh_collision(): a StaticBody3D "<name>_col" under the mesh.
+func add_box_collision(mi: MeshInstance3D) -> void:
+	var aabb := mi.get_aabb()
+	var box := BoxShape3D.new()
+	box.size = aabb.size.max(Vector3.ONE * 0.05)        # banners are 4 mm thin: keep the box solid
+	var shape := CollisionShape3D.new()
+	shape.shape = box
+	shape.position = aabb.get_center()
+	var body := StaticBody3D.new()
+	body.name = String(mi.name) + "_col"
+	body.add_child(shape)
+	mi.add_child(body)
