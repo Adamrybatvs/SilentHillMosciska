@@ -7,7 +7,7 @@ Built facing -Y and turned round at the end, so that in Godot he faces -Z.
 
 An original, stylised village man in his late sixties: a bald crown with a short grey fringe round
 the back and over the ears, a bushy grey moustache, heavy grey brows, a lined face, big ears, a
-reddish nose. He wears a brown knitted cardigan with buttons over a light shirt, grey trousers with
+reddish nose. He wears a loose brown and cream plaid shirt, grey trousers with
 a crease and black leather shoes; the neck of a cheap wine bottle sticks out of the right pocket.
 The facial relief uses the portrait in textures/stasiu.png.
 """
@@ -58,8 +58,8 @@ for n, c, r in [("Skin", SKIN, .62), ("Nose", (.55, .25, .19), .55), ("Lid", (.4
                 ("Iris", (.12, .17, .2), .15), ("Pupil", (.003, .003, .003), .1), ("Nostril", (.09, .04, .03), .9),
                 ("Hair", (.40, .39, .37), .8), ("HairHi", (.55, .54, .52), .75), ("Tache", (.46, .45, .42), .85),
                 ("TacheDark", (.25, .23, .2), .9), ("Wrinkle", (.36, .2, .15), .8),
-                ("Cardigan", (.13, .085, .05), .95), ("CardRib", (.10, .065, .038), .97), ("Button", (.06, .04, .025), .35),
-                ("Shirt", (.58, .6, .58), .8), ("ShirtSeam", (.45, .47, .45), .8),
+                ("Button", (.06, .04, .025), .35),
+                ("Shirt", (.58, .6, .58), .8), ("ShirtSeam", (.14, .079, .045), .8),
                 ("Trousers", (.07, .07, .068), .88), ("Seam", (.045, .045, .043), .88), ("Belt", (.03, .02, .015), .5),
                 ("Leather", (.015, .012, .01), .35), ("Sole", (.03, .025, .02), .8), ("Laces", (.02, .02, .02), .7),
                 ("Nails", (.48, .33, .27), .4), ("Bottle", (.06, .16, .05), .08), ("Cap", (.55, .52, .45), .3)]:
@@ -87,7 +87,15 @@ def loft(parent, material, profile, n=24, warp=None, caps=True):
             if warp:
                 v = warp(v, t, j)
             vs.append(v)
-            uv.append(portrait_uv(v, t) if material == "Portrait" else (t * .19, v.z))
+            if material == "Shirt":
+                # Whole repeats around each seam. Keep checks aligned across the elbow.
+                count = 8 if parent == body and profile[0][0] < 0 else 3
+                if parent.name.startswith("elbow"):
+                    count = 2 if profile[-1][0] < -.2 else 3
+                height = z - (.29 if parent.name.startswith("elbow") else 0)
+                uv.append((t * count / (2 * pi) + .5, height / .146))
+            else:
+                uv.append(portrait_uv(v, t) if material == "Portrait" else (t * .19, v.z))
             a = j * (n + 1) + i
             if i and j:
                 fs.append((a - n - 2, a - n - 1, a, a - 1))
@@ -129,7 +137,38 @@ def lerp_profile(rows, z):
             return [l + (h - l) * f for l, h in zip(lo, hi)]
 
 
-# ---------------------------------------------------------------- cardigan, shirt, neck
+# ---------------------------------------------------------------- plaid shirt, neck
+def plaid_material():
+    import numpy as np
+    # Bake crossed yarn colours for glTF, with paired pinstripes and a diagonal twill.
+    size = 512
+    y, x = np.indices((size, size))
+    def yarn(axis):
+        u = np.minimum(axis, size - axis) / size
+        return np.select([u < .097, u < .107, u < .139, u < .149, u < .165,
+                          u < .184, u < .192, u < .205, u < .215, u < .305,
+                          u < .313, u < .34, u < .347, u < .474, u < .48],
+                         [.98, .28, .9, .18, .83, .4, .94, .36, .86, .23,
+                          .73, .13, .69, .04, .27], default=.04)
+    warp, weft = yarn(x), yarn(y)
+    weight = np.where((x + y) % 6 < 3, .64, .36)
+    dark = (warp * weight + weft * (1 - weight))[:, :, None]
+    rgb = np.array([232, 210, 183]) - dark * [172, 164, 139]
+    rgb += np.random.default_rng(42).normal(0, 5, rgb.shape[:2] + (1,))
+    pixels = np.ones((size, size, 4), dtype=np.float32)
+    pixels[:, :, :3] = np.clip(rgb / 255, 0, 1)
+    tile = bpy.data.images.new("StasiuPlaid", size, size, alpha=False)
+    tile.pixels.foreach_set(pixels.ravel())
+    tile.pack()
+    tree = mats["Shirt"].node_tree
+    tex = tree.nodes.new("ShaderNodeTexImage")
+    tex.image = tile
+    tree.links.new(tex.outputs["Color"], tree.nodes["Principled BSDF"].inputs["Base Color"])
+
+
+plaid_material()
+
+
 def knit(v, t, j):
     v.y += .0016 * sin(t * 9 + j * .8)
     v.z += .003 * cos(t * 3 + j * .5)
@@ -137,14 +176,11 @@ def knit(v, t, j):
 
 
 # (z, y, w, d): a man's chest, a soft paunch at z 0..0.15, round shoulders
-TORSO = [(-.2, 0, .198, .15), (-.17, 0, .199, .152), (-.1, -.008, .198, .158), (-.02, -.016, .196, .163),
-         (.07, -.018, .192, .162), (.15, -.012, .188, .152), (.23, -.004, .188, .142), (.31, 0, .196, .138),
+TORSO = [(-.213, 0, .208, .16), (-.17, 0, .205, .161), (-.1, -.008, .198, .158), (-.02, -.016, .196, .163),
+         (.07, -.022, .201, .172), (.15, -.012, .188, .152), (.23, -.004, .188, .142), (.31, 0, .196, .138),
          (.38, .004, .206, .132), (.44, .008, .214, .122), (.48, .01, .212, .108), (.515, .008, .178, .097),
          (.545, .006, .11, .082), (.56, .006, .078, .07)]
-loft(body, "Cardigan", [(z, 0, y, w, d) for z, y, w, d in TORSO], 64, knit)
-loft(body, "CardRib", [(-.215, 0, 0, .2, .152), (-.16, 0, 0, .205, .157)], 64)        # hem band
-
-
+loft(body, "Shirt", [(z, 0, y, w, d) for z, y, w, d in TORSO], 64, knit)
 def torso_pt(x, z, off):
     y, w, d = lerp_profile(TORSO, z)
     t = asin(max(-.99, min(.99, x / w)))
@@ -152,28 +188,12 @@ def torso_pt(x, z, off):
     return Vector((w * sin(t), y - d * cos(t), z)) + n * off
 
 
-# the V of the cardigan: shirt showing between z 0.33 and the neck
-rows, cols = 8, 10
-sv = []; sf = []
-for j in range(rows + 1):
-    z = .33 + (.545 - .33) * j / rows
-    half = .004 + .072 * (j / rows) ** 1.2
-    for i in range(cols + 1):
-        sv.append(torso_pt(-half + 2 * half * i / cols, z, .0065))   # clear of the knit relief
-        if i and j:
-            a = j * (cols + 1) + i
-            sf.append((a - cols - 2, a - cols - 1, a, a - 1))
-surface(body, "Shirt", sv, sf)
-for s in (-1, 1):                                    # ribbed front edges of the V, then the button band
-    edge = [torso_pt(s * (.008 + .072 * (j / 8) ** 1.2), .33 + .215 * j / 8, .007) for j in range(9)]
-    cord(body, "CardRib", edge, [.006] * 9, 6)
-band = [torso_pt(.0, z, .004) for z in [-.2 + k * .053 for k in range(11)]]
-for s in (-1, 1):
-    cord(body, "CardRib", [p + Vector((s * .012, 0, 0)) for p in band], [.005] * len(band), 6)
-for k in range(5):                                   # five buttons, the top one undone
-    z = -.12 + k * .095
-    p = torso_pt(.0, z, .007)
-    oval(body, "Button", p, (.0085, .004, .0085), 12)
+# Folded placket and shirt buttons.
+band = [torso_pt(0, z, .006) for z, *_ in TORSO[:-1]]
+for side in (-1, 1):
+    cord(body, "ShirtSeam", [p + Vector((side * .014, 0, 0)) for p in band], [.0012] * len(band), 5)
+for k in range(7):
+    oval(body, "Button", torso_pt(0, -.125 + k * .1, .008), (.006, .003, .006), 12)
 # patch pockets low on the front; the right one sags with a bottle in it
 for s in (-1, 1):
     pv = []; pf = []
@@ -185,8 +205,8 @@ for s in (-1, 1):
             if i and j:
                 a = j * 7 + i
                 pf.append((a - 8, a - 7, a, a - 1) if s > 0 else (a - 1, a, a - 7, a - 8))
-    surface(body, "Cardigan", pv, pf)
-    cord(body, "CardRib", [pv[4 * 7 + i] + Vector((0, -.002, 0)) for i in range(7)], [.004] * 7, 5)
+    surface(body, "Shirt", pv, pf, [(.5 + asin(v.x / lerp_profile(TORSO, v.z)[1]) * 4 / pi, v.z / .146) for v in pv])
+    cord(body, "ShirtSeam", [pv[4 * 7 + i] + Vector((0, -.002, 0)) for i in range(7)], [.0018] * 7, 5)
 # the bottle neck in the right pocket (his right is -X here before the turn)
 bp = torso_pt(-.13, -.03, .02)
 cord(body, "Bottle", [bp + Vector((0, 0, -.06)), bp + Vector((.004, -.002, .03)), bp + Vector((.008, -.004, .065)),
@@ -196,11 +216,11 @@ cord(body, "Cap", [bp + Vector((.01, -.005, .105)), bp + Vector((.0105, -.0052, 
 loft(body, "Skin", [(.52, 0, -.004, .066, .062), (.56, 0, -.01, .061, .058), (.61, 0, -.013, .052, .053),
                     (.68, 0, -.012, .056, .06)], 32)
 loft(body, "Shirt", [(.535, 0, -.006, .074, .07), (.575, 0, -.009, .066, .062), (.59, 0, -.01, .063, .06)], 40)
-for s in (-1, 1):                                    # collar points lying on the V
+for s in (-1, 1):                                    # folded collar points
     a = torso_pt(s * .012, .585, .006)
-    b = torso_pt(s * .05, .52, .008)
-    c = torso_pt(s * .06, .575, .006)
-    surface(body, "Shirt", [a, b, c, a + Vector((0, -.003, 0))], [(0, 1, 2) if s > 0 else (2, 1, 0)])
+    b = torso_pt(s * .068, .488, .01)
+    c = torso_pt(s * .092, .549, .01)
+    surface(body, "Shirt", [a, b, c, a + Vector((0, -.003, 0))], [(0, 1, 2) if s > 0 else (2, 1, 0)], [(v.x / .146, v.z / .146) for v in (a, b, c, a)])
     cord(body, "ShirtSeam", [a, b, c], [.002] * 3, 4)
 
 # ---------------------------------------------------------------- head and face
@@ -336,18 +356,18 @@ for k in range(6):
     n = (p - Vector((0, yc, .1))).normalized()
     cord(head, "HairHi", [p, p + n * .004 + Vector((rnd.uniform(-.003, .003), .002, 0))], [.0004, .0002], 3)
 
-# ---------------------------------------------------------------- arms in cardigan sleeves
+# ---------------------------------------------------------------- arms in shirt sleeves
 for s in [-1, 1]:
     side = "r" if s < 0 else "l"
     arm = node("shoulder_" + side, (s * .2, 0, .442), body)
     elbow = node("elbow_" + side, (s * .045, .008, -.29), arm)
-    loft(arm, "Cardigan", [(z, s * x, y, w * .92, d * .92) for z, x, y, w, d in [
+    loft(arm, "Shirt", [(z, s * x, y, w * .92, d * .92) for z, x, y, w, d in [
         (-.33, .045, .008, .058, .06), (-.29, .046, .008, .068, .071), (-.25, .044, .005, .068, .07),
         (-.2, .04, .006, .066, .07), (-.08, .024, 0, .07, .078), (0, .005, 0, .07, .082),
         (.045, -.008, 0, .056, .064), (.064, -.018, 0, .026, .034)]], 24, knit)
-    loft(elbow, "Cardigan", [(z, 0, 0, w * .9, w) for z, w in [
+    loft(elbow, "Shirt", [(z, 0, 0, w * .9, w) for z, w in [
         (-.23, .05), (-.2, .055), (-.16, .058), (-.12, .058), (-.07, .062), (-.03, .06), (.02, .058)]], 24, knit)
-    loft(elbow, "CardRib", [(-.278, 0, 0, .036, .039), (-.255, 0, 0, .039, .042), (-.225, 0, 0, .043, .046)], 24)
+    loft(elbow, "Shirt", [(-.278, 0, 0, .036, .039), (-.255, 0, 0, .039, .042), (-.225, 0, 0, .043, .046)], 24)
     oval(elbow, "Skin", (0, -.002, -.315), (.027, .042, .06))
     for k in range(4):
         y = (k - 1.5) * .019

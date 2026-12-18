@@ -13,7 +13,6 @@
 extends StaticBody3D
 
 const DISPLAY_NAME := "Stasiu"
-const TITLE := "brat Krzycha"
 const VOICE_DIR := "res://characters/stasiu/voice/"
 const DIALOGUE_FILES := {
 	"day": "res://characters/stasiu/dialogue.json",
@@ -149,7 +148,7 @@ func _ready() -> void:
 	feet.position = Vector3(0, 0.05, 0)
 	feet.exclude = [get_rid()]
 	add_child(feet)
-	tag.text = DISPLAY_NAME + "\n„" + TITLE + "”"
+	tag.text = DISPLAY_NAME
 	tag.visible = false
 	_make_ui()
 	krzychu = get_parent().get_node_or_null("Krzychu") as Node3D

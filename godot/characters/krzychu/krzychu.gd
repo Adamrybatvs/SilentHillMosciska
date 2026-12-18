@@ -14,7 +14,7 @@ const DISPLAY_NAME := "Krzychu Manikowski"
 const TITLE := "Dziecko Boga"
 const CHECK := preload("res://characters/krzychu/flannel.gdshader")
 const FACE := preload("res://characters/krzychu/face.gdshader")
-const PORTRAIT := preload("res://characters/krzychu/portrait.png")
+const PORTRAIT := preload("res://characters/krzychu/krzychu_face.webp")
 # "Do chin kurwa!", two takes from ElevenLabs (eleven_v4, voice "Mikail", drunk/slurred direction)
 const LINES := [preload("res://characters/krzychu/do_chin_1.mp3"), preload("res://characters/krzychu/do_chin_2.mp3")]
 # "Co się kurwa gapisz? Wypierdalaj do Chin!" when the player stands right next to him

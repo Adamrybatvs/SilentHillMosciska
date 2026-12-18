@@ -15,6 +15,8 @@
 [ext_resource type="PackedScene" path="res://characters/halinka/halinka.tscn" id="13_halinka"]
 [ext_resource type="PackedScene" path="res://characters/stasiu/stasiu.tscn" id="14_stasiu"]
 
+[ext_resource type="Script" path="res://characters/mlody/mlody.gd" id="15_mlody"]
+
 [node name="Main" type="Node3D" unique_id=85092073]
 script = ExtResource("1")
 
@@ -68,3 +70,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -154.3, 0.12, 10.7)
 
 [node name="Marysia" type="Node3D" parent="." unique_id=2107311405]
 script = ExtResource("11_marysia")
+
+[node name="Mlody" type="Node3D" parent="."]
+position = Vector3(-128.1, 0.018, -8.45)
+script = ExtResource("15_mlody")
