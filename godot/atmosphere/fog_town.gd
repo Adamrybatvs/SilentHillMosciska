@@ -95,6 +95,7 @@ const SUN_NIGHT := {                     # the sun becomes a faint moon
 	"light_volumetric_fog_energy": 0.4,
 }
 const POST := {                          # film look per mode: tint, grain, vignette
+	"day": [Color.WHITE, 0.0, 0.0],
 	"fog": [Color(1.0, 0.985, 0.93), 0.052, 0.6],
 	"night": [Color(0.88, 0.94, 1.04), 0.092, 0.88],
 }
@@ -109,6 +110,7 @@ var saved_wind := 0.0
 var ash: GPUParticles3D
 var post: CanvasLayer
 var post_mat: ShaderMaterial
+var hangover_active := false
 var lamps: Node3D
 var windows: Node3D
 var drone: AudioStreamPlayer
@@ -187,15 +189,15 @@ func set_mode(m: String) -> void:
 			env.set(k, e[k])
 		for k in s:
 			sun.set(k, s[k])
-		post_mat.set_shader_parameter("tint", POST[m][0])
-		post_mat.set_shader_parameter("grain", POST[m][1])
-		post_mat.set_shader_parameter("vignette", POST[m][2])
+	post_mat.set_shader_parameter("tint", POST[m][0])
+	post_mat.set_shader_parameter("grain", POST[m][1])
+	post_mat.set_shader_parameter("vignette", POST[m][2])
 	if wind:
 		wind.volume_db = {"day": saved_wind, "fog": -11.0, "night": -17.0}[m]
 	var fog := m == "fog"
 	ash.visible = fog
 	ash.emitting = fog
-	post.visible = m != "day"
+	post.visible = hangover_active or m != "day"
 	lamps.set_on(m == "night")
 	windows.set_on(m == "night")
 	if m == "night":
@@ -481,6 +483,12 @@ func _make_ash() -> void:
 	ash.visible = false
 	ash.emitting = false
 	main.add_child(ash)
+
+
+func set_hangover(effect: Vector3) -> void:
+	hangover_active = effect.x > 0.0
+	post_mat.set_shader_parameter("hangover", effect)
+	post.visible = hangover_active or mode != "day" or blend_t >= 0.0
 
 
 func _make_post() -> void:

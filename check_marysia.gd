@@ -81,6 +81,8 @@ func run():
 	await shot("back")
 
 	# 3. walking: let her go west for a few seconds and watch from the side
+	look(base + Vector3(0, 1.4, 5), base + Vector3(0, 1, 0))
+	m.rotation.y = m.SHOP_YAW
 	m.frozen = false
 	m.path.assign([Vector3(-40, 0, 7.6), m.SHOP_DOOR])
 	m._set_state("to_shop")
@@ -90,17 +92,19 @@ func run():
 	await shot("walk")
 	print("walked to x=%.2f (from -20), state=%s, voice=%s" % [wp.x, m.state, m.voice.playing])
 
-	# 4. at the shop with the jar
+	var brisk: bool = absf(wp.x + 24.0) < 0.2 and m.state == "to_shop"
+
+	# 4. Reach the counter without a jar.
 	m.global_position = m.SHOP_DOOR + Vector3(4.0, 0, 0)
 	m.global_position.y = m._ground_y(m.global_position)
 	m.path.assign([m.SHOP_DOOR])
 	m._set_state("to_shop")
-	await create_timer(6.0).timeout
-	print("at shop: state=%s visible=%s" % [m.state, m.visible])
-	m.wait = 0.0
-	await create_timer(1.0).timeout
-	print("after shop: state=%s visible=%s jar=%s path=%d" % [m.state, m.visible, m.jar.visible, m.path.size()])
-	await create_timer(1.5).timeout
+	for i in 1200:
+		await physics_frame
+		if m.state == "in_shop":
+			break
+	var arrived: bool = m.state == "in_shop" and m.visible and not m.jar.visible
+	print("at shop: state=%s visible=%s jar=%s" % [m.state, m.visible, m.jar.visible])
 	var sp: Vector3 = m.global_position
 	look(sp + Vector3(3.0, 1.4, 1.5), sp + Vector3(-1.0, 1.0, 0), 50.0)
 	await shot("shop")
@@ -128,7 +132,7 @@ func run():
 			break
 	Engine.time_scale = 1.0
 	print("door test end: state=%s pos=%s" % [m.state, m.global_position.snapped(Vector3.ONE * 0.01)])
-	var ok: bool = problems == 0 and seen.has("enter") and seen.has("home") and seen.has("leave") and m.state == "to_shop"
+	var ok: bool = brisk and arrived and problems == 0 and seen.has("enter") and seen.has("home") and seen.has("leave") and m.state == "to_shop"
 	print("Marysia check passed: ", ok)
 	game.queue_free()
 	await create_timer(.3).timeout

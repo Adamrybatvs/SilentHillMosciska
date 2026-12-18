@@ -1,6 +1,6 @@
 # Checks Pani Halinka behind the counter: every voice file of her dialogue exists, she barks when the
 # player comes in / up to the counter / hangs about, plays the mayonnaise scene with Marianna (she asks
-# first, gets the jar on the "zeszyt" line, leaves once served), opens the right dialogue start by the
+# first, gets the jar after paying, leaves once served), opens the right dialogue start by the
 # hour, and takes pictures of her.
 # Run: Godot_console --path godot --script ../check_halinka.gd -- --shots=
 extends SceneTree
@@ -55,6 +55,8 @@ func run():
 				print("missing bark ", key, n)
 				missing += 1
 	for line in h.SCENE:
+		if line[1] == h.PAY_KEY:
+			continue
 		for n in [1, 2]:
 			if not ResourceLoader.exists(h.SCENE_DIR + "%s_%d.mp3" % [line[1], n]):
 				print("missing scene line ", line[1], n)
@@ -122,28 +124,41 @@ func run():
 	print("Marianna at the counter: first line '%s', her voice playing %s" % [h.last_bark, m.voice.playing])
 	ok = ok and h.last_bark == "m_masz" and m.voice.playing and not h.voice.playing
 	var said: Array = [h.last_bark]
-	var jar_at := ""
-	while h.scene_step < h.SCENE.size():
-		h.scene_wait = 0.0                       # skip to the next line
-		await wait(0.15)
+	var atm = game.get_node("Atmosphere")
+	atm.set_mode("fog")
+	m.state_time = 241.0
+	var deadline := Time.get_ticks_msec() + 120000
+	while h.scene_step < h.SCENE.size() and Time.get_ticks_msec() < deadline:
+		await physics_frame
+		if m.state != "in_shop" or m.served:
+			print("left early at ", h.last_bark)
+			quit(1)
+			return
+		if m.jar.visible and h.paid != 490:
+			ok = false
+		if h.last_bark == said.back():
+			continue
 		said.append(h.last_bark)
-		if jar_at == "" and m.jar.visible:
-			jar_at = h.last_bark
+		print("line ", h.last_bark, " paid ", h.paid, " jar ", m.jar.visible)
 		if h.last_bark == "m_jajko":
 			await wait(0.4)
 			await shot("marysia")
-			print("hen flap: %.2f s left" % m.flap)
 			ok = ok and m.flap > 0.0
-		if h.last_bark == "h_zeszyt":
-			await wait(0.3)
+		if h.last_bark == h.PAY_KEY:
+			ok = ok and not m.jar.visible and h.paid == 0
+			await wait(1.3)
+			look(Vector3(-152.59, 1.43, 11.37), Vector3(-153.04, 0.99, 10.90), 48.0)
+			await shot("payment")
+			look(Vector3(-149.0, 1.6, 12.9), Vector3(-153.6, 1.2, 10.7), 60.0)
+		if h.last_bark == "m_obrigada":
+			ok = ok and h.coins.size() == 5 and h.paid == 490 and m.jar.visible
 			await shot("marysia_jar")
 	var keys: Array = h.SCENE.map(func(l): return l[1])
-	print("scene lines: ", said)
-	print("jar handed over on: ", jar_at)
-	ok = ok and said == keys and jar_at == h.GIVE_KEY
-	print("still in the shop before the last line ends: ", m.state)
-	ok = ok and m.state == "in_shop" and not m.served
-	h.scene_wait = 0.0
+	ok = ok and said == keys and not h.can_talk and h.voice.playing
+	h.start_dialogue()
+	ok = ok and h.dialogue == null and m.state == "in_shop" and not m.served
+	while not m.served and Time.get_ticks_msec() < deadline:
+		await physics_frame
 	await wait(0.3)
 	print("served %s, state '%s', jar %s" % [m.served, m.state, m.jar.visible])
 	ok = ok and m.served and m.state == "shop_out" and m.jar.visible
@@ -152,7 +167,6 @@ func run():
 	m.visible = false
 	m.global_position = Vector3(-20, 0, 7.45)
 	# night: the dialogue starts with the night line
-	var atm = game.get_node("Atmosphere")
 	if atm.has_method("set_mode"):
 		atm.set_mode("night")
 	else:

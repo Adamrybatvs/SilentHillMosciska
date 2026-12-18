@@ -178,6 +178,35 @@ def lab_box(g, x, y, w, h):
         text(g["brand"], x + w / 2, y + h * .93, w * .3, h * .06, fg, "narrow")
 
 
+def fruit_label(g, x, y, w, h):
+    bg, ink, fruit = g["bg"], g["fg"], g["accent"]
+    cx = x + w * .5
+    gold = (.94,.73,.32)
+    rect(x, y+h*.945, w, h*.045, fruit)
+    rect(x, y+h*.01, w, h*.045, fruit)
+    frame(x+w*.33, y+h*.055, w*.34, h*.89, 3, gold)
+    text(g["brand"], cx, y+h*.87, w*.27, h*.05, ink, "narrow")
+    # Fruit vignette with a printed shadow, highlights and two leaves.
+    ellipse(cx, y+h*.68, h*.195, h*.113, gold)
+    ellipse(cx, y+h*.68, h*.18, h*.103, (1,.94,.75))
+    for dx, dy, r in [(-.06,.68,.069),(.055,.676,.076),(0,.64,.06)]:
+        a,b = cx+h*dx, y+h*dy
+        ellipse(a,b,h*r,h*r,mix(fruit,(0,0,0),.48))
+        ellipse(a,b+2,h*r*.91,h*r*.88,fruit)
+        ellipse(a-h*r*.32,b+h*r*.43,h*r*.19,h*r*.125,(1,.9,.74))
+    for d in (-1,1):
+        ellipse(cx+d*h*.042,y+h*.762,h*.047,h*.017,(.16,.39,.07))
+    text(g["name"],cx,y+h*.475,w*.3,h*.135,ink,"impact" if g["key"] in ("patyk","row") else "serif", rot=.045)
+    text(g["sub"],cx,y+h*.34,w*.26,h*.09,ink,"hand",rot=.07)
+    rect(cx-w*.16,y+h*.175,w*.32,h*.096,ink)
+    text("WINO OWOCOWE",cx,y+h*.223,w*.28,h*.06,bg,"narrow")
+    text(g["weight"],cx,y+h*.115,w*.24,h*.055,ink)
+    text("ZAWIERA SIARCZYNY",x+w*.165,y+h*.72,w*.22,h*.07,ink)
+    fine_print(x+w*.056,y+h*.29,w*.215,h*.35,ink,8,19)
+    for i in range(46):
+        rect(x+w*.74+i*2.7,y+h*.32,1+(i*i%5)//2,h*.28,ink)
+
+
 def lab_wrap(g, x, y, w, h):
     """All-round label of a bottle, jar or can; the front panel is the middle of the strip."""
     bg, fg, ac = g["bg"], g["fg"], g["accent"]
@@ -185,6 +214,9 @@ def lab_wrap(g, x, y, w, h):
     fonts = ["sans", "impact", "serif", "times", "serif2", "narrow", "bahn", "tahoma"]
     f_name = fonts[seed % len(fonts)]
     rect(x, y, w, h, bg)
+    if g.get("style") == "fruit":
+        fruit_label(g, x, y, w, h)
+        return
     rect(x, y + h * .86, w, h * .08, ac)
     rect(x, y + h * .06, w, h * .05, ac)
     pw = min(w * .45, h * 1.5)
@@ -318,8 +350,9 @@ scene.render.image_settings.color_mode = "RGB"
 out = os.path.join(ROOT, "godot", "shop", "tex", "labels.png")
 scene.render.filepath = out
 bpy.ops.render.render(write_still=True)
-with open(out + ".import", "w", newline="\n") as f:
-    f.write('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\ncompress/mode=2\n'
+if not os.path.exists(out + ".import"):
+    with open(out + ".import", "w", newline="\n") as f:
+        f.write('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\ncompress/mode=2\n'
             'compress/high_quality=true\ncompress/normal_map=2\nmipmaps/generate=true\n')
 with open(os.path.join(ROOT, "shop_labels.json"), "w", encoding="utf-8") as f:
     json.dump(uv, f, ensure_ascii=False, indent=0)

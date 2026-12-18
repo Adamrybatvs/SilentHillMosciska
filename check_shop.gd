@@ -81,6 +81,15 @@ func run():
 	await shot("deli")
 	look(Vector3(-154.6, 1.75, 15.4), Vector3(-146.6, 1.0, 9.0), 70.0)
 	await shot("room")
+	var canvas_mask = root.canvas_cull_mask
+	root.canvas_cull_mask = 0
+	look(Vector3(-149.65, 1.58, 12.25), Vector3(-147.1, 1.02, 11.87), 60.0)
+	await shot("window")
+	look(Vector3(-147.65, 1.52, 13.04), Vector3(-146.88, 1.35, 13.16), 58.0)
+	await shot("wine")
+	root.canvas_cull_mask = canvas_mask
+	h = ray(space, Vector3(-147.13, 1.6, 10.96), Vector3(-147.13, .2, 10.96))
+	ok = ok and h and absf(h.position.y - .868) < .01
 	# leave: the door shuts
 	look(Vector3(-139.5, 1.7, 11.5), Vector3(-146.3, 1.4, 10.5), 60.0)
 	for i in 180:
@@ -111,7 +120,8 @@ func run():
 	Engine.time_scale = 4.0
 	t = 0.0
 	var left_shop := false
-	while t < 150.0 and not left_shop:
+	# Speech plays in real time even at 4x simulation speed.
+	while t < 4.0 * 120.0 and not left_shop:
 		await physics_frame
 		t += 4.0 / 60.0
 		left_shop = m.state == "to_home" and m.global_position.x > -145.0

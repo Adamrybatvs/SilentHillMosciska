@@ -1,5 +1,5 @@
 ## The cycle of a normal game:
-##   wake-up - the player lies on the ground by the shop on an ordinary day and gets up;
+##   intro   - five days at Jacek's, then wake up inside the bus shelter (--no-intro skips the slides);
 ##   day     - after 1 to 4 minutes a distant air-raid siren wails; 3 s after it starts, day turns
 ##             into the Silent Hill fog over 20 s (Atmosphere.blend_to_fog);
 ##   fog     - after 1 to 3 more minutes the siren again; 3 s later the light dies (the screen goes
@@ -64,6 +64,14 @@ func _ready() -> void:
 	siren.volume_db = -7.0                # loudest second about -20 dBFS: far away, but it carries
 	add_child(siren)
 	_make_hud()
+	var args := OS.get_cmdline_user_args()
+	if not main.explicit_start and "--no-intro" not in args and first_wait < 0:
+		var intro := preload("res://story/melina.gd").new()
+		get_tree().paused = true
+		add_child(intro)
+		await intro.finished
+		intro.queue_free()
+		get_tree().paused = false
 	atmo.mode_changed.connect(_on_mode)
 	_wake_up()
 	_start("day", first_wait)
@@ -106,13 +114,17 @@ func _make_hud() -> void:
 	hud.add_child(clock)
 
 
-## Shop, on the ground, eyes opening: black, two slow blinks, then the street.
+## In front of the bench, looking out through the open side of the shelter.
 func _wake_up() -> void:
-	var starts := ["--curve", "--bend", "--shop", "--stop", "--drive", "--gate", "--playground", "--barn", "--stone",
-		"--nr12", "--east", "--west"]
 	var player = main.player
-	if not Array(OS.get_cmdline_user_args()).any(func(a): return a in starts):
-		player.jump_to_view("CamSklep01")
+	if not main.explicit_start:
+		player.place(Vector3(-83.45, 1.77, 21.45), Vector3(0.55, -0.07, -1))
+		if first_wait < 0:
+			player.wake_up(6.4, 4.0)
+			var hangover := preload("res://story/hangover.gd").new()
+			hangover.name = "Hangover"
+			add_child(hangover)
+			return
 	player.wake_up(LYING)
 	fade.color.a = 1.0
 	var tw := create_tween()

@@ -5,6 +5,7 @@ extends Node3D
 var mats := StreetMaterials.new()
 var info: Dictionary
 var player: CharacterBody3D
+var explicit_start := false
 var sun: DirectionalLight3D
 var weather_sun_basis: Basis
 var env: Environment
@@ -38,6 +39,7 @@ func _ready() -> void:
 	for arg in starts:
 		if arg in OS.get_cmdline_user_args():
 			player.jump_to_view(starts[arg])
+			explicit_start = true
 			break
 	player.collision_layer = 2                             # keeps the walker's ground ray off the player
 	var stork := preload("res://characters/stork.gd").new()

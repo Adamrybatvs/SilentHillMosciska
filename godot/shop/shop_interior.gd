@@ -154,6 +154,13 @@ func _fix_materials(front: Material) -> void:
 				if front:
 					mi.set_surface_override_material(s, front)
 				continue
+			if mi.name == "GS_Szyby" and n == "Glass":
+				# Soften the reflection of the wide ceiling lights on the shop window.
+				var pane := _material(m)
+				pane.roughness = 0.38
+				pane.metallic_specular = 0.08
+				mi.set_surface_override_material(s, pane)
+				continue
 			if not textured.has(n):
 				textured[n] = _material(m)
 			mi.set_surface_override_material(s, textured[n])
@@ -194,8 +201,8 @@ func _material(src: StandardMaterial3D) -> StandardMaterial3D:
 		# opaque stand-in for glass with something in it: darker than the tint, sharp reflections
 		var c := m.albedo_color
 		m.albedo_color = Color(c.r * 0.55, c.g * 0.55, c.b * 0.55)
-		m.roughness = 0.05
-		m.metallic_specular = 0.75
+		m.roughness = 0.235
+		m.metallic_specular = 0.38
 		return m
 	if n.begins_with("Cap_") or n.begins_with("Lid_"):
 		m.albedo_texture = _tex("paint_alb.png")

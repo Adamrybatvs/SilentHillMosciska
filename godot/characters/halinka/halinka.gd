@@ -6,7 +6,7 @@
 ##   - every 14-26 s while he hangs about inside ("Nie macać towaru!" only when he is at the shelves),
 ## When Marianna (node "Marysia") reaches the counter the two of them play the scene in SCENE
 ## (lada/*.mp3, Marianna's lines from her own voice player): she asks for mayonnaise, gets lost in
-## Polish, and finally gets the jar on tick. Then `served` lets her go home. While the scene runs
+## Polish, and finally finds exact change. Then `served` lets her go home. While the scene runs
 ## the player's barks and E are held back; an open dialogue pauses it.
 ## E at the counter opens dialogue.json, starting at start / start_fog / start_night by the hour.
 extends StaticBody3D
@@ -31,7 +31,7 @@ const BARKS := {
 }
 const SCENE_DIR := "res://characters/halinka/lada/"
 ## [who, file key, subtitle]; "m" = Marianna, "h" = Halinka. The jar goes into Marianna's hand
-## on the line marked GIVE_KEY, and she flaps her elbows like a hen on FLAP_KEY.
+## after the coins land, and she flaps her elbows like a hen on FLAP_KEY.
 const SCENE := [
 	["m", "m_masz", "Masz majonez?"],
 	["h", "h_masz", "Znowu ty? Nie „masz”, tylko „ma pani”. Duży czy mały?"],
@@ -44,11 +44,14 @@ const SCENE := [
 	["m", "m_sto", "Cztery... dziewięć... dziesiąt? Ja mam sto złotych!"],
 	["h", "h_sto", "Sto?! Za majonez? A drobnych to nie ma?"],
 	["m", "m_drobne", "Drobne? Co to jest drobne? Ja nie rozumiem... Tá bom, tá bom."],
-	["h", "h_zeszyt", "Dobra, bierz. Jutro oddasz. Ale nikomu ani słowa, że na zeszyt dałam."],
+	["m", "payment", "[Kładzie na ladzie 4,90 zł]"],
 	["m", "m_obrigada", "Obrigada! Dziękuję! Jutro... jeden majonez!"],
 	["h", "h_jezus", "Jezus Maria..."],
 ]
-const GIVE_KEY := "h_zeszyt"
+const PAY_KEY := "payment"
+const PRICE := 490
+const CHANGE := [200, 200, 50, 20, 20] # grosze
+const COIN_SOUND := preload("res://characters/halinka/lada/drobne.wav")
 const FLAP_KEY := "m_jajko"
 const SCENE_GAP := 0.35                  # pause between two lines
 const NAMES := {"h": "Ekspedientka:", "m": "Marianna:"}
@@ -75,8 +78,11 @@ var greeted := false
 var idle_left := 0.0
 var last_bark := ""
 var marysia: Node3D
-var scene_step := -1             # next SCENE line; -1 = Marianna not at the counter, SCENE.size() = done
+var scene_step := -1             # next SCENE line; -1 = Marianna not at the counter, SCENE.size() = last line playing
 var scene_wait := 0.0
+var coins: Array[MeshInstance3D] = []
+var paid := 0
+var clink: AudioStreamPlayer3D
 var atmosphere: Node
 var clock := 0.0
 var head_yaw := 0.0
@@ -97,6 +103,12 @@ func _ready() -> void:
 	voice.unit_size = 4.0
 	voice.max_distance = 25.0
 	add_child(voice)
+	clink = AudioStreamPlayer3D.new()
+	clink.stream = COIN_SOUND
+	clink.max_distance = 12.0
+	clink.bus = &"SFX"
+	add_child(clink)
+	clink.global_position = Vector3(-153.003, 0.977, 10.89)
 	tag.text = DISPLAY_NAME
 	tag.visible = false
 	idle_left = randf_range(IDLE_INTERVAL.x, IDLE_INTERVAL.y)
@@ -158,7 +170,7 @@ func _process(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	var talking := dialogue != null
 	var modal_open := not get_tree().get_nodes_in_group("modal").is_empty()
-	var busy := scene_step >= 0 and scene_step < SCENE.size()     # serving Marianna
+	var busy := _serving()     # serving Marianna
 	var look_at := Vector3.INF
 	can_talk = false
 	if camera:
@@ -213,30 +225,74 @@ func _marysia(delta: float) -> Vector3:
 		if scene_step >= 0:
 			scene_step = -1
 			marysia.set("look_target", Vector3.INF)
+			marysia.set("paying", false)
+			for coin in coins:
+				coin.queue_free()
+			coins.clear()
+			paid = 0
 		return Vector3.INF
 	if scene_step < 0:
 		scene_step = 0
 		scene_wait = 0.9
+	var target := marysia.global_position + Vector3.UP * 1.45
+	if not _serving() or dialogue != null:
+		return target
+	marysia.set("look_target", global_position + Vector3.UP * HEAD_HEIGHT)
+	scene_wait -= delta
+	if marysia.get("paying"):
+		_count_change()
+	if scene_wait > 0.0 or voice.playing or marysia.get("voice").playing or clink.playing:
+		return target
+	if marysia.get("paying"):
+		marysia.set("paying", false)
+		marysia.get("jar").visible = paid == PRICE
 	if scene_step < SCENE.size():
-		marysia.set("look_target", global_position + Vector3.UP * HEAD_HEIGHT)
-		if dialogue == null:                      # the player's talk with her pauses the scene
-			scene_wait -= delta
-		if scene_wait <= 0.0:
-			if scene_step < SCENE.size():
-				scene_wait = _scene_line(SCENE[scene_step]) + SCENE_GAP
-			scene_step += 1
-	elif scene_wait > -1.0:                       # the last line has been said: let her go
-		scene_wait -= delta
-		if scene_wait <= 0.0:
-			scene_wait = -1.0
-			marysia.set("look_target", Vector3.INF)
-			marysia.set("served", true)
-	return marysia.global_position + Vector3.UP * 1.45
+		scene_wait = _scene_line(SCENE[scene_step]) + SCENE_GAP
+		scene_step += 1
+	else:
+		scene_wait = -1.0
+		marysia.set("look_target", Vector3.INF)
+		marysia.set("served", true)
+	return target
 
 
-## Plays one SCENE line from the right mouth with a subtitle; returns its length in seconds.
+func _serving() -> bool:
+	return scene_step >= 0 and not marysia.get("served")
+
+
+func _count_change() -> void:
+	# Leave time to reach across the counter, then match the five impacts in drobne.wav.
+	var elapsed := 1.6 + SCENE_GAP - scene_wait
+	while coins.size() < CHANGE.size() and elapsed >= 0.6 + coins.size() * 0.14:
+		var i := coins.size()
+		if i == 0:
+			clink.play()
+		var coin := MeshInstance3D.new()
+		var disc := CylinderMesh.new()
+		disc.height = 0.003
+		disc.top_radius = [0.012, 0.012, 0.010, 0.009, 0.009][i]
+		disc.bottom_radius = disc.top_radius
+		disc.radial_segments = 20
+		var metal := StandardMaterial3D.new()
+		metal.albedo_color = Color("e4b458") if CHANGE[i] == 200 else Color("d8dce2")
+		metal.metallic = 0.65
+		metal.roughness = 0.32
+		disc.material = metal
+		coin.mesh = disc
+		add_child(coin)
+		coin.global_position = clink.global_position + Vector3(-0.032 * (i % 2), 0.0, (i - 2) * 0.031)
+		coins.append(coin)
+		paid += CHANGE[i]
+
+
 func _scene_line(line: Array) -> float:
 	var key: String = line[1]
+	last_bark = key
+	if key == PAY_KEY:
+		marysia.set("paying", true)
+		_show_sub(line[2], 1.6, line[0])
+		sub_label.text = line[2]
+		return 1.6
 	var path := SCENE_DIR + "%s_%d.mp3" % [key, randi_range(1, 2)]
 	var stream := load(path) as AudioStream
 	if stream == null:
@@ -248,13 +304,8 @@ func _scene_line(line: Array) -> float:
 		player = voice
 	player.stream = stream
 	player.play()
-	if key == GIVE_KEY:
-		var jar = marysia.get("jar")
-		if jar:
-			jar.visible = true
 	if key == FLAP_KEY:
 		marysia.set("flap", length)
-	last_bark = key
 	_show_sub(line[2], length, line[0])
 	return length
 
@@ -299,7 +350,7 @@ func _animate(delta: float, target: Vector3) -> void:
 ## Says line `key` (voice/<key>_1|2.mp3) with a subtitle. Does nothing while she is already
 ## talking, unless `urgent` (then the current bark is cut off).
 func bark(key: String, urgent := false) -> void:
-	if dialogue != null or (voice.playing and not urgent):
+	if _serving() or dialogue != null or (voice.playing and not urgent):
 		return
 	var path := VOICE_DIR + "%s_%d.mp3" % [key, randi_range(1, 2)]
 	var stream := load(path) as AudioStream
@@ -351,6 +402,8 @@ func _input(e: InputEvent) -> void:
 
 
 func start_dialogue() -> void:
+	if _serving():
+		return
 	var data = JSON.parse_string(FileAccess.get_file_as_string(DIALOGUE_FILE))
 	if not data is Dictionary:
 		push_error("Cannot read " + DIALOGUE_FILE)

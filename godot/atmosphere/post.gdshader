@@ -2,9 +2,10 @@
 shader_type canvas_item;
 
 uniform sampler2D screen : hint_screen_texture, filter_linear_mipmap;
-uniform vec3 tint = vec3(1.0, 0.985, 0.93);
-uniform float grain = 0.07;
-uniform float vignette = 0.6;
+uniform vec3 tint = vec3(1.0);
+uniform float grain = 0.0;
+uniform float vignette = 0.0;
+uniform vec3 hangover = vec3(0.0); // severity, seconds of unpaused play, eyelid opening
 
 // integer hash: no visible pattern, unlike the sin() hash at large pixel coordinates
 float hash(uvec3 v) {
@@ -15,12 +16,37 @@ float hash(uvec3 v) {
 }
 
 void fragment() {
-	vec3 c = texture(screen, SCREEN_UV).rgb * tint;
+	vec2 uv = SCREEN_UV;
+	vec2 p = uv - 0.5;
+	float k = hangover.x;
+	float t = hangover.y;
+	float pulse = pow(max(0.0, sin(t * 7.4)), 4.0);
+	float edge = smoothstep(0.19, 0.65, length(p));
+	float blur = 0.0;
+	if (k > 0.0) {
+		float dazed = 1.0 - smoothstep(2.0, 12.0, t);
+		float wave = 0.5 + 0.5 * sin(t * 1.38);
+		uv += vec2(-p.y, p.x) * (0.008 + 0.028 * dazed) * k * sin(t * 1.5);
+		uv = 0.5 + (uv - 0.5) * (1.0 - k * (0.016 + 0.007 * pulse + 0.04 * dazed));
+		blur = k * (dazed * (1.3 + wave * 1.4) + edge * 1.8 + 0.45 * wave);
+	}
+	vec3 c = textureLod(screen, uv, blur).rgb * tint;
+	if (k > 0.0) {
+		vec2 shift = vec2(0.012, 0.003) * k * (edge + blur * 0.45);
+		c = mix(c, textureLod(screen, uv + shift, blur).rgb * tint, 0.28 * k);
+		c *= 1.0 - k * (edge * 0.55 + pulse * 0.085);
+		c *= mix(vec3(1.0), vec3(1.09, 1.0, 0.84), k);
+	}
 	float n = hash(uvec3(uvec2(FRAGCOORD.xy), uint(TIME * 24.0)));
 	c += (n - 0.5) * grain * (0.35 + 0.65 * (1.0 - dot(c, vec3(0.33))));   // grain shows most in the shadows
 	vec2 d = SCREEN_UV - 0.5;
 	d.x *= SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
 	float v = 1.0 - smoothstep(0.42, 1.05, length(d));
 	c *= mix(1.0, v, vignette);
+	if (k > 0.0 && hangover.z < 1.0) {
+		float gap = hangover.z * (0.98 - 1.34 * p.x * p.x);
+		float lid = abs(p.y + 0.04 * sin(t) * (1.0 - hangover.z));
+		c *= smoothstep(0.0, 0.085, gap - lid);
+	}
 	COLOR = vec4(c, 1.0);
 }

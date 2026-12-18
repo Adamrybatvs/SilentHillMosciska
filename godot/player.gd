@@ -31,6 +31,7 @@ var down_len := 0.0                # seconds on the ground
 var down_side := 1.0
 const DOWN_FALL := 0.45
 const DOWN_RISE := 1.1
+var rise_time := DOWN_RISE
 var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var feet: Footsteps                # footsteps by surface (audio/footsteps.gd)
 var was_on_floor := true
@@ -135,6 +136,7 @@ func _unhandled_input(e: InputEvent) -> void:
 
 ## Knocks the player to the ground for `seconds`; no walking until they are back up.
 func knock_down(seconds: float) -> void:
+	rise_time = DOWN_RISE
 	down_t = 0.0
 	down_len = seconds
 	down_side = 1.0 if randf() < 0.5 else -1.0
@@ -142,10 +144,13 @@ func knock_down(seconds: float) -> void:
 
 
 ## Starts the game lying on the ground: `lying` seconds down, then the slow get-up of knock_down.
-func wake_up(lying: float) -> void:
+func wake_up(lying: float, rise := DOWN_RISE) -> void:
 	knock_down(lying)
+	rise_time = rise
+	if rise > DOWN_RISE:
+		down_side = 1.0
 	down_t = DOWN_FALL                                               # already down, no fall
-	stunned = lying + DOWN_RISE
+	stunned = lying + rise_time
 
 
 func _stand_up_now() -> void:
@@ -161,11 +166,16 @@ func _process(dt: float) -> void:
 	if down_t < 0.0:
 		return
 	down_t += dt
-	var a := smoothstep(0.0, DOWN_FALL, down_t) * (1.0 - smoothstep(DOWN_FALL + down_len, DOWN_FALL + down_len + DOWN_RISE, down_t))
+	var rising := down_t - DOWN_FALL - down_len
+	var a := smoothstep(0.0, DOWN_FALL, down_t) * (1.0 - smoothstep(0.0, rise_time, rising))
+	if rise_time > DOWN_RISE:
+		# Prop up on one elbow, hesitate, then push off the ground.
+		var t := rising / rise_time
+		a = 1.0 - 0.43 * smoothstep(0.0, 0.4, t) - 0.57 * smoothstep(0.52, 1.0, t)
 	a = pow(a, 0.7) if down_t < DOWN_FALL else a                     # drops fast, gets up slowly
 	cam.position = Vector3(0.35 * down_side * a, lerpf(EYE, 0.28, a), 0.15 * a)
 	cam.rotation.z = 1.2 * down_side * a                              # lying on one side
-	if down_t > DOWN_FALL + down_len + DOWN_RISE:
+	if rising > rise_time:
 		_stand_up_now()
 
 

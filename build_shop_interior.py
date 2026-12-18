@@ -335,12 +335,12 @@ def package_box(p, g, fr):
 SHAPES = {  # (radius fraction, height fraction) profile of the glass, cap starts at `cap`
     "beer": ([(1, 0), (1, .62), (.92, .68), (.55, .76), (.38, .84), (.36, .94), (.42, .95), (.42, 1)], .94),
     "vodka": ([(1, 0), (1, .6), (.9, .66), (.45, .74), (.3, .8), (.3, .9), (.34, .9), (.34, 1)], .9),
-    "wine": ([(1, 0), (1, .6), (.85, .7), (.35, .8), (.3, .88), (.33, .88), (.33, 1)], .88),
+    "wine": ([(.89, 0), (.99, .015), (1, .035), (1, .575), (.96, .625), (.83, .665), (.49, .72), (.36, .76), (.34, .89), (.39, .895), (.39, .91), (.35, .915), (.39, .92), (.39, .99), (.35, 1)], .895),
     "tall": ([(1, 0), (1, .62), (.8, .7), (.4, .78), (.34, .88), (.38, .88), (.38, 1)], .88),
     "oil": ([(1, 0), (1, .65), (.8, .75), (.45, .82), (.42, .9), (.48, .9), (.48, 1)], .9),
     "pet": ([(.95, 0), (1, .04), (1, .66), (.6, .8), (.32, .88), (.3, .92), (.36, .92), (.36, 1)], .92),
-    "jar": ([(1, 0), (1, .85), (.9, .88), (.88, .9), (.95, .9), (.95, 1)], .9),
-    "can": ([(.96, 0), (1, .02), (1, .98), (.96, 1)], 2.0),
+    "jar": ([(.90, 0), (.99, .028), (1, .07), (1, .79), (.97, .83), (.86, .875), (.86, .9), (.96, .9), (.96, .93), (.93, .95), (.93, .98), (.88, 1)], .9),
+    "can": ([(1, 0), (1, .025), (.966, .03), (.966, .97), (1, .975), (1, .995), (.965, 1), (.925, 1)], 2.0),
 }
 SEG = 14
 
@@ -669,7 +669,7 @@ LEVELS = [["maka", "cukier", "kasza", "sol", "ryz", "makaron"],
           ["herbata", "kawa", "kakao", "platki", "herbatniki", "budyn", "kisiel", "drozdze"],
           ["ogorki", "dzem", "miod", "koncentrat", "groszek", "turystyczna", "paprykarz", "sledzie", "pasztet"],
           ["ocet", "olej", "syrop", "oranzada", "woda"],
-          ["piwo", "wodka", "wino", "wino", "piwo"],
+          ["piwo", "wodka", "wino", "patyk", "alpaga", "soltys", "mgla", "row"],
           ["herbatniki", "drozdze", "kakao", "zapalki"]]
 for li, y in enumerate(SHELF_Y):
     avail = (SHELF_Y[li + 1] - .03 if li + 1 < len(SHELF_Y) else 2.41) - y
@@ -800,8 +800,82 @@ deco.cyl((-150.6, 2.18, ZL - .004), "z", .003, -.01, "Steel", 6)
 deco.decal("cennik", (-146.95, 1.55, ZR), (1, 0, 0), (0, 1, 0), .3, .42)
 deco.decal("zakaz", (-146.95, 2.05, ZR), (1, 0, 0), (0, 1, 0), .3, .2)
 
-# crates of vegetables under the shop window
-for i, (z0, kind) in enumerate([(9.85, "Potato"), (10.62, "Onion"), (11.39, "Apple")]):
+# Window table, checked oilcloth and two tubular steel chairs.
+tx, tz = -147.13, 10.96
+shop.box(tx-.36,tx+.36,.828,.868,tz-.48,tz+.48,"VeneerDark",b=.01)
+mat("CheckPink", (.73,.31,.26), .34)
+for i in range(12):
+    for j in range(16):
+        x,z = tx-.36+i*.06,tz-.48+j*.06
+        cloth = ("Paper","CheckPink","Red")[i%2+j%2]
+        goods.quad([(x,.869,z),(x,.869,z+.06),(x+.06,.869,z+.06),(x+.06,.869,z)],cloth,EY)
+for side in (-1,1):
+    for end in (-1,1):
+        x,z = tx+side*.295,tz+end*.41
+        shop.cyl((x,FL,z),"y",.021,.708,"Steel")
+        shop.cyl((x,FL,z),"y",.024,.035,"Plastic")
+    x,z = tx-(.14 if side==1 else 0),tz+side*(.8 if side==1 else .68)
+    shop.box(x-.194,x+.194,.54,.572,z-.19,z+.19,"Veneer",b=.012)
+    back = z+side*.22
+    shop.box(x-.203,x+.203,.85,1.015,back-.015,back+.015,"Veneer",b=.009)
+    for dx in (-.155,.155):
+        a = x+dx
+        shop.tube([(a,FL,z-side*.18),(a,.49,z-side*.15),(a,.524,z-side*.12),
+                   (a,.524,z+side*.13),(a,.50,z+side*.16),(a,FL,z+side*.19)],.015,"Steel",10)
+        shop.tube([(a,.48,z+side*.16),(a,.59,z+side*.2),(a,.98,back+side*.03)],.014,"Steel",10)
+        for h in (.88,.975):
+            goods.ball((a,h,back-side*.016),.007,"Metal",8)
+        for dz in (-.18,.19):
+            shop.cyl((a,FL,z+side*dz),"y",.018,.027,"Plastic")
+
+def wine_at(key,x,y,z,angle):
+    fr = Frame((x,y,z),EZ,EY,-EX).turned(0,0,0,angle)
+    package(goods,SG.BY_KEY[key],fr.turned(-.037,0,.037,0))
+
+wine_at("patyk",tx+.095,.87,tz-.06,.24)
+for x,z in [(tx-.08,tz-.29),(tx+.01,tz+.29)]:
+    goods.cyl((x,.87,z),"y",.032,.094,"Glass",16,r1=.038)
+    goods.cyl((x,.872,z),"y",.031,.028,"SausageDark",16,r1=.033)
+    # Wire holder with a curved handle and a rolled rim.
+    for h in (.873,.914,.963):
+        r = .034 + (h-.87)*.06
+        goods.tube([(x+r*cos(i*pi/12),h,z+r*sin(i*pi/12)) for i in range(25)],.0016,"Steel")
+    for i in range(10):
+        dx,dz = cos(i*pi/5),sin(i*pi/5)
+        goods.tube([(x+dx*.034,.873,z+dz*.034),(x+dx*.037,.914,z+dz*.037)],.0014,"Steel")
+    goods.tube([(x-.036,.915,z),(x-.058,.929,z),(x-.067,.919,z),
+                (x-.065,.893,z),(x-.034,.878,z)],.003,"Steel",8)
+# Saucer with a few coins and a till slip
+goods.cyl((tx-.17,.87,tz+.07),"y",.065,.012,"Enamel",24,r1=.078)
+for dx,dz in [(-.02,.01),(.008,.015),(.02,-.018)]:
+    goods.cyl((tx-.17+dx,.882,tz+.07+dz),"y",.011,.002,"Gold",12)
+goods.box(tx+.18,tx+.31,.87,.871,tz+.14,tz+.212,"Paper")
+for j in range(9):
+    x = tx+.195+j*.012
+    goods.box(x,x+.002,.871,.8715,tz+.15,tz+.197-.006*(j%3),"Plastic")
+
+# Wine stand. Independent seed so stocking it doesn't change the counter.
+stock = random.Random(1994)
+for z in (12.50,13.85):
+    shop.box(-146.96,-146.60,FL,1.82,z-.016,z+.016,"Veneer",b=.004)
+shop.box(-146.63,-146.60,FL,1.82,12.51,13.84,"VeneerDark")
+shop.box(-146.96,-146.61,1.82,2.035,12.48,13.87,"Veneer",b=.005)
+deco.box(-146.965,-146.96,1.845,2.01,12.53,13.82,"Paper")
+deco.text("WINA OWOCOWE",(-146.966,1.93,13.175),EZ,EY,.118,"Red")
+for level,y in enumerate((.21,.61,1.01,1.41)):
+    shop.box(-146.96,-146.62,y-.045,y,12.51,13.84,"Veneer",b=.004)
+    for group in range(5):
+        key = SG.WINES[(group+level*2)%5][0]
+        z = 12.654+group*.26
+        deco.decal("tag:"+SG.BY_KEY[key]["price"],(-146.96,y-.023,z),EZ,EY,.064,.041)
+        for row in range(2):
+            for col in (-1,0,1):
+                if row==0 and stock.random()<.14:
+                    continue
+                wine_at(key,-146.902+row*.085+stock.uniform(-.005,.005),y,z+col*.084,stock.uniform(-.28,.28))
+
+# Vegetable crates under the high window
+for i, (z0, kind) in enumerate([(13.98, "Potato"), (14.75, "Onion"), (15.52, "Apple")]):
     x0, x1, z1 = -147.3, -146.68, z0 + .7
     shop.box(x0, x1, FL, .17, z0, z1, "Crate", b=.005)
     for x in (x0, x1 - .02):

@@ -12,6 +12,7 @@ extends Node3D
 const DISPLAY_NAME := "Marianna"
 
 const SPEED := 1.08                              # m/s, a steady errand pace
+const SHOP_SPEED := 1.60
 const HURRY := 1.75                              # m/s, going home when the fog comes
 const STRIDE := 1.22
 const TURN := 3.6
@@ -65,7 +66,8 @@ var greeted := false
 var away := 0.0
 var hurry := false
 var frozen := false
-var served := false              # set by the shop assistant when the jar is handed over
+var paying := false
+var served := false              # set by the shop assistant after the last line
 var look_target := Vector3.INF   # set by the shop assistant while they talk
 var flap := 0.0                  # seconds left of flapping her elbows like a hen ("ko-ko-ko")
 
@@ -152,6 +154,9 @@ func _ground_y(p: Vector3) -> float:
 
 
 func _set_state(next: String) -> void:
+	if next == "in_shop":
+		served = false
+		jar.visible = false
 	state = next
 	state_time = 0.0
 	away = 0.0
@@ -224,7 +229,8 @@ func _physics_process(dt: float) -> void:
 			if near > RESUME_DISTANCE + 2.0:
 				greeted = false
 			_mutter(dt)
-			if _walk(dt, HURRY if hurry else SPEED):
+			var pace := SHOP_SPEED if state == "to_shop" else SPEED
+			if _walk(dt, HURRY if hurry else pace):
 				if state == "to_shop":
 					_set_state("at_shop")
 				else:
@@ -246,7 +252,6 @@ func _physics_process(dt: float) -> void:
 					wait = randf_range(SHOP_TIME.x, SHOP_TIME.y)
 					_set_state("in_shop")
 			elif state_time > 0.8 and shop.is_open():
-				served = false
 				path.assign([SHOP_IN, COUNTER])
 				_set_state("shop_in")
 		"shop_in", "shop_out":
@@ -263,13 +268,12 @@ func _physics_process(dt: float) -> void:
 			if visible:                             # at the counter, facing the shelves
 				_settle(dt)
 				rotation.y = lerp_angle(rotation.y, SHOP_YAW, clampf(dt * 4.0, 0.0, 1.0))
-			# with a shop assistant there she leaves once served; without one, after `wait`
+			# Once at the counter, finish the purchase even if fog rolls in.
 			var talk := visible and get_parent().get_node_or_null("Halinka") != null
-			var done := (served or state_time > 240.0) if talk else state_time > wait
-			if done or not _day():
+			var done := served if talk else (state_time > wait or not _day())
+			if done:
 				look_target = Vector3.INF
-				jar.visible = true
-				if _day():
+				if jar.visible and _day():
 					_say(GOT_IT)
 				if visible:
 					path.assign([SHOP_IN, SHOP_DOOR])
@@ -345,7 +349,8 @@ func _walk(dt: float, speed: float) -> bool:
 		return true
 	var goal: Vector3 = path[0]
 	var flat := Vector3(goal.x - global_position.x, 0.0, goal.z - global_position.z)
-	if flat.length() < 0.3:
+	var tolerance := 0.035 if state == "shop_in" and path.size() == 1 else 0.3
+	if flat.length() < tolerance:
 		path.pop_front()
 		return path.is_empty()
 	var want := atan2(-flat.x, -flat.z)
@@ -361,11 +366,12 @@ func _walk(dt: float, speed: float) -> bool:
 
 
 func _animate_walk(dist: float, pace: float) -> void:
-	phase = fmod(phase + dist / STRIDE * TAU, TAU)
+	feet.stride = STRIDE * clampf(sqrt(pace), 1.0, 1.22)
+	phase = fmod(phase + dist / feet.stride * TAU, TAU)
 	feet.walked(dist)
 	var s := sin(phase)
 	var c := cos(phase)
-	var swing := clampf(pace, 0.8, 1.5)
+	var swing := clampf(sqrt(pace), 0.8, 1.3)
 	for side: int in [-1, 1]:
 		var k := "l" if side < 0 else "r"
 		var ls: float = s * side
@@ -387,9 +393,12 @@ func _settle(dt: float) -> void:
 	for side: String in ["l", "r"]:
 		parts["hip_" + side].rotation.x = lerpf(parts["hip_" + side].rotation.x, 0.0, k)
 		parts["knee_" + side].rotation.x = lerpf(parts["knee_" + side].rotation.x, 0.0, k)
-		parts["shoulder_" + side].rotation.x = lerpf(parts["shoulder_" + side].rotation.x, 0.0, k)
+		var reach := paying and side == "l"
+		parts["shoulder_" + side].rotation.x = lerpf(parts["shoulder_" + side].rotation.x, 0.72 if reach else 0.0, k)
 		parts["shoulder_" + side].rotation.z = lerpf(parts["shoulder_" + side].rotation.z, 0.04 * (-1.0 if side == "l" else 1.0), k)
 		var bend := 0.5 if (side == "r" and jar and jar.visible) else 0.12
+		if reach:
+			bend = 0.59
 		if flap > 0.0:                          # hands in the armpits, elbows flapping
 			var sgn := -1.0 if side == "l" else 1.0
 			parts["shoulder_" + side].rotation.z = sgn * (0.45 + 0.35 * sin(elapsed * 16.0))

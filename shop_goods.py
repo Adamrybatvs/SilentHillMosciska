@@ -83,6 +83,18 @@ GOODS = [
     P("cukier_worek", "box", (.6, .2, .44), (.9, .88, .82), K, R, "CUKROWNIA", "CUKIER", "biały kryształ", "50 kg", style="sack"),
     P("zgrzewka", "box", (.4, .32, .54), (.75, .88, .95), B, (.2, .6, .85), "MOŚCISZANKA", "Woda mineralna", "6 x 1,5 l", "", style="band"),
 ]
+# Local fruit wines. Key, name, flavour, paper, ink, fruit, glass, height, price.
+WINES = [
+    ("patyk", "PATYKIEM", "pisane", Y, K, R, (.13,.21,.06), .302, "2,99"),
+    ("alpaga", "ALPAGA", "wiśniowa", (.48,.025,.08), W, (.88,.13,.18), (.19,.055,.04), .28, "3,50"),
+    ("soltys", "SOŁTYS", "jabłkowe", (.92,.83,.57), G, (.55,.75,.09), (.2,.29,.07), .31, "4,25"),
+    ("row", "MOCNY RÓW", "porzeczkowe", (.14,.06,.24), Y, (.46,.23,.55), (.09,.04,.11), .285, "4,90"),
+    ("mgla", "MGŁA", "z Mościsk", (.06,.26,.33), W, (.86,.53,.08), (.06,.18,.13), .305, "3,50"),
+]
+for key, name, sub, bg, fg, fruit, glass, height, price in WINES:
+    GOODS.append(P(key, "bottle", (.037, height), bg, fg, fruit, "WINIARNIA MOŚCISKA",
+                   name, sub, "0,7 l   •   13% vol.", shape="wine", band=(.155,.535),
+                   glass=glass, cap=bg, style="fruit", price=price))
 BY_KEY = {g["key"]: g for g in GOODS}
 
 # handwritten price tags clipped to the shelf edges

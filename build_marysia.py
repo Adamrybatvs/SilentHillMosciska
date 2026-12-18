@@ -59,7 +59,7 @@ for n, c, r in [("Skin", SKIN, .7), ("Lid", (.32, .17, .1), .7), ("Lip", (.27, .
                 ("Jeans", (.035, .055, .11), .9), ("JeansSeam", (.09, .065, .03), .85),
                 ("Sneaker", (.62, .62, .6), .6), ("Sole", (.52, .52, .5), .75), ("Laces", (.7, .7, .68), .8),
                 ("Hair", (.008, .0065, .0055), .74), ("HairHi", (.017, .013, .011), .68), ("HairBase", (.004, .0035, .003), 1.0), ("Nails", (.32, .2, .19), .4),
-                ("Mayo", (.80, .74, .52), .3), ("Lid", (.02, .07, .32), .35), ("Label", (.75, .1, .06), .5)]:
+                ("Mayo", (.80, .74, .52), .3), ("JarLid", (.02, .07, .32), .35), ("Label", (.75, .1, .06), .5)]:
     mat(n, c, r)
 mat("Aglet", (.55, .55, .55), .3, 1.0)
 
@@ -158,6 +158,18 @@ cord(body, "Rib", [pv[(ROWS) * (COLS + 1) + i] + Vector((0, -.002, 0)) for i in 
 for s in (-1, 1):                                     # stitched pocket openings
     cord(body, "Rib", [pv[j * (COLS + 1) + (0 if s < 0 else COLS)] + Vector((0, -.002, 0)) for j in range(ROWS + 1)],
          [.003] * (ROWS + 1), 4)
+# Tonal double stitching on the pouch and an embroidered sunflower on the chest.
+mat("Stitch", (.037, .039, .043))
+mat("Ochre", (.68, .34, .055))
+for col in (1, COLS - 1):
+    edge = [pv[j * (COLS + 1) + col] + Vector((0, -.001, 0)) for j in range(ROWS + 1)]
+    cord(body, "Stitch", edge, [.0013] * len(edge), 5)
+for i in range(12):
+    a = i * pi / 6
+    petal = [(.094 + r * cos(a), -.135 + .47 * r * cos(a), .305 + r * sin(a))
+             for r in (.005, .014, .022)]
+    cord(body, "Ochre", petal, [.002, .0037, .0007], 6)
+oval(body, "JeansSeam", (.094, -.137, .305), (.009, .004, .009))
 # drawstrings with metal aglets, out of two grommets beside the throat
 for s, sway in ((-1, .004), (1, -.006)):
     x = s * .034
@@ -252,6 +264,7 @@ def add_face():
         ic = c + f * (R - .0009)
         oval(head, "Iris", ic, (.0052, .0014, .0052), 14)
         oval(head, "Pupil", ic + f * .0009, (.0023, .0008, .0023), 10)
+        oval(head, "Sclera", ic + Vector((-.0016, -.00165, .0019)), (.0008, .00045, .0008), 8)
         # lids: the upper one covers the top third of the eyeball, the lower one a sliver
         shell(head, "Lid", c, (R + .0012, R + .0012, R + .0012), .48, 1.45, -1.5, 1.5)
         shell(head, "Lid", c, (R + .001, R + .001, R + .001), -1.45, -.62, -1.4, 1.4)
@@ -436,6 +449,16 @@ for s in [-1, 1]:
     loft(elbow, "Hoodie", [(z, 0, 0, w * .86, w * .98) for z, w in [
         (-.235, .05), (-.2, .054), (-.16, .057), (-.12, .056), (-.07, .06), (-.03, .058), (.02, .056)]], 24, knit)
     loft(elbow, "Rib", [(-.285, 0, 0, .033, .036), (-.26, 0, 0, .036, .039), (-.23, 0, 0, .04, .043)], 24)
+    for i in range(32):
+        a = i * pi / 16
+        cord(elbow, "Hoodie", [(w * sin(a), -(w + .003) * cos(a), z)
+              for z, w in [(-.284, .033), (-.26, .036), (-.232, .04)]], [.0014] * 3, 5)
+    if side == "l":
+        # Leather strap, steel bezel, dark dial and two hands.
+        loft(elbow, "JeansSeam", [(z, 0, -.002, .026, .039) for z in (-.312, -.293)])
+        cord(elbow, "Aglet", [(.021, -.003, -.302), (.028, -.003, -.302)], [.019, .018], 24)
+        cord(elbow, "Inside", [(.028, -.003, -.302), (.029, -.003, -.302)], [.016, .016], 24)
+        cord(elbow, "Laces", [(.030, -.011, -.307), (.030, -.003, -.302), (.030, .006, -.311)], [.001] * 3)
     oval(elbow, "Skin", (0, -.002, -.318), (.024, .038, .055))
     for k in range(4):
         y = (k - 1.5) * .0165
@@ -449,8 +472,13 @@ hand = node("Majonez", (-.017, -.004, -.385), [o for o in scene.objects if o.nam
 loft(hand, "Mayo", [(-.055, 0, 0, .029, .029), (-.05, 0, 0, .034, .034), (.03, 0, 0, .034, .034),
                     (.045, 0, 0, .027, .027), (.05, 0, 0, .026, .026)], 20)
 loft(hand, "Label", [(-.035, 0, 0, .0345, .0345), (.012, 0, 0, .0345, .0345)], 20, caps=False)
-loft(hand, "Lid", [(.048, 0, 0, .029, .029), (.07, 0, 0, .029, .029), (.072, 0, 0, .026, .026)], 20)
+loft(hand, "JarLid", [(.048, 0, 0, .029, .029), (.07, 0, 0, .029, .029), (.072, 0, 0, .026, .026)], 20)
 
+for z in (-.032, .008):
+    loft(hand, "Mayo", [(h, 0, 0, .0348, .0348) for h in (z, z + .002)], 20, caps=False)
+for i in range(32):
+    a = i * pi / 16
+    cord(hand, "JarLid", [(.029 * sin(a), .029 * cos(a), z) for z in (.051, .067)], [.0008] * 2, 4)
 # ---------------------------------------------------------------- jeans and sneakers (hip and knee joints)
 LEG = [(-.849, .056, .003, .052, .058), (-.80, .055, .003, .054, .06), (-.74, .052, .006, .056, .062),
        (-.64, .046, .012, .058, .064), (-.54, .042, .01, .062, .07), (-.482, .036, -.008, .064, .07),
@@ -480,7 +508,9 @@ for s in [-1, 1]:
                            (-.828 + k, x, -.044, .048, .117), (-.812 + k, x, -.006, .046, .08), (-.77 + k, x, 0, .044, .056)])
     for j in range(4):
         y = -.122 + j * .013; z = -.82 + j * .006 + k
-        cord(knee, "Laces", [(x - .022, y, z), (x, y, z + .005), (x + .022, y, z)], [.0022] * 3)
+        for sign in (-1, 1):
+            cord(knee, "Laces", [(x - sign * .022, y, z), (x, y + .006, z + .008),
+                                 (x + sign * .022, y + .013, z + .006)], [.0022] * 3)
 
 # ---------------------------------------------------------------- meshes, turned round to face Godot -Z
 for ob in list(scene.objects):
