@@ -5,44 +5,107 @@
     "start": {
       "text": "O, mordo! Dobrze, że wpadłeś! Ta mgła jakaś chora, ledwo widać koniec podjazdu, ale wiesz co? W wilgotnym powietrzu żyły lepiej wychodzą! Nie przerywam treningu przez jakąś pogodę!",
       "choices": [
-        {"text": "Nie boisz się? W tej mgle chodzą potwory!", "next": "potwory"},
-        {"text": "Ty nawet teraz robisz bicka szpadlem?", "next": "trening"},
-        {"text": "Stasiu mówi, że na wieś spadła klątwa.", "next": "klatwa"},
-        {"text": "Dobra, uważaj na siebie. Lecę!", "next": "bye"}
+        {
+          "text": "Nie boisz się? W tej mgle chodzą potwory!",
+          "next": "potwory"
+        },
+        {
+          "text": "Ty nawet teraz robisz bicka szpadlem?",
+          "next": "trening"
+        },
+        {
+          "text": "Stasiu mówi, że na wieś spadła klątwa.",
+          "next": "klatwa"
+        },
+        {
+          "text": "Dobra, uważaj na siebie. Lecę!",
+          "next": "bye"
+        }
+      ],
+      "voice": [
+        "voice/fog_start_1.mp3",
+        "voice/fog_start_2.mp3"
       ]
     },
     "potwory": {
       "text": "Widziałem jakieś długie łapy za żywopłotem, byku, fakt — trochę ciary przeszły po plecach. Ale wiesz co? Jak mam napięte kaptury i szpadel w garści, to czuję się jak czołg! Niech tylko któryś podejdzie do mojej furtki, to zobaczy jak wchodzi bicek ze stali!",
       "choices": [
-        {"text": "A jak będzie większy od ciebie?", "next": "wiekszy"},
-        {"text": "Ty nawet teraz pakujesz?", "next": "trening"},
-        {"text": "Spadam stąd, powodzenia.", "next": "bye"}
+        {
+          "text": "A jak będzie większy od ciebie?",
+          "next": "wiekszy"
+        },
+        {
+          "text": "Ty nawet teraz pakujesz?",
+          "next": "trening"
+        },
+        {
+          "text": "Spadam stąd, powodzenia.",
+          "next": "bye"
+        }
+      ],
+      "voice": [
+        "voice/fog_potwory_1.mp3",
+        "voice/fog_potwory_2.mp3"
       ]
     },
     "wiekszy": {
       "text": "Większy może być, ale na pewno nie ma takich pleców jak ja! Zero definicji, samo chude odnóże. Najwyżej zrobię szybki sprint do domu — interwały też są dobre na redukcję!",
       "choices": [
-        {"text": "Stasiu mówi, że to klątwa.", "next": "klatwa"},
-        {"text": "Trzymaj się, mordo!", "next": "bye"}
+        {
+          "text": "Stasiu mówi, że to klątwa.",
+          "next": "klatwa"
+        },
+        {
+          "text": "Trzymaj się, mordo!",
+          "next": "bye"
+        }
+      ],
+      "voice": [
+        "voice/fog_wiekszy_1.mp3",
+        "voice/fog_wiekszy_2.mp3"
       ]
     },
     "trening": {
       "text": "Byku, stres podnosi kortyzol, a kortyzol zżera mięśnie! Jedyny sposób, żeby nie stracić obwodu w łapie przez tę całą apokalipsę, to cisnąć kolejne serie! Najpierw wiosło na plecy, potem bicek, aż spuchnie!",
       "choices": [
-        {"text": "Widziałeś te potwory w mgle?", "next": "potwory"},
-        {"text": "Lecę dalej, trzymaj pompę!", "next": "bye"}
+        {
+          "text": "Widziałeś te potwory w mgle?",
+          "next": "potwory"
+        },
+        {
+          "text": "Lecę dalej, trzymaj pompę!",
+          "next": "bye"
+        }
+      ],
+      "voice": [
+        "voice/fog_trening_1.mp3",
+        "voice/fog_trening_2.mp3"
       ]
     },
     "klatwa": {
       "text": "Stasiu to za dużo jaboli wali i mu się w głowie miesza. Klątwa nie klątwa — jak masz czterdzieści osiem w bicku i plecy jak szafa trzydrzwiowa, to się żadnej mgły nie boisz!",
       "choices": [
-        {"text": "Nie boisz się potworów?", "next": "potwory"},
-        {"text": "Dobra, spadam. Uważaj!", "next": "bye"}
+        {
+          "text": "Nie boisz się potworów?",
+          "next": "potwory"
+        },
+        {
+          "text": "Dobra, spadam. Uważaj!",
+          "next": "bye"
+        }
+      ],
+      "voice": [
+        "voice/fog_klatwa_1.mp3",
+        "voice/fog_klatwa_2.mp3"
       ]
     },
     "bye": {
       "text": "Uważaj tam na siebie, byku! Trzymaj gardę wysoko, plecy prosto i nie daj się zeżreć — szkoda masy!",
-      "end": true
+      "end": true,
+      "voice": [
+        "voice/fog_bye_1.mp3",
+        "voice/fog_bye_2.mp3"
+      ]
     }
   }
 }

@@ -78,6 +78,7 @@ func _v3(a) -> Vector3:
 
 func _make_hud() -> void:
 	var lbl := Label.new()
+	lbl.name = "Controls"
 	lbl.text = "WASD - ruch   Shift - bieg   Spacja - skok   E - akcja   F - latanie   N - mgła   T - noc   Q - latarka   F11 - pełny ekran   Esc - menu"
 	lbl.position = Vector2(12, 8)
 	lbl.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))

@@ -25,7 +25,8 @@ var typing: Tween
 ## Opens the conversation. `folder` is where the node's "voice" files live,
 ## `voice_player` plays them, `who` is the player node to freeze (may be null).
 func open(dialogue: Dictionary, files_folder: String, voice_player: AudioStreamPlayer3D, who: Node) -> void:
-	data = dialogue
+	# A story scene may temporarily give its speaker a different conversation.
+	data = get_parent().get_meta(&"dialogue_override", dialogue)
 	folder = files_folder
 	voice = voice_player
 	player = who

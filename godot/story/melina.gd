@@ -11,8 +11,8 @@ const PAGE := Vector2(1600, 900)
 # Balloon centers in page coordinates, tail tips relative to the illustrated panel.
 const SHOTS := [
 	["PIĄTEK   /   19.45", 6.8,
-		["Ty", "Ja tylko jednego.\nO ósmej mam autobus.", Vector2(1240, 680), Vector2(0.65, 1.02)],
-		["Jacek", "To co tak stoisz?\nW kwadrans to my\npół litra zrobim.", Vector2(341, 670), Vector2(0.21, 0.50)]],
+		["Ty", "Jacek, za kwadrans\nmam autobus.\nUmawialiśmy się\nna jednego!", Vector2(1240, 680), Vector2(0.65, 1.02)],
+		["Jacek", "No i jest jeden.\nA że litrowy,\nto co ja poradzę?", Vector2(341, 670), Vector2(0.21, 0.50)]],
 	["SOBOTA   /   07.12", 5.5,
 		["Ty", "Stasiu, kurwa,\nna czczo?", Vector2(348, 682), Vector2(0.32, 1.02)],
 		["Stasiu", "Jak na czczo?\nA ten ogórek to co?", Vector2(1230, 458), Vector2(0.61, 0.40)]],
@@ -23,18 +23,43 @@ const SHOTS := [
 		["Jacek", "Ty mi powiedz…\nale tak szczerze.\nJak brat bratu.", Vector2(326, 667), Vector2(0.37, 0.58)],
 		["Jacek", "Tyś mi, kurwa,\npopielniczkę do\nlodówki wsadził?", Vector2(1240, 645), Vector2(0.57, 0.58)]],
 	["WTOREK   /   23.54", 7.0,
-		["Ty", "Jacek… ten mały\ndalej stoi pod oknem.", Vector2(1210, 720), Vector2(0.59, 1.02)],
+		["Ty", "Czekaj, nagrywam…\nJacek, ten mały dalej\nstoi pod oknem.", Vector2(1210, 700), Vector2(0.59, 1.02)],
 		["Jacek", "Cicho. Jak się odezwiesz,\nto znowu zacznie liczyć.", Vector2(434, 710), Vector2(0.26, 0.54)]],
 	["WTOREK   /   23.59", 4.7,
 		["Ty", "Co liczyć?", Vector2(360, 622), Vector2(0.32, 1.02)],
 		["Mikuś", "Pięć.", Vector2(1100, 617), Vector2.ZERO]],
 ]
 
+const VOICE_DIR := "res://story/melina_voice/"
+const VOICE_KEYS := [
+	["melina_0a", "melina_0b"],
+	["melina_1a", "melina_1b"],
+	["melina_2a", "melina_2b"],
+	["melina_3a", "melina_3b"],
+	["melina_4a", "melina_4b"],
+	["melina_5a", ""],
+]
+
+const PARTY_BED_PATH := "res://story/melina_voice/party_bed.mp3"
+const PARTY_CLINK_PATH := "res://story/melina_voice/party_clink_1.mp3"
+const PARTY_CHANTS := [
+	["party_krzychu_1.mp3", "party_krzychu_2.mp3"],
+	["party_stasiu_1.mp3", "party_stasiu_2.mp3"],
+	["party_mlody_1.mp3", "party_mlody_2.mp3", "party_chant_sfx_1.mp3"],
+]
+const PARTY_LAUGHS := ["party_laugh_1.mp3", "party_laugh_2.mp3"]
+
 var screen := Control.new()
 var shot := 0
+var part := 0                    # 0 = first balloon, 1 = second balloon, 2 = cheerful party chant/laugh beat (shots 0..2)
 var elapsed := 0.0
+var part_elapsed := 0.0
 var song := AudioStreamPlayer.new()
+var party_fx := AudioStreamPlayer.new()
+var party_clink := AudioStreamPlayer.new()
+var party_laugh := AudioStreamPlayer.new()
 var pulse := AudioStreamPlayer.new()
+var voice := AudioStreamPlayer.new()
 var lettering := FontVariation.new()
 
 
@@ -49,14 +74,31 @@ func _ready() -> void:
 	screen.set_anchors_preset(Control.PRESET_FULL_RECT)
 	screen.draw.connect(_draw_frame)
 	add_child(screen)
-	for sound in [song, pulse]:
+	for sound in [song, party_fx, party_clink, party_laugh, pulse, voice]:
 		sound.bus = &"SFX"
 		add_child(sound)
-	song.stream = preload("res://audio/wierzba.wav")
-	song.volume_db = -12
-	song.play()
+	if ResourceLoader.exists(PARTY_BED_PATH):
+		var bed := load(PARTY_BED_PATH) as AudioStreamMP3
+		if bed:
+			var looped := bed.duplicate() as AudioStreamMP3
+			looped.loop = true
+			song.stream = looped
+			song.volume_db = -13.0
+			song.play()
+	if ResourceLoader.exists(PARTY_CLINK_PATH):
+		party_clink.stream = load(PARTY_CLINK_PATH) as AudioStream
+		party_clink.volume_db = -6.0
+		party_clink.play()
+	party_fx.volume_db = -4.5
+	party_laugh.volume_db = -6.5
 	pulse.stream = preload("res://audio/heartbeat.wav")
 	pulse.volume_db = -7
+	_play_balloon_voice()
+
+
+func _stop_all_audio() -> void:
+	for sound in [song, party_fx, party_clink, party_laugh, pulse, voice]:
+		sound.stop()
 
 
 func _input(event: InputEvent) -> void:
@@ -64,22 +106,82 @@ func _input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_SPACE, KEY_ESCAPE]:
+		_stop_all_audio()
 		finished.emit()
+
+
+func _play_balloon_voice() -> void:
+	voice.stop()
+	var key: String = VOICE_KEYS[shot][part]
+	if key == "":
+		return
+	var path := VOICE_DIR + "%s_%d.mp3" % [key, randi_range(1, 2)]
+	if ResourceLoader.exists(path):
+		var stream := load(path) as AudioStream
+		if stream:
+			voice.stream = stream
+			voice.play()
+
+
+func _play_party_beat() -> void:
+	party_fx.stop()
+	party_laugh.stop()
+	if shot < PARTY_CHANTS.size():
+		var pool: Array = PARTY_CHANTS[shot]
+		var chant_path := VOICE_DIR + String(pool.pick_random())
+		if ResourceLoader.exists(chant_path):
+			party_fx.stream = load(chant_path) as AudioStream
+			if party_fx.stream:
+				party_fx.play()
+	var laugh_path := VOICE_DIR + String(PARTY_LAUGHS.pick_random())
+	if ResourceLoader.exists(laugh_path) and shot != 0:
+		party_laugh.stream = load(laugh_path) as AudioStream
+		if party_laugh.stream:
+			party_laugh.play()
 
 
 func _process(delta: float) -> void:
 	elapsed += delta
-	if elapsed >= SHOTS[shot][1]:
-		elapsed = 0
-		shot += 1
-		if shot == SHOTS.size():
-			finished.emit()
-			return
-		if shot == 3:
-			create_tween().tween_property(song, "volume_db", -55, 5.0)
+	part_elapsed += delta
+	var duration: float = SHOTS[shot][1]
+	if part == 2:
+		if part_elapsed >= 1.2 and not party_fx.playing and not party_laugh.playing:
+			_next_shot()
+		screen.queue_redraw()
+		return
+	var min_part := duration * 0.46 if part == 0 else duration * 0.54
+	if part_elapsed >= min_part and not voice.playing:
+		if part == 0:
+			part = 1
+			part_elapsed = 0.0
+			if shot < 3 and party_clink.stream:
+				party_clink.play()
+			_play_balloon_voice()
+		elif shot < 3:
+			part = 2
+			part_elapsed = 0.0
+			_play_party_beat()
+		else:
+			_next_shot()
 	if shot >= 4 and not pulse.playing:
 		pulse.play()
 	screen.queue_redraw()
+
+
+func _next_shot() -> void:
+	elapsed = 0
+	part_elapsed = 0.0
+	part = 0
+	shot += 1
+	if shot == SHOTS.size():
+		_stop_all_audio()
+		finished.emit()
+		return
+	if shot == 3:
+		create_tween().tween_property(song, "volume_db", -55, 4.5)
+	if shot < 3 and party_clink.stream:
+		party_clink.play()
+	_play_balloon_voice()
 
 
 func _draw_frame() -> void:
@@ -97,7 +199,7 @@ func _draw_frame() -> void:
 	screen.draw_rect(panel.grow(7), PAPER)
 	screen.draw_texture_rect_region(STILLS, panel, source)
 	# Newspaper-style dateline, kept clear of the faces.
-	var date := "U JACKA   •   " + str(row[0])
+	var date := "I   /   TYLKO JEDEN     •     " + str(row[0])
 	var tag := Rect2(39, 43, lettering.get_string_size(date, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x + 48, 57)
 	screen.draw_rect(tag.grow(5), INK)
 	screen.draw_rect(tag, Color("ffcb56"))
@@ -105,8 +207,10 @@ func _draw_frame() -> void:
 	var skip := Rect2(1310, 818, 262, 48)
 	screen.draw_rect(skip, INK)
 	screen.draw_string(lettering, skip.position + Vector2(0, 32), "SPACJA / ESC   POMIŃ", HORIZONTAL_ALIGNMENT_CENTER, skip.size.x, 20, PAPER)
-	_balloon(row[2 if elapsed < duration * 0.46 else 3], panel)
-	var light := smoothstep(0, 0.36, elapsed) * smoothstep(0, 0.4, duration - elapsed)
+	if part < 2:
+		_balloon(row[2 + part], panel)
+	var fade_in := smoothstep(0, 0.36, elapsed)
+	var light := fade_in if part == 0 else 1.0
 	screen.draw_rect(Rect2(Vector2.ZERO, PAGE), Color(0, 0, 0, 1 - light))
 
 

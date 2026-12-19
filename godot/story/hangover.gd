@@ -4,15 +4,19 @@ extends CanvasLayer
 const DURATION := 120.0
 const THOUGHTS := [
 	[1.4, 4.3, "O kurwa…"],
-	[4.6, 8.3, "Łeb mi pęka. Wody…"],
-	[8.7, 12.4, "Co ja robię na przystanku?"],
-	[12.8, 16.8, "Środa?! Przecież w piątek byłem u Jacka…"],
-	[17.1, 22.4, "Pięć dni. Za chuja nie pamiętam, co robiłem przez pięć dni."],
+	[4.6, 8.3, "Co tak wyje?"],
+	[8.7, 12.4, "Przystanek… Przecież miałem stąd odjechać w piątek."],
+	[12.8, 16.8, "Gdzie mój telefon? I czemu na zegarku jest środa?!"],
+	[17.1, 21.6, "Czekaj. Ktoś mi coś napisał na ręce."],
+	[22.0, 27.5, "„Iwona. Za drogą w prawo. Dom z czerwonej cegły.”"],
+	[28.0, 32.5, "To moje pismo. Co ja robiłem przez pięć dni?"],
 ]
 
 var elapsed := 0.0
 var caption := Label.new()
 var pulse := AudioStreamPlayer.new()
+var voice := AudioStreamPlayer.new()
+var played_cues := {}
 var hud_restored := false
 @onready var atmo: Node = get_parent().atmo
 @onready var hud: CanvasLayer = get_parent().main.get_node("Hud")
@@ -39,6 +43,9 @@ func _ready() -> void:
 	pulse.stream = preload("res://audio/heartbeat.wav")
 	pulse.bus = &"SFX"
 	add_child(pulse)
+	voice.bus = &"SFX"
+	voice.volume_db = -1.0
+	add_child(voice)
 
 
 func _layout() -> void:
@@ -77,9 +84,18 @@ func _process(delta: float) -> void:
 	caption.hide()
 	if elapsed > THOUGHTS.back()[1] or not get_tree().get_nodes_in_group("modal").is_empty():
 		return
-	for cue in THOUGHTS:
+	for i in THOUGHTS.size():
+		var cue: Array = THOUGHTS[i]
 		if elapsed >= cue[0] and elapsed < cue[1]:
 			caption.text = cue[2]
 			caption.modulate.a = smoothstep(0, 0.35, elapsed - cue[0]) * smoothstep(0, 0.45, cue[1] - elapsed)
 			caption.show()
+			if not played_cues.has(i):
+				played_cues[i] = true
+				var path := "res://characters/player/voice/hangover_%d_%d.mp3" % [i, randi_range(1, 2)]
+				if ResourceLoader.exists(path):
+					var stream := load(path) as AudioStream
+					if stream:
+						voice.stream = stream
+						voice.play()
 			break

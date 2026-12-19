@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bfnjtc2of8dwl"
-path.s3tc="res://.godot/imported/floor_rough.png-9cbf9547526e02a728b4a7d3fbc6aa56.s3tc.ctex"
+uid="uid://b36ksyy7ydw3h"
+path.bptc="res://.godot/imported/floor_rough.png-9cbf9547526e02a728b4a7d3fbc6aa56.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,12 +12,12 @@ metadata={
 [deps]
 
 source_file="res://shop/tex/floor_rough.png"
-dest_files=["res://.godot/imported/floor_rough.png-9cbf9547526e02a728b4a7d3fbc6aa56.s3tc.ctex"]
+dest_files=["res://.godot/imported/floor_rough.png-9cbf9547526e02a728b4a7d3fbc6aa56.bptc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

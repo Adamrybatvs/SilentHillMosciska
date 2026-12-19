@@ -1,0 +1,14 @@
+{
+  "character": "Brutus (Młody's shaggy black mutt)",
+  "provider": "ElevenLabs sound effects",
+  "model_id": "eleven_text_to_sound_v3",
+  "files": [
+    "bark_1.mp3",
+    "bark_2.mp3",
+    "bark_3.mp3",
+    "bark_4.mp3",
+    "bark_5.mp3",
+    "pant.mp3"
+  ],
+  "note": "Replaces procedural NumPy barks from sound_design/brutus_bark.py"
+}

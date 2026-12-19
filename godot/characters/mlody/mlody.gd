@@ -6,6 +6,7 @@ extends Node3D
 ## Shows gym-bro barks (subtitles) when the player is nearby and opens a dialogue on [E].
 
 const DISPLAY_NAME := "Młody"
+const VOICE_DIR := "res://characters/mlody/voice/"
 const DIALOGUE_FILES := {
 	"day": "res://characters/mlody/dialogue.json",
 	"fog": "res://characters/mlody/dialogue_fog.json",
@@ -71,6 +72,9 @@ const BARKS := {
 		"W wilgotnym powietrzu żyły lepiej wychodzą! Nie odpuszczam bicka przez pogodę!",
 		"Stres podnosi kortyzol, byku — trzeba dobić serię na plecy, żeby masa nie spadła!",
 	],
+	"brutus": [
+		"Brutus, spierdalaj!",
+	],
 }
 
 var parts := {}
@@ -103,6 +107,7 @@ var pose_ready := false
 
 # Dialogue & ambient subtitle UI
 var atmosphere: Node
+var voice: AudioStreamPlayer3D
 var dialogue: DialogueBox
 var talk_hint: Label
 var sub_box: PanelContainer
@@ -233,6 +238,13 @@ func _ready():
 	tag.visibility_range_end = 10
 	tag.visibility_range_end_margin = 2
 
+	voice = AudioStreamPlayer3D.new()
+	voice.name = "Voice"
+	voice.position = Vector3(0, 1.65, 0.1)
+	voice.unit_size = 4.0
+	voice.max_distance = 25.0
+	actor.add_child(voice)
+
 	_make_ui()
 	atmosphere = get_parent().get_node_or_null("Atmosphere") if get_parent() else null
 	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--shots=")):
@@ -332,10 +344,12 @@ func _show_bark(category: String, duration := 4.8) -> void:
 	var pool: Array = BARKS.get(category, [])
 	if pool.is_empty():
 		return
-	var line: String = pool.pick_random()
-	if pool.size() > 1 and line == last_bark:
-		line = pool[(pool.find(line) + 1) % pool.size()]
+	var idx := randi() % pool.size()
+	if pool.size() > 1 and pool[idx] == last_bark:
+		idx = (idx + 1) % pool.size()
+	var line: String = pool[idx]
 	last_bark = line
+	_play_bark_voice(category, idx)
 	sub_label.text = line
 	sub_box.modulate.a = 1.0
 	sub_box.visible = true
@@ -347,11 +361,33 @@ func _show_bark(category: String, duration := 4.8) -> void:
 	sub_tween.tween_callback(func(): sub_box.visible = false)
 
 
+func _play_bark_voice(category: String, idx: int) -> void:
+	if voice == null or voice.playing:
+		return
+	var path := VOICE_DIR + "%s_%d_%d.mp3" % [category, idx, randi_range(1, 2)]
+	if ResourceLoader.exists(path):
+		var stream := load(path) as AudioStream
+		if stream:
+			voice.stream = stream
+			voice.play()
+
+
 func _hide_bark() -> void:
 	if sub_tween:
 		sub_tween.kill()
 	if sub_box:
 		sub_box.visible = false
+
+
+## Called by Brutus when the dog pesters Młody too closely or barks right beside him.
+func scold_brutus() -> void:
+	if dialogue != null:
+		return
+	var camera := get_viewport().get_camera_3d()
+	if camera == null or camera.global_position.distance_to(actor.global_position + Vector3(0, 1.4, 0)) > SUB_DISTANCE:
+		return
+	_show_bark("brutus", 3.4)
+	bark_cooldown = maxf(bark_cooldown, 4.5)
 
 
 func _input(e: InputEvent) -> void:
@@ -369,6 +405,8 @@ func start_dialogue() -> void:
 	var camera := get_viewport().get_camera_3d()
 	var who: Node = camera.get_parent() if camera and camera.get_parent() is CharacterBody3D else null
 	_hide_bark()
+	if voice:
+		voice.stop()
 	can_talk = false
 	talk_hint.visible = false
 	if state != "talk":
@@ -378,10 +416,12 @@ func start_dialogue() -> void:
 	dialogue = DialogueBox.new()
 	add_child(dialogue)
 	dialogue.closed.connect(_on_dialogue_closed)
-	dialogue.open(data, path.get_base_dir(), null, who)
+	dialogue.open(data, path.get_base_dir(), voice, who)
 
 
 func _on_dialogue_closed() -> void:
+	if voice:
+		voice.stop()
 	dialogue = null
 	nearby = true
 	state = resume_state

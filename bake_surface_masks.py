@@ -23,11 +23,11 @@ def chunk(kind, data):
 
 
 # R: aggregate and pores, G: weathering, B: fibres and rain streaks.
-grain = field(67, 470, 0.8)
-grain -= 1.4 * np.maximum(0, field(82, 185, 1.2) - 1.1)
-cloud = field(3, 230, 1.2)
-fibres = field(18, 360, 1.05, 14)
-pixels = np.clip(128 + 42 * np.stack((grain, cloud, fibres), axis=2), 0, 255).astype('uint8')
+grain = field(85, 490, 0.72)
+grain -= 1.05 * np.maximum(0, field(90, 210, 1.15) - 1.15)
+cloud = field(6, 260, 1.05)
+fibres = field(24, 390, 0.98, 12)
+pixels = np.clip(128 + 38 * np.stack((grain, cloud, fibres), axis=2), 0, 255).astype('uint8')
 rows = b''.join(b'\0' + row.tobytes() for row in pixels)
 header = struct.pack('>IIBBBBB', size, size, 8, 2, 0, 0, 0)
 target = Path(__file__).parent / 'godot/textures/surface_masks.png'

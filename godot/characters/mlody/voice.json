@@ -1,0 +1,16 @@
+{
+  "character": "Młody",
+  "provider": "ElevenLabs",
+  "voice_id": "D8ErlhVOf4GjkEycIO7I",
+  "voice_name": "Casper - Energetic & Natural (pl, young male, deep & energetic)",
+  "model_id": "eleven_v4",
+  "direction": "[energetic, confident young Polish village gym bro, <mood>]",
+  "files": "voice/<prefix>_<name>_1.mp3 and _2.mp3; two takes per line",
+  "sources": [
+    "dialogue.json",
+    "dialogue_fog.json",
+    "mlody.gd BARKS",
+    "story/friday.json (Mlody)",
+    "story/melina.gd (Młody)"
+  ]
+}

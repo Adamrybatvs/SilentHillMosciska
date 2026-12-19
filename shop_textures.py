@@ -100,7 +100,7 @@ def save(name, rgb, normal=False):
     bpy.data.images.remove(img)
     with open(path + ".import", "w", newline="\n") as f:
         f.write('[remap]\n\nimporter="texture"\ntype="CompressedTexture2D"\n\n[params]\n\n'
-                'compress/mode=2\ncompress/normal_map=%d\nmipmaps/generate=true\n' % (1 if normal else 2))
+                'compress/mode=2\ncompress/high_quality=true\ncompress/normal_map=%d\nmipmaps/generate=true\n' % (1 if normal else 2))
     print("wrote", path)
 
 
@@ -181,33 +181,37 @@ def tiles(name, n, per, cols, grout_col, gw, seed, rough_tile, chips=.0, scratch
 
 
 def floor():
-    light, dark = col((.73, .66, .55)), col((.44, .30, .23))
-    tiles("floor", 2048, 4, lambda i, j, r: (light if (i + j) % 2 else dark) * (1 + r.normal(0, .02, 3)),
-          (.20, .18, .16), 3, 11, .42, chips=.03, scratches=420, speck=.035, dirt=1.0, tilt=.35)
+    light, dark = col((.74, .67, .56)), col((.43, .29, .22))
+    tiles("floor", 2048, 4, lambda i, j, r: (light if (i + j) % 2 else dark) * (1 + r.normal(0, .022, 3)),
+          (.19, .17, .15), 3, 11, .26, chips=.022, scratches=520, speck=.04, dirt=1.0, tilt=.42)
 
 
 def walltile():
-    tiles("walltile", 2048, 4, lambda i, j, r: col((.90, .91, .89)) * (1 + r.normal(0, .015)),
-          (.62, .62, .60), 3, 12, .08, chips=.012, scratches=40, dirt=.5, tilt=.6)
+    tiles("walltile", 2048, 4, lambda i, j, r: col((.90, .91, .89)) * (1 + r.normal(0, .016)),
+          (.58, .58, .56), 3, 12, .10, chips=.01, scratches=60, dirt=.55, tilt=.65)
 
 
 # ---------------------------------------------------------------- painted plaster
 def lamperia():
     n = 2048
-    paint = col((.38, .55, .46))
+    paint = col((.36, .54, .44))
     lowf = fbm(n, 3, 5, 40)
-    roller = fbm(n, 6, 4, 41, stretch=(4, .25))                    # brushed sideways
-    peel = vnoise(n, 380, 380, 42)
+    roller = fbm(n, 8, 4, 41, stretch=(3.5, .28))                  # subtle brushed oil paint
+    stipple = vnoise(n, 360, 360, 42)
     alb = np.ones((n, n, 3), np.float32) * paint
-    alb *= (1 + (lowf[..., None] - .5) * .10 + (roller[..., None] - .5) * .05)
-    chips_n = fbm(n, 24, 4, 43)
-    chip = smooth(.80, .82, chips_n)
-    alb = alb * (1 - chip[..., None]) + col((.80, .78, .73)) * (.9 + .2 * lowf[..., None]) * chip[..., None]
-    grime = fbm(n, 10, 4, 44)
-    alb *= 1 - smooth(.6, .85, grime)[..., None] * .12
-    h = (lowf - .5) * 3.0 + (roller - .5) * .6 + (peel - .5) * .25 - chip * .6
-    rough = .22 + .08 * roller + .2 * smooth(.6, .85, grime) + chip * .55
-    write("lamperia", alb, rough, h, 3.5)
+    alb *= (1 + (lowf[..., None] - .5) * .12 + (roller[..., None] - .5) * .055)
+    # Concentrated irregular peeling patches instead of uniform confetti dots.
+    zone = smooth(.56, .74, fbm(n, 3, 4, 45))
+    chips_n = fbm(n, 18, 4, 43) * zone
+    chip = smooth(.52, .55, chips_n)
+    scuff = lines(n, 180, 46, (.02, .12), width=2)
+    alb = alb * (1 - chip[..., None]) + col((.79, .76, .70)) * (.9 + .18 * lowf[..., None]) * chip[..., None]
+    grime = fbm(n, 8, 5, 44)
+    alb *= 1 - smooth(.56, .84, grime)[..., None] * .16
+    alb *= 1 - scuff[..., None] * .12
+    h = (lowf - .5) * 2.5 + (roller - .5) * .55 + (stipple - .5) * .18 - chip * .75 - scuff * .18
+    rough = .20 + .07 * roller + .22 * smooth(.56, .84, grime) + chip * .58 + scuff * .32
+    write("lamperia", alb, rough, h, 3.8)
 
 
 def plaster():
@@ -324,10 +328,77 @@ def decals():
     save_rgba("decal_stain", rgb, a)
 
 
+def deli_cheese():
+    """Waxy pale-yellow Polish Gouda / Edam cheese with soft eyes and rind variation."""
+    n = 512
+    blot = fbm(n, 4, 4, 200)
+    fine = fbm(n, 20, 3, 201)
+    eyes = smooth(.76, .81, fbm(n, 10, 3, 202))
+    alb = np.ones((n, n, 3), np.float32) * col((.89, .73, .34))
+    alb *= (0.94 + 0.14 * (blot[..., None] - .5) + 0.06 * (fine[..., None] - .5))
+    alb *= 1.0 - eyes[..., None] * col((.12, .16, .20))
+    rough = .34 + .12 * blot + .22 * eyes + .06 * fine
+    h = (blot - .5) * .4 + (fine - .5) * .18 - eyes * .95
+    write("cheese", alb, rough, h, 5.5)
+
+
+def deli_sausage():
+    """Smoked Polish kiełbasa: wrinkled casing, speckled fat & dark peppercorn flecks."""
+    n = 512
+    wrinkle = fbm(n, 14, 4, 210, stretch=(.35, 2.8))
+    speck = smooth(.72, .86, fbm(n, 24, 3, 211))
+    smoke = fbm(n, 5, 4, 212)
+    alb = np.ones((n, n, 3), np.float32) * col((.46, .16, .10))
+    alb *= (0.78 + 0.42 * smoke[..., None])
+    alb = alb * (1.0 - speck[..., None] * .55) + col((.82, .62, .50)) * speck[..., None] * .55
+    rough = .26 + .24 * wrinkle + .12 * (1.0 - smoke)
+    h = (wrinkle - .5) * .9 + (speck - .5) * .25
+    write("sausage", alb, rough, h, 7.0)
+
+
+def deli_ham():
+    """Cured pink ham (szynka) with pale marbled fat veins and glossy moisture."""
+    n = 512
+    fiber = fbm(n, 12, 4, 220, stretch=(2.6, .4))
+    vein = smooth(.64, .74, fbm(n, 6, 4, 221))
+    alb = np.ones((n, n, 3), np.float32) * col((.78, .42, .41))
+    alb *= (0.88 + 0.24 * fiber[..., None])
+    alb = alb * (1.0 - vein[..., None] * .75) + col((.92, .84, .80)) * vein[..., None] * .75
+    rough = .24 + .18 * fiber - .06 * vein
+    h = (fiber - .5) * .55 + vein * .18
+    write("ham", alb, rough, h, 4.5)
+
+
+def bakery_bread():
+    """Crusty flour-dusted Polish loaf with fine porous crust and gentle browning."""
+    n = 512
+    brown = fbm(n, 5, 5, 230)
+    pore = vnoise(n, 160, 160, 231)
+    blister = fbm(n, 24, 3, 232)
+    flour = smooth(.64, .88, fbm(n, 6, 4, 233)) * (.45 + .55 * pore)
+    alb = col((.55, .33, .14)) * (0.86 + 0.30 * (brown[..., None] - .5) + 0.16 * (blister[..., None] - .5) + 0.08 * (pore[..., None] - .5))
+    alb = alb * (1.0 - flour[..., None] * .38) + col((.88, .82, .68)) * flour[..., None] * .38
+    rough = .80 + .14 * flour - .08 * brown + .08 * pore
+    h = (brown - .5) * .45 + (blister - .5) * .55 + (pore - .5) * .35
+    write("bread", alb, rough, h, 7.5)
+
+
+def produce_skin():
+    """Neutral organic mottled bump/roughness for potatoes, onions, apples, terracotta."""
+    n = 512
+    blot = fbm(n, 6, 4, 240)
+    pit = fbm(n, 28, 3, 241)
+    alb = np.ones((n, n, 3), np.float32) * (.86 + .20 * (blot[..., None] - .5) + .10 * (pit[..., None] - .5))
+    rough = .62 + .22 * blot + .10 * (pit - .5)
+    h = (blot - .5) * .6 + (pit - .5) * .4
+    write("produce", alb, rough, h, 5.5)
+
+
 JOBS = {"decals": decals, "floor": floor, "walltile": walltile, "lamperia": lamperia, "plaster": plaster,
         "veneer": lambda: wood("veneer", 2048, (.52, .33, .18), (.38, .22, .11), 23, .08, .34, 100),
         "pine": lambda: wood("pine", 1024, (.74, .58, .38), (.58, .40, .22), 15, .03, .72, 110, planks=0),
-        "laminate": laminate, "steel": steel, "paint": paint, "cardboard": cardboard}
+        "laminate": laminate, "steel": steel, "paint": paint, "cardboard": cardboard,
+        "cheese": deli_cheese, "sausage": deli_sausage, "ham": deli_ham, "bread": bakery_bread, "produce": produce_skin}
 for k, f in JOBS.items():
     if not ARGS or k in ARGS:
         f()

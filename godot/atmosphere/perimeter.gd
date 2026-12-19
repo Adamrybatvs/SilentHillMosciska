@@ -13,16 +13,21 @@ var environment: Environment
 var veil := ShaderMaterial.new()
 
 
+static func nearest_edge(p: Vector2) -> Vector2:
+	var nearest := Vector2.ZERO
+	var distance := INF
+	for i in EDGE.size():
+		var q := Geometry2D.get_closest_point_to_segment(p, EDGE[i - 1], EDGE[i])
+		if q.distance_squared_to(p) < distance:
+			distance = q.distance_squared_to(p)
+			nearest = q
+	return nearest
+
+
 static func confine(pos: Vector3) -> Vector3:
 	var p := Vector2(pos.x, pos.z)
 	if not Geometry2D.is_point_in_polygon(p, EDGE):
-		var nearest := Vector2.ZERO
-		var distance := INF
-		for i in EDGE.size():
-			var q := Geometry2D.get_closest_point_to_segment(p, EDGE[i - 1], EDGE[i])
-			if q.distance_squared_to(p) < distance:
-				distance = q.distance_squared_to(p)
-				nearest = q
+		var nearest := nearest_edge(p)
 		pos.x = nearest.x
 		pos.z = nearest.y
 	return pos

@@ -2,8 +2,8 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bsxbxnbg0nrgf"
-path.s3tc="res://.godot/imported/walltile_nor.png-4bc442efabf2ef22e7d50f68a4e16515.s3tc.ctex"
+uid="uid://fm68ah1rx1nd"
+path.bptc="res://.godot/imported/walltile_nor.png-4bc442efabf2ef22e7d50f68a4e16515.bptc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
@@ -12,12 +12,12 @@ metadata={
 [deps]
 
 source_file="res://shop/tex/walltile_nor.png"
-dest_files=["res://.godot/imported/walltile_nor.png-4bc442efabf2ef22e7d50f68a4e16515.s3tc.ctex"]
+dest_files=["res://.godot/imported/walltile_nor.png-4bc442efabf2ef22e7d50f68a4e16515.bptc.ctex"]
 
 [params]
 
 compress/mode=2
-compress/high_quality=false
+compress/high_quality=true
 compress/high_quality_mode=0
 compress/lossy_quality=0.7
 compress/uastc_level=0

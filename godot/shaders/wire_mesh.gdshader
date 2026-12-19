@@ -29,8 +29,10 @@ void fragment() {
 	float avg = clamp(2.0 * wire / cell.x + 2.0 * wire / cell.y, 0.0, 1.0);
 	float far = clamp(aa / (min(cell.x, cell.y) * 0.5), 0.0, 1.0);
 	ALPHA = mix(sharp, avg * 0.9, far);
-	ALBEDO = color * (1.0 + (1.0 - far) * (0.25 - 0.55 * k.z / wire));
+	// Cylindrical highlight along the center of each wire.
+	ALBEDO = color * (1.0 + (1.0 - far) * (0.28 - 0.52 * k.z / wire));
 	METALLIC = metallic;
-	ROUGHNESS = roughness;
-	finish_surface(fields, ALBEDO, ROUGHNESS);
+	ROUGHNESS = clamp(roughness - (1.0 - far) * 0.08, 0.15, 0.95);
+	SPECULAR = 0.58;
+	finish_surface(vec3(fields.x * 0.4, fields.y * 0.4, fields.z), ALBEDO, ROUGHNESS);
 }

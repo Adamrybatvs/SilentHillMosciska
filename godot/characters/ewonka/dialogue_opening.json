@@ -1,0 +1,122 @@
+{
+  "speaker": "Iwona „Ewonka”",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "text": "No. Tym razem ci się nie zmyło. Pokaż łapę.",
+      "choices": [
+        {
+          "text": "Pani Iwona? Skąd pani wie, co mam na ręce?",
+          "next": "hand"
+        },
+        {
+          "text": "Gdzie są wszyscy? Pani jedna tu stoi i kopci.",
+          "next": "smoke"
+        }
+      ],
+      "voice": [
+        "voice/opening_start_1.mp3",
+        "voice/opening_start_2.mp3"
+      ]
+    },
+    "smoke": {
+      "text": "Jak syreny wyją, każdy siedzi u siebie. Mnie Marian w domu palić nie daje. A ty co? Znowu ci mam opowiadać od piątku?",
+      "choices": [
+        {
+          "text": "Znowu? To który raz tu jestem?",
+          "next": "hand"
+        }
+      ],
+      "voice": [
+        "voice/opening_smoke_1.mp3",
+        "voice/opening_smoke_2.mp3"
+      ]
+    },
+    "hand": {
+      "text": "Od soboty co rano stajesz tu i pytasz, którędy na przystanek. Wczoraj dałam ci długopis. Sam żeś powiedział, że tym razem najpierw masz przyjść do mnie.",
+      "choices": [
+        {
+          "text": "Pamiętam, że Jacek zaprosił mnie na jednego. Co było potem?",
+          "next": "friday"
+        }
+      ],
+      "voice": [
+        "voice/opening_hand_1.mp3",
+        "voice/opening_hand_2.mp3"
+      ]
+    },
+    "friday": {
+      "text": "O ósmej autobus odjechał, a tyś stał na stole u Jacka i dyrygował, bo ci się nie podobało, jak Stasiu śpiewa. Do tej pory mam tę cholerną wierzbę w głowie.",
+      "choices": [
+        {
+          "text": "I tak chlałem przez pięć dni?",
+          "next": "weekend"
+        }
+      ],
+      "voice": [
+        "voice/opening_friday_1.mp3",
+        "voice/opening_friday_2.mp3"
+      ]
+    },
+    "weekend": {
+      "text": "W sobotę o siódmej Stasiu już wam niósł ogórki. W niedzielę śpiewałeś z Krzychem pod moim oknem. A w poniedziałek przyszedłeś sam. Ręce ci się tak trzęsły, że ci musiałam fajkę odpalić. Pytałeś, czyje to dziecko.",
+      "choices": [
+        {
+          "text": "Ten mały spod okna u Jacka?",
+          "next": "tuesday"
+        }
+      ],
+      "voice": [
+        "voice/opening_weekend_1.mp3",
+        "voice/opening_weekend_2.mp3"
+      ]
+    },
+    "tuesday": {
+      "text": "O, to jednak coś pamiętasz. Wczoraj przed północą wyleciałeś od Jacka boso. Stałeś tu, o, na tym schodku. Kazałeś mi słuchać, jak mały liczy.",
+      "choices": [
+        {
+          "text": "Co pani usłyszała?",
+          "next": "count"
+        }
+      ],
+      "voice": [
+        "voice/opening_tuesday_1.mp3",
+        "voice/opening_tuesday_2.mp3"
+      ]
+    },
+    "count": {
+      "text": "Ciebie. Liczyłeś sam, a po każdej liczbie robiłeś krok w stronę przystanku. Przy piątce zawyły syreny. I tyle cię widziałam.",
+      "choices": [
+        {
+          "text": "Ale to on powiedział „pięć”. Słyszałem go.",
+          "next": "five"
+        }
+      ],
+      "voice": [
+        "voice/opening_count_1.mp3",
+        "voice/opening_count_2.mp3"
+      ]
+    },
+    "five": {
+      "text": "To czemu, jak cię teraz spytałam o rękę, odpowiedziałeś mi „sześć”?",
+      "choices": [
+        {
+          "text": "Muszę znaleźć Jacka. Widziałaś go dzisiaj?",
+          "next": "jacek"
+        }
+      ],
+      "voice": [
+        "voice/opening_five_1.mp3",
+        "voice/opening_five_2.mp3"
+      ]
+    },
+    "jacek": {
+      "text": "Od rana go nie widziałam. Idź do niego, za brukowaną uliczkę. Przy brązowym płocie coś brzęczy na skrzynce po piwie. Chyba ten twój telefon, co żeś nim Jacka nagrywał.",
+      "end": true,
+      "voice": [
+        "voice/opening_jacek_1.mp3",
+        "voice/opening_jacek_2.mp3"
+      ]
+    }
+  }
+}

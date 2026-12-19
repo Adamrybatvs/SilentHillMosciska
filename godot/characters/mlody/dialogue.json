@@ -5,121 +5,316 @@
     "start": {
       "text": "Siema, byku! Patrz na tego bicka — czterdzieści osiem na pompie, na zimno czterdzieści pięć! Chwila przerwy od kopania, bo mięsień nie może stygnąć. Co tam, mordo, ile bierzesz na klatę?",
       "choices": [
-        {"text": "Co ty tu właściwie kopiesz tym szpadlem?", "next": "kopanie"},
-        {"text": "Pakujesz szpadlem na podwórku?", "next": "szpadel"},
-        {"text": "Nieźle masz te plecy rozbudowane.", "next": "plecy"},
-        {"text": "Co jesz na taką masę? U Halinki w sklepie kupujesz?", "next": "dieta"},
-        {"text": "Znasz tu ludzi ze wsi — Krzycha, Jacka, panią Ewonkę?", "next": "sasiedzi"},
-        {"text": "Nie boisz się tej mgły i dziwnych rzeczy po nocy?", "next": "noc"},
-        {"text": "Lecę dalej, nie przeszkadzam w serii.", "next": "bye"}
+        {
+          "text": "Co ty tu właściwie kopiesz tym szpadlem?",
+          "next": "kopanie"
+        },
+        {
+          "text": "Pakujesz szpadlem na podwórku?",
+          "next": "szpadel"
+        },
+        {
+          "text": "Nieźle masz te plecy rozbudowane.",
+          "next": "plecy"
+        },
+        {
+          "text": "Co jesz na taką masę? U Halinki w sklepie kupujesz?",
+          "next": "dieta"
+        },
+        {
+          "text": "Znasz tu ludzi ze wsi — Krzycha, Jacka, panią Ewonkę?",
+          "next": "sasiedzi"
+        },
+        {
+          "text": "Nie boisz się tej mgły i dziwnych rzeczy po nocy?",
+          "next": "noc"
+        },
+        {
+          "text": "Lecę dalej, nie przeszkadzam w serii.",
+          "next": "bye"
+        }
+      ],
+      "voice": [
+        "voice/day_start_1.mp3",
+        "voice/day_start_2.mp3"
       ]
     },
     "kopanie": {
       "text": "Stary kazał grządki przekopać i dół pod nowy słupek zrobić. Ale dla mnie, byku, to nie jest żadna robota — to jest darmowy trening wielostawowy! Przedramię pali, plecy pracują, a w przerwie robię jeszcze trzy serie na bica. Zero straconego czasu!",
       "choices": [
-        {"text": "Jakim cudem robisz bicka szpadlem?", "next": "szpadel"},
-        {"text": "Nie bolą cię plecy od tego kopania?", "next": "plecy"},
-        {"text": "Zapytam o coś innego...", "next": "menu"}
+        {
+          "text": "Jakim cudem robisz bicka szpadlem?",
+          "next": "szpadel"
+        },
+        {
+          "text": "Nie bolą cię plecy od tego kopania?",
+          "next": "plecy"
+        },
+        {
+          "text": "Zapytam o coś innego...",
+          "next": "menu"
+        }
+      ],
+      "voice": [
+        "voice/day_kopanie_1.mp3",
+        "voice/day_kopanie_2.mp3"
       ]
     },
     "szpadel": {
       "text": "Mordo, mięsień nie ma oczu — mięsień nie wie, czy trzymasz olimpijski gryf za dwa koła, czy szpadel z GS-u! Łapiesz szeroko, łokcie przy żebrach i uginasz aż żyła wyjdzie. A jak się pochylisz, to masz wiosłowanie w opadzie — wchodzi w najszerszy grzbietu jak złoto!",
       "choices": [
-        {"text": "A na barki też coś robisz tym szpadlem?", "next": "barki"},
-        {"text": "Pokaż tę pompę, niezła łapa.", "next": "bicek"},
-        {"text": "Zapytam o coś innego...", "next": "menu"}
+        {
+          "text": "A na barki też coś robisz tym szpadlem?",
+          "next": "barki"
+        },
+        {
+          "text": "Pokaż tę pompę, niezła łapa.",
+          "next": "bicek"
+        },
+        {
+          "text": "Zapytam o coś innego...",
+          "next": "menu"
+        }
+      ],
+      "voice": [
+        "voice/day_szpadel_1.mp3",
+        "voice/day_szpadel_2.mp3"
       ]
     },
     "barki": {
       "text": "No ba! Wyciskanie żołnierskie nad głowę, mordo! Tylko uważaj, żeby sobie sztylem w zęby nie przywalić, bo ciężki skubany jak ziemia się przyklei. Z błotem na łopacie to masz od razu progresję ciężaru!",
       "choices": [
-        {"text": "A co z plecami?", "next": "plecy"},
-        {"text": "Zapytam o coś innego...", "next": "menu"},
-        {"text": "Dobra, wracaj do serii.", "next": "bye"}
+        {
+          "text": "A co z plecami?",
+          "next": "plecy"
+        },
+        {
+          "text": "Zapytam o coś innego...",
+          "next": "menu"
+        },
+        {
+          "text": "Dobra, wracaj do serii.",
+          "next": "bye"
+        }
+      ],
+      "voice": [
+        "voice/day_barki_1.mp3",
+        "voice/day_barki_2.mp3"
       ]
     },
     "bicek": {
       "text": "No spójrz na tę bułę, byku! Kiedyś to był patyk, a teraz rękawki w koszulce pękają jak napnę! Pamiętaj złotą zasadę: bez bicka nie ma szacunku na wsi, a bez pompy nie ma życia!",
       "choices": [
-        {"text": "A plecy też robisz, czy tylko bicek i klata?", "next": "plecy"},
-        {"text": "Co ty jesz, że tak rośniesz?", "next": "dieta"},
-        {"text": "Zapytam o coś innego...", "next": "menu"}
+        {
+          "text": "A plecy też robisz, czy tylko bicek i klata?",
+          "next": "plecy"
+        },
+        {
+          "text": "Co ty jesz, że tak rośniesz?",
+          "next": "dieta"
+        },
+        {
+          "text": "Zapytam o coś innego...",
+          "next": "menu"
+        }
+      ],
+      "voice": [
+        "voice/day_bicek_1.mp3",
+        "voice/day_bicek_2.mp3"
       ]
     },
     "plecy": {
       "text": "Plecy, mordo, to jest fundament! Szerokie plecy to podstawa — mają być jak wrota od stodoły, jak drzwi od Żuka! Jak idę przez tę furtkę, to już muszę bokiem przechodzić, bo motyle zahaczają o pręty. Wiosło szpadlem, podciąganie na gałęzi brzozy z tyłu i kaptury same rosną!",
       "choices": [
-        {"text": "Podciągasz się na tej brzozie za domem?", "next": "brzoza"},
-        {"text": "A nogi też ćwiczysz?", "next": "nogi"},
-        {"text": "Zapytam o coś innego...", "next": "menu"}
+        {
+          "text": "Podciągasz się na tej brzozie za domem?",
+          "next": "brzoza"
+        },
+        {
+          "text": "A nogi też ćwiczysz?",
+          "next": "nogi"
+        },
+        {
+          "text": "Zapytam o coś innego...",
+          "next": "menu"
+        }
+      ],
+      "voice": [
+        "voice/day_plecy_1.mp3",
+        "voice/day_plecy_2.mp3"
       ]
     },
     "brzoza": {
       "text": "No pewnie! Gałąź grubości uda, idealny drążek. Tylko raz jak robiłem podciąganie z obciążeniem — włożyłem dwa pustaki do plecaka — to gałąź trzasnęła i wylądowałem w pokrzywach. Ale seria weszła do załamania, czyli zaliczona!",
       "choices": [
-        {"text": "A nogi też ćwiczysz?", "next": "nogi"},
-        {"text": "Zapytam o coś innego...", "next": "menu"}
+        {
+          "text": "A nogi też ćwiczysz?",
+          "next": "nogi"
+        },
+        {
+          "text": "Zapytam o coś innego...",
+          "next": "menu"
+        }
+      ],
+      "voice": [
+        "voice/day_brzoza_1.mp3",
+        "voice/day_brzoza_2.mp3"
       ]
     },
     "nogi": {
       "text": "Eee... no wiesz, byku, nogi to się same robią od chodzenia po podwórku i wciskania szpadla butem w ziemię. Spodnie robocze i tak zasłaniają, a bicek i plecy widać z daleka z drogi!",
       "choices": [
-        {"text": "Klasyczny koksiarz. A co jesz na masę?", "next": "dieta"},
-        {"text": "Zapytam o coś innego...", "next": "menu"},
-        {"text": "Dobra, lecę dalej.", "next": "bye"}
+        {
+          "text": "Klasyczny koksiarz. A co jesz na masę?",
+          "next": "dieta"
+        },
+        {
+          "text": "Zapytam o coś innego...",
+          "next": "menu"
+        },
+        {
+          "text": "Dobra, lecę dalej.",
+          "next": "bye"
+        }
+      ],
+      "voice": [
+        "voice/day_nogi_1.mp3",
+        "voice/day_nogi_2.mp3"
       ]
     },
     "dieta": {
       "text": "Pół kilo twarogu na noc, piętnaście jajek dziennie od sąsiadki, ryż, kurczak i dwie miarki kreatyny z rana! U Halinki w sklepie pytałem o białko WPC o smaku słonego karmelu, to popatrzyła na mnie jak na kosmitę i rzuciła mi kostkę sera białego. Ale białko to białko, mordo — masa nie pyta!",
       "choices": [
-        {"text": "A jakiś alkohol? Piwko z Krzychem?", "next": "alkohol"},
-        {"text": "Zapytam o coś innego...", "next": "menu"}
+        {
+          "text": "A jakiś alkohol? Piwko z Krzychem?",
+          "next": "alkohol"
+        },
+        {
+          "text": "Zapytam o coś innego...",
+          "next": "menu"
+        }
+      ],
+      "voice": [
+        "voice/day_dieta_1.mp3",
+        "voice/day_dieta_2.mp3"
       ]
     },
     "alkohol": {
       "text": "Co ty, byku, alkohol to katabolizm! Wypijesz dwa jabole i cały tydzień robienia pleców idzie w pizdu, testosteron spada na pysk. Woda z kranu, kreatyna i czyste żarcie — zero kompromisów!",
       "choices": [
-        {"text": "A co sądzisz o sąsiadach ze wsi?", "next": "sasiedzi"},
-        {"text": "Zapytam o coś innego...", "next": "menu"}
+        {
+          "text": "A co sądzisz o sąsiadach ze wsi?",
+          "next": "sasiedzi"
+        },
+        {
+          "text": "Zapytam o coś innego...",
+          "next": "menu"
+        }
+      ],
+      "voice": [
+        "voice/day_alkohol_1.mp3",
+        "voice/day_alkohol_2.mp3"
       ]
     },
     "sasiedzi": {
       "text": "Krzychu? Chudy szczypior, zero masy, sam jabol — same puste kalorie, tylko drze ryja o jakichś Chinach. Jacek Helikopter? Spoko gość, robi cardio przy płocie, ale pleców zero, jakby go wiatr miał porwać. A pani Ewonka — pełen szacunek, twarda babka, tylko te fajki zabijają wydolność tlenową!",
       "choices": [
-        {"text": "A Stasiu, brat Krzycha?", "next": "stasiu"},
-        {"text": "Zapytam o coś innego...", "next": "menu"},
-        {"text": "Dobra, spadam.", "next": "bye"}
+        {
+          "text": "A Stasiu, brat Krzycha?",
+          "next": "stasiu"
+        },
+        {
+          "text": "Zapytam o coś innego...",
+          "next": "menu"
+        },
+        {
+          "text": "Dobra, spadam.",
+          "next": "bye"
+        }
+      ],
+      "voice": [
+        "voice/day_sasiedzi_1.mp3",
+        "voice/day_sasiedzi_2.mp3"
       ]
     },
     "stasiu": {
       "text": "Stasiu to przynajmniej robi konkretne cardio — pięć kilometrów z buta do Grabowna i z powrotem z siatkami! Spacer farmera jak się patrzy, tylko szkoda, że w tych siatkach zamiast twarogu nosi flaszki.",
       "choices": [
-        {"text": "Zapytam o coś innego...", "next": "menu"},
-        {"text": "Trzymaj się, lecę dalej.", "next": "bye"}
+        {
+          "text": "Zapytam o coś innego...",
+          "next": "menu"
+        },
+        {
+          "text": "Trzymaj się, lecę dalej.",
+          "next": "bye"
+        }
+      ],
+      "voice": [
+        "voice/day_stasiu_1.mp3",
+        "voice/day_stasiu_2.mp3"
       ]
     },
     "noc": {
       "text": "Słyszałem, że coś tu wyje po nocy i jakieś pająki czy inne dziadostwo łazi po płotach. Powiem ci tak, mordo — jak coś nie ma przynajmniej czterdziestu dwóch w łapie i nie robi martwego ciągu na sto pięćdziesiąt, to niech nawet pod moją bramę nie podchodzi. Jednego strzała z bicka wyłapie i po zawodach!",
       "choices": [
-        {"text": "Pewność siebie to podstawa. Zapytam o coś innego...", "next": "menu"},
-        {"text": "Dobra, uważaj na siebie i na formę.", "next": "bye"}
+        {
+          "text": "Pewność siebie to podstawa. Zapytam o coś innego...",
+          "next": "menu"
+        },
+        {
+          "text": "Dobra, uważaj na siebie i na formę.",
+          "next": "bye"
+        }
+      ],
+      "voice": [
+        "voice/day_noc_1.mp3",
+        "voice/day_noc_2.mp3"
       ]
     },
     "menu": {
       "text": "Dawaj, byku, pytaj szybko, bo mi pompa z bicka schodzi!",
       "choices": [
-        {"text": "Co tu kopiesz?", "next": "kopanie"},
-        {"text": "Jak pakujesz tym szpadlem?", "next": "szpadel"},
-        {"text": "Opowiedz o plecach.", "next": "plecy"},
-        {"text": "Jaka dieta na masę?", "next": "dieta"},
-        {"text": "Co sądzisz o sąsiadach?", "next": "sasiedzi"},
-        {"text": "Nie boisz się nocy i mgły?", "next": "noc"},
-        {"text": "Nie przeszkadzam, lecę dalej.", "next": "bye"}
+        {
+          "text": "Co tu kopiesz?",
+          "next": "kopanie"
+        },
+        {
+          "text": "Jak pakujesz tym szpadlem?",
+          "next": "szpadel"
+        },
+        {
+          "text": "Opowiedz o plecach.",
+          "next": "plecy"
+        },
+        {
+          "text": "Jaka dieta na masę?",
+          "next": "dieta"
+        },
+        {
+          "text": "Co sądzisz o sąsiadach?",
+          "next": "sasiedzi"
+        },
+        {
+          "text": "Nie boisz się nocy i mgły?",
+          "next": "noc"
+        },
+        {
+          "text": "Nie przeszkadzam, lecę dalej.",
+          "next": "bye"
+        }
+      ],
+      "voice": [
+        "voice/day_menu_1.mp3",
+        "voice/day_menu_2.mp3"
       ]
     },
     "bye": {
       "text": "No to nara, byku! I pamiętaj — plecy prosto, łopatki ściągnięte i nie odpuszczaj bicka! Lecę dobić serię!",
-      "end": true
+      "end": true,
+      "voice": [
+        "voice/day_bye_1.mp3",
+        "voice/day_bye_2.mp3"
+      ]
     }
   }
 }

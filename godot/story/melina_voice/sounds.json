@@ -1,0 +1,20 @@
+{
+  "scene": "story/melina.gd — cheerful party ambiance, chants, toasts & laughter (no Jacek singing)",
+  "sfx_model_id": "eleven_text_to_sound_v3",
+  "tts_model_id": "eleven_v4",
+  "sfx_files": [
+    "party_bed.mp3",
+    "party_chant_sfx_1.mp3",
+    "party_laugh_1.mp3",
+    "party_laugh_2.mp3",
+    "party_clink_1.mp3"
+  ],
+  "chant_files": [
+    "party_krzychu_1.mp3",
+    "party_krzychu_2.mp3",
+    "party_stasiu_1.mp3",
+    "party_stasiu_2.mp3",
+    "party_mlody_1.mp3",
+    "party_mlody_2.mp3"
+  ]
+}

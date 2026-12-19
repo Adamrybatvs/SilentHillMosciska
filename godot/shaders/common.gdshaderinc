@@ -56,32 +56,84 @@ uniform float dampness = 0.0;
 uniform float relief = 1.0;
 uniform float fibres = 0.0;
 
+vec3 triplanar_rgb(sampler2D tex, vec3 p, vec3 wn, float scale) {
+	vec3 a = abs(wn);
+	vec3 w = a * a;
+	w = w * w * w;
+	w /= max(dot(w, vec3(1.0)), 1e-5);
+	vec2 uv_x = vec2(wn.x >= 0.0 ? p.z : -p.z, -p.y) * scale;
+	vec2 uv_y = vec2(p.x, p.z) * scale;
+	vec2 uv_z = vec2(wn.z >= 0.0 ? p.x : -p.x, -p.y) * scale;
+	return texture(tex, uv_x).rgb * w.x
+		 + texture(tex, uv_y).rgb * w.y
+		 + texture(tex, uv_z).rgb * w.z;
+}
+
+// Upright triplanar OpenGL normal map blended in wn's tangent plane (cannot invert or produce NaN).
+vec4 triplanar_normal_ws(sampler2D tex, vec3 p, vec3 wn, float scale, float strength) {
+	vec3 a = abs(wn);
+	vec3 w = a * a;
+	w = w * w * w;
+	w /= max(dot(w, vec3(1.0)), 1e-5);
+	vec2 uv_x = vec2(wn.x >= 0.0 ? p.z : -p.z, -p.y) * scale;
+	vec2 uv_y = vec2(p.x, p.z) * scale;
+	vec2 uv_z = vec2(wn.z >= 0.0 ? p.x : -p.x, -p.y) * scale;
+	vec3 tx = texture(tex, uv_x).rgb * 2.0 - 1.0;
+	vec3 ty = texture(tex, uv_y).rgb * 2.0 - 1.0;
+	vec3 tz = texture(tex, uv_z).rgb * 2.0 - 1.0;
+	float avg_z = tx.z * w.x + ty.z * w.y + tz.z * w.z;
+	vec2 xy_x = tx.xy * strength;
+	vec2 xy_y = ty.xy * strength;
+	vec2 xy_z = tz.xy * strength;
+	// Flipped U on negative faces keeps upright orientation; flip tangent X to keep world direction exact.
+	float sx = wn.x >= 0.0 ? 1.0 : -1.0;
+	float sz = wn.z >= 0.0 ? 1.0 : -1.0;
+	vec3 dx = vec3(0.0, xy_x.y, xy_x.x * sx);
+	vec3 dy = vec3(xy_y.x, 0.0, -xy_y.y);
+	vec3 dz = vec3(xy_z.x * sz, xy_z.y, 0.0);
+	vec3 delta = dx * w.x + dy * w.y + dz * w.z;
+	// Project onto wn's tangent plane and cap slope so dot(result, wn) > 0 always.
+	delta -= wn * dot(delta, wn);
+	float dlen = length(delta);
+	if (dlen > 1.25) {
+		delta *= 1.25 / dlen;
+	}
+	return vec4(normalize(wn + delta), avg_z);
+}
+
 vec3 surface_fields(vec3 p, vec3 world_normal) {
-	vec3 w = pow(abs(world_normal), vec3(6.0));
+	vec3 a = abs(world_normal);
+	vec3 w = a * a;
+	w = w * w * w;
 	w /= max(dot(w, vec3(1.0)), 0.0001);
-	vec3 grain = texture(surface_masks, p.zy * 0.66).rgb * w.x
-			   + texture(surface_masks, p.xz * 0.66).rgb * w.y
-			   + texture(surface_masks, p.xy * 0.66).rgb * w.z;
-	vec2 ground = p.xz + p.y * vec2(0.47, 0.31);
-	vec3 large = texture(surface_masks, ground * 0.065).rgb;
+	// Dual-scale rotated sampling avoids visible repeating tiles across large facades & roads.
+	vec3 grain = texture(surface_masks, p.zy * 0.68).rgb * w.x
+			   + texture(surface_masks, p.xz * 0.68).rgb * w.y
+			   + texture(surface_masks, p.xy * 0.68).rgb * w.z;
+	vec2 g1 = p.xz + p.y * vec2(0.47, 0.31);
+	vec2 g2 = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * g1 * 0.037;
+	vec3 large = mix(texture(surface_masks, g1 * 0.072).rgb, texture(surface_masks, g2).rgb, 0.45);
 	float vertical = 1.0 - w.y;
-	float runoff = texture(surface_masks, vec2(p.x - p.z, p.y) * vec2(0.24, 0.12)).b;
-	float stain = large.g * 0.65 + grain.g * 0.35;
-	stain += vertical * (runoff - 0.5) * 0.32;
-	float base = vertical * (1.0 - smoothstep(0.04, 0.76, p.y + stain * 0.25));
-	float detail = mix(grain.r, grain.b, fibres) - 0.47;
-	float wet = dampness * (0.25 + 0.75 * w.y) * smoothstep(0.24, 0.64, 1.0 - stain);
-	return vec3(detail, stain - 0.5 - base * 0.27, wet);
+	float runoff = texture(surface_masks, vec2(p.x - p.z, p.y) * vec2(0.28, 0.11)).b;
+	float stain = large.g * 0.58 + grain.g * 0.42;
+	stain += vertical * (runoff - 0.5) * 0.24;
+	// Rising damp near foundations (world Y ~ 0..0.7m).
+	float base = vertical * (1.0 - smoothstep(0.03, 0.68, p.y + stain * 0.22));
+	float detail = mix(grain.r, grain.b, fibres) - 0.50;
+	float wet = dampness * (0.28 + 0.72 * w.y) * smoothstep(0.22, 0.66, 1.0 - stain);
+	return vec3(detail, stain - 0.5 - base * 0.26, wet);
 }
 
 void finish_surface(vec3 fields, inout vec3 albedo, inout float rough) {
-	float wear = fields.y * 0.72 + fields.x * 0.45;
-	// Embedded dirt collects in the pores of already stained patches.
-	float deposits = 1.0 - smoothstep(-0.33, -0.07, fields.y + 0.24 * fields.x);
-	albedo *= mix(vec3(1.0), vec3(0.71, 0.69, 0.60), deposits * relief);
-	albedo *= max(0.45, 1.0 + wear * relief) * (1.0 - 0.29 * fields.z);
-	rough = clamp(rough - relief * (fields.x * 0.18 + fields.y * 0.12), 0.045, 1.0);
-	rough = mix(rough, min(rough, 0.23), fields.z);
+	// Balanced subtle weathering (avoids crushing sunlit plaster into muddy olive patches).
+	float wear = fields.y * 0.38 + fields.x * 0.26;
+	float deposits = 1.0 - smoothstep(-0.34, -0.09, fields.y + 0.22 * fields.x);
+	albedo *= mix(vec3(1.0), vec3(0.76, 0.74, 0.68), deposits * relief * 0.62);
+	albedo *= clamp(1.0 + wear * relief * 0.85, 0.62, 1.18);
+	// Wet surfaces darken noticeably due to internal scattering in the water film.
+	albedo *= (1.0 - 0.32 * fields.z);
+	rough = clamp(rough - relief * (fields.x * 0.14 + fields.y * 0.09), 0.045, 1.0);
+	rough = mix(rough, min(rough, 0.44), fields.z);
 }
 
 // Surface gradient in view space, including on meshes with no usable UV tangents.

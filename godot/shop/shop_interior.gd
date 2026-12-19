@@ -39,6 +39,19 @@ const TEXTURED := {
 	"CrateRed": ["paint", true], "CrateYellow": ["paint", true], "Dial": ["paint", true], "Cable": ["paint", true],
 	"PriceStrip": ["paint", true],
 }
+const FOODS := {
+	"Cheese": ["cheese", false, 2.8],
+	"Sausage": ["sausage", false, 4.5],
+	"SausageDark": ["sausage", Color(0.62, 0.52, 0.48), 4.5],
+	"Ham": ["ham", false, 3.5],
+	"Bread": ["bread", false, 3.2],
+	"BreadDark": ["bread", Color(0.62, 0.54, 0.48), 3.2],
+	"Potato": ["produce", true, 5.0],
+	"Onion": ["produce", true, 5.0],
+	"Apple": ["produce", true, 5.0],
+	"Pot": ["produce", true, 4.0],
+	"Leaf": ["produce", true, 6.0],
+}
 
 var main: Node
 var model: Node3D
@@ -155,10 +168,11 @@ func _fix_materials(front: Material) -> void:
 					mi.set_surface_override_material(s, front)
 				continue
 			if mi.name == "GS_Szyby" and n == "Glass":
-				# Soften the reflection of the wide ceiling lights on the shop window.
+				# Soften the reflection of the wide ceiling lights on the shop window and door pane.
 				var pane := _material(m)
-				pane.roughness = 0.38
-				pane.metallic_specular = 0.08
+				pane.roughness = 0.24
+				pane.metallic_specular = 0.10
+				pane.albedo_color = Color(0.80, 0.87, 0.87, 0.10)
 				mi.set_surface_override_material(s, pane)
 				continue
 			if not textured.has(n):
@@ -194,28 +208,60 @@ func _material(src: StandardMaterial3D) -> StandardMaterial3D:
 	if n == "Labels":
 		m.albedo_texture = _tex("labels.png")
 		m.albedo_color = Color.WHITE
-		m.roughness = 0.5
-		m.metallic_specular = 0.45
+		m.roughness = 0.42
+		m.metallic_specular = 0.35
 		return m
 	if n.begins_with("BottleGlass_") or n.begins_with("Jar_"):
-		# opaque stand-in for glass with something in it: darker than the tint, sharp reflections
+		# opaque stand-in for glass with something in it: deep tint, crisp clearcoat reflections
 		var c := m.albedo_color
-		m.albedo_color = Color(c.r * 0.55, c.g * 0.55, c.b * 0.55)
-		m.roughness = 0.235
-		m.metallic_specular = 0.38
+		m.albedo_color = Color(c.r * 0.52, c.g * 0.52, c.b * 0.52)
+		m.roughness = 0.16
+		m.metallic_specular = 0.55
+		m.clearcoat_enabled = true
+		m.clearcoat = 0.85
+		m.clearcoat_roughness = 0.08
 		return m
 	if n.begins_with("Cap_") or n.begins_with("Lid_"):
 		m.albedo_texture = _tex("paint_alb.png")
 		m.roughness_texture = _tex("paint_rough.png")
-		m.roughness = 0.8
+		m.roughness = 0.55
+		m.metallic_specular = 0.55
 		m.uv1_scale = Vector3(1.0 / 0.6, 1.0 / 0.6, 1.0)
 		return m
+	if FOODS.has(n):
+		var fs: Array = FOODS[n]
+		var fset: String = fs[0]
+		var alb := _tex(fset + "_alb.png")
+		var rgh := _tex(fset + "_rough.png")
+		var nor := _tex(fset + "_nor.png")
+		if alb and rgh and nor:
+			m.albedo_texture = alb
+			m.roughness_texture = rgh
+			m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+			m.roughness = 1.0
+			m.normal_enabled = true
+			m.normal_texture = nor
+			m.normal_scale = 0.85 if fset != "produce" else 0.55
+			m.uv1_triplanar = true
+			m.uv1_world_triplanar = true
+			var sc: float = fs[2]
+			m.uv1_scale = Vector3(sc, sc, sc)
+			if fs[1] is Color:
+				m.albedo_color = fs[1]
+			elif not fs[1]:
+				m.albedo_color = Color.WHITE
+			if n == "Apple":
+				m.roughness = 0.42
+				m.clearcoat_enabled = true
+				m.clearcoat = 0.45
+				m.clearcoat_roughness = 0.22
+			return m
 	match n:
 		"Glass":
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-			m.albedo_color = Color(0.78, 0.86, 0.86, 0.14)
-			m.roughness = 0.04
-			m.metallic_specular = 0.9
+			m.albedo_color = Color(0.80, 0.87, 0.87, 0.11)
+			m.roughness = 0.08
+			m.metallic_specular = 0.28
 			m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		"Curtain":
 			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -223,10 +269,18 @@ func _material(src: StandardMaterial3D) -> StandardMaterial3D:
 			m.cull_mode = BaseMaterial3D.CULL_DISABLED
 		"Tube", "FridgeLight", "Display":
 			m.emission_enabled = true
-			m.emission_energy_multiplier = 4.0 if n == "Tube" else 1.2
-		"Sausage", "SausageDark", "Ham", "Cheese", "Fat":
-			m.roughness = 0.35
-			m.metallic_specular = 0.6
+			m.emission_energy_multiplier = 2.35 if n == "Tube" else 1.25
+		"Fat":
+			m.roughness = 0.28
+			m.metallic_specular = 0.48
+			var pn := _tex("produce_nor.png")
+			if pn:
+				m.normal_enabled = true
+				m.normal_texture = pn
+				m.normal_scale = 0.35
+				m.uv1_triplanar = true
+				m.uv1_world_triplanar = true
+				m.uv1_scale = Vector3(4.0, 4.0, 4.0)
 	return m
 
 
@@ -240,12 +294,12 @@ func _make_lights() -> void:
 		l.spot_attenuation = 0.35
 		l.light_energy = 2.2
 		l.light_color = Color(0.94, 0.97, 1.0)
-		l.light_size = 0.45                      # a tube fitting is big: soft shadows
+		l.light_size = 0.28                      # soft shadows without oversized white specular discs on glass
 		l.shadow_enabled = true
-		l.shadow_blur = 1.5
+		l.shadow_blur = 1.6
 		l.shadow_bias = 0.06
 		l.shadow_normal_bias = 2.5
-		l.light_specular = 0.6
+		l.light_specular = 0.20
 		add_child(l)
 		tubes.append(l)
 		var up := OmniLight3D.new()            # open fittings also light the ceiling round them
@@ -268,7 +322,7 @@ func _make_lights() -> void:
 	probe.box_projection = true
 	probe.update_mode = ReflectionProbe.UPDATE_ONCE
 	probe.ambient_mode = ReflectionProbe.AMBIENT_COLOR
-	probe.ambient_color = Color(0.16, 0.16, 0.155)
+	probe.ambient_color = Color(0.18, 0.18, 0.17)
 	probe.ambient_color_energy = 1.0
 	add_child(probe)
 	gi = VoxelGI.new()
@@ -279,8 +333,8 @@ func _make_lights() -> void:
 	var t := Time.get_ticks_msec()
 	gi.bake(model, false)
 	gi.data.interior = true
-	gi.data.energy = 1.15
-	gi.data.propagation = 0.75
+	gi.data.energy = 1.25
+	gi.data.propagation = 0.82
 	gi.data.bias = 1.5
 	gi.data.normal_bias = 1.2
 	print("Shop: VoxelGI baked in %d ms" % (Time.get_ticks_msec() - t))

@@ -6,7 +6,7 @@
 ## fog_town.gd creates this node and calls set_on() when night starts or ends.
 extends Node3D
 
-const SODIUM := Color(1.0, 0.60, 0.28)
+const SODIUM := Color(1.0, 0.62, 0.30)
 # Godot (x, y, z) of the lamp head underside, kind, shadows
 const LAMPS := [
 	[Vector3(-147.55, 9.50, -10.03), "on", false],
@@ -36,12 +36,13 @@ func _ready() -> void:
 		light.rotation.x = -PI / 2.0                   # straight down
 		light.light_color = SODIUM
 		light.light_energy = 0.0
-		light.spot_range = 24.0
-		light.spot_angle = 66.0
-		light.spot_angle_attenuation = 0.9
-		light.spot_attenuation = 1.1
+		light.spot_range = 28.0
+		light.spot_angle = 68.0
+		light.spot_angle_attenuation = 0.88
+		light.spot_attenuation = 1.05
 		light.shadow_enabled = l[2]
-		light.light_volumetric_fog_energy = 1.4
+		light.shadow_blur = 2.0
+		light.light_volumetric_fog_energy = 1.55
 		light.visible = false
 		add_child(light)
 		# the lamp's glass: a small bright disc under the head that makes the glow halo
@@ -90,8 +91,8 @@ func set_on(v: bool) -> void:
 
 func _set_level(lp: Dictionary, level: float) -> void:
 	lp["level"] = level
-	lp["light"].light_energy = 40.0 * level     # 10 m up: little of it reaches the road
-	lp["glass"].emission_energy_multiplier = 12.0 * level
+	lp["light"].light_energy = 50.0 * level     # 10 m up: warmer sodium pool reaches the road clearly
+	lp["glass"].emission_energy_multiplier = 14.0 * level
 
 
 func _process(delta: float) -> void:

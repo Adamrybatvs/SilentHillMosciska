@@ -10,13 +10,18 @@ const GLASS := ["Glass", "Odbicie nieba", "Szyba połaci", "Firanka"]
 const SKIP := ["auto", "kombi", "car"]
 const LIT_PERCENT := 22
 const LIGHT_MAX_SIZE := 6.0
-const WARM := Color(1.0, 0.55, 0.22)
+const WARM_PALETTE := [
+	Color(1.0, 0.56, 0.24),    # warm tungsten bulb
+	Color(1.0, 0.72, 0.42),    # soft amber lamp
+	Color(0.98, 0.84, 0.62),   # warm cream room light
+	Color(0.86, 0.94, 0.96),   # cool kitchen fluorescent
+]
 const TV := Color(0.55, 0.7, 1.0)
 
 var windows: Array = []          # {mi, surfaces: [idx], before: [Material], mat, light, tv}
 var on := false
-var warm_mat: StandardMaterial3D
-var curtain_mat: StandardMaterial3D
+var warm_mats: Array[StandardMaterial3D] = []
+var curtain_mats: Array[StandardMaterial3D] = []
 var tv_mat: StandardMaterial3D
 var tv_left := 0.0
 
@@ -32,9 +37,10 @@ func _emissive(c: Color, energy: float) -> StandardMaterial3D:
 
 
 func _ready() -> void:
-	warm_mat = _emissive(WARM, 0.75)
-	curtain_mat = _emissive(WARM.lightened(0.1), 0.6)
-	tv_mat = _emissive(TV, 0.8)
+	for c in WARM_PALETTE:
+		warm_mats.append(_emissive(c, 0.78))
+		curtain_mats.append(_emissive(c.lightened(0.08), 0.62))
+	tv_mat = _emissive(TV, 0.85)
 	var main := get_parent()
 	var tv_done := false
 	for mi in main.find_children("*", "MeshInstance3D", true, false):
@@ -50,27 +56,31 @@ func _ready() -> void:
 			if m and m.resource_name in GLASS:
 				surfaces.append(i)
 				curtains.append(m.resource_name == "Firanka")
-		if surfaces.is_empty() or absi(hash(String(mi.name))) % 100 >= LIT_PERCENT:
+		var h := absi(hash(String(mi.name)))
+		if surfaces.is_empty() or h % 100 >= LIT_PERCENT:
 			continue
 		var box: AABB = mi.global_transform * mi.get_aabb()
 		var tv := not tv_done and box.size.length() < 4.0 and box.position.y < 3.0
 		tv_done = tv_done or tv
+		var pal_idx := (h / 100) % WARM_PALETTE.size()
+		var w_col: Color = WARM_PALETTE[pal_idx]
+		var w_gain := 0.95 + float((h / 400) % 50) * 0.014
 		var light: OmniLight3D = null
 		if box.size.x < LIGHT_MAX_SIZE and box.size.y < LIGHT_MAX_SIZE and box.size.z < LIGHT_MAX_SIZE:
 			light = OmniLight3D.new()
 			light.position = box.get_center()
-			light.light_color = TV if tv else WARM
+			light.light_color = TV if tv else w_col
 			light.light_energy = 0.0
-			light.omni_range = 6.0
-			light.omni_attenuation = 1.4
-			light.light_volumetric_fog_energy = 0.6
+			light.omni_range = 6.8
+			light.omni_attenuation = 1.35
+			light.light_volumetric_fog_energy = 0.65
 			light.visible = false
 			add_child(light)
 		var before: Array = []
 		for i in surfaces:
 			before.append(mi.get_surface_override_material(i))
 		windows.append({"mi": mi, "surfaces": surfaces, "curtains": curtains, "before": before,
-				"light": light, "tv": tv})
+				"light": light, "tv": tv, "pal": pal_idx, "gain": w_gain})
 
 
 func set_on(v: bool) -> void:
@@ -80,11 +90,12 @@ func set_on(v: bool) -> void:
 			var i: int = w["surfaces"][k]
 			var m: Material = w["before"][k]
 			if v:
-				m = tv_mat if w["tv"] else (curtain_mat if w["curtains"][k] else warm_mat)
+				var p: int = w["pal"]
+				m = tv_mat if w["tv"] else (curtain_mats[p] if w["curtains"][k] else warm_mats[p])
 			w["mi"].set_surface_override_material(i, m)
 		if w["light"]:
 			w["light"].visible = v
-			w["light"].light_energy = 1.3 if v else 0.0
+			w["light"].light_energy = (1.45 * float(w["gain"])) if v else 0.0
 
 
 func _process(delta: float) -> void:

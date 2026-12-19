@@ -1,4 +1,5 @@
-// Full-screen film look for the fog town: slight warm-grey tint, moving film grain, dark vignette.
+// Full-screen film look for the fog town and night: subtle split-tone grade,
+// photographic luminance-weighted film grain (no harsh flat static), and smooth vignette.
 shader_type canvas_item;
 
 uniform sampler2D screen : hint_screen_texture, filter_linear_mipmap;
@@ -37,11 +38,22 @@ void fragment() {
 		c *= 1.0 - k * (edge * 0.55 + pulse * 0.085);
 		c *= mix(vec3(1.0), vec3(1.09, 1.0, 0.84), k);
 	}
-	float n = hash(uvec3(uvec2(FRAGCOORD.xy), uint(TIME * 24.0)));
-	c += (n - 0.5) * grain * (0.35 + 0.65 * (1.0 - dot(c, vec3(0.33))));   // grain shows most in the shadows
+	// Subtle cool-shadow / neutral-warm-highlight film split-tone during fog & night.
+	if (grain > 0.001) {
+		float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+		float grade_k = clamp(grain * 10.0, 0.0, 0.35);
+		vec3 graded = c * mix(vec3(0.95, 0.98, 1.05), vec3(1.03, 1.01, 0.97), smoothstep(0.08, 0.65, lum));
+		c = mix(c, graded, grade_k);
+		// Midtone-biased triangular film grain keeps deep shadows & details clean instead of snowy grey.
+		float n1 = hash(uvec3(uvec2(FRAGCOORD.xy), uint(TIME * 24.0)));
+		float n2 = hash(uvec3(uvec2(FRAGCOORD.xy) + uvec2(17u, 53u), uint(TIME * 24.0) + 7u));
+		float tri = (n1 + n2) - 1.0;
+		float mask = 0.28 + 0.72 * smoothstep(0.0, 0.14, lum) * (1.0 - smoothstep(0.65, 1.0, lum));
+		c = max(vec3(0.0), c + tri * grain * mask);
+	}
 	vec2 d = SCREEN_UV - 0.5;
 	d.x *= SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x;
-	float v = 1.0 - smoothstep(0.42, 1.05, length(d));
+	float v = 1.0 - smoothstep(0.48, 1.12, length(d));
 	c *= mix(1.0, v, vignette);
 	if (k > 0.0 && hangover.z < 1.0) {
 		float gap = hangover.z * (0.98 - 1.34 * p.x * p.x);

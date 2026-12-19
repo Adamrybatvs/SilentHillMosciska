@@ -9,17 +9,24 @@ const SH_NOISY := preload("res://shaders/noisy.gdshader")
 const SH_BRICK := preload("res://shaders/brick.gdshader")
 const SH_METAL := preload("res://shaders/metal_wave.gdshader")
 const SH_WIRE := preload("res://shaders/wire_mesh.gdshader")
-
 const SH_PAINT := preload("res://shaders/paint.gdshader")
 const SH_VERTEX := preload("res://shaders/vertex_surface.gdshader")
 const MASKS := preload("res://textures/surface_masks.png")
 
 var by_name := {}
 var kinds := {}
+var _tex_cache := {}
 
 
 func _v3(a) -> Vector3:
 	return Vector3(a[0], a[1], a[2])
+
+
+func _tex(file: String) -> Texture2D:
+	if not _tex_cache.has(file):
+		var path := "res://textures/" + file
+		_tex_cache[file] = load(path) if ResourceLoader.exists(path) else null
+	return _tex_cache[file]
 
 
 func set_weather(mode: String) -> void:
@@ -41,23 +48,141 @@ func _shader(sh: Shader, params: Dictionary) -> ShaderMaterial:
 	return m
 
 
+func _apply_noisy_detail(m: ShaderMaterial, name: String, d: Dictionary) -> void:
+	var cfg: Dictionary = {}
+	if name.begins_with("Karpiowka") or name in ["Brązowa dachówka", "Grafitowa dachówka", "RidgeCap"]:
+		cfg = {"prefix": "proc_roof_tile", "scale": 1.15, "nstr": 1.65, "dstr": 0.82, "rmix": 0.68, "ao": 0.48}
+	elif name.begins_with("Blachodachówka") or name in ["Czerwona blachodachówka", "Czerwony dach z blachy"]:
+		cfg = {"prefix": "proc_metal_tile", "scale": 0.95, "nstr": 1.80, "dstr": 0.62, "rmix": 0.62, "ao": 0.42, "coat": 0.24, "coat_r": 0.22, "spec": 0.58}
+	elif name == "Bark":
+		cfg = {"prefix": "proc_bark", "scale": 1.35, "nstr": 1.85, "dstr": 0.88, "rmix": 0.78, "ao": 0.52}
+	elif name == "Kora brzozowa":
+		cfg = {"prefix": "proc_birch", "scale": 1.40, "nstr": 1.35, "dstr": 0.96, "rmix": 0.78, "ao": 0.34}
+	elif name.begins_with("Kamień polny") or name.begins_with("Łupek słupka"):
+		cfg = {"prefix": "proc_stone", "scale": 1.10, "nstr": 1.90, "dstr": 0.86, "rmix": 0.74, "ao": 0.52}
+	elif name in ["Żwir polny", "Żwir z piaskiem", "Ubita ziemia", "Dry wheel rut", "Sand", "Przetarcia"]:
+		cfg = {"prefix": "proc_gravel", "scale": 1.45, "nstr": 1.65, "dstr": 0.78, "rmix": 0.72, "ao": 0.46}
+	elif name in ["Cegła jasna", "Cegła licowa", "Stary mur ceglany", "Bielona cegła", "Rama ceglana",
+			"Kiln 0", "Kiln 1", "Kiln 2", "Kiln 3"] or name.begins_with("Wypał"):
+		cfg = {"alb": "red_bricks_04_diff_2k.jpg", "nor": "red_bricks_04_nor_gl_2k.jpg", "rough": "red_bricks_04_rough_2k.jpg",
+			"srgb": true, "gain": 3.05, "scale": 0.45, "nstr": 1.45, "dstr": 0.74, "rmix": 0.72, "ao": 0.46}
+	elif name in ["Deski wiaty", "WoodDark", "Stojak dachowy", "Modrzew"] or name.begins_with("Stained boards") or name.begins_with("Stara sosna"):
+		cfg = {"alb": "weathered_planks_diff_2k.jpg", "nor": "weathered_planks_nor_gl_2k.jpg", "rough": "weathered_planks_rough_2k.jpg",
+			"srgb": true, "gain": 3.25, "scale": 0.55, "nstr": 1.40, "dstr": 0.76, "rmix": 0.74, "ao": 0.46}
+		m.set_shader_parameter("fibres", 0.92)
+	elif name in ["Front sklepu", "Tynk sklepu", "Cokół sklepu", "Tynk kremowy bliźniaka", "Tynk oficyny",
+			"Szary tynk", "Szary tynk przy boisku", "Stary tynk", "Stary tynk.001", "Zielony tynk",
+			"Limewash", "Wapno ze śladami wilgoci", "Łuszczący tynk muru", "RenderWhite", "Jasna spoina", "Stara fuga"]:
+		cfg = {"alb": "plaster_grey_04_diff_2k.jpg", "nor": "plaster_grey_04_nor_gl_2k.jpg", "rough": "plaster_grey_04_rough_2k.jpg",
+			"srgb": true, "gain": 1.80, "scale": 0.68, "nstr": 1.15, "dstr": 0.62, "rmix": 0.66, "ao": 0.30}
+	elif name.begins_with("Spray "):
+		cfg = {"alb": "plaster_grey_04_diff_2k.jpg", "nor": "plaster_grey_04_nor_gl_2k.jpg", "rough": "plaster_grey_04_rough_2k.jpg",
+			"srgb": true, "gain": 1.80, "scale": 0.68, "nstr": 0.85, "dstr": 0.28, "rmix": 0.45, "ao": 0.14}
+	elif name in ["Rdzawa blacha", "Rdza na blasze", "Oxide panels", "Oksydowana krata", "Okap wiaty", "Obramienie bramy"]:
+		cfg = {"prefix": "proc_rust", "scale": 0.95, "nstr": 1.25, "dstr": 0.80, "rmix": 0.82, "ao": 0.28}
+		if float(d["metallic"]) < 0.15:
+			m.set_shader_parameter("metallic", 0.32)
+	elif name in ["Bordowa emalia", "Brunatna emalia", "Kremowa farba", "DoorRed", "FencePaint", "Skrzynka gazowa", "Żółty lakier"]:
+		cfg = {"prefix": "proc_rust", "scale": 0.85, "nstr": 0.42, "dstr": 0.22, "rmix": 0.35, "ao": 0.10, "coat": 0.32, "coat_r": 0.22, "spec": 0.56}
+	elif name in ["Spring field", "Zboże na wyjeździe", "Słoma"]:
+		cfg = {"alb": "sparse_grass_diff_2k.jpg", "nor": "sparse_grass_nor_gl_2k.jpg", "rough": "sparse_grass_rough_2k.jpg",
+			"srgb": true, "gain": 3.45, "scale": 0.42, "nstr": 1.15, "dstr": 0.55, "rmix": 0.65, "ao": 0.36}
+	elif name == "Firanka":
+		cfg = {"prefix": "proc_fabric", "scale": 2.2, "nstr": 0.95, "dstr": 0.65, "rmix": 0.55, "ao": 0.22}
+	elif name in ["LilacCore", "ThujaCore"]:
+		cfg = {"prefix": "proc_foliage", "scale": 1.35, "nstr": 1.25, "dstr": 0.72, "rmix": 0.65, "ao": 0.40}
+	elif name in ["Folia mleczna", "Niebieska folia"]:
+		cfg = {"alb": "plaster_grey_04_diff_2k.jpg", "nor": "plaster_grey_04_nor_gl_2k.jpg", "rough": "plaster_grey_04_rough_2k.jpg",
+			"srgb": true, "gain": 1.80, "scale": 1.35, "nstr": 0.30, "dstr": 0.14, "rmix": 0.25, "ao": 0.05, "coat": 0.48, "coat_r": 0.16, "spec": 0.60}
+
+	if cfg.is_empty():
+		return
+	var alb_file: String = cfg["alb"] if cfg.has("alb") else cfg["prefix"] + "_alb.png"
+	var nor_file: String = cfg["nor"] if cfg.has("nor") else cfg["prefix"] + "_nor.png"
+	var rgh_file: String = cfg["rough"] if cfg.has("rough") else cfg["prefix"] + "_rough.png"
+	var alb := _tex(alb_file)
+	var nor := _tex(nor_file)
+	var rgh := _tex(rgh_file)
+	if alb == null or nor == null or rgh == null:
+		return
+	m.set_shader_parameter("has_tex", true)
+	m.set_shader_parameter("detail_alb", alb)
+	m.set_shader_parameter("detail_nor", nor)
+	m.set_shader_parameter("detail_rough", rgh)
+	m.set_shader_parameter("detail_is_srgb", cfg.get("srgb", false))
+	m.set_shader_parameter("detail_gain", cfg.get("gain", 1.95))
+	m.set_shader_parameter("tex_scale", cfg["scale"])
+	m.set_shader_parameter("normal_strength", cfg["nstr"])
+	m.set_shader_parameter("detail_strength", cfg["dstr"])
+	m.set_shader_parameter("rough_mix", cfg["rmix"])
+	m.set_shader_parameter("ao_strength", cfg["ao"])
+	if cfg.has("coat"):
+		m.set_shader_parameter("clearcoat_val", cfg["coat"])
+		m.set_shader_parameter("clearcoat_rough", cfg["coat_r"])
+	if cfg.has("spec"):
+		m.set_shader_parameter("specular_val", cfg["spec"])
+
+
+func _configure_simple(m: ShaderMaterial, name: String, d: Dictionary) -> void:
+	if name in ["CarRed", "Karmin", "Srebrny lakier"]:
+		m.set_shader_parameter("roughness", minf(d["roughness"], 0.22))
+		m.set_shader_parameter("specular", 0.65)
+		m.set_shader_parameter("wear_amount", 0.04)
+		m.set_shader_parameter("clearcoat_val", 0.92)
+		m.set_shader_parameter("clearcoat_rough", 0.05)
+		m.set_shader_parameter("relief", 0.04)
+	elif name in ["Glass", "Odbicie nieba", "Szyba połaci", "Szkło dachowe", "Ogniwa"]:
+		m.set_shader_parameter("specular", 0.85)
+		m.set_shader_parameter("wear_amount", 0.0)
+		m.set_shader_parameter("clearcoat_val", 0.95)
+		m.set_shader_parameter("clearcoat_rough", 0.03)
+		m.set_shader_parameter("relief", 0.0)
+	elif name.begins_with("Kwiaty") or name == "Róż kwiatów" or name == "Shadow":
+		m.set_shader_parameter("wear_amount", 0.0)
+		m.set_shader_parameter("relief", 0.0)
+	elif name in ["PVCWhite", "PaintWhite", "Pomarańczowy plastik", "Skrzynka żółta",
+			"Szyld pomarańczowy", "FlagRed", "Granat", "Rura gazowa", "Postal blue"]:
+		m.set_shader_parameter("wear_amount", 0.08)
+		m.set_shader_parameter("clearcoat_val", 0.24)
+		m.set_shader_parameter("clearcoat_rough", 0.18)
+		m.set_shader_parameter("relief", 0.12)
+	elif name in ["GalvMetal", "BlackMetal", "Malowane przęsła", "Mosiężna plakietka", "RailPaint", "Wire"]:
+		m.set_shader_parameter("wear_amount", 0.20)
+		m.set_shader_parameter("clearcoat_val", 0.08)
+		m.set_shader_parameter("clearcoat_rough", 0.24)
+		m.set_shader_parameter("relief", 0.18)
+	else:
+		m.set_shader_parameter("wear_amount", 0.26)
+		m.set_shader_parameter("relief", clampf(d["roughness"] * 0.45, 0.05, 0.36))
+
+
 func build(defs: Dictionary) -> void:
+	var leaf_alb := _tex("proc_foliage_alb.png")
+	var leaf_nor := _tex("proc_foliage_nor.png")
+	var leaf_rgh := _tex("proc_foliage_rough.png")
 	for name in defs:
 		var d: Dictionary = defs[name]
 		var m: ShaderMaterial
 		match d["kind"]:
 			"pbr":
+				var diff: String = d["diff"]
 				m = _shader(SH_PBR, {
-					"albedo_tex": load("res://textures/" + d["diff"]),
+					"albedo_tex": load("res://textures/" + diff),
 					"normal_tex": load("res://textures/" + d["normal"]),
 					"rough_tex": load("res://textures/" + d["rough"]),
 					"uv_scale": d["uv_scale"], "tint": _v3(d["tint"]), "tint_low": _v3(d["tint_low"]),
-					"normal_strength": d["normal_strength"], "rough_mul": d["rough_mul"]})
+					"normal_strength": d["normal_strength"], "rough_mul": d["rough_mul"],
+					"aggregate": diff.begins_with("asphalt_"),
+					"paving": diff.begins_with("asphalt_") or "pavers" in diff or "concrete_floor" in diff,
+					"absorbent": name == "GroundGrass",
+					"anti_tile": diff.begins_with("plaster_") or diff.begins_with("rough_concrete") or diff.begins_with("concrete_floor")})
 			"noisy":
 				var transition: Array = d.get("transition", [0.25, 0.75])
 				m = _shader(SH_NOISY, {"c1": _v3(d["c1"]), "c2": _v3(d["c2"]), "scale": d["scale"],
 					"transition": Vector2(transition[0], transition[-1]),
-					"roughness": d["roughness"], "metallic": d["metallic"]})
+					"roughness": d["roughness"], "metallic": d["metallic"],
+					"relief": clampf(d["roughness"] * 0.95, 0.16, 0.85)})
+				_apply_noisy_detail(m, name, d)
 			"brick_world", "grid_uv":
 				var mode := 2 if d["kind"] == "grid_uv" else (1 if d.get("horizontal", false) else 0)
 				m = _shader(SH_BRICK, {"mode": mode, "c1": _v3(d["c1"]), "c2": _v3(d["c2"]),
@@ -73,21 +198,17 @@ func build(defs: Dictionary) -> void:
 					"wire": d["mortar_size"], "rotation": d["rotation"],
 					"metallic": d["metallic"], "roughness": d["roughness"]})
 			"foliage", "vertex_color":
-				m = _shader(SH_VERTEX, {"leaves": d["kind"] == "foliage", "roughness": d["roughness"]})
+				var is_leaf: bool = d["kind"] == "foliage"
+				m = _shader(SH_VERTEX, {"leaves": is_leaf, "roughness": d["roughness"]})
+				if is_leaf and leaf_alb and leaf_nor and leaf_rgh:
+					m.set_shader_parameter("has_leaf_tex", true)
+					m.set_shader_parameter("leaf_alb", leaf_alb)
+					m.set_shader_parameter("leaf_nor", leaf_nor)
+					m.set_shader_parameter("leaf_rough", leaf_rgh)
 			_:
 				m = _shader(SH_PAINT, {"color": _v3(d["color"]), "roughness": d["roughness"],
-					"metallic": d["metallic"], "specular": d["specular"],
-					"relief": clampf(d["roughness"] * 0.65, 0.06, 0.52)})
-		if d["kind"] == "noisy":
-			var wood := ["Bark", "Kora", "Wood", "Stained boards", "Stara sosna", "Deski", "Modrzew"]
-			if wood.any(func(prefix): return name.begins_with(prefix)):
-				m.set_shader_parameter("fibres", 0.92)
-			m.set_shader_parameter("relief", clampf(d["roughness"] * 1.25, 0.18, 1.1))
-		if d["kind"] == "pbr":
-			m.set_shader_parameter("aggregate", d["diff"].begins_with("asphalt_"))
-			m.set_shader_parameter("paving", d["diff"].begins_with("asphalt_") or "pavers" in d["diff"] or "concrete_floor" in d["diff"])
-			if name == "GroundGrass":
-				m.set_shader_parameter("absorbent", true)
+					"metallic": d["metallic"], "specular": d["specular"]})
+				_configure_simple(m, name, d)
 		m.resource_name = name
 		by_name[name] = m
 		kinds[name] = d["kind"]

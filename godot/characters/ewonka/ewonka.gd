@@ -18,12 +18,15 @@ const LINES := [preload("res://characters/ewonka/zagepardzic_1.mp3"), preload("r
 const TALK_DISTANCE := 3.0          # she speaks / can talk when the player comes this close in front of her
 const LEAVE_DISTANCE := 5.0         # and greets again only after he has gone this far away
 const DIALOGUE_FILE := "res://characters/ewonka/dialogue.json"
+signal memories_recovered
+var opening_dialogue := false
 const DIALOGUE_FILES := {
 	"day": "res://characters/ewonka/dialogue.json",
 	"fog": "res://characters/ewonka/dialogue_fog.json",
 	"night": "res://characters/ewonka/dialogue_night.json",
 }
 const PROBLEM_LINE := "Jeden problem to nie problem... dwa problemy to jest problem."
+const MUTTER_VOICE_DIR := "res://characters/ewonka/voice/"
 const MUTTER_LINES := [
 	"Marian, kurwa, znowu pyta gdzie co leży, jak ma przed nosem...",
 	"Luna, przestań drapać w te drzwi, bo wyjdę z siebie i stanę obok...",
@@ -98,6 +101,7 @@ var mutter_tween: Tween
 var mutter_left := 0.0
 var said_problem_once := false
 var last_mutter := ""
+var mutter_playing := false
 
 
 func _ready() -> void:
@@ -347,7 +351,7 @@ func _look(delta: float, raise: float, talking: bool) -> void:
 		var near := dist < 5.0 and eye.z > 0.3
 		tag.visible = dist < 4.0 and not talking
 		if not talking and not modal_open:
-			if not greeted and dist < TALK_DISTANCE and eye.z > 0.3:
+			if not opening_dialogue and not greeted and dist < TALK_DISTANCE and eye.z > 0.3:
 				greeted = true
 				voice.stream = LINES.pick_random()
 				voice.play()
@@ -356,7 +360,7 @@ func _look(delta: float, raise: float, talking: bool) -> void:
 			can_talk = eye.z > 0.15 and flat < TALK_DISTANCE and absf(eye.y) < 2.2
 		if near or talking:
 			want = clampf(atan2(eye.x, eye.z), -0.9, 0.9) * (1.0 - 0.6 * raise)
-		_update_mutter(delta, dist, talking or modal_open)
+		_update_mutter(delta, dist, talking or modal_open or opening_dialogue)
 	else:
 		_hide_mutter()
 	talk_hint.visible = can_talk
@@ -406,16 +410,33 @@ func _show_mutter(line: String) -> void:
 	mutter_label.text = "„" + line + "”"
 	mutter_box.visible = true
 	mutter_box.modulate.a = 0.0
+	var stem := "mutter_problem"
+	if line != PROBLEM_LINE:
+		var idx := MUTTER_LINES.find(line)
+		stem = "mutter_%d" % (idx + 1) if idx >= 0 else ""
+	if stem != "" and voice and not voice.playing:
+		var path := MUTTER_VOICE_DIR + "%s_%d.mp3" % [stem, randi_range(1, 2)]
+		if ResourceLoader.exists(path):
+			var stream := load(path) as AudioStream
+			if stream:
+				voice.stream = stream
+				voice.play()
+				mutter_playing = true
 	if mutter_tween:
 		mutter_tween.kill()
 	mutter_tween = create_tween()
 	mutter_tween.tween_property(mutter_box, "modulate:a", 1.0, 0.25)
 	mutter_tween.tween_interval(MUTTER_HOLD)
 	mutter_tween.tween_property(mutter_box, "modulate:a", 0.0, 0.55)
-	mutter_tween.tween_callback(func(): mutter_box.visible = false)
+	mutter_tween.tween_callback(func():
+		mutter_box.visible = false
+		mutter_playing = false)
 
 
 func _hide_mutter() -> void:
+	if mutter_playing and voice:
+		voice.stop()
+	mutter_playing = false
 	if mutter_tween:
 		mutter_tween.kill()
 		mutter_tween = null
@@ -435,6 +456,8 @@ func _input(e: InputEvent) -> void:
 func start_dialogue() -> void:
 	var mode_now := _current_mode()
 	var path: String = DIALOGUE_FILES.get(mode_now, DIALOGUE_FILE)
+	if opening_dialogue:
+		path = "res://characters/ewonka/dialogue_opening.json"
 	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not data is Dictionary:
 		push_error("Cannot read " + path)
@@ -453,6 +476,9 @@ func start_dialogue() -> void:
 
 func _on_dialogue_closed() -> void:
 	voice.stop()
+	if opening_dialogue and dialogue.node_id == "jacek":
+		opening_dialogue = false
+		memories_recovered.emit()
 	dialogue = null
 	greeted = true
 	mutter_left = randf_range(12.0, 24.0)

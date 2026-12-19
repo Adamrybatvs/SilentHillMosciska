@@ -42,62 +42,66 @@ const ENV_FOG := {
 	"volumetric_fog_anisotropy": 0.25,
 	"volumetric_fog_length": 48.0,
 	"adjustment_enabled": true,
-	"adjustment_brightness": 0.93,
-	"adjustment_contrast": 1.12,
-	"adjustment_saturation": 0.42,
-	"tonemap_exposure": 0.95,
-	"ssao_intensity": 2.2,
+	"adjustment_brightness": 0.94,
+	"adjustment_contrast": 1.10,
+	"adjustment_saturation": 0.46,
+	"tonemap_exposure": 0.98,
+	"ssao_intensity": 2.15,
+	"ssr_enabled": false,
 	"glow_enabled": false,
 }
 const ENV_NIGHT := {
 	"background_mode": Environment.BG_COLOR,
 	"background_color": NIGHT_FOG,
 	"ambient_light_source": Environment.AMBIENT_SOURCE_COLOR,
-	"ambient_light_color": Color(0.32, 0.38, 0.52),
-	"ambient_light_energy": 0.16,
+	"ambient_light_color": Color(0.28, 0.37, 0.56),
+	"ambient_light_energy": 0.28,
 	"reflected_light_source": Environment.REFLECTION_SOURCE_BG,
 	"fog_mode": Environment.FOG_MODE_EXPONENTIAL,
-	"fog_density": 0.032,
+	"fog_density": 0.029,
 	"fog_light_color": NIGHT_FOG,
 	"fog_light_energy": 1.0,
 	"fog_sky_affect": 1.0,
 	"fog_aerial_perspective": 0.0,
 	"volumetric_fog_enabled": true,
-	"volumetric_fog_density": 0.018,
-	"volumetric_fog_albedo": Color(0.72, 0.74, 0.78),
+	"volumetric_fog_density": 0.016,
+	"volumetric_fog_albedo": Color(0.72, 0.76, 0.84),
 	"volumetric_fog_emission": Color(0.0, 0.0, 0.0),
-	"volumetric_fog_ambient_inject": 0.05,
-	"volumetric_fog_anisotropy": 0.55,
-	"volumetric_fog_length": 40.0,
+	"volumetric_fog_ambient_inject": 0.08,
+	"volumetric_fog_anisotropy": 0.58,
+	"volumetric_fog_length": 44.0,
 	"adjustment_enabled": true,
-	"adjustment_brightness": 1.0,
-	"adjustment_contrast": 1.15,
-	"adjustment_saturation": 0.38,
-	"tonemap_exposure": 1.25,
+	"adjustment_brightness": 1.03,
+	"adjustment_contrast": 1.12,
+	"adjustment_saturation": 0.46,
+	"tonemap_exposure": 1.32,
 	"ssao_intensity": 2.0,
+	"ssr_enabled": false,
 	"glow_enabled": true,
-	"glow_intensity": 0.7,
-	"glow_bloom": 0.04,
-	"glow_hdr_threshold": 1.0,
+	"glow_intensity": 0.65,
+	"glow_bloom": 0.05,
+	"glow_hdr_threshold": 0.95,
 }
 const SUN_FOG := {
-	"light_energy": 0.32,
+	"light_energy": 0.38,
+	"light_specular": 0.22,
 	"light_color": Color(0.84, 0.89, 0.95),
 	"light_angular_distance": 9.0,
 	"shadow_blur": 2.5,
 	"light_volumetric_fog_energy": 0.6,
 }
 const SUN_NIGHT := {                     # the sun becomes a faint moon
-	"light_energy": 0.09,
-	"light_color": Color(0.55, 0.66, 0.95),
-	"light_angular_distance": 1.0,
-	"shadow_blur": 1.5,
-	"light_volumetric_fog_energy": 0.4,
+	"light_energy": 0.19,
+	"light_specular": 0.35,
+	"light_color": Color(0.54, 0.67, 0.96),
+	"light_angular_distance": 1.1,
+	"shadow_blur": 1.6,
+	"light_volumetric_fog_energy": 0.45,
 }
 const POST := {                          # film look per mode: tint, grain, vignette
 	"day": [Color.WHITE, 0.0, 0.0],
-	"fog": [Color(1.0, 0.985, 0.93), 0.052, 0.6],
-	"night": [Color(0.88, 0.94, 1.04), 0.092, 0.88],
+	"fog": [Color(0.99, 0.98, 0.94), 0.032, 0.48],
+	"night": [Color(0.90, 0.95, 1.04), 0.045, 0.72],
 }
 
 var main: Node
@@ -255,6 +259,7 @@ func blend_to_fog(seconds: float) -> void:
 	# empty volumetric fog, retaining the current daylight grade and sky contribution
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	env.fog_density = 0.0015
+	env.ssr_enabled = false
 	env.volumetric_fog_enabled = true
 	for k in ["volumetric_fog_albedo", "volumetric_fog_emission", "volumetric_fog_ambient_inject",
 			"volumetric_fog_anisotropy", "volumetric_fog_length"]:
@@ -367,7 +372,7 @@ func blackout(seconds: float) -> void:
 
 
 func _flicker(delta: float) -> void:
-	var base := 9.0 if mode == "night" else 4.0
+	var base := 11.5 if mode == "night" else 4.5
 	if blackout_left > 0.0:
 		blackout_left -= delta
 		flashlight.light_energy = 0.0
@@ -395,15 +400,16 @@ func set_flashlight(v: bool) -> void:
 		flashlight = SpotLight3D.new()
 		flashlight.name = "Flashlight"
 		flashlight.position = Vector3(0.18, -0.2, 0.05)          # held at the chest, a little to the right
-		flashlight.light_color = Color(1.0, 0.91, 0.74)
-		flashlight.light_energy = 4.0
-		flashlight.spot_range = 26.0
-		flashlight.spot_angle = 24.0
-		flashlight.spot_angle_attenuation = 1.0
-		flashlight.spot_attenuation = 1.1
+		flashlight.light_color = Color(1.0, 0.92, 0.78)
+		flashlight.light_energy = 4.5
+		flashlight.spot_range = 28.0
+		flashlight.spot_angle = 26.0
+		flashlight.spot_angle_attenuation = 0.95
+		flashlight.spot_attenuation = 1.05
 		flashlight.light_projector = _torch_pattern()
 		flashlight.shadow_enabled = true
-		flashlight.light_volumetric_fog_energy = 2.0
+		flashlight.shadow_blur = 1.4
+		flashlight.light_volumetric_fog_energy = 2.2
 		flashlight.visible = false
 		cam.add_child(flashlight)
 	torch_on = v

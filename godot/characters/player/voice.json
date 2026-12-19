@@ -1,0 +1,14 @@
+{
+  "character": "Główny bohater (Ty)",
+  "provider": "ElevenLabs",
+  "voice_id": "fLZhk4WU3IP6iEe0HEPQ",
+  "voice_name": "Jakub - Laid-back and Charismatic (pl, young adult male, natural standard accent)",
+  "model_id": "eleven_v4",
+  "direction": "[natural everyday Polish guy in his late 20s, <mood>]",
+  "files": "voice/<name>_1.mp3 and _2.mp3; two takes per line",
+  "sources": [
+    "story/arrival.gd (protagonist lines; bus driver is already in story/autobus.wav)",
+    "story/hangover.gd (THOUGHTS)",
+    "story/melina.gd (Ty)"
+  ]
+}

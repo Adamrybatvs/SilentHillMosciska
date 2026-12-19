@@ -1,0 +1,237 @@
+{
+  "Walker": {
+    "speaker": "Jacek",
+    "nodes": {
+      "start": {
+        "text": "Pan z tego autobusu? Bo pan tak od przystanku idzie i co chwilę się za nim ogląda.",
+        "choices": [
+          {
+            "text": "Miałem dojechać do Mościsk pod Warszawą.",
+            "next": "wrong_stop"
+          },
+          {
+            "text": "Wie pan, kiedy mam powrotny?",
+            "next": "last_bus"
+          },
+          {
+            "text": "Jeszcze się rozejrzę."
+          }
+        ],
+        "voice": [
+          "friday_start.mp3",
+          "friday_start_b.mp3"
+        ]
+      },
+      "wrong_stop": {
+        "text": "Pod Warszawą?! Ty, to już drugi w tym miesiącu! Tamten to przynajmniej miał rower. Jacek jestem. A czym ty teraz wrócisz?",
+        "choices": [
+          {
+            "text": "Właśnie o to chciałem zapytać.",
+            "next": "last_bus"
+          },
+          {
+            "text": "Może pójdę pieszo?",
+            "next": "walk"
+          }
+        ],
+        "voice": [
+          "friday_wrong_stop.mp3",
+          "friday_wrong_stop_b.mp3"
+        ]
+      },
+      "walk": {
+        "text": "Pieszo? Do Warszawy? Poczekaj, niech ja chociaż Stasia zawołam. On mi jutro nie uwierzy.",
+        "choices": [
+          {
+            "text": "Dobra, a autobus?",
+            "next": "last_bus"
+          }
+        ],
+        "voice": [
+          "friday_walk.mp3",
+          "friday_walk_b.mp3"
+        ]
+      },
+      "last_bus": {
+        "text": "O ósmej wieczorem masz ostatni do miasta. Stamtąd już sobie coś złapiesz. A do ósmej co tak będziesz stał? Chodź do mnie na melinę, po jednym strzelimy.",
+        "choices": [
+          {
+            "text": "Dobra, idę z tobą. Ale tylko jeden!",
+            "next": "party"
+          },
+          {
+            "text": "Jeszcze się przejdę po wsi.",
+            "next": "later"
+          }
+        ],
+        "voice": [
+          "friday_last_bus.mp3",
+          "friday_last_bus_b.mp3"
+        ]
+      },
+      "later": {
+        "text": "Jakby co, będę tu przy płocie. A jak mnie nie będzie widać, to mnie będzie słychać.",
+        "end": true,
+        "voice": [
+          "friday_later.mp3",
+          "friday_later_b.mp3"
+        ]
+      },
+      "party": {
+        "text": "No i elegancko. Łap stół z drugiej strony, wyniesiemy go na podwórko. I nastaw sobie budzik na ten autobus!",
+        "end": true,
+        "voice": [
+          "friday_party.mp3",
+          "friday_party_b.mp3"
+        ]
+      }
+    }
+  },
+  "Ewonka": {
+    "speaker": "Ewonka",
+    "nodes": {
+      "start": {
+        "text": "Pan do kogo? Jak do mnie, to niech pan poczeka, ja dopiero odpaliłam.",
+        "choices": [
+          {
+            "text": "To nie są Mościska pod Warszawą?",
+            "next": "directions"
+          },
+          {
+            "text": "Kto tu wie, kiedy jedzie autobus?",
+            "next": "jacek"
+          }
+        ],
+        "voice": [
+          "voice/friday_start_1.mp3",
+          "voice/friday_start_2.mp3"
+        ]
+      },
+      "directions": {
+        "text": "Nie, kochany. Tamte są pod Warszawą, a te są pod moim oknem. Jak pan chce wrócić, to Jacka pan spyta.",
+        "choices": [
+          {
+            "text": "Gdzie go znajdę?",
+            "next": "jacek"
+          }
+        ],
+        "voice": [
+          "voice/friday_directions_1.mp3",
+          "voice/friday_directions_2.mp3"
+        ]
+      },
+      "jacek": {
+        "text": "Jacek. Po lewej, za brukowaną uliczką. Przy brązowym płocie. Jak powie „po jednym”, to niech pan od razu spyta, po jednym czego.",
+        "end": true,
+        "voice": [
+          "voice/friday_jacek_1.mp3",
+          "voice/friday_jacek_2.mp3"
+        ]
+      }
+    }
+  },
+  "Stasiu": {
+    "speaker": "Stasiu",
+    "nodes": {
+      "start": {
+        "text": "Pan czegoś szuka?",
+        "choices": [
+          {
+            "text": "Autobusu. Wysiadłem w złych Mościskach.",
+            "next": "route"
+          }
+        ],
+        "voice": [
+          "voice/friday_start_1.mp3",
+          "voice/friday_start_2.mp3"
+        ]
+      },
+      "route": {
+        "text": "Rozkład na wiacie sprzed trzech lat, a w niedzielę jeszcze starszy. Spytaj Jacka. Za brzozą kawałek, przy brązowym płocie.",
+        "end": true,
+        "voice": [
+          "voice/friday_route_1.mp3",
+          "voice/friday_route_2.mp3"
+        ]
+      }
+    }
+  },
+  "Krzychu": {
+    "speaker": "Krzychu",
+    "nodes": {
+      "start": {
+        "text": "A ty co tak z tym telefonem? Zdjęcie mi chcesz zrobić?",
+        "choices": [
+          {
+            "text": "Szukam Mościsk pod Warszawą.",
+            "next": "route"
+          }
+        ],
+        "voice": [
+          "friday_start_1.mp3",
+          "friday_start_2.mp3"
+        ]
+      },
+      "route": {
+        "text": "To do Chin, kurwa, masz teraz bliżej! Idź do Jacka. Jak się spóźnisz na autobus, to ci chociaż zaśpiewa.",
+        "end": true,
+        "voice": [
+          "friday_route_1.mp3",
+          "friday_route_2.mp3"
+        ]
+      }
+    }
+  },
+  "Mlody": {
+    "speaker": "Młody",
+    "nodes": {
+      "start": {
+        "text": "Dwadzieścia siedem, dwadzieścia osiem… Dawaj, mordo, bo mi seria stygnie.",
+        "choices": [
+          {
+            "text": "Jak stąd wrócić do miasta?",
+            "next": "route"
+          }
+        ],
+        "voice": [
+          "voice/friday_start_1.mp3",
+          "voice/friday_start_2.mp3"
+        ]
+      },
+      "route": {
+        "text": "Ja biegam. Ale jak chcesz jechać, pytaj Jacka. Wracaj w stronę przystanku i dalej prosto, aż dojdziesz do bruku. Dwadzieścia… kurwa, ile było?",
+        "end": true,
+        "voice": [
+          "voice/friday_route_1.mp3",
+          "voice/friday_route_2.mp3"
+        ]
+      }
+    }
+  },
+  "Halinka": {
+    "speaker": "Halinka",
+    "nodes": {
+      "start": {
+        "text": "Dzień dobry. Co podać?",
+        "choices": [
+          {
+            "text": "Poproszę bilet powrotny do miasta.",
+            "next": "route"
+          }
+        ],
+        "voice": [
+          "voice/friday_start_1.mp3",
+          "voice/friday_start_2.mp3"
+        ]
+      },
+      "route": {
+        "text": "Teraz już tylko u kierowcy. O ósmej podobno jedzie. Niech pan jeszcze spyta Jacka, tego przy brązowym płocie za przystankiem.",
+        "end": true,
+        "voice": [
+          "voice/friday_route_1.mp3",
+          "voice/friday_route_2.mp3"
+        ]
+      }
+    }
+  }
+}
