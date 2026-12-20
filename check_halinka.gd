@@ -17,6 +17,8 @@ func _initialize():
 func shot(name: String) -> void:
 	for i in 3:
 		await process_frame
+	if DisplayServer.get_name() == "headless":
+		return
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(out + "/halinka_" + name + ".png")
 
@@ -111,7 +113,9 @@ func run():
 	# Marianna at the counter: the whole scene, she speaks first and leaves with the jar
 	h.voice.stop()
 	h.idle_left = 999.0
-	look(Vector3(-149.0, 1.6, 12.9), Vector3(-153.6, 1.2, 10.7), 60.0)
+	var nearby := Vector3(-149.0, 1.6, 12.9)
+	var counter := Vector3(-153.6, 1.2, 10.7)
+	look(Vector3(187, 2.0, 24), counter)
 	m.global_position = Vector3(-152.45, 0.12, 10.75)
 	m.rotation.y = PI / 2
 	m.visible = true
@@ -123,6 +127,14 @@ func run():
 	await wait(1.4)
 	print("Marianna at the counter: first line '%s', her voice playing %s" % [h.last_bark, m.voice.playing])
 	ok = ok and h.last_bark == "m_masz" and m.voice.playing and not h.voice.playing
+	var subtitles_ok: bool = not h.sub_box.visible
+	for eye in [nearby, Vector3(-147.6, 1.65, 8.2), Vector3(-152.45, 1.65, 6.1), nearby]:
+		look(eye, counter)
+		await process_frame
+		await process_frame
+		subtitles_ok = subtitles_ok and h.sub_box.visible == (eye == nearby)
+	print("Counter subtitles follow the player: ", subtitles_ok)
+	ok = ok and subtitles_ok
 	var said: Array = [h.last_bark]
 	var atm = game.get_node("Atmosphere")
 	atm.set_mode("fog")
@@ -140,6 +152,13 @@ func run():
 			continue
 		said.append(h.last_bark)
 		print("line ", h.last_bark, " paid ", h.paid, " jar ", m.jar.visible)
+		if h.last_bark in ["h_masz", h.PAY_KEY]:
+			ok = ok and h.sub_box.visible
+			look(Vector3(-120, 1.7, 10), counter)
+			await process_frame
+			await process_frame
+			ok = ok and not h.sub_box.visible
+			look(nearby, counter)
 		if h.last_bark == "m_jajko":
 			await wait(0.4)
 			await shot("marysia")

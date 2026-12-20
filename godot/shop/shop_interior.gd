@@ -81,12 +81,12 @@ func _ready() -> void:
 		var src := shell.mesh.surface_get_material(s)
 		if src and src.resource_name == "Front sklepu":
 			front = shell.get_active_material(s)
-	_cut(shell, func(n: String, a: Vector3, b: Vector3, c: Vector3) -> bool:
+	StreetMaterials.cut_mesh(shell, func(n: String, a: Vector3, b: Vector3, c: Vector3) -> bool:
 		return n in ["Tynk sklepu", "Front sklepu"] and minf(a.x, minf(b.x, c.x)) > FRONT_X \
 			and maxf(a.y, maxf(b.y, c.y)) > 0.45)
-	_cut(entrance, func(_n: String, a: Vector3, b: Vector3, c: Vector3) -> bool:
+	StreetMaterials.cut_mesh(entrance, func(_n: String, a: Vector3, b: Vector3, c: Vector3) -> bool:
 		return DOOR_BOX.has_point(a) and DOOR_BOX.has_point(b) and DOOR_BOX.has_point(c))
-	_cut(windows, func(n: String, _a: Vector3, _b: Vector3, _c: Vector3) -> bool:
+	StreetMaterials.cut_mesh(windows, func(n: String, _a: Vector3, _b: Vector3, _c: Vector3) -> bool:
 		return n == "Odbicie nieba")
 	model = MODEL.instantiate()
 	model.name = "Model"
@@ -116,44 +116,6 @@ func _ready() -> void:
 	bell.volume_db = -6.0
 	add_child(bell)
 	ready_done = true
-
-
-## Rebuilds `mi` without the triangles `drop` returns true for (name of the surface's material and the
-## triangle's three world corners), keeps its materials and rebuilds its trimesh collision.
-func _cut(mi: MeshInstance3D, drop: Callable) -> void:
-	var old: ArrayMesh = mi.mesh
-	var xf := mi.global_transform
-	var mesh := ArrayMesh.new()
-	var active := []
-	for s in old.get_surface_count():
-		var src := old.surface_get_material(s)
-		var n := src.resource_name if src else ""
-		var arrays := old.surface_get_arrays(s)
-		var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
-		if idx.is_empty():
-			for i in v.size():
-				idx.append(i)
-		var keep := PackedInt32Array()
-		for t in range(0, idx.size(), 3):
-			if not drop.call(n, xf * v[idx[t]], xf * v[idx[t + 1]], xf * v[idx[t + 2]]):
-				keep.append(idx[t])
-				keep.append(idx[t + 1])
-				keep.append(idx[t + 2])
-		if keep.is_empty():
-			continue
-		arrays[Mesh.ARRAY_INDEX] = keep
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		mesh.surface_set_material(mesh.get_surface_count() - 1, src)
-		active.append(mi.get_active_material(s))
-	mi.mesh = mesh
-	for i in active.size():
-		mi.set_surface_override_material(i, active[i])
-	for child in mi.get_children():
-		if child is StaticBody3D:
-			mi.remove_child(child)
-			child.free()
-	mi.create_trimesh_collision()
 
 
 func _fix_materials(front: Material) -> void:

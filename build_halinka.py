@@ -1,9 +1,8 @@
 """Build "Pani Halinka", the shop assistant behind the counter of GS nr 22. Run:
     blender -b --factory-startup -P build_halinka.py [-- --render <dir>]
 
-Same construction as build_marysia.py (lofted parts on pivot empties), but she never walks: the legs
-are one rigid piece and only Torso, Head, shoulder_l/r and elbow_l/r are moved by
-godot/characters/halinka/halinka.gd. The arms are exported already crossed on the chest (the
+Same construction as build_marysia.py (lofted parts on pivot empties). The two lower legs pivot
+under the apron when she walks to the gallery. The arms are exported already crossed on the chest (the
 empties carry the pose as their rest rotation), so Godot only adds small motions on top.
 
 Look: a stocky woman in her fifties, short copper-dyed perm, blue eyeshadow, dark lipstick with the
@@ -430,15 +429,16 @@ for s in [-1, 1]:
         cord(elbow, "Gold", [(0, 0, -.275), (0, 0, -.29)], [.034, .034], 16)
         cord(elbow, "Gold", [(.028, 0, -.282), (.036, 0, -.282)], [.014, .014], 14)
 
-# ---------------------------------------------------------------- legs in tights, slippers (rigid)
+# ---------------------------------------------------------------- legs in tights, slippers
 for s in [-1, 1]:
-    x = s * .085
-    loft(base, "Tights", [(z, x, y, w, d) for z, y, w, d in [
+    leg = node("knee_r" if s < 0 else "knee_l", (s * .085, 0, .45), base)
+    loft(leg, "Tights", [(z - .45, 0, y, w, d) for z, y, w, d in [
         (.47, 0, .082, .09), (.42, .004, .07, .078), (.36, .01, .062, .07), (.3, .016, .066, .074),
         (.22, .018, .058, .064), (.14, .01, .044, .05), (.09, .005, .035, .042), (.06, 0, .036, .046)]], 24)
-    loft(base, "Slipper", [(0, x, -.04, .048, .118), (.018, x, -.04, .052, .124), (.04, x, -.045, .05, .118),
-                           (.058, x, -.06, .04, .085), (.064, x, -.075, .028, .045)])
-    loft(base, "SlipperFur", [(.04, x, -.098, .045, .028), (.068, x, -.098, .04, .026)], 16)
+    loft(leg, "Slipper", [(z - .45, 0, y, w, d) for z, y, w, d in [
+        (0, -.04, .048, .118), (.018, -.04, .052, .124), (.04, -.045, .05, .118),
+        (.058, -.06, .04, .085), (.064, -.075, .028, .045)]])
+    loft(leg, "SlipperFur", [(.04 - .45, 0, -.098, .045, .028), (.068 - .45, 0, -.098, .04, .026)], 16)
 
 # ---------------------------------------------------------------- meshes, turned round to face Godot -Z
 for ob in list(scene.objects):

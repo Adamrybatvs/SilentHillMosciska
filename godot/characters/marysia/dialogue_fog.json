@@ -1,0 +1,26 @@
+{
+  "speaker": "Marianna",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "voice": ["voice/fog_start_1.mp3", "voice/fog_start_2.mp3"],
+      "text": "Moje loki wyglądają jak... szczotka! Mów szybko, przyjacielu, bo ja idę sprintem do domu!",
+      "choices": [
+        {"text": "Przecież zaraz je poprawisz.", "next": "loki"},
+        {"text": "To leć, nie zatrzymuję cię!", "next": "bye"}
+      ]
+    },
+    "loki": {
+      "voice": ["voice/fog_loki_1.mp3", "voice/fog_loki_2.mp3"],
+      "text": "Sabe... ile minut robię te loki?! Godzina!",
+      "choices": [
+        {"text": "Godzinę?! Dobra, już cię puszczam.", "next": "bye"}
+      ]
+    },
+    "bye": {
+      "voice": ["voice/fog_bye_1.mp3", "voice/fog_bye_2.mp3"],
+      "text": "Tchau! Biegnę!",
+      "end": true
+    }
+  }
+}

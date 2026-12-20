@@ -8,6 +8,26 @@
   "flow_id": "94phk6YoGCUsYuJyrAnd",
   "trim": "sound_design/marysia_voice.py copies out/marysia_raw/*.mp3 here, cutting MP3 frames before the first spoken word",
   "scene": "her lines in the counter scene are characters/halinka/lada/m_*.mp3, listed in characters/halinka/voice.json",
+  "dialogue_generator": "sound_design/generate_marysia_voices.py (outputs two takes per line into voice/<stem>_1|2.mp3; omits language_code so eleven_v4 switches smoothly between pt-BR and broken Polish)",
+  "dialogue_lines": {
+    "files": "voice/<mode>_<node>_1.mp3 and _2.mp3, two takes per line; dialogue_box.gd picks one at random",
+    "sources": [
+      "dialogue.json (13 nodes; entry points start / start_jar when holding the mayonnaise jar)",
+      "dialogue_fog.json (3 nodes; hurrying home in fog)",
+      "dialogue_night.json (3 nodes; hurrying home at night)"
+    ],
+    "extra_barks": [
+      "mutter_ewonka",
+      "mutter_drobne",
+      "mutter_jar",
+      "greet_polski",
+      "greet_port",
+      "hurry_fog",
+      "hurry_night"
+    ],
+    "count": 26,
+    "takes_per_line": 2
+  },
   "lines": [
     {"text": "Jeden majonez... kupować... kupić majonez. Jeden majonez.", "mood": "muttering to herself while walking, slightly distracted",
      "files": ["majonez_1.mp3", "majonez_2.mp3"], "trigger": "every 5-10 s on the way to the shop (marysia.gd)"},

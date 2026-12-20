@@ -292,3 +292,42 @@ func add_box_collision(mi: MeshInstance3D) -> void:
 	body.name = String(mi.name) + "_col"
 	body.add_child(shape)
 	mi.add_child(body)
+
+
+## Rebuilds `mi` without the triangles `drop` returns true for (name of the surface's material and the
+## triangle's three world corners), keeps its materials and rebuilds its trimesh collision.
+static func cut_mesh(mi: MeshInstance3D, drop: Callable, collision := true) -> void:
+	var old: ArrayMesh = mi.mesh
+	var xf := mi.global_transform
+	var mesh := ArrayMesh.new()
+	var active := []
+	for s in old.get_surface_count():
+		var src := old.surface_get_material(s)
+		var n := src.resource_name if src else ""
+		var arrays := old.surface_get_arrays(s)
+		var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var idx: PackedInt32Array = arrays[Mesh.ARRAY_INDEX] if arrays[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+		if idx.is_empty():
+			for i in v.size():
+				idx.append(i)
+		var keep := PackedInt32Array()
+		for t in range(0, idx.size(), 3):
+			if not drop.call(n, xf * v[idx[t]], xf * v[idx[t + 1]], xf * v[idx[t + 2]]):
+				keep.append(idx[t])
+				keep.append(idx[t + 1])
+				keep.append(idx[t + 2])
+		if keep.is_empty():
+			continue
+		arrays[Mesh.ARRAY_INDEX] = keep
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		mesh.surface_set_material(mesh.get_surface_count() - 1, src)
+		active.append(mi.get_active_material(s))
+	mi.mesh = mesh
+	for i in active.size():
+		mi.set_surface_override_material(i, active[i])
+	for child in mi.get_children():
+		if child is StaticBody3D:
+			mi.remove_child(child)
+			child.free()
+	if collision:
+		mi.create_trimesh_collision()

@@ -30,6 +30,7 @@ const LYING := 2.5                       # seconds on the ground before getting 
 var main: Node
 var atmo: Node
 var siren: AudioStreamPlayer
+var note_voice: AudioStreamPlayer
 var phase := "day"                       # day, fog, night
 var left := 0.0                          # day, fog: seconds to the siren; night: to dawn
 var change_left := -1.0                  # seconds from the siren to the change
@@ -73,6 +74,11 @@ func _ready() -> void:
 	siren.bus = &"SFX"
 	siren.volume_db = -7.0                # loudest second about -20 dBFS: far away, but it carries
 	add_child(siren)
+	note_voice = AudioStreamPlayer.new()
+	note_voice.name = "NoteVoice"
+	note_voice.bus = &"SFX"
+	note_voice.volume_db = -1.0
+	add_child(note_voice)
 	_make_hud()
 	atmo.mode_changed.connect(_on_mode)
 	if not main.explicit_start and first_wait < 0:
@@ -195,7 +201,7 @@ func _physics_process(_delta: float) -> void:
 			warned_at_edge = false
 		elif distance < 8.0 and not warned_at_edge:
 			warned_at_edge = true
-			_show_note("Do Warszawy na piechotę?\nLepiej spytam kogoś o autobus.", 2.5)
+			_show_note("Do Warszawy na piechotę?\nLepiej spytam kogoś o autobus.", 2.5, "note_walk")
 		return
 	if distance > 9.0:
 		return
@@ -223,14 +229,14 @@ func _physics_process(_delta: float) -> void:
 		if chapter == Chapter.LEAVE:
 			_finish_escape()
 		elif crossings == 1 and not busy:
-			_show_note("Zaraz… Znowu ten przystanek?", 2.5))
+			_show_note("Zaraz… Znowu ten przystanek?", 2.5, "note_loop"))
 
 
 func _finish_escape() -> void:
 	chapter = Chapter.FREE
 	objective.queue_free()
 	main.get_node("Hud/Controls").show()
-	_show_note("Ten sam przystanek. Tak jak na nagraniu.\nZ Mościsk nie da się wyjechać.", 4.0)
+	_show_note("Ten sam przystanek. Tak jak na nagraniu.\nZ Mościsk nie da się wyjechać.", 4.0, "note_escape")
 	_start("fog")
 
 
@@ -347,8 +353,19 @@ func _tick_clock() -> void:
 	clock.text = "DO ŚWITU  %d:%02d" % [s / 60, s % 60]
 
 
-func _show_note(text: String, hold: float) -> void:
+func _show_note(text: String, hold: float, voice_stem := "") -> void:
 	note.text = text
+	if voice_stem != "" and note_voice:
+		var path := "res://characters/player/voice/%s_%d.mp3" % [voice_stem, randi_range(1, 2)]
+		if not ResourceLoader.exists(path):
+			path = "res://characters/player/voice/%s_1.mp3" % voice_stem
+		if ResourceLoader.exists(path):
+			var stream := load(path) as AudioStream
+			if stream:
+				note_voice.stop()
+				note_voice.stream = stream
+				note_voice.play()
+				hold = maxf(hold, stream.get_length() - 0.3)
 	var tw := create_tween()
 	tw.tween_property(note, "modulate:a", 1.0, 1.2)
 	tw.tween_interval(hold)

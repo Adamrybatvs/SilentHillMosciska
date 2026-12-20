@@ -9,6 +9,7 @@
   "sources": [
     "story/arrival.gd (protagonist lines; bus driver is already in story/autobus.wav)",
     "story/hangover.gd (THOUGHTS)",
-    "story/melina.gd (Ty)"
+    "story/melina.gd (Ty)",
+    "story/outbreak.gd (note_walk, note_loop, note_escape inner monologue notes)"
   ]
 }

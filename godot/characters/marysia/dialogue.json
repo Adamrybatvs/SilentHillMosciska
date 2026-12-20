@@ -1,0 +1,119 @@
+{
+  "speaker": "Marianna",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "voice": ["voice/day_start_1.mp3", "voice/day_start_2.mp3"],
+      "text": "Oi! Calma, calma... ja rozumiem trochę polski! Tipo... metade. Pół na pół, né? Masz problem, czy też zgubiłeś majonez? Szybko, bo Halinka zamyka... i patrzy jak mafia.",
+      "choices": [
+        {"text": "Czemu nie kupisz od razu dwóch słoików?", "next": "majonez"},
+        {"text": "Do czego wam tyle majonezu?", "next": "majonez_po_co"},
+        {"text": "Dobrze mówisz po polsku!", "next": "polski"},
+        {"text": "Nie zatrzymuję cię, leć po majonez.", "next": "bye"}
+      ]
+    },
+    "start_jar": {
+      "voice": ["voice/day_start_jar_1.mp3", "voice/day_start_jar_2.mp3"],
+      "text": "Oi! Olha só — mam majonez! Jeden! Duży... jak mały. Operacja zakończona, cztery dziewięćdziesiąt. Gadasz szybko, bo jak upuszczę słoik, Ewonka zrobi ze mnie... sałatka!",
+      "choices": [
+        {"text": "Jak poszło z panią Halinką?", "next": "halinka"},
+        {"text": "Czemu nie wzięłaś dwóch na zapas?", "next": "majonez"},
+        {"text": "Do czego wam tyle majonezu?", "next": "majonez_po_co"},
+        {"text": "Dobrze mówisz po polsku!", "next": "polski"},
+        {"text": "Gratuluję zakupu, nie przeszkadzam.", "next": "bye_jar"}
+      ]
+    },
+    "majonez": {
+      "voice": ["voice/day_majonez_1.mp3", "voice/day_majonez_2.mp3"],
+      "text": "Dwa słoiki?! Que absurdo! To jest strategia, amigo. Jeden dzisiaj, jeden jutro — darmowe cardio! Plus, jeśli kupię dwa... nie zobaczę Halinki jutro. Ona będzie bardzo... triste! My już jesteśmy prawie melhores amigas. No... prawie.",
+      "choices": [
+        {"text": "Do czego wam tyle majonezu?", "next": "majonez_po_co"},
+        {"text": "A z polskim jak ci idzie? Całkiem dobrze, co?", "next": "polski"},
+        {"text": "Zapytam o coś innego...", "next": "menu"},
+        {"text": "Dzięki, lecę dalej.", "next": "bye"}
+      ]
+    },
+    "majonez_po_co": {
+      "voice": ["voice/day_majonez_po_co_1.mp3", "voice/day_majonez_po_co_2.mp3"],
+      "text": "Nie wiem! Ja nie jem nawet połowy! Tutaj w Polsce majonez jest jak... święta woda. Do jajka, do sałatki, do chleba... wczoraj Marian chciał do zupy!",
+      "choices": [
+        {"text": "Do zupy?! Co to za jeden, ten Marian?", "next": "marian"},
+        {"text": "Zapytam o coś innego...", "next": "menu"},
+        {"text": "Dzięki, lecę dalej.", "next": "bye"}
+      ]
+    },
+    "marian": {
+      "voice": ["voice/day_marian_1.mp3", "voice/day_marian_2.mp3"],
+      "text": "Marian? Legend! Otwiera lodówkę, patrzy na masło... i krzyczy: Iwona, gdzie masło?! To jest magia! Oczy otwarte, mózg... de férias! Trochę jak mój ex z São Paulo, tylko mniej dramy i więcej kanapek. Dobry człowiek... chyba.",
+      "choices": [
+        {"text": "A po polsku to już mówisz lepiej ode mnie.", "next": "polski"},
+        {"text": "Zapytam o coś innego...", "next": "menu"},
+        {"text": "Dzięki, lecę dalej.", "next": "bye"}
+      ]
+    },
+    "halinka": {
+      "voice": ["voice/day_halinka_1.mp3", "voice/day_halinka_2.mp3"],
+      "text": "Pani Halinka? Ikona! Atendimento de luxo: zero uśmiech, jedno słowo — Czego?! Raz powiedziałam: masz majonez?... meu Deus, lekcja języka, lekcja życia, i jeszcze: nie kokocze mi tu!",
+      "choices": [
+        {"text": "Jak to „nie kokocze”?", "next": "kura"},
+        {"text": "A z drobnymi już sobie radzisz?", "next": "drobne"},
+        {"text": "Zapytam o coś innego...", "next": "menu"},
+        {"text": "Leć, bo ci słoik wypadnie.", "next": "bye_jar"}
+      ]
+    },
+    "kura": {
+      "voice": ["voice/day_kura_1.mp3", "voice/day_kura_2.mp3"],
+      "text": "Nie wiedziałam jak powiedzieć... ovo! Jajko! To zrobiłam ko-ko-ko! Full theater, Oscar performance! A ona nawet nie klasnęła! Tylko: Matko Boska... Brazylia płacze, Polska krzyczy. Kulturę się czuje!",
+      "choices": [
+        {"text": "I jak poszło przy płaceniu?", "next": "drobne"},
+        {"text": "Zapytam o coś innego...", "next": "menu"},
+        {"text": "Dzięki za historię, lecę.", "next": "bye_jar"}
+      ]
+    },
+    "drobne": {
+      "voice": ["voice/day_drobne_1.mp3", "voice/day_drobne_2.mp3"],
+      "text": "Moedas! Monety! Okeee... To czemu one są ciężkie jak kamienie?! Mam sto złotych, ładny papier, jak w Monopoly... a Halinka patrzy jakbym przyniosła bombę! Polska logika: im mniej kasy, tym bardziej VIP. Adoro!",
+      "choices": [
+        {"text": "Zapytam o coś innego...", "next": "menu"},
+        {"text": "To już nie przeszkadzam.", "next": "bye_jar"}
+      ]
+    },
+    "polski": {
+      "voice": ["voice/day_polski_1.mp3", "voice/day_polski_2.mp3"],
+      "text": "Obrigada! Mój sekret: uśmiech, kiwam głową, i mówię tá bom. Rozumiem połowę — ale ta druga połowa jest bardziej... ekscytująca! Wczoraj ktoś powiedział rzeczpospolita, myślałam że to kicha... alergia. Na zdrowie!",
+      "choices": [
+        {"text": "Często tu słyszysz „na zdrowie”?", "next": "na_zdrowie"},
+        {"text": "Zapytam o coś innego...", "next": "menu"},
+        {"text": "Dzięki, lecę dalej.", "next": "bye"}
+      ]
+    },
+    "na_zdrowie": {
+      "voice": ["voice/day_na_zdrowie_1.mp3", "voice/day_na_zdrowie_2.mp3"],
+      "text": "Cały czas! Ktoś kicha — na zdrowie. Ktoś pije wódkę o ósmej rano — na zdrowie. Ktoś wychodzi z domu — ważne, że zdrowie. Tutaj jest bardzo zdrowy naród... szczególnie przed sklepem!",
+      "choices": [
+        {"text": "Zapytam o coś innego...", "next": "menu"},
+        {"text": "Dzięki, lecę dalej.", "next": "bye"}
+      ]
+    },
+    "menu": {
+      "voice": ["voice/day_menu_1.mp3", "voice/day_menu_2.mp3"],
+      "text": "Sim, sim? Co jeszcze? Mów powoli... ja nie mam napisy w oczach!",
+      "choices": [
+        {"text": "Czemu zawsze jeden słoik zamiast dwóch?", "next": "majonez"},
+        {"text": "Do czego wam tyle majonezu?", "next": "majonez_po_co"},
+        {"text": "Dobrze mówisz po polsku!", "next": "polski"},
+        {"text": "To wszystko, dzięki!", "next": "bye"}
+      ]
+    },
+    "bye": {
+      "voice": ["voice/day_bye_1.mp3", "voice/day_bye_2.mp3"],
+      "text": "Obrigada za rozmowę... chociaż zrozumiałam jakieś... quarenta procent!",
+      "end": true
+    },
+    "bye_jar": {
+      "voice": ["voice/day_bye_jar_1.mp3", "voice/day_bye_jar_2.mp3"],
+      "text": "Tchau, amigo! Ja biegnę z moim skarbem, zanim Marian zrobi z niego... zupa!",
+      "end": true
+    }
+  }
+}

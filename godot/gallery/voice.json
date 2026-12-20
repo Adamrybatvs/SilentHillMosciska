@@ -1,0 +1,60 @@
+{
+  "scene": "Galeria Sztuki Mościska (godot/gallery/visits.gd + comments.json)",
+  "provider": "ElevenLabs",
+  "model_id": "eleven_v4",
+  "output_format": "mp3_44100_128",
+  "takes_per_line": 2,
+  "path_template": "voice/<actor_lower>/<exhibit_id>_<take>.mp3",
+  "voices": {
+    "Krzychu": {
+      "voice_id": "emx2zGfwHEge0NfDgmgA",
+      "direction": "drunk, slurring, hoarse",
+      "language_code": "pl",
+      "stability": 0.5,
+      "similarity_boost": 0.8
+    },
+    "Stasiu": {
+      "voice_id": "GYIFzZqrrlcE48raxPZg",
+      "direction": "tipsy, hoarse old man",
+      "language_code": "pl",
+      "stability": 0.55,
+      "similarity_boost": 0.8
+    },
+    "Walker": {
+      "voice_id": "4sTkAZ73VySRfc1SEE97",
+      "direction": "hoarse, gravelly rural voice",
+      "language_code": "pl",
+      "stability": 0.55,
+      "similarity_boost": 0.8
+    },
+    "Ewonka": {
+      "voice_id": "6qkrzTbAj75WW5U8X5mB",
+      "direction": "hoarse smoker's voice, casual",
+      "language_code": "pl",
+      "stability": 0.55,
+      "similarity_boost": 0.8
+    },
+    "Halinka": {
+      "voice_id": "lqJpYZ185uAhVny7fXot",
+      "direction": "impatient, husky shopkeeper",
+      "language_code": "pl",
+      "stability": 0.58,
+      "similarity_boost": 0.8
+    },
+    "Marysia": {
+      "voice_id": "n2a9VtkZLl8j1FSXHsL7",
+      "direction": "strong Brazilian Portuguese accent, broken Polish",
+      "language_code": null,
+      "stability": 0.5,
+      "similarity_boost": 0.8
+    },
+    "Mlody": {
+      "voice_id": "D8ErlhVOf4GjkEycIO7I",
+      "direction": "energetic young gym bro",
+      "language_code": "pl",
+      "stability": 0.55,
+      "similarity_boost": 0.78
+    }
+  },
+  "count": 56
+}

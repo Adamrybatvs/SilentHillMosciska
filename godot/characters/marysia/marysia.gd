@@ -4,9 +4,11 @@
 ## garden gate and west along the main street (about 146 m) to the shop, muttering "jeden majonez...
 ## kupić majonez" to herself, goes in, buys the jar at the counter (the conversation with the shop
 ## assistant is run by characters/halinka/halinka.gd, which sets `served`), and walks back home.
-## She stops for the player (says "Oi! Przepraszam..."), and in fog or at night hurries home and
-## stays inside until day. Uses Ewonka's door (sibling node "FrontDoor") only when Ewonka is not
-## passing through it. Stays put in --shots runs.
+## She stops for the player (says "Oi! Przepraszam..." or invites a chat), shows ambient subtitles,
+## and opens a voiced [E] conversation (day / day with jar / fog / night). In fog or at night she
+## hurries home and stays inside until day, though the player can still catch her and press [E].
+## Uses Ewonka's door (sibling node "FrontDoor") only when Ewonka is not passing through it.
+## Stays put in --shots runs.
 extends Node3D
 
 const DISPLAY_NAME := "Marianna"
@@ -38,11 +40,50 @@ const SHOP_TIME := Vector2(18.0, 35.0)           # seconds inside the shop
 const MUTTER_GAP := Vector2(5.0, 10.0)           # seconds between muttered lines
 const STOP_DISTANCE := 2.4
 const RESUME_DISTANCE := 4.2
+const TALK_DISTANCE := 3.2
+const SUB_DISTANCE := 14.5
+const HURRY_GAP := Vector2(9.0, 15.0)
+const TALK_STATES := ["to_shop", "to_home", "stopped", "at_shop", "leave", "shop_in", "shop_out"]
+
+const DIALOGUE_FILES := {
+	"day": "res://characters/marysia/dialogue.json",
+	"fog": "res://characters/marysia/dialogue_fog.json",
+	"night": "res://characters/marysia/dialogue_night.json",
+}
+const VOICE_DIR := "res://characters/marysia/voice/"
 
 const MUTTER := [preload("res://characters/marysia/majonez_1.mp3"), preload("res://characters/marysia/majonez_2.mp3"),
 	preload("res://characters/marysia/majonez_3.mp3"), preload("res://characters/marysia/majonez_4.mp3")]
 const GREET := [preload("res://characters/marysia/oi_1.mp3"), preload("res://characters/marysia/oi_2.mp3")]
 const GOT_IT := [preload("res://characters/marysia/mam_1.mp3"), preload("res://characters/marysia/mam_2.mp3")]
+
+const LEGACY_SUBS := {
+	"res://characters/marysia/majonez_1.mp3": "Jeden majonez… kupować… kupić majonez. Jeden majonez.",
+	"res://characters/marysia/majonez_2.mp3": "Jeden majonez… kupować… kupić majonez. Jeden majonez.",
+	"res://characters/marysia/majonez_3.mp3": "Majonez, majonez… jeden. Nie dwa. Jeden majonez. Kupić… kupić majonez.",
+	"res://characters/marysia/majonez_4.mp3": "Majonez, majonez… jeden. Nie dwa. Jeden majonez. Kupić… kupić majonez.",
+	"res://characters/marysia/oi_1.mp3": "Oi! Przepraszam… ja idę kupić majonez. Jeden majonez!",
+	"res://characters/marysia/oi_2.mp3": "Oi! Przepraszam… ja idę kupić majonez. Jeden majonez!",
+	"res://characters/marysia/mam_1.mp3": "Mam majonez! Jeden majonez… Tá bom, tá bom.",
+	"res://characters/marysia/mam_2.mp3": "Mam majonez! Jeden majonez… Tá bom, tá bom.",
+}
+const EXTRA_MUTTERS := [
+	["mutter_ewonka", "Ewonka mówi „zagepardzić”… ja nie widziałam żaden gepard. Tylko dym i Marian."],
+	["mutter_drobne", "Sto złotych… nie, drobne! Baby money. Jak ja mam to policzyć?"],
+]
+const JAR_MUTTERS := [
+	["mutter_jar", "Ten słoik jest ciężki… jak mój ex! Ale przynajmniej nie pyta gdzie jest masło."],
+]
+const EXTRA_GREETS := [
+	["greet_polski", "Oi! Ty mówisz po polsku? Super, ja… pół na pół! Chcesz pogadać?"],
+	["greet_port", "Przepraszam, nie masz trochę portugalski? Nie? Tá bom, próbujemy polski!"],
+]
+const HURRY_FOG := [
+	["hurry_fog", "Do domu, szybko!"],
+]
+const HURRY_NIGHT := [
+	["hurry_night", "Nie dziś, obrigada!"],
+]
 
 var parts := {}
 var jar: Node3D
@@ -54,14 +95,16 @@ var door: Node
 var ewonka: Node
 var atmosphere: Node
 
-var state := "to_shop"           # home, open_out, leave, to_shop, at_shop, shop_in, in_shop, shop_out, to_home, open_in, enter, stopped
+var state := "to_shop"           # home, open_out, leave, to_shop, at_shop, shop_in, in_shop, shop_out, to_home, open_in, enter, stopped, talk
 var resume := "to_shop"
+var resume_time := 0.0
 var state_time := 0.0
 var wait := 0.0
 var path: Array[Vector3] = []
 var phase := 0.0
 var elapsed := 0.0
 var mutter_left := 3.0
+var hurry_left := 4.0
 var greeted := false
 var away := 0.0
 var hurry := false
@@ -70,6 +113,13 @@ var paying := false
 var served := false              # set by the shop assistant after the last line
 var look_target := Vector3.INF   # set by the shop assistant while they talk
 var flap := 0.0                  # seconds left of flapping her elbows like a hen ("ko-ko-ko")
+var can_talk := false
+var dialogue: DialogueBox
+var talk_hint: Label
+var sub_box: PanelContainer
+var sub_label: Label
+var sub_tween: Tween
+var last_mutter_key := ""
 
 
 func _ready() -> void:
@@ -121,6 +171,7 @@ func _ready() -> void:
 	tag.modulate = Color(0.96, 0.94, 0.86)
 	tag.visible = false
 	add_child(tag)
+	_make_ui()
 
 	door = get_parent().get_node_or_null("FrontDoor")
 	ewonka = get_parent().get_node_or_null("Ewonka")
@@ -162,8 +213,71 @@ func _set_state(next: String) -> void:
 	away = 0.0
 
 
+func _make_ui() -> void:
+	var ui_layer := CanvasLayer.new()
+	ui_layer.name = "MarysiaUI"
+	ui_layer.layer = 5
+	add_child(ui_layer)
+	talk_hint = Label.new()
+	talk_hint.text = "[E]  Pogadaj z Marianną"
+	talk_hint.add_theme_font_size_override("font_size", 22)
+	talk_hint.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	talk_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	talk_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	talk_hint.offset_top = -120
+	talk_hint.visible = false
+	ui_layer.add_child(talk_hint)
+	var wrap := CenterContainer.new()
+	wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wrap.anchor_left = 0.0
+	wrap.anchor_right = 1.0
+	wrap.anchor_top = 1.0
+	wrap.anchor_bottom = 1.0
+	wrap.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	wrap.offset_bottom = -156
+	ui_layer.add_child(wrap)
+	sub_box = PanelContainer.new()
+	sub_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.02, 0.02, 0.02, 0.72)
+	style.border_color = Color(1.0, 1.0, 1.0, 0.16)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(4)
+	style.set_content_margin_all(10)
+	style.content_margin_left = 16
+	style.content_margin_right = 16
+	sub_box.add_theme_stylebox_override("panel", style)
+	sub_box.modulate.a = 0.0
+	sub_box.visible = false
+	wrap.add_child(sub_box)
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override("separation", 8)
+	sub_box.add_child(row)
+	var who := Label.new()
+	who.text = "Marianna:"
+	who.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	who.add_theme_font_size_override("font_size", 19)
+	who.add_theme_color_override("font_color", Color(0.55, 0.82, 0.62))
+	row.add_child(who)
+	sub_label = Label.new()
+	sub_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sub_label.add_theme_font_size_override("font_size", 19)
+	sub_label.add_theme_color_override("font_color", Color(0.95, 0.94, 0.90))
+	row.add_child(sub_label)
+
+
+func _current_mode() -> String:
+	if atmosphere == null:
+		atmosphere = get_parent().get_node_or_null("Atmosphere") if get_parent() else null
+	if atmosphere == null:
+		return "day"
+	var m = atmosphere.get("mode")
+	return String(m) if m != null else "day"
+
+
 func _day() -> bool:
-	return atmosphere == null or atmosphere.get("mode") == "day"
+	return _current_mode() == "day"
 
 
 func _door_free() -> bool:
@@ -180,15 +294,21 @@ func _physics_process(dt: float) -> void:
 	flap = maxf(0.0, flap - dt)
 	var camera := get_viewport().get_camera_3d()
 	if camera == null or frozen:
+		can_talk = false
+		if talk_hint:
+			talk_hint.visible = false
+		_hide_sub()
 		_settle(dt)
 		return
 	var to_player := camera.global_position - global_position
 	to_player.y = 0.0
 	var near := to_player.length()
 	var outside := state != "home"
-	if not _day() and not hurry:
+	var modal_open := not get_tree().get_nodes_in_group("modal").is_empty()
+	if state != "talk" and not _day() and not hurry:
 		if state in ["to_shop", "at_shop", "stopped"]:
 			_go_home(true)
+			hurry_left = 2.0
 		elif state in ["open_out", "leave"]:          # only just out of the door: straight back in
 			hurry = true
 			path.clear()
@@ -196,8 +316,21 @@ func _physics_process(dt: float) -> void:
 	state_time += dt
 
 	match state:
+		"talk":
+			_settle(dt)
+			rotation.y = lerp_angle(rotation.y, atan2(-to_player.x, -to_player.z), clampf(dt * 4.5, 0.0, 1.0))
+			var talk_eye := to_local(camera.global_position) - Vector3.UP * 1.5
+			can_talk = false
+			if talk_hint:
+				talk_hint.visible = false
+			tag.visible = false
+			_head(dt, talk_eye, true, false)
+			return
 		"home":
 			visible = false
+			var clerk := get_parent().get_node_or_null("Halinka")
+			if clerk and clerk.is_in_group("gallery_visitor"):
+				return
 			if state_time > wait and _day() and _door_free():
 				global_position = INSIDE
 				rotation.y = PI                    # facing +Z, out of the house
@@ -224,7 +357,7 @@ func _physics_process(dt: float) -> void:
 				_set_state("stopped")
 				if not greeted:
 					greeted = true
-					_say(GOT_IT if jar.visible else GREET)
+					_say_greet()
 				return
 			if near > RESUME_DISTANCE + 2.0:
 				greeted = false
@@ -305,8 +438,61 @@ func _physics_process(dt: float) -> void:
 	var talking := look_target != Vector3.INF
 	var eye := to_local(look_target if talking else camera.global_position) - Vector3.UP * 1.5
 	var walking := state in ["to_shop", "to_home", "leave", "enter", "shop_in", "shop_out"]
-	tag.visible = visible and outside and near < 4.5 and (eye.z < 0.2 or talking)
+	can_talk = visible and not talking and not modal_open and dialogue == null \
+		and state in TALK_STATES and near < TALK_DISTANCE and absf(eye.y) < 2.2
+	if talk_hint:
+		talk_hint.visible = can_talk
+	if talking or modal_open or not visible:
+		_hide_sub()
+	tag.visible = visible and outside and near < 4.5 and dialogue == null and (eye.z < 0.2 or talking)
 	_head(dt, eye, talking or (near < 6.0 and eye.z < 0.1 and not hurry), walking)
+
+
+func _input(e: InputEvent) -> void:
+	if can_talk and e.is_action_pressed("interact") and get_tree().get_nodes_in_group("modal").is_empty():
+		get_viewport().set_input_as_handled()
+		start_dialogue()
+
+
+func start_dialogue() -> void:
+	var mode_now := _current_mode()
+	var path: String = DIALOGUE_FILES.get(mode_now, DIALOGUE_FILES["day"])
+	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not data is Dictionary:
+		push_error("Cannot read " + path)
+		return
+	if mode_now == "day" and jar and jar.visible and data.get("nodes", {}).has("start_jar"):
+		data["start"] = "start_jar"
+	var camera := get_viewport().get_camera_3d()
+	var who: Node = camera.get_parent() if camera and camera.get_parent() is CharacterBody3D else null
+	voice.stop()
+	_hide_sub()
+	can_talk = false
+	if talk_hint:
+		talk_hint.visible = false
+	if state != "talk":
+		if state != "stopped":
+			resume = state
+			resume_time = state_time
+		else:
+			resume_time = 0.0
+		state = "talk"
+		state_time = 0.0
+	dialogue = DialogueBox.new()
+	add_child(dialogue)
+	dialogue.closed.connect(_on_dialogue_closed)
+	dialogue.open(data, path.get_base_dir(), voice, who)
+
+
+func _on_dialogue_closed() -> void:
+	voice.stop()
+	dialogue = null
+	greeted = true
+	state = resume
+	state_time = resume_time
+	away = 0.0
+	mutter_left = randf_range(MUTTER_GAP.x, MUTTER_GAP.y) + 3.0
+	hurry_left = randf_range(HURRY_GAP.x, HURRY_GAP.y)
 
 
 func _go_home(fast: bool) -> void:
@@ -326,19 +512,93 @@ func _facing(to_player: Vector3) -> float:
 
 
 func _say(lines: Array) -> void:
-	voice.stream = lines.pick_random()
+	var stream: AudioStream = lines.pick_random()
+	var sub: String = LEGACY_SUBS.get(stream.resource_path, "")
+	_play_stream(stream, sub)
+
+
+func _say_pool(pool: Array, avoid_repeat := false) -> bool:
+	var choices := pool.duplicate()
+	if avoid_repeat and choices.size() > 1:
+		choices = choices.filter(func(e): return e[0] != last_mutter_key)
+	choices.shuffle()
+	for entry in choices:
+		var take_path := VOICE_DIR + "%s_%d.mp3" % [entry[0], randi_range(1, 2)]
+		if not ResourceLoader.exists(take_path):
+			var alt := VOICE_DIR + "%s_1.mp3" % entry[0]
+			if not ResourceLoader.exists(alt):
+				continue
+			take_path = alt
+		var stream := load(take_path) as AudioStream
+		if stream:
+			last_mutter_key = entry[0]
+			_play_stream(stream, entry[1])
+			return true
+	return false
+
+
+func _say_greet() -> void:
+	if jar.visible:
+		_say(GOT_IT)
+	elif randf() < 0.6 and _say_pool(EXTRA_GREETS):
+		return
+	else:
+		_say(GREET)
+
+
+func _play_stream(stream: AudioStream, subtitle: String) -> void:
+	voice.stream = stream
 	voice.play()
 	mutter_left = randf_range(MUTTER_GAP.x, MUTTER_GAP.y) + 3.0
+	if subtitle != "" and dialogue == null and look_target == Vector3.INF:
+		var camera := get_viewport().get_camera_3d()
+		if camera and camera.global_position.distance_to(global_position + Vector3.UP * 1.5) < SUB_DISTANCE:
+			_show_sub(subtitle, stream.get_length())
+
+
+func _show_sub(line: String, length: float) -> void:
+	if sub_box == null:
+		return
+	sub_label.text = "„" + line + "”"
+	sub_box.visible = true
+	sub_box.modulate.a = 0.0
+	if sub_tween:
+		sub_tween.kill()
+	sub_tween = create_tween()
+	sub_tween.tween_property(sub_box, "modulate:a", 1.0, 0.2)
+	sub_tween.tween_interval(maxf(length, 1.4) + 0.8)
+	sub_tween.tween_property(sub_box, "modulate:a", 0.0, 0.5)
+	sub_tween.tween_callback(func(): sub_box.visible = false)
+
+
+func _hide_sub() -> void:
+	if sub_tween:
+		sub_tween.kill()
+		sub_tween = null
+	if sub_box:
+		sub_box.visible = false
+		sub_box.modulate.a = 0.0
 
 
 func _mutter(dt: float) -> void:
-	if hurry or voice.playing:
+	if voice.playing:
+		return
+	if hurry:
+		hurry_left -= dt
+		if hurry_left <= 0.0:
+			var pool := HURRY_NIGHT if _current_mode() == "night" else HURRY_FOG
+			_say_pool(pool)
+			hurry_left = randf_range(HURRY_GAP.x, HURRY_GAP.y)
 		return
 	mutter_left -= dt
 	if mutter_left <= 0.0:
 		if state == "to_shop":
+			if randf() < 0.45 and _say_pool(EXTRA_MUTTERS, true):
+				return
 			_say(MUTTER)
-		elif randf() < 0.3:                      # on the way back only now and then
+		elif randf() < 0.4:                      # on the way back only now and then
+			if jar.visible and randf() < 0.45 and _say_pool(JAR_MUTTERS):
+				return
 			_say(GOT_IT)
 		else:
 			mutter_left = randf_range(MUTTER_GAP.x, MUTTER_GAP.y)

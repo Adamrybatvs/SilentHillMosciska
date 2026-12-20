@@ -531,7 +531,7 @@ func _update_player_interaction(dt: float) -> void:
 	talk_hint.visible = can_talk
 
 
-func _apply_pose(dt: float) -> void:
+func _apply_pose(dt: float, pose: String = state) -> void:
 	var c_pos := Vector3(0, 0.94, 0)
 	var c_rot := Vector3(0.03, 0.0, 0.0)
 	var t_pos := Vector3(0.36, -0.02, 0.26)
@@ -544,7 +544,7 @@ func _apply_pose(dt: float) -> void:
 	var show_soil := false
 	var dig_cycle := 0.0
 
-	match state:
+	match pose:
 		"dig":
 			dig_cycle = fmod(state_time, 2.85)
 			var push := smoothstep(.32, .91, dig_cycle) * (1. - smoothstep(1.38, 2.35, dig_cycle))

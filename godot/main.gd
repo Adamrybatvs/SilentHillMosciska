@@ -21,6 +21,10 @@ func _ready() -> void:
 	info = JSON.parse_string(FileAccess.get_file_as_string("res://scene/scene.json"))
 	var street := mats.create_street()
 	add_child(street)
+	var gallery := preload("res://gallery/gallery.gd").new()
+	gallery.name = "Gallery"
+	add_child(gallery)
+	gallery.build(street)
 	env = get_node("Oświetlenie").env
 	sun = get_node("Oświetlenie").sun
 	var direction := _v3(info["sun"]["direction"]).normalized()
@@ -51,6 +55,8 @@ func _ready() -> void:
 	walker = preload("res://npc.gd").new()
 	walker.name = "Walker"
 	add_child(walker)
+	if gallery.gate:
+		gallery.start_visits()
 	var wind := AudioStreamPlayer.new()
 	wind.bus = &"SFX"
 	wind.name = "Wind"

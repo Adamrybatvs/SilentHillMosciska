@@ -17,9 +17,15 @@
 
 [ext_resource type="Script" path="res://characters/mlody/mlody.gd" id="15_mlody"]
 [ext_resource type="Script" path="res://characters/brutus/brutus.gd" id="16_brutus"]
+[ext_resource type="Script" path="res://monument/grzes.gd" id="17_grzes"]
 
 [node name="Main" type="Node3D" unique_id=85092073]
 script = ExtResource("1")
+
+[node name="PomnikGrzesia" type="StaticBody3D" parent="."]
+position = Vector3(-76, 0, 19.7)
+rotation = Vector3(0, -2.617994, 0)
+script = ExtResource("17_grzes")
 
 [node name="Oświetlenie" type="Node3D" parent="." unique_id=1567644005]
 script = ExtResource("10_day")

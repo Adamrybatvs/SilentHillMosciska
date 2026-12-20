@@ -37,7 +37,7 @@ const VOICE_KEYS := [
 	["melina_2a", "melina_2b"],
 	["melina_3a", "melina_3b"],
 	["melina_4a", "melina_4b"],
-	["melina_5a", ""],
+	["melina_5a", "melina_5b"],
 ]
 
 const PARTY_BED_PATH := "res://story/melina_voice/party_bed.mp3"

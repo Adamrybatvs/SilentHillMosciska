@@ -244,7 +244,7 @@ func _v3(p: Vector2) -> Vector3:
 
 ## The spot Krzychu stands on and Stasiu should join, or "" (walking, or away at Ewonka's).
 func _krzychu_spot() -> String:
-	if krzychu == null:
+	if krzychu == null or krzychu.is_in_group("gallery_visitor"):
 		return ""
 	var st := String(krzychu.get("state"))
 	var at := String(krzychu.get("at"))
@@ -678,7 +678,7 @@ func _head(dt: float, camera: Camera3D, near: float) -> void:
 		return
 	var look := camera.global_position
 	var watching := near < 6.0
-	if (state == "scene" or (state == "stand" and beside != "")) and krzychu and not (near < 3.0):
+	if (state == "scene" or (state == "stand" and beside != "")) and krzychu and not krzychu.is_in_group("gallery_visitor") and not (near < 3.0):
 		look = krzychu.global_position + Vector3.UP * 1.6
 		watching = true
 	var eye := to_local(look) - Vector3.UP * 1.5

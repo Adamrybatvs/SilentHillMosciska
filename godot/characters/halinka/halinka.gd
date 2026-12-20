@@ -18,6 +18,7 @@ const STARTS := {"day": "start", "fog": "start_fog", "night": "start_night"}
 const ROOM := AABB(Vector3(-155.56, 0.12, 6.35), Vector3(9.0, 2.83, 10.0))   # same as shop_interior.gd
 const COUNTER_X := -153.0                # customer side of the counter
 const MARYSIA_SPOT := Vector2(-152.45, 10.75)
+const SCENE_SUB_DISTANCE := 5.0         # metres from Marianna at the counter, inside the shop
 const TALK_DISTANCE := 2.7               # from her, in xz, on the customer side
 const HEAD_HEIGHT := 1.5
 const BARKS := {
@@ -209,6 +210,9 @@ func _process(delta: float) -> void:
 			look_at = cam
 	talk_hint.visible = can_talk
 	var m := _marysia(delta)
+	# The sale keeps going off-screen. Recheck even mid-line when the player walks in or out.
+	if sub_tween and sub_tween.is_running():
+		sub_box.visible = camera != null and not modal_open and _in_subtitle_range(camera.global_position)
 	if m != Vector3.INF and (busy or look_at == Vector3.INF):
 		look_at = m
 	_animate(delta, look_at)
@@ -363,11 +367,17 @@ func bark(key: String, urgent := false) -> void:
 	_show_sub(BARKS.get(key, ""), stream.get_length())
 
 
+func _in_subtitle_range(eye: Vector3) -> bool:
+	if not ROOM.has_point(eye):
+		return false
+	# Halinka's ordinary greetings are addressed to customers anywhere in the shop.
+	return BARKS.has(last_bark) or Vector2(eye.x, eye.z).distance_to(MARYSIA_SPOT) <= SCENE_SUB_DISTANCE
+
+
 func _show_sub(line: String, length: float, who := "h") -> void:
 	sub_who.text = NAMES[who]
 	sub_who.add_theme_color_override("font_color", NAME_COLORS[who])
 	sub_label.text = "„" + line + "”"
-	sub_box.visible = true
 	sub_box.modulate.a = 0.0
 	if sub_tween:
 		sub_tween.kill()
