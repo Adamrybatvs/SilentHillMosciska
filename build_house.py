@@ -1789,6 +1789,8 @@ with open(detail_script, encoding="utf8") as source:
     exec(compile(source.read(), detail_script, "exec"), globals())
 import runpy
 runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), "surface_detail.py"))["apply_detail"]()
+# Leaf cards, tufted grass, worn road patches and lofted cars go over everything built so far.
+runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)), "realism.py"))["apply_realism"]()
 blend_path = os.path.join(OUT, "mosciska.blend")
 scene.camera = cam_shop
 r.resolution_x, r.resolution_y, r.resolution_percentage = 1700, 1000, 100

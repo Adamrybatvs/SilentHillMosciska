@@ -98,6 +98,15 @@ func _ready() -> void:
 	env.ssao_radius = 0.85
 	env.ssao_intensity = 1.85
 	env.ssao_sharpness = 0.98
+	# Bounced light: walls lit by the sunny ground, dark porches and gate mouths.
+	env.sdfgi_enabled = true
+	env.sdfgi_use_occlusion = false       # it drew a black strip along the kerb
+	env.sdfgi_cascades = 5
+	env.sdfgi_min_cell_size = 0.2
+	env.sdfgi_y_scale = Environment.SDFGI_Y_SCALE_75_PERCENT
+	env.sdfgi_bounce_feedback = 0.45
+	env.sdfgi_energy = 1.0
+	env.sdfgi_probe_bias = 3.0               # the 12 cm kerb face samples probes above the road, not under it
 	env.ssil_enabled = true
 	env.ssil_radius = 3.5
 	env.ssil_intensity = 0.85
@@ -123,7 +132,11 @@ func _ready() -> void:
 	sun = DirectionalLight3D.new()
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-	sun.directional_shadow_max_distance = 90.0
+	sun.directional_shadow_max_distance = 120.0
+	sun.directional_shadow_blend_splits = true
+	sun.directional_shadow_split_1 = 0.07
+	sun.directional_shadow_split_2 = 0.18
+	sun.directional_shadow_split_3 = 0.45
 	_refresh()
 	add_child(world, false, Node.INTERNAL_MODE_BACK)
 	add_child(sun, false, Node.INTERNAL_MODE_BACK)

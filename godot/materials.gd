@@ -11,6 +11,8 @@ const SH_METAL := preload("res://shaders/metal_wave.gdshader")
 const SH_WIRE := preload("res://shaders/wire_mesh.gdshader")
 const SH_PAINT := preload("res://shaders/paint.gdshader")
 const SH_VERTEX := preload("res://shaders/vertex_surface.gdshader")
+const SH_LEAF := preload("res://shaders/leaf_cards.gdshader")
+const SH_GRASS := preload("res://shaders/grass.gdshader")
 const MASKS := preload("res://textures/surface_masks.png")
 
 var by_name := {}
@@ -124,14 +126,14 @@ func _apply_noisy_detail(m: ShaderMaterial, name: String, d: Dictionary) -> void
 
 
 func _configure_simple(m: ShaderMaterial, name: String, d: Dictionary) -> void:
-	if name in ["CarRed", "Karmin", "Srebrny lakier"]:
+	if name in ["CarRed", "Karmin", "Srebrny lakier"] or name.begins_with("Lakier "):
 		m.set_shader_parameter("roughness", minf(d["roughness"], 0.22))
 		m.set_shader_parameter("specular", 0.65)
 		m.set_shader_parameter("wear_amount", 0.04)
 		m.set_shader_parameter("clearcoat_val", 0.92)
 		m.set_shader_parameter("clearcoat_rough", 0.05)
 		m.set_shader_parameter("relief", 0.04)
-	elif name in ["Glass", "Odbicie nieba", "Szyba połaci", "Szkło dachowe", "Ogniwa"]:
+	elif name in ["Head lamp", "Tail lamp", "Glass", "Odbicie nieba", "Szyba połaci", "Szkło dachowe", "Ogniwa"]:
 		m.set_shader_parameter("specular", 0.85)
 		m.set_shader_parameter("wear_amount", 0.0)
 		m.set_shader_parameter("clearcoat_val", 0.95)
@@ -157,9 +159,6 @@ func _configure_simple(m: ShaderMaterial, name: String, d: Dictionary) -> void:
 
 
 func build(defs: Dictionary) -> void:
-	var leaf_alb := _tex("proc_foliage_alb.png")
-	var leaf_nor := _tex("proc_foliage_nor.png")
-	var leaf_rgh := _tex("proc_foliage_rough.png")
 	for name in defs:
 		var d: Dictionary = defs[name]
 		var m: ShaderMaterial
@@ -198,13 +197,13 @@ func build(defs: Dictionary) -> void:
 					"wire": d["mortar_size"], "rotation": d["rotation"],
 					"metallic": d["metallic"], "roughness": d["roughness"]})
 			"foliage", "vertex_color":
-				var is_leaf: bool = d["kind"] == "foliage"
-				m = _shader(SH_VERTEX, {"leaves": is_leaf, "roughness": d["roughness"]})
-				if is_leaf and leaf_alb and leaf_nor and leaf_rgh:
-					m.set_shader_parameter("has_leaf_tex", true)
-					m.set_shader_parameter("leaf_alb", leaf_alb)
-					m.set_shader_parameter("leaf_nor", leaf_nor)
-					m.set_shader_parameter("leaf_rough", leaf_rgh)
+				if name.begins_with("FoliageCards"):
+					m = _shader(SH_LEAF, {"atlas_col": load("res://textures/foliage_atlas_col.png"),
+						"atlas_dat": load("res://textures/foliage_atlas_dat.png"), "roughness": d["roughness"]})
+				elif d["kind"] == "foliage":
+					m = _shader(SH_GRASS, {})
+				else:
+					m = _shader(SH_VERTEX, {"leaves": false, "roughness": d["roughness"]})
 			_:
 				m = _shader(SH_PAINT, {"color": _v3(d["color"]), "roughness": d["roughness"],
 					"metallic": d["metallic"], "specular": d["specular"]})
@@ -239,6 +238,20 @@ func surface_kinds(mi: MeshInstance3D) -> Array:
 	return ks
 
 
+const CORE_MATERIALS := ["LilacCore", "ThujaCore"]
+
+
+func _has_material(mi: MeshInstance3D, name: String) -> bool:
+	for s in mi.mesh.get_surface_count():
+		var m := mi.mesh.surface_get_material(s)
+		if m and m.resource_name == name:
+			return true
+	return false
+
+
+const GRASS_NAMES := ["Grass", "Edge tufts", "Clipped garden", "Track margin", "Field margin"]
+
+
 ## Use identical textures and shadow flags for the editor and the game.
 func create_street() -> Node3D:
 	build(JSON.parse_string(FileAccess.get_file_as_string("res://scene/materials.json")))
@@ -246,14 +259,21 @@ func create_street() -> Node3D:
 	var touched := apply(street)
 	for mi in touched:
 		var ks: Array = surface_kinds(mi)
+		if "foliage" in ks or CORE_MATERIALS.any(func(n): return _has_material(mi, n)):
+			# Crowns take bounced light but do not enter its voxels: a crown full of leaves counts as a
+			# solid block there and everything under the trees turns black.
+			mi.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
 		if "foliage" in ks:
 			# grass blades: no shadows (cheap); bushes and trees keep them
-			if mi.name.begins_with("Grass") or mi.name in ["Edge tufts", "Clipped garden", "Track margin", "Field margin"]:
+			# realism.py cuts large lawns into "<name> | <n>" tiles
+			if GRASS_NAMES.any(func(n): return mi.name.begins_with(n)):
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				if mi.get_aabb().size.length() < 45.0:
+					mi.visibility_range_end = 95.0     # blades are thinner than a pixel there
 			continue
 		if "wire_mesh" in ks:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if not Engine.is_editor_hint() and mi.name not in ["Loose aggregate and gravel heap", "Rutted verge", "Loose stones east", "Loose stones field", "Road seam", "RoadPatches"]:
+		if not Engine.is_editor_hint() and mi.name not in ["Loose aggregate and gravel heap", "Rutted verge", "Loose stones east", "Loose stones field", "Road seam", "RoadPatches", "Curb joints"] and not String(mi.name).ends_with("bitumen"):
 			if is_dense_panel(mi):
 				add_box_collision(mi)
 			else:

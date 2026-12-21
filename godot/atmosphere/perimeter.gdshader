@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode unshaded, fog_disabled, cull_disabled, depth_draw_never, depth_test_disabled;
+render_mode unshaded, skip_vertex_transform, cull_disabled, depth_draw_never, depth_test_disabled;
 
 uniform sampler2D depth_map : hint_depth_texture, repeat_disable, filter_nearest;
 uniform sampler2D wisps : repeat_enable, filter_linear_mipmap;
@@ -8,6 +8,10 @@ uniform vec2 edge[11];
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
+	// Fog is taken at this depth, so the bank ends up in the same colour as the fogged houses in front
+	// of it. Without it the gaps between trees shone white in fog and stood out black at night.
+	vec4 near = INV_PROJECTION_MATRIX * vec4(VERTEX.xy, 1.0, 1.0);
+	VERTEX = near.xyz / -near.z * 60.0;
 }
 
 float cross2(vec2 a, vec2 b) {

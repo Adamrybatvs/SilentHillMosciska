@@ -305,3 +305,26 @@ Nowe miejsce dla łowców gra szuka najwyżej dla dwóch na klatkę, żeby nigdy
 Skróty klawiszowe do kamer usunięto (Home, Tab, 1–0, K oraz litery M, E, G, H, J, L, B, Z, P, R, Y, U). Ujęcia z Blendera są dostępne tylko przez parametry uruchomienia (`-- --route`, `--east`, `--shop` itd., lista w `godot/main.gd`) i skrypty fabuły.
 
 E to akcja `interact` w `project.godot` (klawisz fizyczny E). Rozmowę obsługuje postać (`can_talk`), która ma pierwszeństwo. Inne rzeczy to węzły `Interactable` (`godot/interactable.gd`): `kind` = `pickup` (dodaje `item_name` do `player.inventory` i ukrywa węzeł), `read` (okno z `title` i `text`) albo `use` (tylko sygnał `used`). Gracz pokazuje „[E] …”, gdy rzecz jest w zasięgu `reach`, blisko środka widoku i nie za ścianą. Test: `check_interact.gd`.
+
+## Przebieg realizmu (2026-12-21)
+
+`realism.py` działa na końcu `build_house.py`, po `surface_detail.py`. Można go też uruchomić na gotowym pliku (około 70 s). Drugie uruchomienie nic nie zmienia, bo scena ma znacznik `realism`.
+
+~~~powershell
+& $blender -b out/mosciska.blend --python-exit-code 1 -P realism.py -- --save
+& $blender -b out/mosciska.blend --python-exit-code 1 -P export_godot.py -- godot
+~~~
+
+- Liście: 2,96 mln jednobarwnych wielokątów zastąpiono 2,62 mln kart z gałązkami z atlasu `godot/textures/foliage_atlas_*.png` (rysuje go `make_foliage_atlas.py`). Normalne idą za kształtem korony, a zacienienie zależy od głębokości w koronie. Dalekie drzewa dostały własne liście.
+- Trawa: cieńsze źdźbła w kępach, ciemniejsze u nasady. Duże trawniki są pocięte na kafle `<nazwa> | <n>`.
+- Jezdnia: 21 łat z poszarpanym brzegiem i spoiną bitumiczną, 258 spoin krawężnika.
+- Samochody: 17 pojazdów z `vehicles.py` (kombi i furgon) zamiast brył z prostopadłościanów.
+- Sklep: `VoxelGI` wnętrza działa na każdą siatkę, której prostopadłościan go dotyka, i zaczerniał cień koron. `keep_out_of_shop()` tnie rośliny wokół `ROOM` z `shop_interior.gd`. Po przesunięciu sklepu trzeba zmienić `SHOP_X`, `SHOP_Y` i `SHOP_TOP`.
+
+W Godocie:
+
+- `leaf_cards.gdshader` celowo nie używa `alpha_to_coverage`. Przenosi ono liście do przebiegu przezroczystego, gdzie siatki ogrodzeń je wycinają.
+- `daylight.gd` włącza SDFGI. `sdfgi_probe_bias = 3.0` usuwa czarny pas na krawężniku.
+- We mgle i w nocy cienie sięgają 60 m, a kamera 170 m (`FOG_FAR` w `fog_town.gd`).
+
+Pomiar i zdjęcia: `Godot_console --path godot --script ../check_look.gd -- --shots= --out=<folder>`. Wyniki z 2026-12-21 są w `out/realizm/`. Plik `.blend` sprzed przebiegu to `out/mosciska_przed_realizmem.blend`.

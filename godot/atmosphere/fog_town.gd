@@ -89,6 +89,7 @@ const SUN_FOG := {
 	"light_angular_distance": 9.0,
 	"shadow_blur": 2.5,
 	"light_volumetric_fog_energy": 0.6,
+	"directional_shadow_max_distance": 60.0,      # the fog hides anything farther
 }
 const SUN_NIGHT := {                     # the sun becomes a faint moon
 	"light_energy": 0.19,
@@ -97,7 +98,9 @@ const SUN_NIGHT := {                     # the sun becomes a faint moon
 	"light_angular_distance": 1.1,
 	"shadow_blur": 1.6,
 	"light_volumetric_fog_energy": 0.45,
+	"directional_shadow_max_distance": 60.0,      # the fog hides anything farther
 }
+const FOG_FAR := 170.0                   # m, exp(-0.029 * 170) = 0.7 %
 const POST := {                          # film look per mode: tint, grain, vignette
 	"day": [Color.WHITE, 0.0, 0.0],
 	"fog": [Color(0.99, 0.98, 0.94), 0.032, 0.48],
@@ -351,6 +354,13 @@ func _process(delta: float) -> void:
 	if blend_t >= 0.0:
 		_blend(delta)
 	var cam := get_viewport().get_camera_3d()
+	if cam:                              # past FOG_FAR under 1 % of an object shows through the fog
+		if mode != "day" and cam.far > FOG_FAR:
+			cam.set_meta("day_far", cam.far)
+			cam.far = FOG_FAR
+		elif mode == "day" and cam.has_meta("day_far"):
+			cam.far = cam.get_meta("day_far")
+			cam.remove_meta("day_far")
 	if cam and ash.visible:
 		ash.global_position = cam.global_position + Vector3.UP * 4.0
 	if torch_on and is_instance_valid(flashlight):

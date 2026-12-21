@@ -1,4 +1,15 @@
 {
+ "Alloy": {
+  "roughness": 0.3,
+  "metallic": 0.95,
+  "specular": 0.5,
+  "color": [
+   0.52,
+   0.53,
+   0.55
+  ],
+  "kind": "simple"
+ },
  "Asphalt.001": {
   "roughness": 0.5,
   "metallic": 0.0,
@@ -129,6 +140,17 @@
    0.759
   ],
   "scale": 5.0
+ },
+ "Bitumen": {
+  "roughness": 0.78,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.016,
+   0.015,
+   0.014
+  ],
+  "kind": "simple"
  },
  "Blachodach\u00f3wka czerwona": {
   "roughness": 0.52,
@@ -282,6 +304,17 @@
    0.124
   ],
   "scale": 6.0
+ },
+ "Car trim": {
+  "roughness": 0.55,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.016,
+   0.016,
+   0.017
+  ],
+  "kind": "simple"
  },
  "CarRed": {
   "roughness": 0.2,
@@ -743,6 +776,17 @@
   ],
   "kind": "foliage"
  },
+ "FoliageCards": {
+  "roughness": 0.62,
+  "metallic": 0.0,
+  "specular": 0.14,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "foliage"
+ },
  "FrameBrown": {
   "roughness": 0.5,
   "metallic": 0.0,
@@ -865,17 +909,6 @@
   ],
   "scale": 6.0
  },
- "Granat": {
-  "roughness": 0.7,
-  "metallic": 0.0,
-  "specular": 0.5,
-  "color": [
-   0.021,
-   0.029,
-   0.045
-  ],
-  "kind": "simple"
- },
  "GroundGrass": {
   "roughness": 0.5,
   "metallic": 0.0,
@@ -911,6 +944,17 @@
    0.42,
    0.3,
    0.1
+  ],
+  "kind": "simple"
+ },
+ "Head lamp": {
+  "roughness": 0.06,
+  "metallic": 0.55,
+  "specular": 0.8,
+  "color": [
+   0.62,
+   0.65,
+   0.68
   ],
   "kind": "simple"
  },
@@ -1189,6 +1233,17 @@
   ],
   "scale": 11.0
  },
+ "Kerb joint": {
+  "roughness": 0.95,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.045,
+   0.042,
+   0.037
+  ],
+  "kind": "simple"
+ },
  "Kiln 0": {
   "roughness": 0.8,
   "metallic": 0.0,
@@ -1409,6 +1464,50 @@
   ],
   "kind": "simple"
  },
+ "Lakier FrameGrey": {
+  "roughness": 0.22,
+  "metallic": 0.15,
+  "specular": 0.5,
+  "color": [
+   0.05,
+   0.05,
+   0.055
+  ],
+  "kind": "simple"
+ },
+ "Lakier Granat": {
+  "roughness": 0.22,
+  "metallic": 0.15,
+  "specular": 0.5,
+  "color": [
+   0.021,
+   0.029,
+   0.045
+  ],
+  "kind": "simple"
+ },
+ "Lakier PVCWhite": {
+  "roughness": 0.22,
+  "metallic": 0.15,
+  "specular": 0.5,
+  "color": [
+   0.74,
+   0.74,
+   0.72
+  ],
+  "kind": "simple"
+ },
+ "Lakier RenderWhite": {
+  "roughness": 0.22,
+  "metallic": 0.15,
+  "specular": 0.5,
+  "color": [
+   0.74,
+   0.74,
+   0.72
+  ],
+  "kind": "simple"
+ },
  "Lane aggregate": {
   "roughness": 0.5,
   "metallic": 0.0,
@@ -1447,14 +1546,14 @@
   ],
   "kind": "noisy",
   "c1": [
-   0.02,
-   0.05,
-   0.01
+   0.011,
+   0.0225,
+   0.005
   ],
   "c2": [
-   0.05,
-   0.1,
-   0.02
+   0.0275,
+   0.045,
+   0.01
   ],
   "scale": 3.0
  },
@@ -1545,6 +1644,17 @@
    0.77
   ],
   "scale": 2.0
+ },
+ "Number plate": {
+  "roughness": 0.4,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.78,
+   0.78,
+   0.75
+  ],
+  "kind": "simple"
  },
  "Obramienie bramy": {
   "roughness": 0.8,
@@ -1944,6 +2054,17 @@
    0.043
   ],
   "scale": 4.0
+ },
+ "Reflector": {
+  "roughness": 0.2,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.42,
+   0.03,
+   0.01
+  ],
+  "kind": "simple"
  },
  "RenderBeige": {
   "roughness": 0.5,
@@ -2818,6 +2939,17 @@
   ],
   "scale": 32.0
  },
+ "Tail lamp": {
+  "roughness": 0.1,
+  "metallic": 0.0,
+  "specular": 0.7,
+  "color": [
+   0.3,
+   0.006,
+   0.008
+  ],
+  "kind": "simple"
+ },
  "Terracotta": {
   "roughness": 0.8,
   "metallic": 0.0,
@@ -2840,14 +2972,14 @@
   ],
   "kind": "noisy",
   "c1": [
-   0.01,
-   0.035,
-   0.008
+   0.0055,
+   0.01575,
+   0.004
   ],
   "c2": [
-   0.03,
-   0.07,
-   0.015
+   0.0165,
+   0.0315,
+   0.0075
   ],
   "scale": 3.0
  },
