@@ -57,7 +57,8 @@ Odcinek odczytano 2026-12-23 z drugiego nagrania Street View. Kierunki kamer z a
 | Fragment | Moduł |
 | --- | --- |
 | Domy 13 i 14, ogródki, podjazdy | `wschod.py`, `nr12.py` (współrzędne końcowe) |
-| Biały dom z panelami, chodnik, łaty na jezdni | `build_house.py` |
+| Biały dom z panelami, jego ogródek, podjazd do brązowej bramy | `bialy_dom.py` |
+| Chodnik, łaty na jezdni, płot ceglanego domu, tuja i bez | `build_house.py` |
 | Droga polna, skrzynki, zjazd do bliźniaka | `mosciska.py`, `zjazd.py` |
 | Rozsunięcie wsi i ustawienie gotowych obiektów | `srodek.py` |
 
@@ -66,6 +67,13 @@ Odcinek odczytano 2026-12-23 z drugiego nagrania Street View. Kierunki kamer z a
 - W rzeczywistości droga skręca o około 12° między nr 12 a szeregowcem. W modelu jest prosta, a domy zachowują położenie względem krawędzi jezdni.
 - Przy zmianie `GAP` w `srodek.py` trzeba poprawić: `bend()`, `perimeter.gd`, `street_lamps.gd`, `spiders.gd`, `visits.gd`, `luk.py` (kamery) oraz `check_look.gd`, `check_perf.gd` i `check_opening.gd`.
 - Wersja sprzed tej przebudowy znajduje się w `out/mosciska_przed_streetview2.blend`.
+- Biały dom poprawiono 2026-12-23 według zdjęcia ze Street View z maja 2025 r. Kamerę zdjęcia dopasowano obliczeniowo (średni błąd około 3 pikseli), a wymiary odczytano z tego dopasowania. Dom ma 14,45 m długości (wcześniej 12,05 m), a wjazd 3,45 m (wcześniej 6,3 m). Kopia sprzed zmiany: `out/mosciska_przed_bialym_domem.blend`.
+- `build_house.py` uruchamia `bialy_dom.py` w swojej przestrzeni nazw. Stałe `NX0`…`NRZ` i `GATE_Y` używane są potem w `brama.py`, `srodek.py` i przy siewie trawy.
+- `brama.py` rysuje bramę na y = 0, a na końcu przesuwa ją na `GATE_Y`, prawie do linii frontu białego domu.
+- Ceglany dom nr 16 stoi w jednej linii z białym nr 15 (front na y = −3,4 m). `build_house.py` rysuje go z frontem na y = 0, a na końcu przesuwa o `HOUSE_DY` razem z oknami, schodami i bluszczem. Płot ogródka wyznacza `FRONT_FENCE_Y` (−5,7 m).
+- Przy zmianie `HOUSE_DY` trzeba przestawić w Godocie: węzły Ewonka i FrontDoor w `main.tscn`, punkty przy drzwiach w `ewonka.gd` i `marysia.gd` (także próg `z < 1.8`), `WIN_Z`, `MID_Z`, światła i kuchnię w `marian.gd`, `WINDOW_WAY` w `npc.gd` oraz kamery w `check_marian.gd` i `check_look.gd`.
+- Brama ma w grze jedno pudełko kolizji, a odpryski farby nie mają żadnej (`create_street()` w `materials.gd`). Na siatce z 8736 trójkątów gracz oparty o bramę miał klatki do 169 ms.
+- Świadome odstępstwo od zdjęcia: ściany szczytowe obu domów są prostopadłe do ulicy (na zdjęciu biegną skośnie, o około 14–20°).
 
 ## Od szeregowca nr 17 do sklepu: układ z trzeciego nagrania
 
@@ -80,6 +88,7 @@ Odcinek odczytano 2026-12-23 z trzeciego nagrania Street View, z 12 miejsc posto
 
 - `zachod_uklad.py` działa na samym końcu, po `luk.py`. Starsze moduły budują po staremu, a ten plik przenosi i obraca gotowe obiekty według początku nazwy. Reguła bez pasujących obiektów przerywa budowę.
 - Szeregowce stoją skośnie do drogi: nr 17 o 7,4°, zielony o 4,2°.
+- Między bliźniakiem a żywopłotem jest 3,2 m wolnego podjazdu. Pod tę szerokość ustawiono trasę Młodego (`ROUTE` w `mlody.gd`) i wybieg psa (`YARD_MIN`, `YARD_MAX` w `brutus.gd`). `check_mlody_yard.gd` mierzy w ruchu ich odstęp od żywopłotu i ściany.
 - Zachodni łuk zaczyna się teraz przy X = −138,4 m (`CURVE` w `mosciska.py`). `sklep.py` i `luk.py` nadal liczą od −115 m i dopiero potem są przesuwane. Promień 42 m i skręt 62° zostały, choć nagranie sugeruje około 55 m.
 - Sklep z otoczeniem przesunięto o (−23,4; −3) m. W Godocie to `MOVED` w `godot/shop/shop_interior.gd`. Wnętrze i jego stałe pozostają w starym układzie, a węzeł `Shop` stoi w punkcie przesunięcia. `halinka.gd`, `marysia.gd` i testy mają już współrzędne świata.
 - Przystanek przesunięto o (−5,5; −1,4) m, razem z pomnikiem Grzegorza i sceną przyjazdu. Jezdnia przy nim rozszerza się na południe (`south_widening`).
@@ -263,6 +272,10 @@ Sprawdzenie: `Godot_console --path godot --script ../check_halinka.gd -- --shots
 
 Błąd nawigacji pająków „Invalid navigation index or connection pointers” wypada w około połowie przebiegów `check_shop.gd`, z ekspedientką i bez niej (sprawdzone 2026-12-17).
 
+## Światło w galerii
+
+Salę oświetlają trzy lampy sufitowe (`LAMPS` i `_lamps()` w `godot/gallery/gallery.gd`): reflektor w dół z cieniem, słabsze światło na sufit i ściany oraz sonda z jednolitym światłem otoczenia. Wcześniej świeciły tylko reflektory przy obrazach, a resztę dawało niestabilne światło odbite SDFGI. W sali klatka trwa w 2560×1440 do 15,3 ms (95. percentyl, 2026-12-23).
+
 ## Goście w galerii przy boisku
 
 W dzień galerię odwiedzają pojedynczo Krzychu, Stasiu, Jacek, Ewonka, Marianna, Halinka i Młody. Po pierwszych 18–42 sekundach gra wybiera dostępną osobę z losowo ułożonej kolejki. Po powrocie gościa do zwykłych zajęć następuje 75–155 sekund przerwy. W krótkie dni, gdy do syreny zostaje za mało czasu na zwiedzanie, nikt nie rusza w drogę. Zmiana na mgłę lub noc przerywa wizytę.
@@ -288,6 +301,18 @@ Gdy gracz stanie przed nią bliżej niż 2,4 m, zatrzymuje się, odwraca do nieg
 Model buduje `build_marysia.py` (Blender, `blender -b --factory-startup -P build_marysia.py [-- --render out/marysia]`) na podstawie zdjęć użytkownika `010622_0028/0029.NEF` (włosy i ubranie): czarna bluza z kapturem, szare sznurki z metalowymi końcówkami, kieszeń kangurka, długie spiralne loki z przedziałkiem pośrodku (kilkaset skręconych pasm na ciemnej, matowej bryle), wzrost około 1,63 m z włosami. Dżinsy i białe trampki to domysł, bo na zdjęciach ich nie widać. Twarz jest modelowana, bez zdjęcia (tekstura ze zdjęcia została usunięta na prośbę użytkownika): relief z kośćmi policzkowymi, nosem i brodą, węższa żuchwa, gałki oczne z brązowymi tęczówkami, powieki, rzęsy, łuki brwi, nozdrza i pełne usta z lekko uniesionymi kącikami, jednolita ciepła brązowa skóra. Model ma około 190 tys. wierzchołków, z czego większość to loki.
 
 Głos: ElevenLabs „Sofia – Natural & Expressiva” (pt-BR), model `eleven_v4`, polsko-portugalskie zdania z kierunkiem „strong Brazilian Portuguese accent, broken Polish”. Ustawienia i teksty są w `voice.json`. Pierwotne surowe nagrania leżą w `out/marysia_raw/` (`py sound_design/marysia_voice.py` kopiuje je do gry i ucina ramki MP3 przed pierwszym słowem), a 52 nagrania (19 kwestii dialogowych i 7 ulicznych po dwa ujęcia) w `godot/characters/marysia/voice/` można odtworzyć skryptem `py sound_design/generate_marysia_voices.py` (bez `language_code`, żeby `eleven_v4` płynnie mieszał polski i portugalski). Test trasy, drzwi, sklepu i zdjęcia kontrolne: `Godot_console --path godot --script ../check_marysia.gd -- --shots=` (zrzuty w `out/godot/marysia_*.png`).
+
+## Marian w oknie
+
+Marian, mąż Ewonki (węzeł "Marian" w `main.tscn`, zachowanie w `godot/characters/marian/marian.gd`), co jakiś czas podchodzi do okna kuchni w bocznej ścianie domu z czerwonej cegły, otwiera je do środka, wychyla się i woła Jacka Helikoptera na pogaduchy. Pierwszy raz po 25–45 s, potem co 75–140 s, ale tylko gdy gracz jest bliżej niż 45 m, a Jacek stoi pod płotem i nie śpiewa ani nie rozmawia.
+
+Jacek (`npc.gd`: `can_visit`, `visit_window`, `leave_window`) odpowiada, omija tuję, staje pod oknem i patrzy w górę. Grają jedną z trzech rozmów (`SCENES` a, b, c, bez powtórek, dopóki nie przejdą wszystkie), żegnają się, Marian zamyka okno, a Jacek wraca na swoje miejsce. Gracz bliżej niż 5 m, czekając na Jacka, słyszy powitanie. Z Jackiem pod oknem można normalnie pogadać (E), Marian wtedy czeka. Jeśli Jacek jest akurat w galerii, Marian woła na próżno i zamyka okno. We mgle ma osobne wołanie. W nocy nie wychodzi, a gdy fabuła schowa Jacka, okno od razu się zamyka. Napisy pokazują się z odległości do 16 m.
+
+Okno z `street.glb` ("SideWin") jest po starcie gry podmieniane w `marian.gd`: ze ściany wycina się tył wnęki, za nim stoi mała kuchnia (`kuchnia.glb`), a rama, ruchome skrzydło i firanka powstają w skrypcie. Kolizja ściany zostaje bez zmian. Lampa w kuchni świeci w nocy tylko wtedy, gdy to okno jest w planie `window_lights.gd`.
+
+Model i kuchnię buduje `build_marian.py` (Blender, `blender -b --factory-startup -P build_marian.py [-- --render <bezwzględna ścieżka>]`). Tekstura twarzy (2048 × 1024) łączy dwa ujęcia z plików `textures/marian_portrait.png` i `textures/marian_quarter.png`. Model jest bez okularów. Węzeł `Mouth` zawiera siatkę głowy, a kształt `Speak` porusza ustami i brodą w czasie rozmowy. Opcja `-- --man-only` pomija przebudowę kuchni. Głos: ElevenLabs „Cezary”, `eleven_v4`, po jednym podejściu na kwestię, pobiera `sound_design/fetch_marian.py`, spis w `godot/characters/marian/voice.json`.
+
+Test: `Godot_console --path godot --script ../check_marian.gd -- --shots= [--part=visit|rest|perf]`, zrzuty w `out/godot/marian_*.png`. Ostatni przebieg (2026-12-23): obie części zaliczone, Jacek na trasie niczego nie dotyka. `--part=perf` w 2560×1440 na RTX 3070, kamera przy oknie: mediana 11,8 ms, najdłuższa klatka 12,9 ms.
 
 ## Stasiu, brat Krzycha
 

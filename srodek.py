@@ -86,14 +86,14 @@ grass('Grass13',73.4,81.4,-6.2,-2.95,205,seed=1316,hmul=.55)
 
 # --- poles and wires
 place(['Pole8','Service brackets','Pole loop'], move(2.9,-1.3))
-line = [(PX,PY),(31.6,-5.9),(79.05,-4.85),(118.5+GAP,POLE_Y[118.5])]
+line = [(PX,POLE_Y[PX]),(31.6,-5.9),(79.05,-4.85),(118.5+GAP,POLE_Y[118.5])]
 for si,((xa,ya),(xb,yb)) in enumerate(zip(line,line[1:]),7):
     for k,oy in enumerate((-.8,-.3,.3,.8)):
         wire(f'Wire{si}_{k}',sag((xa,ya+oy,8.85),(xb,yb+oy,8.85),.012*(xb-xa)))
 wire('PV service',sag((31.6,-5.9,8),(25.47,-.7,5.75),.33))
 wire('Cottage service',sag((31.27,-24.35,9.96),(31.6,-5.9,8.25),1.16))
 
-# --- white house with the solar roof: porch with a terrace on two pillars, arched gate, standing ribs on the roof
+# --- white house with the solar roof: porch with a terrace on two pillars, arched gate
 fresh_white = M['fresh_white']
 rail_glass = simple('Szklana balustrada',(.42,.50,.52),.08)
 xa, xb, ya, yb = 25.35, 28.05, -2.55, 1.75
@@ -107,15 +107,6 @@ blocks('Weranda | płyta i słupy',porch,fresh_white,.008)
 blocks('Weranda | szkło',[(xa+.3,xb-.4,ya+.05,ya+.08,3.66,4.4),(xb-.08,xb-.05,ya+.4,yb-.4,3.66,4.4),
                           (xa+.05,xb-.4,yb-.08,yb-.05,3.66,4.4)],rail_glass)
 casements('Weranda | drzwi',[(-.25,3.4,.95,2.0,''),(-.3,.15,.95,2.1,'')],NX1,1,'x')
-bm = bmesh.new()
-slope = (NRZ-NH)/((NY1-NY0)/2)
-for k in range(int((NX1-NX0+.7)/.32)):
-    x = NX0-.33+k*.32
-    for d in (-1,1):
-        end = NYM+d*((NY1-NY0)/2+.45)
-        z = NRZ-slope*((NY1-NY0)/2+.45)
-        prism(bm,[(NYM,NRZ+.02),(end,z+.02),(end,z+.085),(NYM,NRZ+.085)],'x',x,x+.055)
-part('Dach z blachy | żebra',bm,M['black_metal'])
 bm = bmesh.new()
 for a,b,rise in [(24.75,26.0,1),(26.03,27.28,-1)]:
     n = 11

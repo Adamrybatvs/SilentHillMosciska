@@ -361,7 +361,7 @@ for j,line in enumerate(banner_data):
     v=j/(len(banner_data)-1)
     for k,color in enumerate(line):
         u=k/(len(line)-1)
-        p=bm.verts.new((1.53+u*2.08,-4.39-.04*sin(pi*u)*sin(pi*v)-.006*sin(45*u+v*6),1.087-v*.909-.039*sin(pi*u)))
+        p=bm.verts.new((1.53+u*2.08,FRONT_FENCE_Y-.09-.04*sin(pi*u)*sin(pi*v)-.006*sin(45*u+v*6),1.087-v*.909-.039*sin(pi*u)))
         colors[p]=(*np.clip(color*1.65,0,1),1)
         row.append(p)
         if j and k:
@@ -369,4 +369,4 @@ for j,line in enumerate(banner_data):
             for lp in f.loops:lp[cl]=colors[lp.vert]
     rows.append(row)
 make_obj('Baner na płocie',bm,banner_mat,c=west,recalc=False,uv=False)
-plumbing('Mocowania baneru',[(.005,[(x,-4.33,z+.03),(x,-4.409,z),(x,-4.31,z-.03)]) for x in [1.56,2.58,3.59] for z in [.208,1.055]],M["pvc"])
+plumbing('Mocowania baneru',[(.005,[(x,FRONT_FENCE_Y-.03,z+.03),(x,FRONT_FENCE_Y-.109,z),(x,FRONT_FENCE_Y-.01,z-.03)]) for x in [1.56,2.58,3.59] for z in [.208,1.055]],M["pvc"])

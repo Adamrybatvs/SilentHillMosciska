@@ -114,7 +114,8 @@ shift_objects(set(shop_objects)|block,[
     (['Kute przęsła','Baner na bramie bliźniaka','Białe łabędzie','Ogródek kremowego domu'],turn((-124.05,3.85),(-135.8,4.3),-1.8,(.88,1,1))),
     (['Ogródek szarego domu'],turn((-142.2,3.85),(-156.2,3.7),0)),
     (['Jabłoń przy bliźniaku'],move(-18,1.9)),
-    (['Żywopłot przy bramie'],move(-11.8,.6)),
+    # narrower than built: the drive between it and the house keeps 3 m for Młody and the dog
+    (['Żywopłot przy bramie'],turn((-123.75,0),(-134.72,.95),0,(.72,1,1))),
     (['Brzoza za bramą bliźniaka'],move(-8,4.2)),
     (['Świerk za bliźniakiem'],move(-10,4)),
     (['Szopka za bliźniakiem'],move(-9,4)),

@@ -26,7 +26,7 @@ class Counter extends Logger:
 			errors += 1
 			samples[message.strip_edges()] = samples.get(message.strip_edges(), 0) + 1
 
-const LANES := [0.9, 1.85, 3.0]        # Młody's local x: yard gate in front of his stops
+const LANES := [0.3, 1.05, 2.0]        # Młody's local x: yard gate in front of his stops
 const START_Z := 25.0                  # Młody's local z where each walk starts (street side)
 const WALK_SECONDS := 16.0
 const GATE_Z := 4.6                    # Młody's local z of the yard gate
@@ -160,6 +160,7 @@ func run():
 		await process_frame
 	player = game.get_node("Player")
 	mlody = game.get_node("Mlody")
+	game.get_node("Gallery").visits.queue_free()      # or he may leave for the gallery half-way
 	var ok := true
 
 	print("\n== standing, colliders as built now ==")

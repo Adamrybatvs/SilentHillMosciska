@@ -21,10 +21,10 @@ const TURN := 3.6
 
 # Route in Main coordinates (Godot). Ewonka's landing is at y 0.69; she stands at x 0.25, so
 # Marysia passes on the left half of the door.
-const INSIDE := Vector3(-0.15, 0.69, -2.3)
-const DOORWAY := Vector3(-0.2, 0.69, -0.25)
-const LANDING := Vector3(-0.3, 0.69, 0.35)
-const OUT_PATH := [Vector3(-0.2, 0.0, 1.5), Vector3(0.0, 0.0, 4.3), Vector3(-0.6, 0.0, 6.9),
+const INSIDE := Vector3(-0.15, 0.69, 1.1)
+const DOORWAY := Vector3(-0.2, 0.69, 3.15)
+const LANDING := Vector3(-0.3, 0.69, 3.75)
+const OUT_PATH := [Vector3(-0.2, 0.0, 4.9), Vector3(0.0, 0.0, 5.7), Vector3(-0.6, 0.0, 6.9),
 	Vector3(-9.0, 0.0, 7.3), Vector3(-56.5, 0.0, 7.6),
 	Vector3(-100.0, 0.0, 7.7), Vector3(-141.0, 0.0, 7.7), Vector3(-164.4, 0.0, 10.95)]
 const SHOP_DOOR := Vector3(-169.15, 0.0, 11.0)    # in front of the shop door (front at x -169.5)
@@ -422,7 +422,7 @@ func _physics_process(dt: float) -> void:
 				_set_state("enter")
 		"enter":
 			var done := _walk(dt, SPEED * 0.8)
-			if global_position.z < -1.6 and door.angle < -1.0 and not door.tween.is_running():
+			if global_position.z < 1.8 and door.angle < -1.0 and not door.tween.is_running():
 				door.swing(0.0, 1.4)
 			if done:
 				visible = false

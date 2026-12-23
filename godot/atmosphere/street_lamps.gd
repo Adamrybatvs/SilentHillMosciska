@@ -15,7 +15,7 @@ const LAMPS := [
 	[Vector3(-132.7, 10.2, -1.42), "on", false],
 	[Vector3(-86.6, 10.2, -0.72), "on", false],
 	[Vector3(-50.4, 10.2, 1.28), "on", false],
-	[Vector3(-6.9, 10.2, 6.33), "flicker", true],
+	[Vector3(-6.9, 10.2, 7.63), "flicker", true],
 	[Vector3(31.6, 10.2, 7.63), "on", true],
 	[Vector3(79.05, 10.45, 6.55), "on", false],
 	[Vector3(125.0, 10.2, 7.55), "stutter", false],

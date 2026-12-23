@@ -59,8 +59,8 @@ const EXHALE := 1.6
 const OUT_TIME := Vector2(40.0, 75.0)       # seconds outside between trips in
 const IN_TIME := Vector2(14.0, 28.0)        # seconds in the house
 const WALK_SPEED := 0.65
-const DOOR_STOP := Vector3(0.05, 0.69, -0.1)   # in front of the closed leaf (parent coordinates)
-const INSIDE := Vector3(0.08, 0.69, -2.55)     # far end of the hall, in the dark
+const DOOR_STOP := Vector3(0.05, 0.69, 3.3)   # in front of the closed leaf (parent coordinates)
+const INSIDE := Vector3(0.08, 0.69, 0.85)     # far end of the hall, in the dark
 const REACH_L_SHOULDER := Quaternion(Vector3.RIGHT, -1.05)
 const REACH_L_ELBOW := Quaternion(Vector3.RIGHT, -0.45)
 
@@ -545,7 +545,7 @@ func _trip(delta: float) -> void:
 				_enter("walk_in")
 		"walk_in":
 			var done := _walk(delta)
-			if position.z < -1.6 and door.angle < -1.0 and not door.tween.is_running():
+			if position.z < 1.8 and door.angle < -1.0 and not door.tween.is_running():
 				door.swing(0.0, 1.4)
 			if done:
 				_enter("inside")

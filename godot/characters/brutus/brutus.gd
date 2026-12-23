@@ -17,8 +17,8 @@ const PANT_PATH := "res://characters/brutus/pant.mp3"
 var bark_streams: Array[AudioStream] = []
 
 # Safe local yard bounds in Młody's coordinate frame (house x=-0.5, hedge x=+4.4, gate z=+4.6).
-const YARD_MIN := Vector2(0.55, -2.75)
-const YARD_MAX := Vector2(3.60, 3.60)
+const YARD_MIN := Vector2(0.32, -2.75)       # his middle; the nose and the tail reach up to 0.95 m from it
+const YARD_MAX := Vector2(1.35, 3.60)
 const MOUNDS := [Vector2(0.19, 0.44), Vector2(0.19, -2.41)]
 
 const TROT_SPEED := 2.05
@@ -282,7 +282,7 @@ func _pick_new_target(away_from_mlody := false) -> void:
 		if not too_close:
 			target_local = cand
 			return
-	target_local = Vector2(3.15, 2.85) if mp.y < 0.0 else Vector2(3.15, -2.1)
+	target_local = Vector2(1.3, 2.85) if mp.y < 0.0 else Vector2(1.3, -2.1)
 
 
 func _enter_state(s: String, dur: float) -> void:
@@ -494,7 +494,7 @@ func _choose_next(player_dist: float, mode: String) -> void:
 	var roll := randf()
 	# Player right outside the fence gate: come greet, jump & bark!
 	if player_dist < GATE_GREET_RANGE and roll < 0.55:
-		target_local = Vector2(clampf(_to_yard(get_viewport().get_camera_3d().global_position).x, 0.9, 3.3), 3.35)
+		target_local = Vector2(clampf(_to_yard(get_viewport().get_camera_3d().global_position).x, 0.4, 1.3), 3.35)
 		if roll < 0.28 and bark_cooldown <= 0.5:
 			post_jump_state = "bark"
 			_enter_state("run", 1.8)

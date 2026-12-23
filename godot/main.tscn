@@ -19,6 +19,8 @@
 [ext_resource type="Script" path="res://characters/brutus/brutus.gd" id="16_brutus"]
 [ext_resource type="Script" path="res://monument/grzes.gd" id="17_grzes"]
 
+[ext_resource type="Script" path="res://characters/marian/marian.gd" id="18_marian"]
+
 [node name="Main" type="Node3D" unique_id=85092073]
 script = ExtResource("1")
 
@@ -49,7 +51,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -110.3, 0, -6.4)
 transform = Transform3D(0.3507, 0, -0.9365, 0, 1, 0, 0.9365, 0, 0.3507, -109.1, 0, -5.94)
 
 [node name="Ewonka" parent="." unique_id=416244834 instance=ExtResource("3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.69, 0.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.69, 3.44)
 
 [node name="Atmosphere" type="Node" parent="." unique_id=1261149310]
 script = ExtResource("4")
@@ -58,6 +60,7 @@ script = ExtResource("4")
 script = ExtResource("5")
 
 [node name="FrontDoor" type="Node3D" parent="." unique_id=1343206252]
+position = Vector3(0, 0, 3.4)
 script = ExtResource("6")
 
 [node name="Mikus" type="Node3D" parent="." unique_id=1707311402]
@@ -83,5 +86,8 @@ position = Vector3(-138.2, 0.018, -8.9)
 script = ExtResource("15_mlody")
 
 [node name="Brutus" type="Node3D" parent="."]
-position = Vector3(-136.2, 0.018, -7.35)
+position = Vector3(-136.9, 0.018, -7.35)
 script = ExtResource("16_brutus")
+
+[node name="Marian" type="Node3D" parent="."]
+script = ExtResource("18_marian")

@@ -24,13 +24,13 @@ const GREET_DISTANCE := 4.8
 const LEAVE_DISTANCE := 7.0
 const SUB_DISTANCE := 14.5
 
-## Yard circuit in local XZ (house east wall at x=-0.5, gate at z=+4.6, privet hedge at x=+4.4).
+## Yard circuit in local XZ (house east wall at x=-0.8, gate at z=+4.6, privet hedge from x=+2.4).
 ## Each stop: {"pos": Vector2, "yaw": float, "acts": Array of [act_name, duration_sec]}
 const ROUTE := [
 	{"pos": Vector2(0.0, 0.0), "yaw": 0.29, "acts": [["dig", 6.2]]},
-	{"pos": Vector2(1.85, 2.55), "yaw": 0.12, "acts": [["curl", 6.2], ["row", 5.8], ["flex", 3.4]]},
+	{"pos": Vector2(1.05, 2.55), "yaw": 0.12, "acts": [["curl", 6.2], ["row", 5.8], ["flex", 3.4]]},
 	{"pos": Vector2(0.0, -SPAN), "yaw": 0.29, "acts": [["dig", 6.2]]},
-	{"pos": Vector2(1.90, -1.35), "yaw": 0.26, "acts": [["row", 5.4], ["press", 5.2], ["flex", 3.2]]},
+	{"pos": Vector2(1.05, -1.20), "yaw": 0.26, "acts": [["row", 5.4], ["press", 5.2], ["flex", 3.2]]},
 ]
 
 const BARKS := {

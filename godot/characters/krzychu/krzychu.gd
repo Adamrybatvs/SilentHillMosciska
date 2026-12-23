@@ -55,7 +55,7 @@ const SPOTS := {
 	"gates": [Vector2(-108.6, -25.3), 0.8],      # by the old garages and the workshop, looking over the yard
 	"barn": [Vector2(-103.6, -23.6), 1.57],
 	"car": [Vector2(-111.6, -22.4), 0.5],        # behind the white car in the yard
-	"ewonka": [Vector2(-1.19, 5.18), 0.0],       # his old place by Ewonka's fence
+	"ewonka": [Vector2(-1.9, 6.35), 0.0],       # his old place by Ewonka's fence
 }
 const FAVOURITE := ["corner", "corner", "corner", "mouth", "mouth", "drive", "front", "gates", "barn", "car"]
 # junctions: j* in the yard (round the parked car), r* along the main road east to Ewonka's

@@ -5,7 +5,8 @@
 ##   2. closes the niche again with plaster around a door opening (UVs fitted to the removed face),
 ##   3. hides "Door" and builds a frame and a leaf on a hinge from the same materials,
 ##   4. builds a small dark hall behind it (lamp, floor, walls) and puts Luna in it.
-## Godot coordinates: the house front is at z = 0, the niche back at z = -0.45, the landing at y = 0.69.
+## Coordinates of this node, which stands on the house front (HOUSE_DY in build_house.py, z 3.4 in main.tscn):
+## the front is at z = 0, the niche back at z = -0.45, the landing at y = 0.69.
 extends Node3D
 
 signal moved(angle: float)
@@ -82,8 +83,8 @@ func _set_angle(a: float) -> void:
 ## Returns the plaster material, or null when the face was not found.
 func _cut_niche(walls: MeshInstance3D) -> Material:
 	var old: ArrayMesh = walls.mesh
-	var to_local := walls.global_transform.affine_inverse()
-	var to_world := walls.global_transform
+	var to_house := global_transform.affine_inverse() * walls.global_transform
+	var to_walls := to_house.affine_inverse()
 	var new_mesh := ArrayMesh.new()
 	var overrides := []
 	var target := -1
@@ -99,13 +100,13 @@ func _cut_niche(walls: MeshInstance3D) -> Material:
 		for t in range(0, idx.size(), 3):
 			var hit := true
 			for k in 3:
-				var p: Vector3 = to_world * v[idx[t + k]]
+				var p: Vector3 = to_house * v[idx[t + k]]
 				if absf(p.z - NICHE_Z) > 0.01 or absf(p.x) > NICHE_W + 0.02 or p.y < -0.05:
 					hit = false
 			if hit:
 				target = s
 				for k in 3:
-					var p: Vector3 = to_world * v[idx[t + k]]
+					var p: Vector3 = to_house * v[idx[t + k]]
 					fit_pts.append(Vector2(p.x, p.y))
 					if uv.size() > 0:
 						fit_uv.append(uv[idx[t + k]])
@@ -149,7 +150,7 @@ func _cut_niche(walls: MeshInstance3D) -> Material:
 			for p in [a, b, c]:
 				st.set_normal(Vector3(0, 0, 1))
 				st.set_uv(uv_map.call(p))
-				st.add_vertex(to_local * Vector3(p.x, p.y, NICHE_Z))
+				st.add_vertex(to_walls * Vector3(p.x, p.y, NICHE_Z))
 	st.generate_tangents()
 	var patch := MeshInstance3D.new()
 	patch.name = "NichePatch"

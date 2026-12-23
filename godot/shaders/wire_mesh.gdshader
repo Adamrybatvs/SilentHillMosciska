@@ -20,7 +20,9 @@ void vertex() {
 void fragment() {
 	vec3 fields = surface_fields(wpos, mat3(INV_VIEW_MATRIX) * NORMAL);
 	vec3 b = to_blender(wpos);
-	vec2 p = vec2(b.x + b.y, b.z);
+	// A fence running diagonally the other way would have x + y almost constant and its wires stretched.
+	vec3 n = to_blender(mat3(INV_VIEW_MATRIX) * NORMAL);
+	vec2 p = vec2(n.x * n.y > 0.09 ? b.x - b.y : b.x + b.y, b.z);
 	float a = radians(rotation);
 	p = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a))) * p;
 	vec3 k = brick(p, cell, 0.0, wire);

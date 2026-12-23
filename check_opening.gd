@@ -48,7 +48,7 @@ func friday(game, story) -> void:
 	await screenshot("friday")
 	await press(KEY_T)
 	await press(KEY_N)
-	game.player.place(Vector3(0.25, 2.2, 1.8), Vector3.FORWARD)
+	game.player.place(Vector3(0.25, 2.2, 5.2), Vector3.FORWARD)
 	await create_timer(0.4).timeout
 	await press(KEY_E)
 	var iwona = game.get_node("Ewonka")
@@ -111,7 +111,7 @@ func run() -> void:
 	await press(KEY_N)
 	await press(KEY_T)
 	expect(story.atmo.mode == "fog", "weather shortcuts cannot skip the search")
-	game.player.place(Vector3(0.25, 2.2, 1.8), Vector3.FORWARD)
+	game.player.place(Vector3(0.25, 2.2, 5.2), Vector3.FORWARD)
 	await process_frame
 	await process_frame
 	await press(KEY_E)

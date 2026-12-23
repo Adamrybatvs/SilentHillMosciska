@@ -6,7 +6,7 @@ Coordinates: X along the street facade (left = -X), front facade at Y = 0 facing
 house depth extends to +Y, Z up. Units are metres.
 """
 import bpy, bmesh, math, random, sys, os, json
-from mathutils import Vector, noise
+from mathutils import Matrix, Vector, noise
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 OUT = os.path.abspath(argv[0]) if argv else os.getcwd()
@@ -32,6 +32,8 @@ DRZ = 8.3                 # dormer ridge height
 DTAN = (DRZ - DEAVE) / DW
 WIN_X = 4.2               # front window centres (+/-)
 FENCE_Y = -4.3
+HOUSE_DY = -3.4               # the brick house is drawn with its front on y = 0 and then moved into line with the white house
+FRONT_FENCE_Y = -5.7          # brown picket fence of the brick house
 
 # ---------------------------------------------------------------- helpers
 def coll(name):
@@ -349,7 +351,7 @@ M["pvc"] = simple("PVCWhite", (0.80, 0.80, 0.78), rough=0.35)
 M["glass"] = simple("Glass", (0.015, 0.02, 0.025), rough=0.04, spec=0.8)
 M["door"] = noisy("DoorRed", (0.11, 0.022, 0.016), (0.15, 0.03, 0.022), scale=20, rough=0.45, bump=0.05)
 M["metal"] = simple("GalvMetal", (0.45, 0.46, 0.46), rough=0.45, metal=0.8)
-M["fence"] = noisy("FencePaint", (0.20, 0.055, 0.035), (0.30, 0.09, 0.06), scale=12, rough=0.6, bump=0.08)
+M["fence"] = noisy("FencePaint", (0.14, 0.043, 0.025), (0.22, 0.068, 0.040), scale=12, rough=0.6, bump=0.08)
 M["grass"] = noisy("Grass", (0.05, 0.13, 0.02), (0.10, 0.22, 0.04), scale=1.3, rough=0.9, bump=0.6, bump_scale=200)
 M["pavers"] = brick_mat("Pavers", (0.20, 0.19, 0.18), (0.29, 0.27, 0.25), (0.10, 0.10, 0.09), bw=0.2, rh=0.1, dirt=0.2, horizontal=True)
 M["asphalt"] = noisy("Asphalt", (0.09, 0.09, 0.09), (0.16, 0.16, 0.155), scale=5, bump=0.3, bump_scale=80)
@@ -730,8 +732,8 @@ make_obj("LawnFarSide", bm, M["grass"], c=C_SITE)
 bm = bmesh.new(); box(bm, LANE_X1, 89.5, FENCE_Y - 3.8, FENCE_Y - 2.1, -0.2, 0.06)
 make_obj("Sidewalk", bm, M["pavers"], c=C_SITE)
 bm = bmesh.new()
-for x0, x1 in ((8.1, 11.5), (25.4, 31.0), (38.0, 41.7), (67.6, 73.3), (85.8, 89.5)):  # red pavers where driveways cross the pavement
-    box(bm, x0, x1, FENCE_Y - 3.8, FENCE_Y - 1.6, -0.2, 0.062)
+for x0, x1 in ((9.05, 12.5), (25.4, 31.0), (38.0, 41.7), (67.6, 73.3), (85.8, 89.5)):  # red pavers where driveways cross the pavement
+    box(bm, x0, x1, FENCE_Y - 3.8, FENCE_Y - (2.1 if x0 < 10 else 1.6), -0.2, 0.062)
 make_obj("SidewalkRed", bm, M["pavers_red"], c=C_SITE)
 bm = bmesh.new(); box(bm, LANE_X1, EAST_END, FENCE_Y - 3.95, FENCE_Y - 3.8, -0.2, 0.12)
 make_obj("Curb", bm, M["concrete"], c=C_SITE)
@@ -746,9 +748,9 @@ make_obj("Lane", bm, M["cobbles"], c=C_SITE)
 bm = bmesh.new(); box(bm, -16.8, -4.6, 21.0, 24.9, -0.2, 0.021)          # worn yard in front of the garage
 make_obj("LaneYard", bm, M["cobbles"], c=C_SITE)
 bm = bmesh.new()
-box(bm, -1.0, 1.0, FENCE_Y, -1.05, -0.2, 0.035)
-box(bm, -1.1, -1.0, FENCE_Y, -1.05, -0.2, 0.06)
-box(bm, 1.0, 1.1, FENCE_Y, -1.05, -0.2, 0.06)
+box(bm, -1.0, 1.0, FRONT_FENCE_Y, HOUSE_DY - 1.05, -0.2, 0.035)
+box(bm, -1.1, -1.0, FRONT_FENCE_Y, HOUSE_DY - 1.05, -0.2, 0.06)
+box(bm, 1.0, 1.1, FRONT_FENCE_Y, HOUSE_DY - 1.05, -0.2, 0.06)
 make_obj("Path", bm, M["pavers"], c=C_SITE)
 
 def fence(bm, p0, p1, h=1.25, spacing=0.135, post_every=2.4):
@@ -787,10 +789,10 @@ def fence(bm, p0, p1, h=1.25, spacing=0.135, post_every=2.4):
         a += spacing
 
 bm = bmesh.new()
-fence(bm, (-7.6, -0.2), (-7.6, FENCE_Y))
-fence(bm, (-7.6, FENCE_Y), (-1.5, FENCE_Y))
-fence(bm, (1.5, FENCE_Y), (8.0, FENCE_Y))
-fence(bm, (8.0, FENCE_Y), (7.5, -0.15))
+fence(bm, (-7.6, HOUSE_DY - 0.2), (-7.6, FRONT_FENCE_Y))
+fence(bm, (-7.6, FRONT_FENCE_Y), (-1.5, FRONT_FENCE_Y))
+fence(bm, (1.5, FRONT_FENCE_Y), (8.1, FRONT_FENCE_Y))
+fence(bm, (8.1, FRONT_FENCE_Y), (7.4, -2.95))           # along the drive to the brown gate
 make_obj("Fence", bm, M["fence"], c=C_SITE)
 
 # utility poles with street lamps + wires
@@ -799,7 +801,7 @@ PX, PY = -6.9, FENCE_Y - 0.45
 FIELD_POLE, PITCH_POLE = 163.2, 212.3
 POLES = [-231.4, -201.4, -183.4, -165.6, -132.7, -86.6, -50.4, PX, 28.7, 74.0, 118.5, FIELD_POLE, PITCH_POLE, 257.8, 304.0]
 # West of the brick house the line leaves the road and follows the garden fences of the terraces.
-POLE_Y = {-165.6: -6.1, -132.7: 3.0, -86.6: 2.3, -50.4: .3, 118.5: -5.97, FIELD_POLE: PY, PITCH_POLE: -1.2, 257.8: 1.5, 304.0: 1.6}
+POLE_Y = {PX: -6.05, -165.6: -6.1, -132.7: 3.0, -86.6: 2.3, -50.4: .3, 118.5: -5.97, FIELD_POLE: PY, PITCH_POLE: -1.2, 257.8: 1.5, 304.0: 1.6}
 
 
 def pole(name, x, y):
@@ -845,7 +847,7 @@ spans = list(zip(POLES[:-1], POLES[1:]))
 for si, (xa, xb) in enumerate(spans):
     for k, oy in enumerate((-0.8, -0.3, 0.3, 0.8)):
         wire(f"Wire{si}_{k}", sag((xa, POLE_Y.get(xa, PY) + oy, 8.85), (xb, POLE_Y.get(xb, PY) + oy, 8.85), 0.012 * abs(xb - xa)))
-wire("ServiceDrop", sag((PX, PY + 0.8, 8.7), (-W / 2 + 0.6, 1.0, 6.2), 0.25))
+wire("ServiceDrop", sag((PX, POLE_Y[PX] + 0.8, 8.7), (-W / 2 + 0.6, HOUSE_DY + 1.0, 6.2), 0.25))
 
 # ---------------------------------------------------------------- neighbouring buildings
 C_CUT_N = bpy.data.collections.new("CuttersNeighbours"); scene.collection.children.link(C_CUT_N)
@@ -925,79 +927,10 @@ def chainlink(name, p0, p1, h=1.3, post_every=2.5, mesh_mat=None, kerb=True):
         make_obj(name + "_kerb", bm, M["concrete"], c=C_SITE)
 
 
-# The metal gate and threshold are generated by brama.py.
-# driveway: concrete-slab track on the left, grass between, sandy track on the right
-bm = bmesh.new(); box(bm, 8.15, 9.3, FENCE_Y - 1.6, 0.02, -0.2, 0.03)
-make_obj("DriveTrackSlabs", bm, M["slabs"], c=C_SITE)
-bm = bmesh.new(); box(bm, 10.1, 11.4, FENCE_Y - 1.6, 0.02, -0.2, 0.02)
-make_obj("DriveTrackSand", bm, M["sand"], c=C_SITE)
-
-# ---- white neighbour house (right): render with pilasters and frieze, trapezoid steel roof, PV
-NX0, NX1, NY0, NY1, NH, NRZ = 13.3, 25.35, -3.4, 5.6, 3.6, 7.85
-NT = (NRZ - NH) / ((NY1 - NY0) / 2)
-NL = NX1 - NX0
-NYM = (NY0 + NY1) / 2
-nb = gable_body("NeighbourHouse", NX0, NX1, NY0, NY1, NH, NRZ, M["fresh_white"])
-add_cuts(nb, C_CUT_N)
-NWIN = [(14.85, 1.45), (18.3, 1.45), (22.2, 1.45)]        # front windows: centre x, width
-for i, (cx, w) in enumerate(NWIN):
-    ncutter(f"cut_nwin{i}", cx - w / 2, cx + w / 2, NY0 - 0.3, NY0 + 0.2, 1.15, 2.55)
-    window(f"NeighbourWin{i}", cx - w / 2, cx + w / 2, 1.15, 2.55, NY0 + 0.12, (0.5,), frame_mat=M["frame_grey"], fw=0.08)
-ncutter("cut_nwinG", NX0 - 0.3, NX0 + 0.2, 0.7, 1.5, 4.7, 5.6)
-window("NeighbourWinG", 0.7, 1.5, 4.7, 5.6, NX0 + 0.12, (), facing="left", frame_mat=M["frame_grey"], fw=0.07)
-bm = bmesh.new()
-for cx, w in NWIN:
-    box(bm, cx - w / 2 - 0.05, cx + w / 2 + 0.05, NY0 - 0.08, NY0 + 0.1, 1.08, 1.15)
-make_obj("NeighbourSills", bm, M["dark_trim"], c=C_SITE)
-bm = bmesh.new()
-box(bm, NX0 - 0.06, NX1 + 0.06, NY0 - 0.07, NY0 + 0.01, NH - 0.45, NH)          # frieze under the eaves
-for px in (NX0, NX0 + NL / 3, NX0 + 2 * NL / 3, NX1):                           # pilasters
-    box(bm, max(NX0 - 0.06, px - 0.25), min(NX1 + 0.06, px + 0.25), NY0 - 0.07, NY0 + 0.01, 0.63, NH - 0.45)
-make_obj("NeighbourRelief", bm, M["fresh_white"], c=C_SITE)
-bm = bmesh.new(); box(bm, NX0 - 0.04, NX1 + 0.04, NY0 - 0.04, NY1 + 0.04, 0.0, 0.58)
-make_obj("NeighbourPlinth", bm, M["fresh_white"], c=C_SITE)
-bm = bmesh.new(); box(bm, NX0 - 0.09, NX1 + 0.09, NY0 - 0.1, NY1 + 0.09, 0.58, 0.63)
-make_obj("NeighbourPlinthLedge", bm, M["dark_trim"], c=C_SITE)
-gable_roof("NeighbourRoof", NX0, NX1, NY0, NY1, NH, NRZ, M["metal_anthracite"], ov=0.45, gov=0.35)
-bm = bmesh.new()
-cylinder(bm, (NX0 - 0.35, NY0 - 0.55, NH - 0.45 * NT - 0.08), (NX1 + 0.35, NY0 - 0.55, NH - 0.45 * NT - 0.08), 0.07, 10)
-cylinder(bm, (NX0 - 0.35, NYM, NRZ + 0.06), (NX1 + 0.35, NYM, NRZ + 0.06), 0.1, 8)
-make_obj("NeighbourGutterRidge", bm, M["dark_trim"], c=C_SITE)
-cosN = 1 / math.sqrt(1 + NT * NT)          # horizontal run per metre measured on the slope
-bm = bmesh.new()
-
-
-def pv_grid(x0, s_top, cols, rows, pw, ph):
-    """PV modules: pw along the ridge, ph down the slope (m); s_top = horizontal run from eave to top edge."""
-    for c_ in range(cols):
-        for r_ in range(rows):
-            xa = x0 + c_ * (pw + 0.02)
-            s1 = s_top - r_ * (ph + 0.02) * cosN
-            on_slope(bm, xa, xa + pw, s1 - ph * cosN, s1, NY0, NH, NT, 0.10, 0.14)
-
-pv_grid(18.55, 2.95, 2, 2, 1.14, 0.95)    # small block by the chimney
-pv_grid(21.42, 3.36, 3, 2, 1.15, 1.93)    # large block up to the gable
-make_obj("NeighbourPV", bm, M["solar"], c=C_SITE)
-bm = bmesh.new()
-for cx in (18.05, 20.99):                  # roof windows
-    on_slope(bm, cx - 0.39, cx + 0.39, 1.5, 1.5 + 1.18 * cosN, NY0, NH, NT, 0.08, 0.2, 0)
-    on_slope(bm, cx - 0.31, cx + 0.31, 1.56, 1.5 + 1.1 * cosN, NY0, NH, NT, 0.2, 0.21, 1)
-make_obj("NeighbourSkylights", bm, [M["dark_trim"], M["glass"]], c=C_SITE)
-bm = bmesh.new(); box(bm, 19.65, 20.15, NYM - 0.25, NYM + 0.25, NRZ - 1.0, NRZ + 0.75)
-make_obj("NeighbourChimney", bm, M["brick_dark"], c=C_SITE)
-bm = bmesh.new()
-cylinder(bm, (19.9, NYM, NRZ + 0.75), (19.9, NYM, NRZ + 0.95), 0.08, 10)
-cylinder(bm, (19.9, NYM, NRZ + 0.95), (19.9, NYM, NRZ + 1.25), 0.16, 14, r1=0.12)
-make_obj("NeighbourTurbine", bm, M["metal"], c=C_SITE)
-chainlink("ChainLinkS", (11.5, -5.05), (24.5, -5.5))
-chainlink("ChainLinkW", (11.5, -5.05), (NX0, NY0 - 0.05))
-chainlink("ChainLinkE", (24.5, -5.5), (NX1, NY0 - 0.05))
-# open gravel drive east of the neighbour, grey concrete panel fence behind; the gate and porch are in srodek.py
-GY = NY0 + 0.6
-bm = bmesh.new(); box(bm, 25.4, 30.4, FENCE_Y - 2.1, 9.0, -0.2, 0.02)
-make_obj("EastGravelPath", bm, M["sand"], c=C_SITE)
-bm = bmesh.new(); box(bm, 30.5, 30.6, GY, 14.0, 0.0, 1.8)
-make_obj("ConcretePanelFence", bm, M["concrete_fence"], c=C_SITE)
+# White house, its front garden and the drive to the brown gate (the gate itself is in brama.py).
+white_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "bialy_dom.py")
+with open(white_script, encoding="utf-8") as source:
+    exec(compile(source.read(), white_script, "exec"), globals())
 
 # ---- house no. 17: long two-storey terrace (four dwellings) west of the lane.
 #      Both ends are 1.5-storey (roof down to the ground floor), the middle has a full upper floor
@@ -1368,8 +1301,13 @@ foliage_obj("Ivy", bm)
 
 
 # --- thuja (columnar arborvitae)
-def thuja(name, cx, cy, height, R, n_leaves, seed):
+def thuja(name, cx, cy, height, R, n_leaves, seed, foot=0.0):
     rnd = random.Random(seed)
+    if foot:
+        bm = bmesh.new()
+        cylinder(bm, (cx, cy, -.05), (cx + .05, cy, foot + 1.0), .15, 10, r1=.10)
+        cylinder(bm, (cx + .02, cy, foot * .5), (cx - .3, cy - .1, foot + .9), .08, 8, r1=.04)
+        make_obj(name + "_trunk", bm, M["bark"], c=C_PLANTS)
     def rad(t):
         return R * min(1.0, 0.7 + t * 3.0) * max(0.0, 1 - t ** 2.5) ** 0.6
     # core
@@ -1383,7 +1321,7 @@ def thuja(name, cx, cy, height, R, n_leaves, seed):
             a = 2 * math.pi * j / seg
             p = Vector((math.cos(a), math.sin(a), 0))
             r = rad(t) * 0.85 * (1 + 0.2 * noise.noise(Vector((p.x * 2 + cx, p.y * 2 + cy, t * 6))))
-            row.append(bm.verts.new((cx + p.x * r, cy + p.y * r, 0.15 + t * height)))
+            row.append(bm.verts.new((cx + p.x * r, cy + p.y * r, 0.15 + foot + t * (height - foot))))
         rows.append(row)
     for i in range(rings):
         for j in range(seg):
@@ -1398,20 +1336,20 @@ def thuja(name, cx, cy, height, R, n_leaves, seed):
         a = rnd.uniform(0, 2 * math.pi)
         p = Vector((math.cos(a), math.sin(a), 0))
         r = rad(t) * (0.86 + 0.16 * rnd.random()) * (1 + 0.2 * noise.noise(Vector((p.x * 2 + cx, p.y * 2 + cy, t * 6))))
-        c = (cx + p.x * r, cy + p.y * r, 0.15 + t * height)
+        c = (cx + p.x * r, cy + p.y * r, 0.15 + foot + t * (height - foot))
         nrm = (p.x + rnd.uniform(-0.6, 0.6), p.y + rnd.uniform(-0.6, 0.6), rnd.uniform(-0.2, 0.9))
         shade = 0.5 + 0.5 * rnd.random()
         col = jitter_col((0.09 * shade, 0.21 * shade, 0.045 * shade), 0.2, rnd)
         leaf(bm, cl, c, nrm, rnd.uniform(0.09, 0.15), col, LEAF_SHAPE, rnd)
     foliage_obj(name + "_leaves", bm)
 
-thuja("ThujaA", -7.5, -2.3, 7.2, 1.55, 46000, 11)
-thuja("ThujaB", -6.0, -2.7, 6.0, 1.2, 32000, 12)
-thuja("ThujaC", 6.8, -1.4, 8.6, 1.1, 42000, 13)     # tall one at the right corner
+thuja("ThujaA", -7.5, -4.5, 7.2, 1.4, 46000, 11)
+thuja("ThujaB", -5.9, -4.65, 6.0, 1.05, 32000, 12)
+thuja("ThujaC", 7.1, -4.75, 8.6, .74, 34000, 13, foot=1.05)     # tall one at the right corner, bare at the foot
 
 
 # --- lilac (multi-stem shrub-tree with purple panicles)
-def lilac(name, blobs, base, seed, n_leaves=26000, n_panicles=1700):
+def lilac(name, blobs, base, seed, n_leaves=32000, n_panicles=1700):
     rnd = random.Random(seed)
     cx, cy = base
     bm = bmesh.new()
@@ -1449,7 +1387,7 @@ def lilac(name, blobs, base, seed, n_leaves=26000, n_panicles=1700):
             continue
         axis = (d + Vector((0, 0, 1.2))).normalized()
         length = rnd.uniform(0.3, 0.5)
-        base = jitter_col(rnd.choice([(0.62, 0.40, 0.58), (0.72, 0.50, 0.66), (0.52, 0.32, 0.50)]), 0.1, rnd)
+        base = jitter_col(rnd.choice([(0.36, 0.19, 0.40), (0.47, 0.29, 0.51), (0.27, 0.12, 0.29)]), 0.1, rnd)
         for _ in range(38):
             t = rnd.random()
             off = Vector((rnd.gauss(0, 1), rnd.gauss(0, 1), rnd.gauss(0, 1))).normalized() * (1 - t) * length * 0.35
@@ -1458,9 +1396,9 @@ def lilac(name, blobs, base, seed, n_leaves=26000, n_panicles=1700):
     foliage_obj(name + "_leaves", bm)
 
 # big lilac in front of the right half, crown lifted on leaning stems, reaching roof height
-lilac("Lilac", [((4.8, -2.7, 2.67), 1.32), ((5.24, -2.6, 4.14), 1.38), ((6.17, -1.2, 3.85), 1.12),
-                ((6.47, -1.6, 4.73), 1.07), ((7.26, -1.1, 5.29), .82), ((5.85, -1.8, 5.98), 1.14),
-                ((4.73, -2.5, 5.09), 1.28)], (6.28, -2.0), 21)
+lilac("Lilac", [((2.95, -4.75, 2.75), .95), ((2.9, -4.7, 4.2), 1.1), ((4.25, -4.7, 2.55), 1.15), ((4.0, -4.65, 3.95), 1.3),
+                ((5.0, -4.6, 5.05), 1.25), ((6.2, -4.45, 6.05), 1.1), ((7.5, -4.3, 5.25), 1.05), ((8.35, -4.3, 4.75), .85),
+                ((8.0, -4.3, 6.15), .85)], (5.6, -4.4), 21)
 
 
 # --- ornamental grass (pinkish plumes) in front of the right window
@@ -1488,7 +1426,7 @@ def plume_grass(name, cx, cy, h, n=500, seed=0):
                  jitter_col((0.74, 0.58, 0.54), 0.1, rnd), LEAF_SHAPE, rnd)
     foliage_obj(name, bm)
 
-plume_grass("PlumeGrass", 3.8, -1.0, 2.6, seed=31)
+plume_grass("PlumeGrass", 2.0, HOUSE_DY - 0.55, 2.2, seed=31)
 
 
 def shrub(name, cx, cy, r, base_col, n=2500, seed=0, variegated=False, squash=0.8, flower=None):
@@ -1649,23 +1587,30 @@ def grass(name, x0, x1, y0, y1, density, skip=None, seed=0, flowers=None, hmul=1
             col = jitter_col((0.16, 0.17, 0.06), 0.2, rnd)   # dry blades
         for lp in f.loops:
             lp[cl] = (*col, 1.0)
-        if flowers and flowers(x, y) and rnd.random() < 0.012:      # dandelions
+        if flowers and flowers(x, y) and rnd.random() < 0.012 * flowers(x, y):      # dandelions
             leaf(bm, cl, (x, y, h * 0.9), (0, 0, 1), rnd.uniform(0.03, 0.045),
                  jitter_col((0.75, 0.55, 0.02), 0.1, rnd), IVY_SHAPE, rnd)
     foliage_obj(name, bm, c=C_SITE)
 
+def dandelions(x, y):
+    """Thick patches in the garden of the white house, a few strays elsewhere in it."""
+    if not (12.5 < x < 24.4 and -5.6 < y < NY0):
+        return 0
+    return 34 * max(0.0, 1 - abs(y + 4.35) / .8) * max(0.0, .55 + noise.noise(Vector((x * .55, y * .9, 4.2)))) + .4
+
 def _no_grass(x, y):
-    return ((abs(x) < 1.15 and y > FENCE_Y - 0.1)                     # our path
+    return ((abs(x) < 1.15 and y > FRONT_FENCE_Y - 0.1)               # our path
+        or (abs(x) < W / 2 + 0.08 and y > HOUSE_DY - 0.1)              # brick house
         or (LANE_X0 - 0.1 < x < LANE_X1 + 0.1)                         # cobbled lane
         or (x < LANE_X0 and y > FENCE_Y - 0.1)                         # no. 17: own grass, turned with the house
-        or (8.1 < x < 9.35) or (10.05 < x < 11.45)                     # driveway tracks
+        or on_drive(x, y)                                              # driveway
         or (NX0 - 0.1 < x < NX1 + 0.1 and y > NY0 - 0.1)               # neighbour house
         or (25.3 < x < 30.5))                                          # gravel path
 
 grass("Grass17Garden", HX0 + .9, HX1 - .95, FENCE_Y + 0.05, HY0 - .1, 450, seed=11, flowers=lambda x, y: True)
 grass("GrassYard", LANE_X1, 29.0, FENCE_Y + 0.05, -0.1, 550, skip=_no_grass, seed=1,
-      flowers=lambda x, y: NX0 < x < 25.3)
-grass("GrassStrip", -44.0, 38.0, FENCE_Y - 2.08, FENCE_Y + 0.05, 550, skip=_no_grass, seed=2)
+      flowers=dandelions)
+grass("GrassStrip", -44.0, 38.0, FENCE_Y - 2.08, FENCE_Y + 0.05, 550, skip=_no_grass, seed=2, flowers=dandelions)
 grass("GrassVerge17", -44.0, LANE_X0 - 3, FENCE_Y - 3.2, FENCE_Y - 1.58, 550, skip=_no_grass, seed=3, hmul=.42,
       flowers=lambda x, y: True)
 
@@ -1795,6 +1740,16 @@ try:
 except Exception:
     pass
 r.image_settings.file_format = "PNG"
+
+# ---- the brick house goes forward into line with its white neighbour
+for ob in list(C_HOUSE.objects) + list(C_CUT.objects) + [o for o in C_PLANTS.objects if o.name.startswith("Ivy")]:
+    xs_ = [(ob.matrix_basis @ Vector(c)).x for c in ob.bound_box]
+    if min(xs_) > 8 or max(xs_) < -8:
+        continue                                  # windows of the neighbours
+    ys_ = [(ob.matrix_basis @ Vector(c)).y for c in ob.bound_box]
+    if ob.type != "MESH" or min(ys_) < -1.3 or max(ys_) > 9.8 or max(map(abs, xs_)) > 8 or ob.location.length > 1e-6:
+        raise RuntimeError("Not a part of the brick house: " + ob.name)
+    ob.data.transform(Matrix.Translation((0, HOUSE_DY, 0)))
 
 detail_script = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mosciska.py")
 with open(detail_script, encoding="utf8") as source:

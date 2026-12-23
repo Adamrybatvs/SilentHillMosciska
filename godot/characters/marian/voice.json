@@ -1,0 +1,220 @@
+{
+ "character": "Marian",
+ "provider": "ElevenLabs",
+ "voice_id": "a0dqNixIRHh8WNiryxzp",
+ "voice_name": "Cezary (pl, older man)",
+ "model_id": "eleven_v4",
+ "jacek": "lines with who = jacek use Jacek's own voice, see characters/jacek/voice.json",
+ "takes": "one per line, voice/<name>.mp3",
+ "flow_id": "6Drb3oV4TuVAW0hF2ZUP",
+ "lines": [
+  {
+   "name": "call_1",
+   "who": "marian",
+   "text": "Jacek! Jaaacek! No chodź no tu pod okno, pogadamy trochę!",
+   "direction": "[warm, jovial older village man, calling out loudly to a neighbour outside]",
+   "generation_id": "2W7U3Pl29MuZ7h5vYxpI",
+   "seconds": 5.44
+  },
+  {
+   "name": "call_2",
+   "who": "marian",
+   "text": "Helikopter! Ląduj no pod oknem, bo mi się nudzi!",
+   "direction": "[warm, jovial older village man, calling out loudly to a neighbour outside]",
+   "generation_id": "jVqWpKU3Vmie0LYOOFVS",
+   "seconds": 3.76
+  },
+  {
+   "name": "call_3",
+   "who": "marian",
+   "text": "Jacuś! Rzuć ten płot na chwilę i chodź na pogaduchy!",
+   "direction": "[warm, jovial older village man, calling out loudly to a neighbour outside]",
+   "generation_id": "Ah3hYeq8gzsrSQ3vglU2",
+   "seconds": 4.24
+  },
+  {
+   "name": "call_fog",
+   "who": "marian",
+   "text": "Jacek! Jesteś tam w tej mgle? Chodź bliżej, bo cię nie widzę!",
+   "direction": "[warm older village man, worried, calling out loudly into the fog]",
+   "generation_id": "NSvLHE7EbwG2GMVy2onS",
+   "seconds": 4.48
+  },
+  {
+   "name": "nobody",
+   "who": "marian",
+   "text": "E, nie ma go. Pewnie znowu gdzieś lata.",
+   "direction": "[warm older village man, disappointed, muttering to himself]",
+   "generation_id": "I6raj9m2auSIpPQcGMcf",
+   "seconds": 4
+  },
+  {
+   "name": "player",
+   "who": "marian",
+   "text": "Dzień dobry, dzień dobry! Ja tu Jacka wołam. Jak go pan spotka, to niech podejdzie pod okno.",
+   "direction": "[warm, jovial older village man, friendly greeting]",
+   "generation_id": "D9aYAXsYHFIiBtuqTcaz",
+   "seconds": 6.32
+  },
+  {
+   "name": "j_ide_1",
+   "who": "jacek",
+   "text": "Idę, Marian, idę, kurwa! Już ląduję!",
+   "direction": "[hoarse, gravelly rural drinker's voice, shouting back cheerfully]",
+   "generation_id": "Em7kroFzkN2FUKGNvxdO",
+   "seconds": 4.16
+  },
+  {
+   "name": "j_ide_2",
+   "who": "jacek",
+   "text": "O, Marian! Czekaj, zaraz podejdę!",
+   "direction": "[hoarse, gravelly rural drinker's voice, shouting back, pleased]",
+   "generation_id": "qNyNTiDHezOGJOvcHNGQ",
+   "seconds": 4.08
+  },
+  {
+   "name": "a_m1",
+   "who": "marian",
+   "text": "Słuchaj, Jacek... ty wiesz, gdzie ludzie masło w lodówce trzymają?",
+   "direction": "[warm older village man, confiding, casual]",
+   "generation_id": "D4lzcc6kdnczULKW5dK7",
+   "seconds": 4.64
+  },
+  {
+   "name": "a_j1",
+   "who": "jacek",
+   "text": "No w drzwiczkach, Marian. Wszyscy trzymają w drzwiczkach.",
+   "direction": "[hoarse, gravelly rural drinker's voice, puzzled]",
+   "generation_id": "TO53Lb3WSBDIsGnKE8iU",
+   "seconds": 4.4
+  },
+  {
+   "name": "a_m2",
+   "who": "marian",
+   "text": "W drzwiczkach! A ja pół godziny na środkową półkę patrzę.",
+   "direction": "[warm older village man, surprised, amused]",
+   "generation_id": "DbVLZrI7DnCCUnN6HA0p",
+   "seconds": 4.48
+  },
+  {
+   "name": "a_j2",
+   "who": "jacek",
+   "text": "To ty, kurwa, lepiej pani Ewonki zapytaj.",
+   "direction": "[hoarse, gravelly rural drinker's voice, amused]",
+   "generation_id": "J7yO6VMJl6kmunRq6PZt",
+   "seconds": 3.92
+  },
+  {
+   "name": "a_m3",
+   "who": "marian",
+   "text": "Pytałem. Dlatego teraz stoję w oknie.",
+   "direction": "[warm older village man, dry humour, resigned]",
+   "generation_id": "OdjmY74BNnLhH1LbphP6",
+   "seconds": 3.52
+  },
+  {
+   "name": "b_m1",
+   "who": "marian",
+   "text": "Luna znowu kiełbasę ze stołu ściągnęła. A na mnie jest, że to ja ją karmię.",
+   "direction": "[warm older village man, complaining good-naturedly]",
+   "generation_id": "o8Khi5yUghsOuHxipZH5",
+   "seconds": 5.28
+  },
+  {
+   "name": "b_j1",
+   "who": "jacek",
+   "text": "A karmisz?",
+   "direction": "[hoarse, gravelly rural drinker's voice, suspicious]",
+   "generation_id": "eSwQzSB0zTXNgnaFSUce",
+   "seconds": 1.6
+  },
+  {
+   "name": "b_m2",
+   "who": "marian",
+   "text": "No... kawałek dałem. Taki malutki.",
+   "direction": "[warm older village man, sheepish, quieter]",
+   "generation_id": "JvgQQgIgYLWCbtNbJ46T",
+   "seconds": 4.32
+  },
+  {
+   "name": "b_j2",
+   "who": "jacek",
+   "text": "Marian, ten pies jest już szerszy niż moja furtka!",
+   "direction": "[hoarse, gravelly rural drinker's voice, laughing]",
+   "generation_id": "do2yD128owcCnUgYqKiP",
+   "seconds": 4.8
+  },
+  {
+   "name": "b_m3",
+   "who": "marian",
+   "text": "Ciszej, ciszej, bo Ewonka usłyszy!",
+   "direction": "[warm older village man, hushed, conspiratorial]",
+   "generation_id": "6NFFb4Nhk2aCYHfZBulA",
+   "seconds": 3.36
+  },
+  {
+   "name": "c_m1",
+   "who": "marian",
+   "text": "Zaśpiewałbyś coś, Jacek. O tej wierzbie, co zawsze.",
+   "direction": "[warm older village man, coaxing, cheerful]",
+   "generation_id": "AWFd6dDH9Uqo7MxxW7aN",
+   "seconds": 4
+  },
+  {
+   "name": "c_j1",
+   "who": "jacek",
+   "text": "Teraz? Pod oknem? Jak, kurwa, Romeo jakiś?",
+   "direction": "[hoarse, gravelly rural drinker's voice, embarrassed, amused]",
+   "generation_id": "vGLMWVjP5zRRO3rPJLDP",
+   "seconds": 4.64
+  },
+  {
+   "name": "c_m2",
+   "who": "marian",
+   "text": "No a co? Tylko cicho, bo Ewonka serial ogląda.",
+   "direction": "[warm older village man, amused]",
+   "generation_id": "L70sbiNw25LUBVEBh08e",
+   "seconds": 4.32
+  },
+  {
+   "name": "c_j2",
+   "who": "jacek",
+   "text": "To może lepiej wieczorem, jak pies nie będzie wył.",
+   "direction": "[hoarse, gravelly rural drinker's voice, casual]",
+   "generation_id": "xJv2FXcTOmQDHobXPQcW",
+   "seconds": 3.2
+  },
+  {
+   "name": "c_m3",
+   "who": "marian",
+   "text": "Słusznie. Luna i tak się zawsze dołącza.",
+   "direction": "[warm older village man, chuckling, agreeing]",
+   "generation_id": "3XD5S57HmkJLa9Gf5N3U",
+   "seconds": 3.76
+  },
+  {
+   "name": "end_1",
+   "who": "marian",
+   "text": "Dobra, lecę, bo mnie woła. Potem jeszcze pogadamy!",
+   "direction": "[warm older village man, saying goodbye, hurried]",
+   "generation_id": "MBWXlUuPS2mPKUsd6FSv",
+   "seconds": 3.12
+  },
+  {
+   "name": "end_2",
+   "who": "marian",
+   "text": "No to cześć, Jacek! Zamykam, bo ciągnie po nogach.",
+   "direction": "[warm older village man, saying goodbye, cheerful]",
+   "generation_id": "ZuidXIq7iQXdTuvEknEx",
+   "seconds": 4.08
+  },
+  {
+   "name": "j_nara",
+   "who": "jacek",
+   "text": "No trzymaj się, Marian. Wracam pod płot.",
+   "direction": "[hoarse, gravelly rural drinker's voice, friendly goodbye]",
+   "generation_id": "UM2qRXxIMHKE3vZsIMhm",
+   "seconds": 3.28
+  }
+ ]
+}

@@ -9,6 +9,7 @@ const DOOR := 1.65
 const CREAM := Color("fff0cb")
 const INK := Color("251d19")
 const GOLD := Color("ebbf72")
+const LAMPS := [Vector2(-5.4, 3.5), Vector2(-0.5, 3.5), Vector2(4.4, 3.5)]      # ceiling panels, x and z
 
 var oak := _finish("815039", "veneer", 1.2)
 var dark := _finish("402a24", "veneer", 1.2)
@@ -41,6 +42,7 @@ func build(street: Node3D) -> void:
 	brass.roughness = 0.32
 	_entrance(hall, entry)
 	_room()
+	_lamps()
 	_hang_collection()
 
 
@@ -163,6 +165,52 @@ func _room() -> void:
 	clear.material = FogMaterial.new()
 	clear.material.density = -1.0
 	add_child(clear)
+
+
+## General light. The picture spots alone left the hall to the bounced light (SDFGI), which changes with
+## the place of the camera and often gave black floor and walls.
+func _lamps() -> void:
+	var opal := StandardMaterial3D.new()
+	opal.albedo_color = Color("fff3dc")
+	opal.emission_enabled = true
+	opal.emission = Color("ffe9c8")
+	opal.emission_energy_multiplier = 1.6
+	for p in LAMPS:
+		_box(self, Vector3(p.x, HEIGHT - 0.03, p.y), Vector3(1.66, 0.06, 0.46), brass)
+		var panel := _box(self, Vector3(p.x, HEIGHT - 0.055, p.y), Vector3(1.58, 0.03, 0.38), opal)
+		panel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var down := SpotLight3D.new()
+		down.position = Vector3(p.x, HEIGHT - 0.09, p.y)
+		down.rotation.x = -PI / 2
+		down.spot_range = 6.5
+		down.spot_angle = 82
+		down.spot_attenuation = 0.35
+		down.light_energy = 1.9
+		down.light_size = 0.25
+		down.shadow_enabled = true               # keeps the light inside the walls
+		down.shadow_bias = 0.06
+		down.shadow_normal_bias = 2.5
+		var up := OmniLight3D.new()              # ceiling and the upper walls
+		up.position = Vector3(p.x, HEIGHT - 0.75, p.y)
+		up.omni_range = 4.8
+		up.omni_attenuation = 0.8
+		up.light_energy = 0.9
+		for light: Light3D in [down, up]:
+			light.light_color = Color("ffeacd")
+			light.light_specular = 0.15
+			light.distance_fade_enabled = true
+			light.distance_fade_begin = 22.0
+			light.distance_fade_shadow = 22.0
+			light.distance_fade_length = 6.0
+			add_child(light)
+	var probe := ReflectionProbe.new()          # an even base for the corners, whatever the weather outside
+	probe.position = Vector3(-0.5, HEIGHT / 2, 3.6)
+	probe.size = Vector3(14.7, HEIGHT + 0.1, 6.9)
+	probe.interior = true
+	probe.box_projection = true
+	probe.ambient_mode = ReflectionProbe.AMBIENT_COLOR
+	probe.ambient_color = Color(0.34, 0.31, 0.27)
+	add_child(probe)
 
 
 func _hang_collection() -> void:

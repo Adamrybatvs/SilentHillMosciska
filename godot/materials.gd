@@ -325,10 +325,10 @@ func create_street() -> Node3D:
 			continue
 		if "wire_mesh" in ks:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		if not Engine.is_editor_hint() and mi.name not in ["Loose aggregate and gravel heap", "Rutted verge", "Loose stones east", "Loose stones field", "Road seam", "RoadPatches", "Curb joints"] and not String(mi.name).ends_with("bitumen"):
+		if not Engine.is_editor_hint() and mi.name not in ["Loose aggregate and gravel heap", "Rutted verge", "Loose stones east", "Loose stones field", "DriveStones", "Odpryski emalii", "Road seam", "RoadPatches", "Curb joints"] and not String(mi.name).ends_with("bitumen"):
 			if _has_material(mi, "Szyba auta"):
 				_finish_car(mi)
-			elif is_dense_panel(mi):
+			elif mi.name == "Gate" or is_dense_panel(mi):   # the shut gate: 8700 triangles of ribs and hinges
 				add_box_collision(mi)
 			else:
 				mi.create_trimesh_collision()
@@ -469,6 +469,8 @@ func panel_box(mi: MeshInstance3D) -> Dictionary:
 ## Same node layout as create_trimesh_collision(): a StaticBody3D "<name>_col" under the mesh.
 func add_box_collision(mi: MeshInstance3D) -> void:
 	var panel := panel_box(mi)
+	if panel.size == Vector3.ZERO:                      # named in create_street(), thicker than a panel
+		panel = {"size": mi.get_aabb().size, "center": mi.get_aabb().get_center(), "yaw": 0.0}
 	var box := BoxShape3D.new()
 	box.size = panel.size.max(Vector3.ONE * 0.05)       # banners are 4 mm thin: keep the box solid
 	var shape := CollisionShape3D.new()

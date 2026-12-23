@@ -112,7 +112,7 @@ func run():
 	# 5. the front door: from home through the door to the gate
 	look(Vector3(9.0, 3.0, 14.0), Vector3(0, 1, 0))
 	Engine.time_scale = 3.0
-	m.global_position = Vector3(-0.2, 0.0, 1.5)
+	m.global_position = Vector3(-0.2, 0.0, 4.9)
 	m.path.clear()
 	m._set_state("open_in")
 	var seen := {}
@@ -126,7 +126,7 @@ func run():
 			m.wait = 0.0
 		if m.state == "leave" and not seen.has("shot_door"):
 			seen["shot_door"] = true
-			look(Vector3(2.6, 2.2, 5.6), Vector3(-0.2, 1.1, 0.3), 50.0)
+			look(Vector3(2.6, 2.2, 9.0), Vector3(-0.2, 1.1, 3.7), 50.0)
 			await shot("door")
 		if m.state == "to_shop" and m.global_position.z > 6.0:
 			break

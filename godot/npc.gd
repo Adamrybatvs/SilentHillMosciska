@@ -3,6 +3,7 @@
 ## takes a short stroll either up the cobbled lane or east past Ewonka's house and back.
 ## Sings a single verse of "Cicho szumi stara wierzba" only occasionally (never nonstop),
 ## stops when the player approaches, greets him with voice, and opens a voiced dialogue on [E].
+## Marian (characters/marian/marian.gd) calls him under his window now and then: visit_window().
 extends Node3D
 
 signal invitation_accepted
@@ -38,6 +39,9 @@ const LANE_BACK := [Vector3(-10.8, 0.0, -5.0), Vector3(-11.4, 0.0, 4.2), HOME_PO
 const EWONKA_OUT := [Vector3(-11.4, 0.0, 6.9), Vector3(-8.2, 0.0, 7.0), Vector3(-2.5, 0.0, 7.1), Vector3(4.5, 0.0, 7.0)]
 const EWONKA_BACK := [Vector3(-2.5, 0.0, 7.1), Vector3(-8.2, 0.0, 7.0), Vector3(-11.5, 0.0, 6.7), HOME_POS]
 
+# On call: from the fence round the thuja to Marian's window in the side wall of the brick house.
+const WINDOW_WAY := [Vector3(-10.9, 0.0, 4.6), Vector3(-10.3, 0.0, 2.9)]
+
 # Spoken lines: ElevenLabs "Warsaw Raw" voice, two takes each (characters/jacek/voice.json).
 const GREET_LINES := [
 	preload("res://characters/jacek/hej_1.mp3"),
@@ -59,7 +63,8 @@ var talk_hint: Label
 var dialogue: DialogueBox
 
 var home: Vector3 = HOME_POS
-var state := "stand"                             # stand, walk_out, pause, walk_back, stopped, home
+var state := "stand"                             # stand, walk_out, pause, walk_back, stopped, home,
+                                                 # to_window, window, from_window (visiting Marian)
 var resume_state := "walk_out"
 var state_time := 0.0
 var elapsed := 0.0
@@ -200,7 +205,9 @@ func _physics_process(dt: float) -> void:
 	var distance := eye.length()
 	var in_front := eye.z < 0.15                 # model faces -Z
 	var talking := dialogue != null
-	var walking := state in ["walk_out", "walk_back"]
+	var walking := state in ["walk_out", "walk_back", "to_window", "from_window"]
+	if state == "window" and distance < 6.0:
+		in_front = true                          # he faces the window; talk to him from any side
 
 	_update_state(camera, dt, talking)
 	_update_singing(dt, talking, distance)
@@ -222,7 +229,9 @@ func _physics_process(dt: float) -> void:
 	can_talk = not talking and in_front and flat_eye.length() < reach and not walking
 	talk_hint.visible = can_talk
 
-	_animate_idle_and_head(dt, eye, watching, walking)
+	if state == "window" and not talking:        # looks up at Marian
+		eye = Vector3(0.0, 0.42, -1.3)
+	_animate_idle_and_head(dt, eye, watching or state == "window", walking)
 
 
 func _update_state(camera: Camera3D, dt: float, talking: bool) -> void:
@@ -277,12 +286,23 @@ func _update_state(camera: Camera3D, dt: float, talking: bool) -> void:
 			away = away + dt if player_far > RESUME_DISTANCE and not talking else 0.0
 			if away > 2.0 and not voice.playing:
 				_set_state(resume_state)
+		"to_window", "from_window":
+			var ahead := -global_basis.z.dot(to_player) > 0.5 * player_far
+			if player_far < 0.9 and ahead:       # waits until the player gets out of the way
+				_settle(dt)
+			elif _walk(dt):
+				_set_state("window" if state == "to_window" else "home")
+		"window":
+			var look := to_player if talking else Vector3(1.0, 0.0, 0.0)
+			rotation.y = lerp_angle(rotation.y, atan2(-look.x, -look.z), clampf(dt * 3.5, 0.0, 1.0))
+			_settle(dt)
 		"home":
 			rotation.y = lerp_angle(rotation.y, HOME_YAW, clampf(dt * 3.2, 0.0, 1.0))
 			_settle(dt)
 			if state_time > 1.2:
 				rotation.y = HOME_YAW
-				stand_left = randf_range(STAND_TIME.x, STAND_TIME.y)
+				if stand_left != INF:            # INF: the story told him to wait here
+					stand_left = randf_range(STAND_TIME.x, STAND_TIME.y)
 				nearby = false
 				_set_state("stand")
 
@@ -291,6 +311,27 @@ func _set_state(next: String) -> void:
 	state = next
 	state_time = 0.0
 	away = 0.0
+
+
+## Free to be called over by Marian.
+func can_visit() -> bool:
+	return state == "stand" and dialogue == null and not singing.playing and not voice.playing \
+			and not is_in_group("gallery_visitor")
+
+
+func is_visiting() -> bool:
+	return state in ["to_window", "window"]
+
+
+## Walks to `spot` under the window and stays there until leave_window().
+func visit_window(spot: Vector3) -> void:
+	path.assign(WINDOW_WAY + [spot])
+	_set_state("to_window")
+
+
+func leave_window() -> void:
+	path.assign([WINDOW_WAY[1], WINDOW_WAY[0], HOME_POS])
+	_set_state("from_window")
 
 
 func _walk(dt: float) -> bool:
@@ -328,7 +369,7 @@ func _update_singing(dt: float, talking: bool, distance: float) -> void:
 		was_singing = false
 		sing_left = randf_range(SING_COOLDOWN.x, SING_COOLDOWN.y)
 		return
-	if talking or voice.playing or state == "stopped" or distance < 3.5:
+	if talking or voice.playing or distance < 3.5 or state in ["stopped", "to_window", "window"]:
 		return
 	sing_left -= dt
 	if sing_left <= 0.0:

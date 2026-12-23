@@ -8,6 +8,7 @@
   "prompt_template": "[hoarse, gravelly rural drinker's voice, <mood>] <line>",
   "takes": "two takes per line: <name>.mp3 and <name>_b.mp3; the game picks one at random",
   "song": "the sung verse is audio/wierzba.wav and is not part of this voice (npc.gd Singing player)",
+  "marian": "his 9 lines from the chats at Marian's window (one take each) are in characters/marian/voice.json",
   "lines": [
     {
       "text": "No siema, kurwa! Co tam słychać na rewirze? / O, kurwa, żyjesz jeszcze? Chodź, pogadamy chwilę.",
