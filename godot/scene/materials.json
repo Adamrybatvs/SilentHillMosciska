@@ -1,12 +1,12 @@
 {
  "Alloy": {
-  "roughness": 0.3,
-  "metallic": 0.95,
+  "roughness": 0.34,
+  "metallic": 0.85,
   "specular": 0.5,
   "color": [
-   0.52,
-   0.53,
-   0.55
+   0.5,
+   0.51,
+   0.53
   ],
   "kind": "simple"
  },
@@ -305,14 +305,25 @@
   ],
   "scale": 6.0
  },
- "Car trim": {
-  "roughness": 0.55,
+ "Car interior": {
+  "roughness": 0.85,
   "metallic": 0.0,
   "specular": 0.5,
   "color": [
-   0.016,
-   0.016,
-   0.017
+   0.055,
+   0.053,
+   0.052
+  ],
+  "kind": "simple"
+ },
+ "Car trim": {
+  "roughness": 0.62,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.022,
+   0.022,
+   0.023
   ],
   "kind": "simple"
  },
@@ -948,13 +959,13 @@
   "kind": "simple"
  },
  "Head lamp": {
-  "roughness": 0.06,
-  "metallic": 0.55,
+  "roughness": 0.14,
+  "metallic": 0.9,
   "specular": 0.8,
   "color": [
-   0.62,
-   0.65,
-   0.68
+   0.8,
+   0.81,
+   0.83
   ],
   "kind": "simple"
  },
@@ -1376,6 +1387,17 @@
   ],
   "scale": 5.0
  },
+ "Klosz lampy": {
+  "roughness": 0.03,
+  "metallic": 0.0,
+  "specular": 0.8,
+  "color": [
+   0.75,
+   0.78,
+   0.8
+  ],
+  "kind": "simple"
+ },
  "Kora brzozowa": {
   "roughness": 0.8,
   "metallic": 0.0,
@@ -1483,6 +1505,17 @@
    0.021,
    0.029,
    0.045
+  ],
+  "kind": "simple"
+ },
+ "Lakier Kremowy": {
+  "roughness": 0.3,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.6,
+   0.565,
+   0.47
   ],
   "kind": "simple"
  },
@@ -1858,6 +1891,17 @@
   "normal_strength": 1.0,
   "rough_mul": 1.0
  },
+ "Plate strip": {
+  "roughness": 0.4,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.01,
+   0.045,
+   0.32
+  ],
+  "kind": "simple"
+ },
  "Plinth.001": {
   "roughness": 0.5,
   "metallic": 0.0,
@@ -2056,12 +2100,12 @@
   "scale": 4.0
  },
  "Reflector": {
-  "roughness": 0.2,
+  "roughness": 0.16,
   "metallic": 0.0,
-  "specular": 0.5,
+  "specular": 0.7,
   "color": [
-   0.42,
-   0.03,
+   0.62,
+   0.17,
    0.01
   ],
   "kind": "simple"
@@ -2249,6 +2293,17 @@
    0.82
   ],
   "scale": 3.0
+ },
+ "Reversing lamp": {
+  "roughness": 0.12,
+  "metallic": 0.0,
+  "specular": 0.7,
+  "color": [
+   0.62,
+   0.6,
+   0.58
+  ],
+  "kind": "simple"
  },
  "RidgeCap": {
   "roughness": 0.8,
@@ -2895,6 +2950,17 @@
   "normal_strength": 1.0,
   "rough_mul": 1.0
  },
+ "Szyba auta": {
+  "roughness": 0.03,
+  "metallic": 0.0,
+  "specular": 0.8,
+  "color": [
+   0.02,
+   0.026,
+   0.024
+  ],
+  "kind": "simple"
+ },
  "Szyba po\u0142aci": {
   "roughness": 0.17,
   "metallic": 0.0,
@@ -2940,13 +3006,13 @@
   "scale": 32.0
  },
  "Tail lamp": {
-  "roughness": 0.1,
+  "roughness": 0.12,
   "metallic": 0.0,
   "specular": 0.7,
   "color": [
-   0.3,
-   0.006,
-   0.008
+   0.36,
+   0.008,
+   0.01
   ],
   "kind": "simple"
  },

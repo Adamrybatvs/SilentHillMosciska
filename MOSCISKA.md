@@ -321,7 +321,10 @@ E to akcja `interact` w `project.godot` (klawisz fizyczny E). Rozmowę obsługuj
 - Lampy w pokojach zapala nocą `window_lights.gd` (siła: `ROOM_GAIN`). Wybór okien wynika z nazwy siatki; szeregowiec `W17…` ma osobne ziarno (`ROW_SEED`), a pojazdy są pomijane po materiale `Tyre`.
 - Trawa: cieńsze źdźbła w kępach, ciemniejsze u nasady. Duże trawniki są pocięte na kafle `<nazwa> | <n>`.
 - Jezdnia: 21 łat z poszarpanym brzegiem i spoiną bitumiczną, 258 spoin krawężnika.
-- Samochody: 17 pojazdów z `vehicles.py` (kombi i furgon) zamiast brył z prostopadłościanów.
+- Samochody: 17 pojazdów z `vehicles.py` zamiast brył z prostopadłościanów. Cztery nadwozia (`BODIES`: hatchback, kombi, sedan, van) dają sześć odmian (`STYLES`), a `STYLE_OF` przypisuje je do nazw obiektów. Dół nadwozia i kabina to osobne powłoki. Okna, lampy, szczeliny i nadkola są wycinane w rozwinięciu powłoki na płasko, a w środku są fotele, deska i kierownica.
+- Ustawienie aut: `settle()` mierzy podłoże pod czterema kołami i przechyla auto. Tablice mają napis „MŚC nnnn”, bo „Ś” nie występuje na prawdziwych polskich tablicach.
+- Siatki aut nazywają się `Vehicle01`–`Vehicle17`. Po tych nazwach `street.glb.import` (`_subresources`) włącza im LOD-y, które dla reszty sceny są wyłączone. Po dodaniu auta trzeba dopisać tam kolejną nazwę.
+- Auta w Godocie: `materials.gd` (`_finish_car`) daje każdemu dwie wypukłe bryły kolizji zamiast całej siatki oraz ciemną plamę (`Decal`) pod podwoziem. Szyby i klosze rysuje `car_glass.gdshader`, a kurz na lakierze to parametr `road_dirt` w `paint.gdshader`.
 - Sklep: `VoxelGI` wnętrza działa na każdą siatkę, której prostopadłościan go dotyka, i zaczerniał cień koron. `keep_out_of_shop()` tnie rośliny wokół `ROOM` z `shop_interior.gd`. Po przesunięciu sklepu trzeba zmienić `SHOP_X`, `SHOP_Y` i `SHOP_TOP`.
 
 W Godocie:

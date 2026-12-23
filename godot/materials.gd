@@ -12,6 +12,8 @@ const SH_WIRE := preload("res://shaders/wire_mesh.gdshader")
 const SH_PAINT := preload("res://shaders/paint.gdshader")
 const SH_VERTEX := preload("res://shaders/vertex_surface.gdshader")
 const SH_LEAF := preload("res://shaders/leaf_cards.gdshader")
+const SH_CAR_GLASS := preload("res://shaders/car_glass.gdshader")
+const CAR_DIRT := {"Tyre": 0.75, "Car trim": 0.6, "Alloy": 0.5, "Number plate": 0.35, "Tail lamp": 0.3}
 const SH_WINDOW := preload("res://shaders/window_room.gdshader")
 const SH_GRASS := preload("res://shaders/grass.gdshader")
 const MASKS := preload("res://textures/surface_masks.png")
@@ -134,7 +136,8 @@ func _configure_simple(m: ShaderMaterial, name: String, d: Dictionary) -> void:
 		m.set_shader_parameter("clearcoat_val", 0.92)
 		m.set_shader_parameter("clearcoat_rough", 0.05)
 		m.set_shader_parameter("relief", 0.04)
-	elif name in ["Head lamp", "Tail lamp", "Glass", "Odbicie nieba", "Szyba połaci", "Szkło dachowe", "Ogniwa"]:
+		m.set_shader_parameter("road_dirt", 0.5)
+	elif name in ["Head lamp", "Tail lamp", "Reversing lamp", "Reflector", "Glass", "Odbicie nieba", "Szyba połaci", "Szkło dachowe", "Ogniwa"]:
 		m.set_shader_parameter("specular", 0.85)
 		m.set_shader_parameter("wear_amount", 0.0)
 		m.set_shader_parameter("clearcoat_val", 0.95)
@@ -157,6 +160,8 @@ func _configure_simple(m: ShaderMaterial, name: String, d: Dictionary) -> void:
 	else:
 		m.set_shader_parameter("wear_amount", 0.26)
 		m.set_shader_parameter("relief", clampf(d["roughness"] * 0.45, 0.05, 0.36))
+	if CAR_DIRT.has(name):
+		m.set_shader_parameter("road_dirt", CAR_DIRT[name])
 
 
 func build(defs: Dictionary) -> void:
@@ -205,6 +210,10 @@ func build(defs: Dictionary) -> void:
 					m = _shader(SH_GRASS, {})
 				else:
 					m = _shader(SH_VERTEX, {"leaves": false, "roughness": d["roughness"]})
+			_ when name == "Szyba auta":
+				m = _shader(SH_CAR_GLASS, {})
+			_ when name == "Klosz lampy":
+				m = _shader(SH_CAR_GLASS, {"tint": Vector3(0.55, 0.58, 0.60), "body": 0.10})
 			_:
 				m = _shader(SH_PAINT, {"color": _v3(d["color"]), "roughness": d["roughness"],
 					"metallic": d["metallic"], "specular": d["specular"]})
@@ -300,12 +309,86 @@ func create_street() -> Node3D:
 		if "wire_mesh" in ks:
 			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if not Engine.is_editor_hint() and mi.name not in ["Loose aggregate and gravel heap", "Rutted verge", "Loose stones east", "Loose stones field", "Road seam", "RoadPatches", "Curb joints"] and not String(mi.name).ends_with("bitumen"):
-			if is_dense_panel(mi):
+			if _has_material(mi, "Szyba auta"):
+				_finish_car(mi)
+			elif is_dense_panel(mi):
 				add_box_collision(mi)
 			else:
 				mi.create_trimesh_collision()
 	_switch_plants(street)
 	return street
+
+
+## A car: two convex blocks to bump into (the mesh itself has 50 000 triangles, far too many for the
+## player's move_and_slide) and the darkness under the floor, which in the shade of the trees neither the
+## sun's shadow nor the ambient occlusion shows. Without it the cars seem to float.
+func _finish_car(mi: MeshInstance3D) -> void:
+	var body := StaticBody3D.new()
+	body.name = mi.name + "_col"
+	mi.add_child(body)
+	for hull in _car_hulls(mi.mesh):
+		var shape := CollisionShape3D.new()
+		var convex := ConvexPolygonShape3D.new()
+		convex.points = hull                                # before use: an empty one is an error
+		shape.shape = convex
+		body.add_child(shape)
+	if _car_shadow == null:
+		_car_shadow = _make_car_shadow()
+	var box := mi.get_aabb()
+	var shade := Decal.new()
+	shade.texture_albedo = _car_shadow
+	shade.size = Vector3(box.size.x + 0.5, 0.36, box.size.z + 0.35)
+	shade.position = Vector3(box.get_center().x, 0.0, box.get_center().z)
+	shade.upper_fade = 0.6
+	shade.lower_fade = 0.6
+	shade.normal_fade = 0.5
+	shade.distance_fade_enabled = true
+	shade.distance_fade_begin = 60.0
+	shade.distance_fade_length = 20.0
+	mi.add_child(shade)
+
+
+var _car_shadow: ImageTexture
+var _car_hull_cache := {}
+
+
+## Body and cabin as the outermost points in 80 directions; cars of one model share them.
+func _car_hulls(mesh: Mesh) -> Array:
+	var key := mesh.get_aabb().size.snappedf(0.02)
+	if not _car_hull_cache.has(key):
+		var points := mesh.get_faces()
+		var hulls := []
+		for part in [[-1.0, 1.02], [0.95, mesh.get_aabb().end.y - 0.36 if key.y < 2.0 else 2.1]]:   # not the aerial
+			var some := PackedVector3Array()
+			for k in range(0, points.size(), 71):
+				var p := points[k]
+				if p.y >= part[0] and p.y <= part[1] and absf(p.z) < 0.95:
+					some.append(p)
+			var hull := PackedVector3Array()
+			for up in [-0.9, -0.35, 0.0, 0.35, 0.9]:
+				for i in 16:
+					var dir := Vector3(cos(i * TAU / 16.0), up, sin(i * TAU / 16.0))
+					var best := some[0]
+					for p in some:
+						if p.dot(dir) > best.dot(dir):
+							best = p
+					best = best.snappedf(0.01)
+					if not hull.has(best):              # the hull builder refuses repeated points
+						hull.append(best)
+			hulls.append(hull)
+		_car_hull_cache[key] = hulls
+	return _car_hull_cache[key]
+
+
+func _make_car_shadow() -> ImageTexture:
+	var img := Image.create(128, 64, true, Image.FORMAT_RGBA8)
+	for y in 64:
+		for x in 128:
+			var edge := Vector2(minf(x, 127 - x) / 128.0 * 5.0, minf(y, 63 - y) / 64.0 * 2.2)   # metres
+			var a := smoothstep(0.0, 0.55, edge.x) * smoothstep(0.0, 0.50, edge.y)
+			img.set_pixel(x, y, Color(0.0, 0.0, 0.0, 0.88 * a))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
 
 
 ## A thin flat thing made of many small triangles: wrought-iron fence panels and gates, banners,
