@@ -3,6 +3,7 @@
 ## Mikuś, lamps, heartbeat, wind and drones. Voices and Jacek's song stay on Master.
 ## F11 also toggles full screen at any time. The saved full-screen choice is applied at start (not in
 ## `--shots` runs, which need the window size they were given).
+## "Jakość obrazu" sets the edge smoothing and the size the 3D picture is drawn at (QUALITY).
 ## The game is paused while it is open. Settings are kept in user://settings.cfg.
 ## Mouse look: this node takes mouse motion in _input (before the player's _unhandled_input)
 ## and turns the player itself, so invert and sensitivity work without changing player.gd.
@@ -21,7 +22,15 @@ const KEYS := [
 	["LPM", "nocą – zamach sztachetą"], ["F11", "pełny ekran"], ["Esc", "to menu"],
 ]
 
+## name, edge smoothing, share of the screen's width and height that is really drawn (FSR enlarges it)
+const QUALITY := [
+	["Najwyższa", Viewport.MSAA_4X, 1.0],
+	["Zrównoważona", Viewport.MSAA_2X, 1.0],
+	["Wydajna", Viewport.MSAA_2X, 0.77],
+]
+
 var standalone := false
+var quality := 1
 var invert_y := false
 var fullscreen := false
 var full_box: CheckBox
@@ -42,8 +51,10 @@ func _ready() -> void:
 	layer = 20
 	_load()
 	_apply_sfx()
-	if fullscreen and not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--shots")):
-		_apply_fullscreen()
+	if not Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--shots")):
+		_apply_quality()
+		if fullscreen:
+			_apply_fullscreen()
 	_build()
 	menu.visible = false
 
@@ -104,6 +115,7 @@ func _load() -> void:
 		sensitivity = cfg.get_value("mouse", "sensitivity", 1.0)
 		fullscreen = cfg.get_value("display", "fullscreen", false)
 		sfx_volume = cfg.get_value("audio", "sfx", 1.0)
+		quality = clampi(cfg.get_value("display", "quality", 1), 0, QUALITY.size() - 1)
 
 
 func _save() -> void:
@@ -113,6 +125,7 @@ func _save() -> void:
 	cfg.set_value("mouse", "sensitivity", sensitivity)
 	cfg.set_value("display", "fullscreen", fullscreen)
 	cfg.set_value("audio", "sfx", sfx_volume)
+	cfg.set_value("display", "quality", quality)
 	cfg.save(SETTINGS)
 
 
@@ -123,6 +136,19 @@ func _on_invert(on: bool) -> void:
 
 func _apply_fullscreen() -> void:
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+func _apply_quality() -> void:
+	var view := get_tree().root
+	view.msaa_3d = QUALITY[quality][1]
+	view.scaling_3d_scale = QUALITY[quality][2]
+	view.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if QUALITY[quality][2] < 1.0 else Viewport.SCALING_3D_MODE_BILINEAR
+
+
+func _on_quality(chosen: int) -> void:
+	quality = chosen
+	_apply_quality()
+	_save()
 
 
 func set_fullscreen(on: bool) -> void:
@@ -200,6 +226,23 @@ func _build() -> void:
 	full_box.add_theme_font_size_override("font_size", 20)
 	full_box.toggled.connect(set_fullscreen)
 	box.add_child(full_box)
+
+	var qrow := HBoxContainer.new()
+	qrow.add_theme_constant_override("separation", 12)
+	var ql := Label.new()
+	ql.text = "Jakość obrazu"
+	ql.add_theme_font_size_override("font_size", 20)
+	qrow.add_child(ql)
+	var qpick := OptionButton.new()
+	qpick.name = "Quality"
+	for q in QUALITY:
+		qpick.add_item(q[0])
+	qpick.selected = quality
+	qpick.add_theme_font_size_override("font_size", 20)
+	qpick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	qpick.item_selected.connect(_on_quality)
+	qrow.add_child(qpick)
+	box.add_child(qrow)
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)

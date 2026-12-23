@@ -491,6 +491,17 @@ def grass():
                 part = bpy.data.objects.new(f"{name} | {j}", new)
                 part.matrix_world = ob.matrix_world
                 group.objects.link(part)
+            some = np.flatnonzero(sel)
+            if len(some) > 6000:                            # a sparse copy for the distance, with wider blades
+                some = np.sort(rnd.choice(some, len(some) // 3, replace=False))
+                wide = tri[some].copy()
+                root = (wide[:, :1] + wide[:, 1:2]) / 2
+                wide[:, :2] = root + (wide[:, :2] - root) * 2.2
+                far = (name if j == 0 else f"{name} | {j}") + "~far"
+                copy = bpy.data.objects.new(far, mesh_from(far, wide.reshape(-1, 3), 3, shades[some].reshape(-1, 3), None, normals[some].reshape(-1, 3), mat))
+                copy.matrix_world = ob.matrix_world
+                copy.hide_render = True
+                group.objects.link(copy)
         bpy.data.meshes.remove(me)
     print("Grass:", before, "faces ->", after, "triangles")
 

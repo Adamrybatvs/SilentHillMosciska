@@ -65,6 +65,7 @@ func _ready() -> void:
 	add_child(wind)
 	wind.play()
 	_make_hud()
+	_load_voices()
 	if preload("res://story/outbreak.gd").wanted():
 		var story: Node = preload("res://story/outbreak.gd").new()
 		story.name = "Outbreak"
@@ -76,6 +77,32 @@ func _ready() -> void:
 	if shots != "":
 		await _take_shots(shots)
 		get_tree().quit()
+
+
+## Characters load() a recording the moment they speak, which stopped the game for about 15 ms. Loaded
+## here in the background and kept, the same load() finds it in memory (756 files, 30 MB).
+var voices: Array[Resource] = []
+
+
+func _load_voices() -> void:
+	var waiting: Array[String] = []
+	var folders: Array[String] = ["res://characters", "res://gallery", "res://story"]
+	while not folders.is_empty():
+		var dir: String = folders.pop_back()
+		for d in DirAccess.get_directories_at(dir):
+			folders.append(dir.path_join(d))
+		for f in ResourceLoader.list_directory(dir):
+			if f.get_extension() == "mp3":
+				waiting.append(dir.path_join(f))
+	while not waiting.is_empty():
+		var some := waiting.slice(0, 4)
+		waiting = waiting.slice(4)
+		for path in some:
+			ResourceLoader.load_threaded_request(path)
+		for path in some:
+			while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+				await get_tree().process_frame
+			voices.append(ResourceLoader.load_threaded_get(path))
 
 
 func _v3(a) -> Vector3:

@@ -117,10 +117,16 @@ static func _info_for(body: Object, mi: MeshInstance3D) -> Dictionary:
 	var kinds := []
 	var total := 0
 	for s in mesh.get_surface_count():
-		var arrays := mesh.surface_get_arrays(s)
-		var idx = arrays[Mesh.ARRAY_INDEX]
-		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		total += (idx.size() if idx != null and idx.size() > 0 else verts.size()) / 3
+		if mesh is ArrayMesh:
+			# Only the counts: surface_get_arrays() fetches the mesh back from the graphics card, and the
+			# game stood still for 12-29 ms at the first step on every new piece of ground.
+			var indices: int = mesh.surface_get_array_index_len(s)
+			total += (indices if indices > 0 else mesh.surface_get_array_len(s)) / 3
+		else:
+			var arrays := mesh.surface_get_arrays(s)
+			var idx = arrays[Mesh.ARRAY_INDEX]
+			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			total += (idx.size() if idx != null and idx.size() > 0 else verts.size()) / 3
 		ends.append(total)
 		var mat := mesh.surface_get_material(s)
 		kinds.append(MATERIAL_KIND.get(mat.resource_name, DEFAULT_KIND) if mat else DEFAULT_KIND)

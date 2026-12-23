@@ -197,6 +197,20 @@ for m in bpy.data.materials:
         vc = nt.nodes.new("ShaderNodeVertexColor"); vc.layer_name = "Col"
         nt.links.new(vc.outputs["Color"], b.inputs["Base Color"])
 
+# LODs only for heavy solid meshes: the cards of plants cannot be simplified, small meshes do not need it.
+# Godot reads the list from the import file, by mesh name (its own names have _ for a dot).
+heavy = sorted({ob.data.name for ob in scene.objects if ob.type == "MESH" and len(ob.data.materials) and ob.data.materials[0]
+                and ob.data.materials[0].name.split(".")[0] not in ("Foliage", "FoliageCards")
+                and sum(len(p.vertices) - 2 for p in ob.data.polygons) > 5000})
+importer = os.path.join(out, "scene", "street.glb.import")
+if os.path.exists(importer):
+    import re
+    text = open(importer, encoding="utf-8").read()
+    listed = ",\n".join('"street_%s": {\n"generate/lods": 1\n}' % n.replace('"', '\\"').replace(".", "_") for n in heavy)
+    text = re.sub(r"_subresources=\{.*?\n(?=gltf/)", lambda _: "_subresources={\n\"meshes\": {\n" + listed + "\n}\n}\n", text, flags=re.S)
+    open(importer, "w", encoding="utf-8", newline="\n").write(text)
+print("LODs for", len(heavy), "meshes")
+
 glb = os.path.join(out, "scene", "street.glb")
 bpy.ops.export_scene.gltf(filepath=glb, export_format="GLB", export_apply=False, export_yup=True,
                           export_cameras=False, export_lights=False, export_image_format="NONE",

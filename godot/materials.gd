@@ -264,6 +264,7 @@ func _has_material(mi: MeshInstance3D, name: String) -> bool:
 const FAR_COPY := "~far"
 const FAR_NEAREST := 22.0
 const FAR_FARTHEST := 45.0
+const FAR_GRASS := 27.0             # m to the middle of a 24 m tile of lawn
 
 
 func _switch_plants(street: Node3D) -> void:
@@ -272,14 +273,28 @@ func _switch_plants(street: Node3D) -> void:
 		if full == null:
 			copy.visible = false                    # a few leaves on a side of the shop where the full plant has none
 			continue
-		var at := clampf(full.get_aabb().get_longest_axis_size() * 4.0, FAR_NEAREST, FAR_FARTHEST)
+		var grass := GRASS_NAMES.any(func(n): return full.name.begins_with(n))
+		var at := FAR_GRASS if grass else clampf(full.get_aabb().get_longest_axis_size() * 4.0, FAR_NEAREST, FAR_FARTHEST)
 		full.visibility_range_end = at
 		full.visibility_range_end_margin = 1.0
 		copy.visibility_range_begin = at - 0.5      # the two boxes have slightly different centres
 		copy.visibility_range_begin_margin = 1.0
+		if grass:
+			continue
+		# Up close too the sparse copy casts the shadow: a quarter of the cards in each of the four cascades.
+		var shade := copy.duplicate() as MeshInstance3D
+		shade.name = String(copy.name) + "_shadow"
+		shade.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		shade.visibility_range_begin = 0.0
+		shade.visibility_range_begin_margin = 0.0
+		shade.visibility_range_end = at
+		shade.visibility_range_end_margin = 1.0
+		copy.get_parent().add_child(shade)
+		full.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-const GRASS_NAMES := ["Grass", "Edge tufts", "Clipped garden", "Track margin", "Field margin"]
+const GRASS_NAMES := ["Grass", "Edge tufts", "Clipped garden", "Track margin", "Field margin",
+	"Zachodni ogródek", "Zachodnie trawniki", "Łąka", "Pod siatką", "Kępy", "Obrzeża trawnika", "Trawa"]
 
 
 ## Use identical textures and shadow flags for the editor and the game.

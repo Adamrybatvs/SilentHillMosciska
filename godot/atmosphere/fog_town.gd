@@ -86,8 +86,8 @@ const SUN_FOG := {
 	"light_energy": 0.38,
 	"light_specular": 0.22,
 	"light_color": Color(0.84, 0.89, 0.95),
-	"light_angular_distance": 9.0,
-	"shadow_blur": 2.5,
+	"light_angular_distance": 0.0,               # any size switches on contact-soft shadows: 20 ms at 1440p here
+	"shadow_blur": 4.0,
 	"light_volumetric_fog_energy": 0.6,
 	"directional_shadow_max_distance": 60.0,      # the fog hides anything farther
 }
@@ -95,8 +95,8 @@ const SUN_NIGHT := {                     # the sun becomes a faint moon
 	"light_energy": 0.19,
 	"light_specular": 0.35,
 	"light_color": Color(0.54, 0.67, 0.96),
-	"light_angular_distance": 1.1,
-	"shadow_blur": 1.6,
+	"light_angular_distance": 0.0,
+	"shadow_blur": 2.2,
 	"light_volumetric_fog_energy": 0.45,
 	"directional_shadow_max_distance": 60.0,      # the fog hides anything farther
 }

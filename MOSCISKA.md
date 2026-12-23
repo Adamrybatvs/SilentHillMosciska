@@ -323,13 +323,19 @@ E to akcja `interact` w `project.godot` (klawisz fizyczny E). Rozmowę obsługuj
 - Jezdnia: 21 łat z poszarpanym brzegiem i spoiną bitumiczną, 258 spoin krawężnika.
 - Samochody: 17 pojazdów z `vehicles.py` zamiast brył z prostopadłościanów. Cztery nadwozia (`BODIES`: hatchback, kombi, sedan, van) dają sześć odmian (`STYLES`), a `STYLE_OF` przypisuje je do nazw obiektów. Dół nadwozia i kabina to osobne powłoki. Okna, lampy, szczeliny i nadkola są wycinane w rozwinięciu powłoki na płasko, a w środku są fotele, deska i kierownica.
 - Ustawienie aut: `settle()` mierzy podłoże pod czterema kołami i przechyla auto. Tablice mają napis „MŚC nnnn”, bo „Ś” nie występuje na prawdziwych polskich tablicach.
-- Siatki aut nazywają się `Vehicle01`–`Vehicle17`. Po tych nazwach `street.glb.import` (`_subresources`) włącza im LOD-y, które dla reszty sceny są wyłączone. Po dodaniu auta trzeba dopisać tam kolejną nazwę.
+- Siatki aut nazywają się `Vehicle01`–`Vehicle17`. LOD-y włącza im `export_godot.py`, tak jak innym ciężkim siatkom.
 - Auta w Godocie: `materials.gd` (`_finish_car`) daje każdemu dwie wypukłe bryły kolizji zamiast całej siatki oraz ciemną plamę (`Decal`) pod podwoziem. Szyby i klosze rysuje `car_glass.gdshader`, a kurz na lakierze to parametr `road_dirt` w `paint.gdshader`.
 - Sklep: `VoxelGI` wnętrza działa na każdą siatkę, której prostopadłościan go dotyka, i zaczerniał cień koron. `keep_out_of_shop()` tnie rośliny wokół `ROOM` z `shop_interior.gd`. Po przesunięciu sklepu trzeba zmienić `SHOP_X`, `SHOP_Y` i `SHOP_TOP`.
 
 W Godocie:
 
 - `leaf_cards.gdshader` celowo nie używa `alpha_to_coverage`. Przenosi ono liście do przebiegu przezroczystego, gdzie siatki ogrodzeń je wycinają.
+- Wydajność mierzy `check_perf.gd` w 2560×1440: `--test=walk` przechodzi całą ulicę i zapisuje każdą klatkę, `--test=cost` pokazuje koszt GPU każdego efektu. `check_look.gd` mierzy w 1600×900, więc jego czasy są dużo niższe.
+- Mgła i noc mają `light_angular_distance = 0`. Każda większa wartość włącza cienie PCSS, które we mgle kosztowały około 20 ms na klatkę.
+- W trakcie gry nie wolno wołać `surface_get_arrays()` ani `get_faces()`: pobierają siatkę z karty graficznej i zatrzymują grę na 12–29 ms. Nagrania głosów wczytuje z wyprzedzeniem `main.gd` (`_load_voices`).
+- Blisko gracza cień korony rzuca rzadka kopia `~far` (`_switch_plants`). Trawniki też mają kopie `~far` (1/3 źdźbeł, 2,2 raza szersze) od 27 m.
+- LOD-y ma lista ciężkich siatek, którą `export_godot.py` wpisuje do `street.glb.import`, oraz modele postaci.
+- Menu Esc, „Jakość obrazu”: Najwyższa (MSAA 4x), Zrównoważona (MSAA 2x, domyślna), Wydajna (MSAA 2x i FSR 77 %).
 - `daylight.gd` włącza SDFGI. `sdfgi_probe_bias = 3.0` usuwa czarny pas na krawężniku.
 - We mgle i w nocy cienie sięgają 60 m, a kamera 170 m (`FOG_FAR` w `fog_town.gd`).
 
