@@ -8,8 +8,10 @@
 extends Node3D
 
 const GLASS := ["Glass", "Odbicie nieba", "Szyba połaci", "Firanka"]
-const SKIP := ["auto", "kombi", "car"]
+const CAR := "Tyre"                # a mesh with this material is a vehicle
 const LIT_PERCENT := 22
+const ROW := "W17"                 # windows of the terrace: W17g0, W17g1... have almost equal hashes,
+const ROW_SEED := 22               # so they are mixed again; the seed picks which five are lit
 const LIGHT_MAX_SIZE := 6.0
 const WARM_PALETTE := [
 	Color(1.0, 0.56, 0.24),    # warm tungsten bulb
@@ -49,14 +51,13 @@ func _ready() -> void:
 	for mi in main.find_children("*", "MeshInstance3D", true, false):
 		if mi.mesh == null or not mi.is_visible_in_tree():
 			continue
-		var low: String = String(mi.name).to_lower()
-		if SKIP.any(func(k): return k in low):
-			continue
 		var surfaces: Array = []
 		var curtains: Array = []
 		var rooms := false
+		var car := false
 		for i in mi.mesh.get_surface_count():
 			var m: Material = mi.mesh.surface_get_material(i)
+			car = car or (m != null and m.resource_name == CAR)
 			var shown: Material = mi.get_surface_override_material(i)
 			if shown and shown.resource_name == "WindowRoom":
 				rooms = true
@@ -64,8 +65,11 @@ func _ready() -> void:
 			if m and m.resource_name in GLASS:
 				surfaces.append(i)
 				curtains.append(m.resource_name == "Firanka")
-		var h := absi(hash(String(mi.name)))
-		if (surfaces.is_empty() and not rooms) or h % 100 >= LIT_PERCENT:
+		var title := String(mi.name)
+		var h := absi(hash(title))
+		if title.begins_with(ROW):
+			h = absi(hash(hash(title) + ROW_SEED))
+		if car or (surfaces.is_empty() and not rooms) or h % 100 >= LIT_PERCENT:
 			continue
 		var box: AABB = mi.global_transform * mi.get_aabb()
 		var tv := not tv_done and box.size.length() < 4.0 and box.position.y < 3.0
