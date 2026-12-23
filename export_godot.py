@@ -161,7 +161,7 @@ for name, me in baked.items():
             c.objects.link(new)
         bpy.data.objects.remove(ob)
 for ob in list(scene.objects):
-    if ob in cutters or ob.hide_render or ob.type not in {"MESH"}:
+    if ob in cutters or (ob.hide_render and "~far" not in ob.name) or ob.type not in {"MESH"}:
         bpy.data.objects.remove(ob)
 
 # Bake the foliage shader's gamma correction into linear vertex colours.

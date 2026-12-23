@@ -315,7 +315,8 @@ E to akcja `interact` w `project.godot` (klawisz fizyczny E). Rozmowę obsługuj
 & $blender -b out/mosciska.blend --python-exit-code 1 -P export_godot.py -- godot
 ~~~
 
-- Liście: 2,96 mln jednobarwnych wielokątów zastąpiono 2,62 mln kart z gałązkami z atlasu `godot/textures/foliage_atlas_*.png` (rysuje go `make_foliage_atlas.py`). Normalne idą za kształtem korony, a zacienienie zależy od głębokości w koronie. Dalekie drzewa dostały własne liście.
+- Liście: 2,96 mln jednobarwnych wielokątów zastąpiono 2,2 mln kart z gałązkami z atlasu `godot/textures/foliage_atlas_*.png` (4 × 4 komórki, rysuje go `make_foliage_atlas.py`). Karty większe niż 45 cm (`BIG`) dostają całe konary z drobnymi liśćmi. Normalne idą za kształtem korony i rozchylają się na karcie, a zacienienie zależy od głębokości i garbów korony (`LUMPS`). Karty tui stoją bokiem.
+- Dalekie rośliny: każda roślina powyżej 1200 kart ma kopię `<nazwa>~far` (24 % kart, 1,85 raza większych; razem 0,45 mln). `materials.gd` (`_switch_plants`) przełącza je w odległości 22–45 m, zależnie od wielkości. W Blenderze kopie mają wyłączony render, ale `export_godot.py` je eksportuje.
 - Trawa: cieńsze źdźbła w kępach, ciemniejsze u nasady. Duże trawniki są pocięte na kafle `<nazwa> | <n>`.
 - Jezdnia: 21 łat z poszarpanym brzegiem i spoiną bitumiczną, 258 spoin krawężnika.
 - Samochody: 17 pojazdów z `vehicles.py` (kombi i furgon) zamiast brył z prostopadłościanów.

@@ -2,8 +2,10 @@
 
     blender -b out/mosciska.blend --python-exit-code 1 -P realism.py -- [--save]
 
-1. Leaves: every single-colour leaf polygon becomes a card with a leafy twig from foliage_atlas_*.png,
-   with normals that follow the crown and shading baked by depth. Cores sink below the leaves.
+1. Leaves: single-colour leaf polygons become cards with a leafy twig from foliage_atlas_*.png, big ones
+   with a whole bough. Normals follow the crown and open like a fan across the card, the shade is baked
+   by depth and by the lumps of the crown. Leaves buried in the crown are dropped; in exchange every
+   plant gets a sparse copy "<name>~far" for the distance (switched in materials.gd). Cores sink below.
 2. Grass: thinner blades in tufts, darker at the root; big lawns are cut into tiles for culling.
 3. Road: ragged asphalt patches with a bitumen seam, joints between kerb stones.
 4. Vehicles: lofted bodies with arches, glass, lamps and panel gaps (vehicles.py).
@@ -23,8 +25,15 @@ from realism_materials import plain
 from vehicles import replace_vehicles
 
 TEX = ROOT / "godot" / "textures"
-COLS, ROWS = 4, 2
-BROAD, IVY, LILAC, WILLOW, THUJA, FLORET, BIRCH = (0, 1), (2,), (3,), (4,), (5,), (6,), (7,)
+COLS, ROWS = 4, 4
+BROAD, IVY, LILAC, WILLOW, THUJA, FLORET, BIRCH = (0, 1), (2, 8), (3, 9), (4, 10), (5, 11), (6,), (7,)
+BOUGH, WILLOW_BOUGH = (12, 13, 14), (15,)
+BIG = 0.45                                  # m, cards over this size show boughs: a twig's leaves would be plates
+FAR_SHARE, FAR_GROW = 0.24, 1.85            # the distant copy: share of the cards and how much larger they are
+FAR_MIN = 1200                              # cards; smaller plants are cheap enough as they are
+# how far the lumps of a crown stand out (m), and how much of that may go inwards
+LUMPS = {"broad": (0.55, 0.4), "shrub": (0.12, 0.4), "birch": (0.45, 0.4), "willow": (0.30, 0.3),
+         "lilac": (0.16, 0.4), "floret": (0.16, 0.4), "thuja": (0.16, 0.4), "ivy": (0.10, 0.0)}
 # leaf kind: (atlas cells, card size / old leaf size, share of the old leaves kept, hangs down)
 KINDS = {
     "broad": (BROAD, 2.6, 1.0, False), "shrub": (BROAD + BIRCH, 2.7, 0.8, False),
@@ -106,7 +115,21 @@ def read_faces(me):
     return total, centre, nrm.reshape(-1, 3), size, col[start, :3], start, pts, col
 
 
-def smooth_outward(p, n, cell):
+def lumps(p, size, seed):
+    """Smooth noise -1..1 with lumps of the given size (m)."""
+    q = p / size + 100.0 + seed * 7.3
+    i = np.floor(q).astype(np.int64)
+    f = q - i
+    f = f * f * (3 - 2 * f)
+    total = np.zeros(len(p))
+    for c in range(8):
+        k = np.array([c & 1, c >> 1 & 1, c >> 2 & 1])
+        h = np.sin((i + k) @ np.array([127.1, 311.7, 74.7])) * 43758.5453
+        total += (h - np.floor(h)) * np.prod(np.where(k, f, 1 - f), axis=1)
+    return np.clip((total - 0.5) * 2.6, -1, 1)
+
+
+def smooth_outward(p, n, cell, colour):
     """Average leaf normal of each neighbourhood, pulled away from the middle of the plant."""
     keys = np.floor(p / cell).astype(np.int64)
     keys -= keys.min(0)
@@ -118,7 +141,8 @@ def smooth_outward(p, n, cell):
     mid = np.stack([np.bincount(inv, p[:, k]) / count for k in range(3)], 1)[inv]
     out = unit(avg + 0.45 * unit(p - np.median(p, axis=0)) + (0, 0, 0.12))
     depth = np.einsum("ij,ij->i", p - mid, out) / (cell * 0.4)       # -1 deep inside .. 1 at the surface
-    return out, np.clip(depth, -1, 1)
+    tone = np.stack([np.bincount(inv, colour[:, k]) / count for k in range(3)], 1)[inv]
+    return out, np.clip(depth, -1, 1), tone
 
 
 def mesh_from(name, co, loops_per_face, col, uv, normals, mat):
@@ -146,36 +170,72 @@ def make_cards(rnd, centre, normal, size, colour, kind, cell):
     pick = rnd.random(len(centre)) < keep
     pick[0] = True
     centre, normal, size, colour = centre[pick], normal[pick], size[pick], colour[pick]
+    out, depth, tone = smooth_outward(centre, normal, cell, colour)
+    if len(centre) > FAR_MIN and kind != "floret":           # nobody sees the leaves buried in the crown
+        pick = depth > np.quantile(depth, 0.20)
+        centre, normal, size, colour = centre[pick], normal[pick], size[pick], colour[pick]
+        out, depth, tone = out[pick], depth[pick], tone[pick]
     n = len(centre)
-    out, depth = smooth_outward(centre, normal, cell)
+    amp, inward = LUMPS[kind]
+    extent = np.ptp(centre, 0)
+    amp = min(amp, 0.09 * float(extent.max()), 0.12 * float(extent.min()))
+    lump = lumps(centre, max(4.5 * amp, 0.35), 1) * 0.7 + lumps(centre, max(2.0 * amp, 0.15), 2) * 0.3
+    clump = lumps(centre, float(np.median(size)) * grow * 1.6, 3)      # light and dark between neighbouring twigs
+    push = np.where(lump > 0, lump, lump * inward) if inward else (lump + 1) / 2
+    centre = centre + out * (push * amp + clump * 0.18 * size * grow)[:, None]
+    colour = tone + (colour - tone) * 0.4                    # neighbours share a tone, so cards do not stand out
     facing = np.sign(np.einsum("ij,ij->i", normal, out)); facing[facing == 0] = 1
-    nrm = unit(normal * facing[:, None] + 0.25 * out)
+    nrm = unit(normal * facing[:, None] + 0.25 * out + rnd.normal(0, 0.22, (n, 3)))
+    if kind == "thuja":                                      # its flat sprays stand on edge, not like scales
+        turn = rnd.uniform(-1.25, 1.25, n)
+        c, s = np.cos(turn), np.sin(turn)
+        nrm = unit(np.stack([nrm[:, 0] * c - nrm[:, 1] * s, nrm[:, 0] * s + nrm[:, 1] * c, nrm[:, 2] * 0.4], 1))
     # the twig grows up and outward (or hangs), rolled at random around the card's normal
-    grow_dir = np.tile((0.0, 0.0, -1.0 if hangs else 1.0), (n, 1)) + out * (0.15 if hangs else 0.7)
+    grow_dir = np.tile((0.0, 0.0, -1.0 if hangs else 1.0), (n, 1)) + out * (0.15 if hangs else 0.55 if kind == "thuja" else 0.9)
     v = unit(grow_dir - nrm * np.einsum("ij,ij->i", grow_dir, nrm)[:, None], (1, 0, 0))
     u = np.cross(v, nrm)
-    roll = rnd.normal(0, 0.28 if hangs else 0.7, n)[:, None]
+    roll = rnd.normal(0, 0.28 if hangs or kind == "thuja" else 0.6, n)[:, None]
     u, v = u * np.cos(roll) + v * np.sin(roll), v * np.cos(roll) - u * np.sin(roll)
     half = (size * grow * rnd.uniform(0.85, 1.15, n) / 2)[:, None]
     flip = np.where(rnd.random(n) < 0.5, -1.0, 1.0)[:, None]
     base = centre - v * half * 0.25
     corner = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
-    co = np.stack([base + u * half * a + v * half * b for a, b in corner], 1).reshape(-1, 3)
+    slim = 0.72 if kind == "thuja" else 1.0
+    co = np.stack([base + u * half * a * slim + v * half * b * (2 - slim) for a, b in corner], 1).reshape(-1, 3)
+    if kind not in ("floret", "thuja", "ivy"):
+        big = np.median(half) * 2 > BIG
+        cells = (WILLOW_BOUGH if kind == "willow" else BOUGH) if big else cells
     which = np.array(cells)[rnd.integers(0, len(cells), n)]
     cx, cy = which % COLS, ROWS - 1 - which // COLS
     inset = 0.004
     uv = np.stack([np.stack([(cx + np.clip(0.5 + 0.5 * a * flip[:, 0], inset, 1 - inset)) / COLS,
                              (cy + np.clip(0.5 + 0.5 * b, inset, 1 - inset)) / ROWS], 1) for a, b in corner], 1).reshape(-1, 2)
     # light that reaches a leaf: less inside the crown and on its underside, a little more on top
-    light = np.clip(0.80 + 0.24 * depth, 0.5, 1.05) * np.clip(0.88 + 0.22 * out[:, 2], 0.66, 1.08)
-    if kind == "thuja":
-        light *= 1.45                       # its atlas cell is dark
+    light = np.clip(0.90 + 0.20 * depth + 0.24 * lump + 0.26 * clump, 0.36, 1.35) * np.clip(0.88 + 0.22 * out[:, 2], 0.66, 1.08)
     grey = colour.mean(1, keepdims=True)
-    colour = grey + (colour - grey) * 0.82  # real leaves are less saturated than the flat polygons were
+    colour = grey + (colour - grey) * 0.74  # real leaves are less saturated than the flat polygons were
     colour = colour * ((1.22, 1.08, 0.80) if kind != "floret" else (1.0, 1.0, 1.0))
-    colour = colour * light[:, None] * rnd.uniform(0.88, 1.12, (n, 1))
-    corner_n = unit(np.repeat(out, 4, 0) * 0.8 + np.repeat(nrm, 4, 0) * 0.42)
-    return co, np.repeat(colour, 4, 0), uv, corner_n
+    colour = colour * light[:, None] * rnd.uniform(0.93, 1.07, (n, 1))
+    # the card is no flat sheet: its normals open like a fan and its foot lies in the shade of its tips
+    corner_n = np.stack([out * 0.8 + nrm * 0.42 + u * 0.38 * a + v * 0.38 * b for a, b in corner], 1).reshape(-1, 3)
+    foot = np.tile([0.62 if b < 0 else 1.24 for a, b in corner], n)[:, None]
+    return co, np.repeat(colour, 4, 0) * foot, uv, unit(corner_n)
+
+
+def thin_out(rnd, part, kind):
+    """The same leaves for the distance: fewer cards, each larger, with a bough on it."""
+    co, col, uv, nor = (x.reshape(-1, 4, x.shape[1]) for x in part)
+    n = len(co)
+    pick = np.sort(rnd.choice(n, max(1, int(n * FAR_SHARE)), replace=False))
+    co, col, uv, nor = co[pick], col[pick], uv[pick].copy(), nor[pick]
+    mid = co.mean(1, keepdims=True)
+    size = np.linalg.norm(co[:, 1] - co[:, 0], axis=1)
+    if kind not in ("floret", "thuja", "ivy") and np.median(size) * FAR_GROW > BIG:
+        cells = WILLOW_BOUGH if kind == "willow" else BOUGH
+        which = np.array(cells)[rnd.integers(0, len(cells), len(co))]
+        uv = uv * (COLS, ROWS) % 1.0
+        uv = (uv + np.stack([which % COLS, ROWS - 1 - which // COLS], 1)[:, None]) / (COLS, ROWS)
+    return tuple(x.reshape(-1, x.shape[2]) for x in (mid + (co - mid) * FAR_GROW, col, uv, nor))
 
 
 def leaf_kind(ob, corners, size):
@@ -195,7 +255,7 @@ def leaf_kind(ob, corners, size):
 
 
 def leaves(cards):
-    made = dropped = 0
+    made = dropped = sparse = 0
     for i, ob in enumerate(sorted((o for o in bpy.data.objects if o.type == "MESH"), key=lambda o: o.name)):
         me = ob.data
         if not me.materials or not me.materials[0] or not me.materials[0].name.startswith("Foliage"):
@@ -204,7 +264,7 @@ def leaves(cards):
         if np.mean((total == 3) | (total == 5)) > 0.02:
             continue                                        # grass, handled below
         rnd = np.random.default_rng(1000 + i)
-        parts = []
+        parts, far = [], []
         # blossoms: anything that is not green, and tiny pale florets
         small = (col[:, 0] > col[:, 1] * 1.05) | ((size < 0.075) & (col.mean(1) > 0.4))
         for corners in np.unique(total):
@@ -213,14 +273,23 @@ def leaves(cards):
                 kind = leaf_kind(ob, corners, float(np.median(size[sel])))
                 cell = 0.9 if kind in ("broad", "birch", "willow") else 0.45
                 parts.append(make_cards(rnd, centre[sel], nrm[sel], size[sel], col[sel], kind, cell))
+                far.append(thin_out(rnd, parts[-1], kind))
         if small.any():
             parts.append(make_cards(rnd, centre[small], nrm[small], size[small], col[small], "floret", 0.3))
+            far.append(thin_out(rnd, parts[-1], "floret"))
         co, c, uv, n = (np.concatenate(x) for x in zip(*parts))
         ob.data = mesh_from(ob.name, co, 4, c, uv, n, cards)
         bpy.data.meshes.remove(me)
         made += len(co) // 4
+        if len(co) // 4 > FAR_MIN and np.ptp(co, 0).max() < 40.0:
+            co, c, uv, n = (np.concatenate(x) for x in zip(*far))
+            copy = bpy.data.objects.new(ob.name + "~far", mesh_from(ob.name + "~far", co, 4, c, uv, n, cards))
+            copy.matrix_world = ob.matrix_world
+            copy.hide_render = True                         # Blender draws the full plant; export_godot.py keeps the copy
+            ob.users_collection[0].objects.link(copy)
+            sparse += len(co) // 4
         dropped += len(total)
-    print("Leaves:", dropped, "polygons ->", made, "cards")
+    print("Leaves:", dropped, "polygons ->", made, "cards +", sparse, "distant")
 
 
 def cores():
@@ -318,6 +387,8 @@ def keep_out_of_shop():
             q = np.floor((flo + fhi)[:, :2] / 2 / 60.0).astype(np.int64) + 512
             key += (q[:, 0] * 4096 + q[:, 1]) * 8
         keys = np.unique(key)
+        if me.materials[0].name.startswith("FoliageCards") and len(keys) > 1:
+            keys = keys[keys != 0]                          # a few leaves would hang inside the shop
         meshes = []
         for k in keys:
             part = me.copy()
@@ -327,13 +398,15 @@ def keep_out_of_shop():
             meshes.append(part)
         name = ob.name
         ob.data = meshes[0]
+        if not far:                                         # by side, so a plant and its ~far copy match
+            ob.name = f"{name} | {keys[0]}"
         for j, part in enumerate(meshes[1:], 1):
-            new = ob.copy(); new.data = part; new.name = f"{name} | {j}"
+            new = ob.copy(); new.data = part; new.name = f"{name} | {j if far else keys[j]}"
             ob.users_collection[0].objects.link(new)
         bpy.data.meshes.remove(me)
         cut += 1
         print("  cut", name, len(keys))
-    print("Shop light box:", cut, "plant meshes cut,", inside, "faces still inside")
+    print("Shop light box:", cut, "plant meshes cut,", inside, "faces in it")
 
 
 # ------------------------------------------------------------------ 2. grass

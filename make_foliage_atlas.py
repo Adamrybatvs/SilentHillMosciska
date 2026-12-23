@@ -2,9 +2,14 @@
 
     python make_foliage_atlas.py
 
-4 x 2 cells of 512 px, one leafy twig in each; the twig enters at the bottom centre of its cell:
-    0 broadleaf A   1 broadleaf B   2 ivy    3 lilac
-    4 willow        5 thuja spray   6 florets 7 birch
+4 x 4 cells of 512 px, one leafy twig in each; the twig enters at the bottom centre of its cell:
+    0 broadleaf A   1 broadleaf B   2 ivy A      3 lilac A
+    4 willow A      5 thuja A       6 florets    7 birch
+    8 ivy B         9 lilac B      10 willow B  11 thuja B
+   12 bough A      13 bough B      14 bough C   15 willow bough
+Boughs carry many small leaves: they go on cards over about half a metre, where a twig's leaves would
+grow to the size of a plate. Leaves at the back of a twig are darker, so a card reads as leaves with
+gaps between them and not as one flat patch. Every cell has the same mean tint (MEAN).
 godot/textures/foliage_atlas_col.png  RGB = tint around mid grey (0.5 = leave the vertex colour alone),
                                       A = coverage
 godot/textures/foliage_atlas_dat.png  RG = tangent normal (OpenGL), B = light let through
@@ -16,9 +21,13 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
-CELL, SS = 512, 2
+CELL, SS, ROWS = 512, 2, 4
+MEAN = 0.46
 N = CELL * SS
 OUT = Path(__file__).resolve().parent / "godot" / "textures"
+
+
+UP = np.pi / 2
 
 
 class Cell:
@@ -27,6 +36,7 @@ class Cell:
         self.a = np.zeros((N, N), np.float32)
         self.nor = np.zeros((N, N, 2), np.float32)
         self.thin = np.zeros((N, N), np.float32)
+        self.contact, self.blur = 0.55, 6                # shadow a leaf drops on the ones below it
 
     def window(self, cx, cy, r):
         """Pixel window around a point given in cell units (0..1, y up), with its coordinates."""
@@ -40,8 +50,8 @@ class Cell:
     def put(self, win, mask, col, nx, ny, thin):
         ys, xs = win
         # contact shadow of this leaf on whatever lies below it
-        im = Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(7 * SS))
-        shade = 1 - 0.42 * np.asarray(im, np.float32) / 255
+        im = Image.fromarray((mask * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(self.blur * SS))
+        shade = 1 - self.contact * np.asarray(im, np.float32) / 255
         self.col[ys, xs] *= shade[..., None]
         m = mask[..., None]
         self.col[ys, xs] = self.col[ys, xs] * (1 - m) + col * m
@@ -49,7 +59,7 @@ class Cell:
         self.thin[ys, xs] = self.thin[ys, xs] * (1 - mask) + thin * mask
         self.a[ys, xs] = np.maximum(self.a[ys, xs], mask)
 
-    def leaf(self, rnd, x, y, ang, length, width, kind="ovate"):
+    def leaf(self, rnd, x, y, ang, length, width, kind="ovate", lum=1.0):
         """Leaf with its stalk at x, y, pointing along ang (radians, 0 = right)."""
         win = self.window(x + np.cos(ang) * length / 2, y + np.sin(ang) * length / 2, length * 0.72)
         if win is None:
@@ -70,7 +80,7 @@ class Cell:
             t = np.arctan2(v, u - 0.36)
             r = np.hypot(v, u - 0.36)
             point = 1 - np.abs((t / (2 * np.pi) * 5 + 0.5) % 1 - 0.5) * 2          # 1 at the tip of a lobe
-            edge = width * (0.50 + 0.52 * point ** 1.25) * (1 - 0.34 * np.abs(t / np.pi) ** 3)
+            edge = width * (0.62 + 0.40 * point ** 1.1) * (1 - 0.34 * np.abs(t / np.pi) ** 3)
             inside = edge - r
             vein = np.abs(np.sin(t * 2.5)) * r
         else:
@@ -95,10 +105,10 @@ class Cell:
         # the blade folds along the midrib and curls down towards its tip
         across = np.clip(v / max(width, 0.05), -1, 1) * 0.42 - np.sign(v) * 0.24 * (1 - rib)
         along = (uc - 0.45) * 0.55 + side * 0.10
-        tilt = rnd.normal(0, 0.16, 2)
+        tilt = rnd.normal(0, 0.26, 2)
         nx = along * np.cos(ang) - across * np.sin(ang) + tilt[0]
         ny = along * np.sin(ang) + across * np.cos(ang) + tilt[1]
-        self.put((ys, xs), mask, col, nx, ny, 0.92 - 0.55 * rib - 0.22 * side)
+        self.put((ys, xs), mask, col * lum, nx, ny, 0.92 - 0.55 * rib - 0.22 * side)
 
     def twig(self, p, q, w0, w1, tone=0.34):
         p, q = np.array(p), np.array(q)
@@ -139,37 +149,78 @@ def sprig(rnd, kind, size, width, stems, per_stem, spread=0.95):
     leaves = []
     for pts in lines:
         for j in range(per_stem):
-            t = 0.16 + 0.84 * (j + rnd.uniform(0, 0.6)) / per_stem
+            t = 0.24 + 0.76 * (j + rnd.uniform(0, 0.6)) / per_stem
             i = min(int(t * (len(pts) - 1)), len(pts) - 2)
             d = pts[i + 1] - pts[i]
             a = np.arctan2(d[1], d[0]) + (1 if j % 2 else -1) * rnd.uniform(0.45, 1.15) * spread * (1.2 - t)
             leaves.append((rnd.random(), pts[i], a, size * rnd.uniform(0.72, 1.12)))
         d = pts[-1] - pts[-2]
         leaves.append((1.0, pts[-1], np.arctan2(d[1], d[0]), size))
-    for _, p, a, s in sorted(leaves, key=lambda x: x[0]):
+    paint(c, rnd, leaves, width, kind)
+    return c
+
+
+def paint(c, rnd, leaves, width, kind, dark=0.50):
+    """Back to front; the back ones sit in the shade of the front ones."""
+    for rank, (_, p, a, s) in enumerate(sorted(leaves, key=lambda x: x[0])):
         # keep every leaf inside its cell, or its cut edge shows as a straight line
         tip = p + np.array([np.cos(a), np.sin(a)]) * s
         s *= min(1.0, *(max(0.25, 1 - 1.15 * max(0.0, 0.03 - q, q - 0.97) / s) for q in tip))
-        c.leaf(rnd, p[0], p[1], a, s, width, kind)
+        c.leaf(rnd, p[0], p[1], a, s, width, kind, dark + (1.12 - dark) * rank / len(leaves))
+
+
+def bough(rnd, kind, size, width, stems, side, per_twig, reach, droop=0.0):
+    """A branch with side twigs and small leaves, open enough to see through."""
+    c = Cell()
+    c.contact, c.blur = 0.5, 3
+    leaves = []
+    for ang, length in stems:
+        main = bend(rnd, (0.5, 0.02), ang, length, rnd.uniform(-0.5, 0.5), 18)
+        for a, b in zip(main, main[1:]):
+            c.twig(a, b, 0.0055, 0.004, 0.26)
+        for j in range(side):
+            t = 0.14 + 0.86 * (j + rnd.uniform(0, 0.8)) / side
+            i = min(int(t * 17), 16)
+            d = main[i + 1] - main[i]
+            sign = 1 if j % 2 else -1
+            a0 = np.arctan2(d[1], d[0]) + sign * rnd.uniform(0.5, 1.05) * (1.15 - 0.6 * t)
+            twig = bend(rnd, main[i], a0, reach * (1.15 - 0.7 * t) * rnd.uniform(0.65, 1.15), -sign * droop, 8)
+            back = rnd.random()                             # whole twigs lie behind or in front
+            for a, b in zip(twig, twig[1:]):
+                c.twig(a, b, 0.0028, 0.002, 0.26)
+            for k in range(per_twig):
+                m = min(int((k + 0.6) / per_twig * 8), 7)
+                e = twig[m + 1] - twig[m]
+                turn = (1 if k % 2 else -1) * rnd.uniform(0.35, 1.2)
+                leaves.append((back + rnd.uniform(0, 0.45), twig[m], np.arctan2(e[1], e[0]) + turn, size * rnd.uniform(0.7, 1.15)))
+            leaves.append((back + 0.45, twig[-1], np.arctan2(*(twig[-1] - twig[-2])[::-1]), size))
+    leaves = [x for x in leaves if 0.03 < x[1][0] < 0.97 and 0.02 < x[1][1] < 0.97]
+    paint(c, rnd, leaves, width, kind)
     return c
 
 
 def thuja(rnd):
     c = Cell()
+    c.contact, c.blur = 0.5, 3
 
-    def branch(p, ang, length, depth):
-        pts = bend(rnd, p, ang, length, rnd.uniform(-0.35, 0.35), max(4, int(length * 34)))
+    scales = []
+
+    def branch(p, ang, length, depth, back):
+        pts = bend(rnd, p, ang, length, rnd.uniform(-0.35, 0.35), max(4, int(length * 36)))
         for i, (a, b) in enumerate(zip(pts, pts[1:])):
             t = i / len(pts)
             d = np.arctan2(*(b - a)[::-1])
-            if depth and i:
+            if depth and i > 1 and i % 3 == 0:
                 for s in (-1, 1):
-                    branch(a, d + s * rnd.uniform(0.55, 0.8), length * (0.38 - 0.27 * t) * rnd.uniform(0.75, 1.1), depth - 1)
+                    branch(a, d + s * rnd.uniform(0.42, 0.68), length * (0.42 - 0.27 * t) * rnd.uniform(0.7, 1.15), depth - 1,
+                           back + rnd.uniform(-0.35, 0.35))
             for s in (-1, 1):                                          # flat overlapping scales
-                c.leaf(rnd, a[0], a[1], d + s * 0.42, 0.036, 0.27, "narrow")
-            c.leaf(rnd, a[0], a[1], d, 0.044, 0.25, "narrow")
-    for a, l in ((np.pi / 2, 0.80), (np.pi / 2 + 0.62, 0.55), (np.pi / 2 - 0.62, 0.55)):
-        branch(np.array([0.5, 0.03]), a, l, 2)
+                scales.append((back + rnd.uniform(0, 0.1), a, d + s * 0.40, 0.030))
+            scales.append((back + 0.1, a, d, 0.038))
+    for a, l in ((UP + rnd.uniform(-0.1, 0.1), 0.84), (UP + rnd.uniform(0.35, 0.6), 0.66), (UP - rnd.uniform(0.35, 0.6), 0.66)):
+        branch(np.array([0.5, 0.03]), a, l, 2, rnd.random())
+    scales = [x for x in scales if 0.03 < x[1][0] < 0.97 and 0.02 < x[1][1] < 0.96]
+    paint(c, rnd, scales, 0.25, "narrow", 0.32)
     return c
 
 
@@ -217,16 +268,19 @@ def bleed(rgb, a):
     return out
 
 
-UP = np.pi / 2
+IVY = ("ivy", 0.215, 0.56, [(UP + 0.1, 0.78), (UP + 0.85, 0.56), (UP - 0.8, 0.56)], 9)
+LILAC = ("heart", 0.225, 0.36, [(UP, 0.74), (UP + 0.72, 0.58), (UP - 0.72, 0.58)], 8)
+WILLOW = ("narrow", 0.20, 0.062, [(UP, 0.80), (UP + 0.24, 0.78), (UP - 0.24, 0.78)], 20, 0.62)
 CELLS = [                                 # leaf shape, size, width, stems (angle, length), leaves per stem, spread
-    ("ovate", 0.235, 0.29, [(UP, 0.74), (UP + 0.62, 0.60), (UP - 0.62, 0.60)], 9),
-    ("ovate", 0.21, 0.33, [(UP + 0.12, 0.76), (UP + 0.8, 0.55), (UP - 0.72, 0.58), (UP - 0.3, 0.5)], 8),
-    ("ivy", 0.27, 0.56, [(UP + 0.1, 0.72), (UP + 0.8, 0.52), (UP - 0.75, 0.52)], 6),
-    ("heart", 0.27, 0.36, [(UP, 0.68), (UP + 0.66, 0.54), (UP - 0.66, 0.54)], 6),
-    ("narrow", 0.25, 0.062, [(UP, 0.76), (UP + 0.26, 0.72), (UP - 0.26, 0.72)], 17, 0.62),
-    thuja,
-    florets,
-    ("ovate", 0.135, 0.34, [(UP, 0.84), (UP + 0.42, 0.76), (UP - 0.42, 0.76), (UP + 0.8, 0.5), (UP - 0.8, 0.5)], 14),
+    ("ovate", 0.165, 0.29, [(UP, 0.80), (UP + 0.62, 0.68), (UP - 0.62, 0.68), (UP + 0.3, 0.6)], 12),
+    ("ovate", 0.155, 0.33, [(UP + 0.12, 0.80), (UP + 0.8, 0.60), (UP - 0.72, 0.64), (UP - 0.3, 0.6)], 12),
+    IVY, LILAC, WILLOW, thuja, florets,
+    ("ovate", 0.115, 0.34, [(UP, 0.86), (UP + 0.42, 0.80), (UP - 0.42, 0.80), (UP + 0.8, 0.56), (UP - 0.8, 0.56)], 16),
+    IVY, LILAC, WILLOW, thuja,
+    lambda rnd: bough(rnd, "ovate", 0.072, 0.31, [(UP, 0.82), (UP + 0.62, 0.68), (UP - 0.62, 0.68)], 11, 9, 0.27),
+    lambda rnd: bough(rnd, "ovate", 0.078, 0.34, [(UP + 0.15, 0.80), (UP + 0.85, 0.60), (UP - 0.5, 0.74)], 11, 8, 0.29),
+    lambda rnd: bough(rnd, "ovate", 0.066, 0.30, [(UP - 0.1, 0.84), (UP + 0.45, 0.76), (UP - 0.8, 0.60)], 12, 9, 0.25),
+    lambda rnd: bough(rnd, "narrow", 0.095, 0.075, [(UP, 0.86), (UP + 0.22, 0.84), (UP - 0.22, 0.84), (UP + 0.42, 0.7), (UP - 0.42, 0.7)], 9, 9, 0.17),
 ]
 
 
@@ -236,12 +290,14 @@ def draw(i):
     a = down(c.a)[..., 0]
     # premultiplied averages, so half-covered pixels keep the leaf's own colour
     mean = lambda x: down(x * c.a[..., None]) / np.maximum(a, 1e-4)[..., None]
-    return a, bleed(mean(c.col), a), bleed(mean(np.dstack([c.nor * 0.5 + 0.5, c.thin])), a)
+    tint = mean(c.col)
+    tint *= MEAN / tint[a > 0.5].mean()
+    return a, bleed(tint, a), bleed(mean(np.dstack([c.nor * 0.5 + 0.5, c.thin])), a)
 
 
 def main():
-    col = np.zeros((2 * CELL, 4 * CELL, 4), np.float32)
-    dat = np.zeros((2 * CELL, 4 * CELL, 3), np.float32)
+    col = np.zeros((ROWS * CELL, 4 * CELL, 4), np.float32)
+    dat = np.zeros((ROWS * CELL, 4 * CELL, 3), np.float32)
     with ProcessPoolExecutor(min(6, os.cpu_count() or 1)) as pool:
         for i, (a, rgb, d) in enumerate(pool.map(draw, range(len(CELLS)))):
             ys, xs = slice(i // 4 * CELL, (i // 4 + 1) * CELL), slice(i % 4 * CELL, (i % 4 + 1) * CELL)

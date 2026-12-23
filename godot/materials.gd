@@ -249,6 +249,26 @@ func _has_material(mi: MeshInstance3D, name: String) -> bool:
 	return false
 
 
+## realism.py stores every big plant twice: "<name>" with all its leaves and "<name>~far" with a quarter
+## of the cards, each larger. The switch lies farther away for bigger plants.
+const FAR_COPY := "~far"
+const FAR_NEAREST := 22.0
+const FAR_FARTHEST := 45.0
+
+
+func _switch_plants(street: Node3D) -> void:
+	for copy: MeshInstance3D in street.find_children("*" + FAR_COPY + "*", "MeshInstance3D", true, false):
+		var full := copy.get_parent().get_node_or_null(String(copy.name).replace(FAR_COPY, "")) as MeshInstance3D
+		if full == null:
+			copy.visible = false                    # a few leaves on a side of the shop where the full plant has none
+			continue
+		var at := clampf(full.get_aabb().get_longest_axis_size() * 4.0, FAR_NEAREST, FAR_FARTHEST)
+		full.visibility_range_end = at
+		full.visibility_range_end_margin = 1.0
+		copy.visibility_range_begin = at - 0.5      # the two boxes have slightly different centres
+		copy.visibility_range_begin_margin = 1.0
+
+
 const GRASS_NAMES := ["Grass", "Edge tufts", "Clipped garden", "Track margin", "Field margin"]
 
 
@@ -278,6 +298,7 @@ func create_street() -> Node3D:
 				add_box_collision(mi)
 			else:
 				mi.create_trimesh_collision()
+	_switch_plants(street)
 	return street
 
 

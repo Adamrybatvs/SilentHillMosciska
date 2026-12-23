@@ -31,7 +31,7 @@ void fragment() {
 	// Mip levels average the coverage away: widen it so distant crowns do not go bald.
 	vec2 px = UV * vec2(textureSize(atlas_col, 0));
 	float lod = max(0.0, 0.5 * log2(max(dot(dFdx(px), dFdx(px)), dot(dFdy(px), dFdy(px)))));
-	ALPHA = col.a * (1.0 + min(lod, 5.0) * 0.22);
+	ALPHA = col.a * (1.0 + min(lod, 5.0) * 0.13);
 	ALPHA_SCISSOR_THRESHOLD = 0.42;
 
 	// the renderer turns the normal round on back faces; the crown normal must stay as it is
