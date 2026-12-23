@@ -47,21 +47,21 @@ const LEASH := 90.0
 const NEAR_CHANCE := 0.4                          # share of roaming walks that head for the player
 const NEAR_WANDER := Vector2(12.0, 35.0)
 const STILL_LIMIT := 8.0
-const NAV_BOX := AABB(Vector3(-195, -6, -83), Vector3(443, 22, 152))
+const NAV_BOX := AABB(Vector3(-219, -6, -118), Vector3(512, 22, 230))
 const ROAD := Vector3(0, 0, 9)                    # a point on the road by the shop: every place a
 												  # spider walks to must connect to it
-const AREA := Rect2(-95.0, -8.0, 282.0, 50.0)   # Godot x, z of the sampled area
+const AREA := Rect2(-95.0, -8.0, 304.5, 50.0)   # Godot x, z of the sampled area
 const TRIES := 9000
 const MIN_GAP := 16.0
 const START_CLEAR := 20.0                         # metres kept free round the player's start
 const SKIP := ["auto", "kombi", "car"]
 # fallback: name, point on the surface (Godot world), surface normal, which way the head points
 const SPOTS := [
-	["zachodni szereg, piętro", Vector3(-81.79, 4.36, 0.70), Vector3(0, 0, 1), Vector3.DOWN],
-	["szary segment naprzeciwko", Vector3(-40.0, 2.5, 26.9), Vector3(0, 0, -1), Vector3.DOWN],
-	["belki pod okapem za nr 14", Vector3(50.0, 2.5, 21.24), Vector3(-0.91, 0, -0.42), Vector3.DOWN],
-	["dach kamiennego domu", Vector3(101.71, 3.92, 1.58), Vector3(0, 0.71, 0.71), Vector3.DOWN],
-	["sufit wiaty", Vector3(161.0, 4.02, 22.3), Vector3(0, -1, 0), Vector3(0, 0, -1)],
+	["zachodni szereg, piętro", Vector3(-74.38, 4.36, -4.42), Vector3(0.0732, 0, 0.9973), Vector3.DOWN],
+	["szary segment naprzeciwko", Vector3(-50.5, 2.5, 26.9), Vector3(0, 0, -1), Vector3.DOWN],
+	["belki pod okapem za nr 14", Vector3(56.31, 2.92, 22.03), Vector3(-0.79, 0, -0.61), Vector3.DOWN],
+	["dach kamiennego domu", Vector3(108.21, 3.92, 1.58), Vector3(0, 0.71, 0.71), Vector3.DOWN],
+	["sufit wiaty", Vector3(185.5, 4.02, 24.3), Vector3(0, -1, 0), Vector3(0, 0, -1)],
 ]
 
 var main: Node

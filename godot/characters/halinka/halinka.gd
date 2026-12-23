@@ -15,9 +15,9 @@ const DISPLAY_NAME := "Pani Halinka"
 const VOICE_DIR := "res://characters/halinka/voice/"
 const DIALOGUE_FILE := "res://characters/halinka/dialogue.json"
 const STARTS := {"day": "start", "fog": "start_fog", "night": "start_night"}
-const ROOM := AABB(Vector3(-155.56, 0.12, 6.35), Vector3(9.0, 2.83, 10.0))   # same as shop_interior.gd
-const COUNTER_X := -153.0                # customer side of the counter
-const MARYSIA_SPOT := Vector2(-152.45, 10.75)
+const ROOM := AABB(Vector3(-178.96, 0.12, 9.35), Vector3(9.0, 2.83, 10.0))   # shop_interior.gd: ROOM + MOVED
+const COUNTER_X := -176.4                # customer side of the counter
+const MARYSIA_SPOT := Vector2(-175.85, 13.75)
 const SCENE_SUB_DISTANCE := 5.0         # metres from Marianna at the counter, inside the shop
 const TALK_DISTANCE := 2.7               # from her, in xz, on the customer side
 const HEAD_HEIGHT := 1.5
@@ -109,7 +109,7 @@ func _ready() -> void:
 	clink.max_distance = 12.0
 	clink.bus = &"SFX"
 	add_child(clink)
-	clink.global_position = Vector3(-153.003, 0.977, 10.89)
+	clink.global_position = Vector3(-176.403, 0.977, 13.89)
 	tag.text = DISPLAY_NAME
 	tag.visible = false
 	idle_left = randf_range(IDLE_INTERVAL.x, IDLE_INTERVAL.y)

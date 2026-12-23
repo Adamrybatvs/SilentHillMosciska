@@ -12,9 +12,9 @@ var env: Environment
 var walker: Node3D
 # pedestrian loop in Blender ground coordinates: east along our pavement, across the road,
 # back west along the far verge (under the willow), across again at the lane mouth
-const WALK_LOOP := [Vector2(-8.0, -7.0), Vector2(40.0, -7.0), Vector2(42.0, -10.0), Vector2(44.0, -15.5),
-	Vector2(40.0, -17.25), Vector2(10.0, -17.25), Vector2(4.0, -15.85),
-	Vector2(-3.0, -15.85), Vector2(-14.0, -17.6), Vector2(-16.0, -15.5), Vector2(-14.0, -10.0), Vector2(-10.6, -7.6)]
+const WALK_LOOP := [Vector2(-8.0, -7.0), Vector2(40.0, -7.0), Vector2(42.0, -10.0), Vector2(44.0, -15.3),
+	Vector2(40.0, -15.8), Vector2(10.0, -15.8), Vector2(4.0, -15.85),
+	Vector2(-3.0, -15.85), Vector2(-13.0, -15.85), Vector2(-15.0, -15.0), Vector2(-14.0, -10.0), Vector2(-10.6, -7.6)]
 
 
 func _ready() -> void:

@@ -15,7 +15,7 @@ def beam(bm,a,b,width,index=0):
     for p in list(bm.verts)[v:]: p.co=mat@p.co
 # Handmade brick courses with a recessed loft opening and a concrete lintel.
 timber=[noisy('Stara sosna '+str(i),tuple(.51*c for c in col),col,7,bump=.28) for i,col in enumerate([(.164,.127,.087),(.219,.189,.149),(.12,.096,.073),(.3,.244,.173)])]
-burnt=[noisy('Wypał '+str(i),tuple(.55*c for c in col),col,9,bump=.32) for i,col in enumerate([(.305,.076,.031),(.414,.113,.048),(.212,.054,.03),(.401,.154,.073),(.165,.065,.044)])]
+burnt=[noisy('Wypał '+str(i),tuple(.55*c for c in col),col,9,bump=.32) for i,col in enumerate([(.130,.036,.022),(.175,.050,.028),(.085,.030,.022),(.178,.072,.046),(.055,.030,.026)])]
 mortar=noisy('Stara fuga',(.072,.059,.046),(.203,.17,.13),12)
 roofing=[noisy('Karpiowka '+str(i),tuple(.55*c for c in col),col,11,bump=.32) for i,col in enumerate([(.119,.093,.076),(.138,.12,.099),(.083,.068,.061),(.167,.136,.11)])]
 X=161
@@ -71,13 +71,17 @@ for z in [2.91,3.26,3.64]:beam(bm,(159.64,F-.216,z),(160.51,F-.216,z+.079),.071,
 finish('Wrota z desek i otwarta okiennica',bm,timber,farm)
 batch('Kute pasy',[(a,a+.8,F-.178,F-.15,z,z+.052) for a in (159.94,161.2) for z in (.42,1.26,1.78)]+[(a,a+.047,F-.103,F-.03,z,z+.46) for a,z in [(159.02,2.29),(160.14,2.45),(161.75,2.48),(162.77,2.32),(159.97,4.28),(161,4.64),(162.01,4.29)]],black)
 plumbing('Pęknięcia w murze',[(.014,[(a+rng.uniform(-.053,.053),F-.052,z+j*.079) for j in range(n)]) for a,z,n in [(158.41,.03,22),(163.68,.04,24),(159.22,2.71,15),(161.19,3.98,12)]],black)
+for k,c in enumerate([(.062,.053,.044),(.090,.080,.069),(.042,.036,.031)]):
+    bpy.data.objects['Wrota z desek i otwarta okiennica'].data.materials[k]=noisy('Poczerniałe wrota %d'%k,tuple(.35*v for v in c),c,9,bump=.4)
+batch('Spichlerz | otwór okiennicy',[(160.62,161.4,F-.102,F-.03,2.78,3.9)],[noisy('Ciemne wnętrze',(.003,.003,.003),(.008,.007,.006),3)])
+shift(['Spichlerz','Komin i obramienia','Wrota z desek','Kute pasy','Pęknięcia w murze'],15.6,.3)
 # Lighting pole at the edge of the sidewalk and the second frame behind it.
 bm=bmesh.new()
-for x,y,H in [(152,-3.36,9.12),(154,6,10.36)]:
+for x,y,H in [(FIELD_POLE,-3.6,9.12),(164,7.5,10.36)]:
     for d in (-1,1):
         beam(bm,(x+d*1.32,y,-.09),(x+d*.112,y,H),.177)
     for z in [H-.91,H-1.42]: box(bm,x-.38,x+.38,y-.089,y+.089,z,z+.115,1)
-    if x==152:
+    if x==FIELD_POLE:
         beam(bm,(x,-5.75,8.76),(x,-3.23,8.76),.085,1)
         for dy in [-.8,-.3,.3,.8]:
             cylinder(bm,(x,PY+dy,8.76),(x,PY+dy,8.88),.042,8,2)
@@ -91,24 +95,24 @@ for x,y,H in [(152,-3.36,9.12),(154,6,10.36)]:
             for z in (4.11,4.36,5.96):beam(bm,(x-.96,y,z),(x+.96,y,z),.075,1)
         box(bm,x-.45,x+.45,y-.52,y+.27,4.4,5.32,3)
         for k in range(11): box(bm,x-.45+k*.085,x-.41+k*.085,y-.61,y-.51,4.45,5.26,1)
-finish('Dwa słupy przy tunelach',bm,[M['pole'],steel,black,redframe],farm)
+finish('Dwa słupy przy tunelach',bm,[M['pole'],noisy('Stary ocynk',(.055,.054,.052),(.13,.128,.122),6),black,redframe],farm)
 batch('Szafka przy latarni',[(152.79,153.51,-3.74,-3.26,.66,1.56),(152.74,153.55,-3.78,-3.22,1.56,1.61,1),(153.14,153.45,-3.757,-3.73,1.37,1.48,2),(153.04,153.08,-3.79,-3.74,.96,1.14,1)],[M['pvc'],steel,blue])
+shift(['Szafka przy latarni'],FIELD_POLE-152,-.24)
 for k in range(3):
-    wire('Przewieszka',sag((152,-3.36,7.23+k*.25),(154,6,6+k*.25),.57))
-    wire('Linia nad polem',sag((154+(k-1)*1.47,6,10.04),(154+(k-1)*1.47,58,9.17),1.06))
-batch('Zjazd i łaty',[(154,157,-8.1,-4.38,-.045,.061),(172.2,176.8,-11.94,-11.31,-.08,-.034,1),(168,171.6,-14.38,-13.72,-.09,-.033,1),(168.42,169.98,-8.1,-5.57,-.03,.062)],[M['pavers_red'],M['asphalt_patch']])
+    wire('Przewieszka',sag((FIELD_POLE,-3.6,7.23+k*.25),(164,7.5,6+k*.25),.57))
+    wire('Linia nad polem',sag((164+(k-1)*1.47,7.5,10.04),(170+(k-1)*1.47,62,9.17),1.06))
+batch('Zjazd i łaty',[(163.8,168.1,-8.1,-4.1,-.045,.061),(183,190.3,-11.95,-11.25,-.08,-.034,1),(169.2,176,-14.42,-12.7,-.09,-.033,1),(193.4,196.3,-8.1,-6.46,-.03,.062)],[M['pavers_red'],M['asphalt_patch']])
 # Low orchard tree with multiple overlapping crowns.
-tree('Drzewo przy spichlerzu',170,-.91,4.94,3.27,2234,.37)
-for j,(x,y,r) in enumerate([(155,-.15,1.68),(157.66,-.28,1.12),(152.3,1.94,1.58),(151.02,1.3,1.17)]):
-    shrub('Samosiewy '+str(j),x,y,r,(.082,.159,.031),2800,1280+j)
-grass('GrassOrchard',147,174,-4.19,-1.55,153,hmul=3.27,seed=188,flowers=lambda x,y:True)
-grass('GrassField',164.2,182,-1.54,10,71,hmul=2.8,seed=621)
+for j,(x,y,r) in enumerate([(171.4,1.4,1.72),(171.9,3.9,2.1),(169.9,3.2,1.5),(160.4,1.3,1.17)]):
+    shrub('Samosiewy '+str(j),x,y,r,(.125,.24,.043),2800,1280+j)
+grass('GrassOrchard',163.6,182,-4.7,-1.1,153,hmul=3.27,seed=188,flowers=lambda x,y:True)
+grass('GrassField',163.6,173,-1.1,8,71,hmul=3.1,seed=621)
 
-batch('Słup polny',[(153.9,154.1,57.9,58.1,0,9.42),(152.3,155.7,57.95,58.05,9.08,9.2)],[M['pole']])
+batch('Słup polny',[(169.9,170.1,61.9,62.1,0,9.42),(168.3,171.7,61.95,62.05,9.08,9.2)],[M['pole']])
 # Open shelter and paved apron
 pine=noisy('Modrzew',(.123,.045,.019),(.411,.18,.052),6)
 honey=noisy('Deski wiaty',(.201,.081,.031),(.47,.213,.09),5)
-batch('Plac',[(163.56,178,-30,-20,-.1,.035)],[M['pavers']])
+batch('Plac',[(163.6,190.6,-31,-17.7,-.1,.035)],[M['pavers']])
 shelter_start=set(scene.objects)
 bm=bmesh.new()
 for x in (157,159.65,162.35,165):
@@ -184,7 +188,7 @@ for j in range(7):
 chainlink('Tył placu',(157,-47),(180,-47),1.35,2.4,M['chainlink_green'],False)
 for j in range(8):
     shrub('Zieleń placu '+str(j),158.35,-31.5-j*1.94,1.25,(.13,.23,.033),1300,803+j,squash=1.42)
-chainlink('Płot przy wiacie',(153,-18.48),(174.4,-18.48),1.16,2.4,M['chainlink_green'],False)
+shift(['Plac','Wiata','Rzędy blachy','Rynny wiaty','Granica placu','Sad za placem','Tył placu','Zieleń placu'],18,-2)
 # Packing shed and stacked orchard bins
 batch('Hala',[(133,154.6,-41,-23.9,0,6.52),(132.6,155,-41.4,-23.55,6.52,6.68,1)],[M['metal_light'],steel])
 bm=bmesh.new()
@@ -217,20 +221,21 @@ finish('Skrzyniopalety od placu',bm,timber+[black],farm)
 batch('Obróbka hali',[(154.58,154.66,-41,-23.9,6.21,6.46,1)]+[
     (154.59,154.68,-40.88+j*2.83,-40.74+j*2.83,0,6.5) for j in range(7)], [M['concrete'],redframe])
 batch('Drewniany płot',[(142+j*.136,142.13+j*.136,-19.3,-19.22,0,1.62) for j in range(33)],timber)
+shift(['Hala','Skrzyniopalety','Obróbka hali'],19.6)
+shift(['Drewniany płot'],15.6,-1.6)
 # Entrance beside the packing shed
-batch('Wjazd do hali',[(126,131,-38,-14.45,-.08,.017)],[gravel])
-chainlink('Siatka hali',(131,-19.35),(142,-19.35),1.55,2.5,M['chainlink_green'],False)
-chainlink('Brama lewa',(126,-18),(126.13,-20.4),1.61,2.5,M['chainlink_green'],False)
-chainlink('Brama prawa',(131,-18),(130,-20.2),1.61,2.5,M['chainlink_green'],False)
-batch('Tablica na bramie',[(126.15,126.2,-20.12,-18.18,.53,1.49),(126.2,126.21,-19.39,-18.94,.6,1.4,1)],[M['pvc'],M['post_green']])
-tree('Klon bramy',124,-19,5.26,2.52,861)
-thuja('Iglak bramy',132,-21,8.4,1.98,6400,881)
+batch('Wjazd do hali',[(131.6,137.6,-38,-14.45,-.08,.017),(130.2,139,-16.2,-14.45,-.08,.012)],[noisy('Jasny tłuczeń',(.215,.185,.142),(.43,.385,.315),26,bump=.6)])
+chainlink('Siatka hali',(137.8,-20.6),(157.6,-20.9),1.55,2.5,M['chainlink_green'],False)
+chainlink('Brama lewa',(130.6,-16.9),(131.6,-18.9),1.61,2.5,M['chainlink_green'],False)
+chainlink('Brama prawa',(137.7,-18.4),(137.2,-20.6),1.61,2.5,M['chainlink_green'],False)
+batch('Tablica na bramie',[(-.03,.02,-1.1,1.1,.62,1.72),(.02,.03,-.38,.22,.72,1.62,1),(.02,.03,.36,.98,1.3,1.42,2),(.02,.03,.36,.9,1.1,1.2,2)],[M['pvc'],M['post_green'],M['black_metal']]).data.transform(Matrix.Translation((131.16,-17.9,0)) @ Matrix.Rotation(math.radians(26),4,'Z'))
+thuja('Iglak bramy',139.6,-22.2,8.4,1.98,6400,881)
 for j in range(5):
-    shrub('Bez hali '+str(j),133+j*2,-20.6,1.44,(.087,.171,.037),1850,721+j,flower=((.45,.12,.43),.12))
-birch_tree('Brzoza hali',144,-20.4,10)
-thuja('Świerk hali',150,-22,13,3,15500,883)
-for j in range(12):
-    shrub('Żywopłot hali '+str(j),146+j*.91,-19.95,1.32,(.085,.185,.029),1700,599+j)
+    shrub('Bez hali '+str(j),144.6+j*1.9,-21.9,1.7,(.087,.171,.037),1850,721+j,flower=((.45,.12,.43),.12))
+birch_tree('Brzoza hali',156.2,-25.4,12.6)
+thuja('Świerk hali',167.5,-23.3,14.5,3,15500,883)
+for j in range(15):
+    shrub('Żywopłot hali '+str(j),163.2+j*.91,-20.3,1.32,(.085,.185,.029),1700,599+j)
 for j,x in enumerate((169.7,173.35)):
     bm=bmesh.new()
     lean=1.09 if j else .42
@@ -252,15 +257,15 @@ for j,x in enumerate((169.7,173.35)):
         for suffix in ['_core','_leaves']:
             bpy.data.objects[name+suffix].data.transform(Matrix.Translation((0,0,z-.47)))
     finish('Pień wierzby',bm,[M['bark']],farm)
+shift(['Wierzba','Pień wierzby'],25.5,-.8)
 bm=bmesh.new()
 cylinder(bm,(168,-17,0),(168,-17,1.1),.072)
 cylinder(bm,(168,-17,1.08),(168,-17,1.21),.116,12,0,.03)
 cylinder(bm,(167.83,-17,.92),(168.17,-17,.92),.069)
 box(bm,167.48,167.61,-17.11,-17,0,.63,1)
 finish('Hydrant przy wiacie',bm,[M['flag_red'],blue],farm)
-grass('GrassShelter',141,174.35,-18.41,-14.53,75,seed=821)
-for j,(x,y) in enumerate([(180,8),(183,24),(197,43),(211,42),(220,-24),(213,-27),(187,-34)]):
-    tree('Zadrzewienie na łuku '+str(j),x,y,4.35,3.65,1204+j)
+shift(['Hydrant przy wiacie'],24.1,-1)
+grass('GrassShelter',138.5,203.6,-19.5,-14.53,85,seed=821,skip=lambda x,y: 160.2<x<167.8 and y<-15.3)
 for ob in set(scene.objects)-existing:
     if farm not in ob.users_collection:
         for c in list(ob.users_collection): c.objects.unlink(ob)
@@ -268,7 +273,10 @@ for ob in set(scene.objects)-existing:
 views=[(132.8,-11.6,149,-2,4.35,17),(152,-13.7,148.8,-2,5.1,15),(154,-12.1,158,-1,4.74,16),(166.9,-12,165.4,-1,3.04,18),(174,-11.4,157,-.75,4,17),(174,-11.36,149,-14.5,4.18,17),(149,-11.3,149.5,-23,4.34,17),(179,-11.31,149,-12.5,4.59,17),(169,-11.42,156,-23.18,4,17),
        (161,-10,161,-24,2.06,18),(128,-11,125,-21,3.68,16),(161,-11,153,-23,3.57,16),
        (149,-12,146,-23,3.69,17),(139,-12,132,-21,3.72,16)]
+# Views of the barn, the shelter, the hall gate and the hall follow what they show.
+moved=[15.6]*6+[17]+[18]*3+[6.5]+[18]*3
 for i,(x,y,tx,ty,tz,lens) in enumerate(views,1):
+    x+=moved[i-1];tx+=moved[i-1]
     cam=add_cam('CamWiata'+str(i),(x,y,2.28),(tx,ty,tz),lens)
     if i==1:cam_barn=cam
 

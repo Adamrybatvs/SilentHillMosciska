@@ -13,11 +13,19 @@ def finish(name, mesh, mats, group=frontage, bevel=0):
         mod.width, mod.segments = bevel, 2
     return ob
 
-green = noisy("Limewash", (.11,.26,.055), (.28,.46,.115), 1.6, bump=.23)
-rust = noisy("Oxide panels", (.24,.045,.02), (.45,.12,.038))
+from mathutils import Matrix
+def shift(names, dx, dy=0.0):
+    """Moves finished objects, by the beginning of their names, in the layout before the bend."""
+    for ob in scene.objects:
+        if ob.name.startswith(tuple(names)):
+            ob.data.transform(Matrix.Translation((dx, dy, 0)))
+
+green = noisy("Limewash", (.36,.56,.19), (.47,.68,.27), 1.6, bump=.12)
+eternit = pbr("Old eternit","asbestos_sheet_02",tint=(1.05,1.02,.93),dirt=.25,normal_strength=2.2) if MANIFEST else M["roof"]
+rust = noisy("Oxide panels", (.46,.13,.065), (.60,.20,.10))
 for a,b,mat in [(12.5,24,M["render_grey"]), (24,32,green)]:
     gable_body("HouseS1." + mat.name,a,b,face-8,face,eave,ridge,mat)
-    gable_roof("HouseS1Roof." + mat.name,a,b,face-8,face,eave,ridge,M["roof"] if a<24 else M["frame_brown"],
+    gable_roof("HouseS1Roof." + mat.name,a,b,face-8,face,eave,ridge,eternit if a<24 else M["frame_brown"],
                ov=.3,gov_lo=.23 if a<24 else 0,gov_hi=.23 if a==24 else 0)
 bm=bmesh.new()
 box(bm,12.46,32.04,face-8.04,face+.04,0,.49)
@@ -112,7 +120,7 @@ finish("Garden gate and enamel plate",bm,[M["post_green"],M["paint_white"]])
 thuja("Golden cypress",19.94,-19.45,2.72,.88,9000,955)
 for v in bpy.data.objects["Golden cypress_leaves"].data.color_attributes["Col"].data:
     r0,g0,b0,a0=v.color
-    v.color=(.31+g0*4,.29+g0*3,.003,a0)
+    v.color=(.44+g0*3,.38+g0*2.2,.0,a0)
 for i in range(6):
     shrub("Boundary privet %d"%i,16-i*.84,-19.46,1.17,(.065,.16,.022),n=2300,seed=50+i)
 blue=simple("Postal blue",(.018,.056,.44),.39,.24)
@@ -163,7 +171,6 @@ for z in [7.82,8.15,8.46]:
         for h in [0,.063]:
             cylinder(bm,(28.7,y,z+h),(28.7,y,z+h+.047),.056,10,1)
 finish("Service brackets",bm,[M["black_metal"],M["pvc"]],verge)
-tree("East maple",34,-1.7,6.4,3.85,863)
 # Garden walls and lane-side entrance
 wood=[noisy("Stained boards %d"%i,(.056,.016,.008),color,6) for i,color in enumerate(
       [(.29,.089,.036),(.19,.064,.03),(.31,.113,.048)])]
@@ -178,7 +185,7 @@ def boards(a,b,y,gate=False):
     for x in [a,b]:
         box(bm,x-.04,x+.04,y-.055,y+.04,.02,1.56,3)
     box(bm,a,b,y-.085,y+.055,0,.103,4)
-for a,b in [(10.29,11.35),(12.48,14),(14,15.55),(15.55,17.1)]: boards(a,b,fy)
+for a,b in [(10.29,11.35),(12.48,14),(14,15.55),(15.55,17.1),(17.1,18.9),(18.9,20.8)]: boards(a,b,fy)
 boards(11.42,12.41,fy,True)
 for k in range(80):
     y=fy-.138*(k+1)
@@ -231,7 +238,6 @@ track=[(-14.45,1.05,9.1),(-15.27,1.7,8.56),(-17,2.75,7.88),(-20,3.98,7.96),
 for (y,a,b),(yy,aa,bb) in zip(track,track[1:]):
     prism(bm,[(a,y),(b,y),(bb,yy),(aa,yy)],"z",-.055,.014)
 finish("Field drive",bm,gravel,verge)
-from mathutils import Matrix
 bm=bmesh.new()
 for _ in range(1600):
     i=rng.randrange(len(track)-1)
@@ -239,7 +245,7 @@ for _ in range(1600):
     yy,aa,bb=track[i+1]
     t=rng.random()
     x=rng.choice([a+(aa-a)*t,b+(bb-b)*t])+rng.gauss(0,.21)
-    bmesh.ops.create_icosphere(bm,subdivisions=1,radius=rng.uniform(.012,.065),
+    bmesh.ops.create_icosphere(bm,subdivisions=1,radius=rng.uniform(.006,.027),
                                 matrix=Matrix.Translation((x,y+(yy-y)*t,0)))
 for _ in range(310):
     x,y=rng.gauss(5.4,.63),rng.gauss(-36,.58)
@@ -262,33 +268,24 @@ finish("Hydrant and twin blue markers",bm,[blue,M["pvc"],M["flag_red"],M["black_
 # The paved entrance and the garden by the field are detailed in zjazd.py.
 for i,x in enumerate([-10,-7,-4,-2]):
     shrub("Hedgerow %d"%i,x,-25.5,1.8,(.18,.37,.05),n=4000,seed=358+i)
-grass("Field margin",-8,3.55,-27,-23,130,seed=146,hmul=6)
+grass("Field margin",-21,-.9,-27,-23,130,seed=146,hmul=6)
 crop=noisy("Spring field",(.12,.22,.022),(.39,.46,.066),1.2,bump=.5,bump_scale=13)
 bm=bmesh.new()
-prism(bm,[(-83,-.2),(-27,-.2),(-27,.025),(-43,2.25),(-83,5.8)],"x",-10.7,3.95)
+prism(bm,[(-83,-.2),(-27,-.2),(-27,.025),(-43,2.25),(-83,5.8)],"x",-21.2,1)
 finish("Rising field",bm,crop,verge)
 for i,x in enumerate([-41,-33,-25,-17,-9,-2,6,19,30]):
     tree("Field edge %d"%i,x,-62-rng.uniform(0,8),7,5.4,410+i)
-# Worn shoulder and faded longitudinal joint
-dust=noisy("Dry wheel rut",(.083,.057,.032),(.32,.23,.116),19,bump=.4)
+# Trodden earth along the shoulder in overlapping patches, and a faded longitudinal joint
+dust=noisy("Dry wheel rut",(.23,.175,.115),(.46,.375,.265),9,bump=.3)
 bm=bmesh.new()
-for side in range(2):
-    last=None
-    for i in range(175):
-        x=14+i*.16
-        y=-14.84-side*1.04+.125*math.sin(x*.67)+rng.uniform(-.09,.09)
-        w=(.31 if side==0 else .135)+rng.uniform(-.1,.12)
-        pair=[]
-        for k in [-1,1]:
-            edge=y+k*w
-            if side==0:
-                edge=min(-14.46,edge)
-                z=-.019 if k==1 else .002
-            else:
-                z=.001
-            pair.append(bm.verts.new((x,edge,z)))
-        if last: bm.faces.new([last[0],pair[0],pair[1],last[1]])
-        last=pair
+for i in range(210):
+    x=rng.uniform(13,39)
+    side=i%3
+    y=-15.0-(.62*side)+rng.gauss(0,.10)
+    r0=rng.uniform(.22,.55)
+    if y+r0*.4>-14.75: y=-14.75-r0*.4
+    bm.faces.new([bm.verts.new((x+1.7*r0*math.cos(j*.4833)*(1+.3*noise.noise(Vector((i*2.7,j*.8,0)))),
+                                y+.45*r0*math.sin(j*.4833)*(1+.4*noise.noise(Vector((i*2.7,j*.8,5)))),.0012+.0004*(i%9))) for j in range(13)])
 for i in range(1000):
     x=rng.uniform(14,42)
     y=rng.gauss(-15.53,.39)
@@ -323,12 +320,12 @@ def inscription(label,x,y,z,size):
 for k in range(4):
     inscription("P O C Z T A",14.77+.37*k,-16.206,1.083,.054)
 # The extra height on the utility drive is the crown of the gravel.
-grass("Track margin",-.5,2.4,-26,-18.9,245,seed=878,hmul=4.2)
+grass("Track margin",-3.5,-.6,-26,-18.9,245,seed=878,hmul=4.2)
 grass("Clipped garden",17.1,31.98,face+.05,fy-.03,380,seed=817,hmul=.46)
 grass("Edge tufts",14,41,-16.34,-14.53,300,seed=617,hmul=.39,
-      skip=lambda x,y: 32<x<38 or abs(y+14.84-.125*math.sin(x*.67))<.32 or abs(y+15.88-.125*math.sin(x*.67))<.13)
+      skip=lambda x,y: 38.2<x<42.8 or abs(y+14.84-.125*math.sin(x*.67))<.32 or abs(y+15.88-.125*math.sin(x*.67))<.13)
 # Fill the sight lines beyond the core street. The bend is an estimate.
-for k,(x,y) in enumerate([(-83.2,-31.6),(-87,15),(-104,-34),(-120,17),(-126,-52),
+for k,(x,y) in enumerate([(-83.2,-31.6),(-87,22),(-101,-52),(-131,26),(-146,-60),
                           (54,16),(68,-25),(77,13),(87,-21),(94,16),(110,-23),
                           (-57,-49),(-52,-52),(-42,-47),(49,14),(34,6)]):
     tree("Roadside canopy %02d"%k,x,y,rng.uniform(4.6,6.6),rng.uniform(3.55,5.2),806+k)
@@ -374,31 +371,45 @@ with open(stop_script,encoding="utf-8-sig") as source:
     cam_stop=stop_namespace["cam_stop"]
 route_script=os.path.join(os.path.dirname(detail_script),"trasa.py")
 with open(route_script,encoding="utf8") as source:
-    exec(compile(source.read(),route_script,"exec"),barn_namespace.copy())
+    route_namespace=barn_namespace.copy()
+    exec(compile(source.read(),route_script,"exec"),route_namespace)
+pitch_script=os.path.join(os.path.dirname(detail_script),"boisko.py")
+with open(pitch_script,encoding="utf8") as source:
+    exec(compile(source.read(),pitch_script,"exec"),route_namespace)
+middle_script=os.path.join(os.path.dirname(detail_script),"srodek.py")
+with open(middle_script,encoding="utf8") as source:
+    exec(compile(source.read(),middle_script,"exec"),route_namespace)
 # Preserve metre-scale UVs while bending both ends outside the reference area.
 import numpy as np
 # Incoming and outgoing tangents in the satellite view differ by ~62 degrees.
 # Use concentric circles for the road edges. At fixed x each edge joins its
 # tangent at a different station, preserving the width even on the straight.
-def bend(x,y):
-    # Keep the new frontage straight. The mild turn begins beyond its annex.
-    east=x-207
-    run=np.maximum(-x-115,0)
+# The third recording puts the start of the western turn 23.4 m further than it was first built.
+CURVE=138.4
+def bend(x,y,start=CURVE):
+    # The turn by the pitch was read off the kerb at five Street View positions.
+    east=x-209.5
+    run=np.maximum(-x-start,0)
     radius=42-np.clip(y+11.35,-4,8)
     angle=np.deg2rad(62)
     arc=np.minimum(run,radius*np.sin(angle))
-    return (.003*np.clip(east,0,32)**2+.192*np.maximum(east-32,0)
+    return (.00168*np.clip(east,0,70)**2+.235*np.maximum(east-70,0)
             +radius-np.sqrt(radius**2-arc**2)+(run-arc)*np.tan(angle))
 
-def road_y(s,d=0):
-    return float(-11.35+d+bend(-s,-11.35+d))
+def curve(start):
+    def road_y(s,d=0):
+        return float(-11.35+d+bend(-s,-11.35+d,start))
+    def road_point(s,d=0):
+        # Station s is the negative x coordinate of the centreline.
+        a=math.asin(min(math.sin(math.radians(62)),max(0,(s-start)/42)))
+        return (-s+d*math.sin(a),road_y(s)+d*math.cos(a))
+    return dict(road_y=road_y,road_point=road_point)
 
-def road_point(s,d=0):
-    # Station s is the negative x coordinate of the centreline.
-    a=math.asin(min(math.sin(math.radians(62)),max(0,(s-115)/42)))
-    return (-s+d*math.sin(a),road_y(s)+d*math.cos(a))
-
-stop_namespace.update(road_y=road_y,road_point=road_point)
+# sklep.py and luk.py keep the stations they were written in; zachod_uklad.py moves what they build.
+stop_namespace.update(curve(115))
+def south_widening(x):
+    # Between the terraces and the shop the asphalt widens southwards into the bay by the bus stop.
+    return np.interp(-x,[70,79,85,91,95,99,102,105,109,113],[0,.6,1.2,1.6,2.1,3,3.8,4.5,2.6,0])
 for ob in list(scene.objects):
     if ob.type=="CAMERA":
         ob.data.clip_end=450
@@ -417,17 +428,28 @@ for ob in list(scene.objects):
         bm.free()
     co=np.empty(len(mesh.vertices)*3,dtype=np.float32)
     mesh.vertices.foreach_get("co",co)
+    if ob.name in {"Road","Shoulder","LawnFarSide"}:
+        edge_y=(np.abs(co[1::3]-ROAD_Y0)<.01)|(np.abs(co[1::3]-ROAD_Y0+.8)<.01)
+        co[1::3][edge_y]-=south_widening(co[::3][edge_y])
     if np.any(np.abs(co[::3])>72):
         co[1::3]+=bend(co[::3],co[1::3])
         mesh.vertices.foreach_set("co",co)
         mesh.update()
+before_west=set(scene.objects)
 shop_script=os.path.join(os.path.dirname(detail_script),"sklep.py")
 with open(shop_script,encoding="utf-8-sig") as source:
     exec(compile(source.read(),shop_script,"exec"),stop_namespace)
+shop_objects=set(scene.objects)-before_west
 curve_script=os.path.join(os.path.dirname(detail_script),"luk.py")
 with open(curve_script,encoding="utf-8-sig") as source:
     exec(compile(source.read(),curve_script,"exec"),stop_namespace)
     cam_shop=stop_namespace["cam_shop"]
+stop_namespace.update(curve(CURVE),place=route_namespace["place"],drop=route_namespace["drop"],move=route_namespace["move"],
+    turn=route_namespace["turn"],lobed=route_namespace["lobed"],bend=bend,south_widening=south_widening,shop_objects=shop_objects,
+    curve_objects=set(scene.objects)-before_west-shop_objects)
+layout_script=os.path.join(os.path.dirname(detail_script),"zachod_uklad.py")
+with open(layout_script,encoding="utf8") as source:
+    exec(compile(source.read(),layout_script,"exec"),stop_namespace)
 for area in bpy.context.screen.areas:
     if area.type=="VIEW_3D":
         area.spaces.active.region_3d.view_perspective="CAMERA"
@@ -454,11 +476,12 @@ WL.new(sky.outputs["Color"],cloud_mix.inputs[1])
 WL.new(cloud_mix.outputs[0],bg.inputs["Color"])
 # Bring the shoulder surface smoothly down to the road edge.
 for v in bpy.data.objects["Shoulder"].data.vertices:
-    if abs(v.co.y-ROAD_Y0)<.001 and v.co.z>-.1:
+    y=v.co.y+float(south_widening(v.co.x))
+    if abs(y-ROAD_Y0)<.001 and v.co.z>-.1:
         v.co.z=-.039
-    if abs(v.co.y-ROAD_Y0+.8)<.001 and v.co.z>-.1:
+    if abs(y-ROAD_Y0+.8)<.001 and v.co.z>-.1:
         v.co.z=0
 for v in bpy.data.objects["Rutted verge"].data.vertices:
     if -15.25<v.co.y<-14.45:
-        v.co.z=.001-.039*(v.co.y+15.25)/.8
+        v.co.z=v.co.z-.039*(v.co.y+15.25)/.8
 

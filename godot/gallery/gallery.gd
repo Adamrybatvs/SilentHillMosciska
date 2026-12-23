@@ -1,8 +1,11 @@
-## Galeria Sztuki Mościska. Local origin at the top step in trasa.py, +Z into the hall.
+## Galeria Sztuki Mościska, inside the hall with the red roof. boisko.py lays that building out square
+## to the axes and then places it whole, so everything here is in the building's own coordinates:
+## the origin is on the facade at x 187 of that layout, +Z into the hall, the door at x = DOOR.
 extends Node3D
 
 const ART := "res://gallery/art/"
 const HEIGHT := 2.90
+const DOOR := 1.65
 const CREAM := Color("fff0cb")
 const INK := Color("251d19")
 const GOLD := Color("ebbf72")
@@ -33,7 +36,7 @@ func build(street: Node3D) -> void:
 		push_warning("Gallery: missing hall or entry in street.glb")
 		set_physics_process(false)
 		return
-	position = Vector3(187, 0.387, 20.6)
+	transform = hall.global_transform * Transform3D(Basis(), Vector3(187, 0.387, 20.6))
 	brass.metallic = 0.55
 	brass.roughness = 0.32
 	_entrance(hall, entry)
@@ -43,12 +46,13 @@ func build(street: Node3D) -> void:
 
 func _entrance(hall: MeshInstance3D, entry: MeshInstance3D) -> void:
 	var facade := hall.get_active_material(0)
+	var here := global_transform.affine_inverse()      # cut_mesh passes world coordinates
 	StreetMaterials.cut_mesh(hall, func(_n, a, b, c):
-		return maxf(a.z, maxf(b.z, c.z)) < 20.61)
+		return maxf((here * a).z, maxf((here * b).z, (here * c).z)) < 0.01)
 	var base := hall.get_parent().find_child("Ubytki na elewacji przy placu", true, false) as MeshInstance3D
 	if base:
 		StreetMaterials.cut_mesh(base, func(_n, a, b, c):
-			return absf((a.x + b.x + c.x) / 3 - 187) < 0.72)
+			return absf((here * ((a + b + c) / 3)).x - DOOR) < 0.72)
 	# Keep the original tiled canopy and steps. Slide the barred door clear of the opening.
 	var leaf := MeshInstance3D.new()
 	leaf.mesh = entry.mesh
@@ -57,13 +61,17 @@ func _entrance(hall: MeshInstance3D, entry: MeshInstance3D) -> void:
 	for i in entry.mesh.get_surface_count():
 		leaf.set_surface_override_material(i, entry.get_active_material(i))
 	var is_door := func(n, a, b, c):
+		a = here * a
+		b = here * b
+		c = here * c
 		if n == "Oksydowana krata":
-			return minf(a.z, minf(b.z, c.z)) > 20.33 and maxf(a.y, maxf(b.y, c.y)) < 2.8
-		return n == "WoodDark" or (n == "DarkTrim" and maxf(a.x, maxf(b.x, c.x)) < 187.7)
+			return minf(a.z, minf(b.z, c.z)) > -0.27 and maxf(a.y, maxf(b.y, c.y)) < 2.413
+		return n == "WoodDark" or (n == "DarkTrim" and maxf(a.x, maxf(b.x, c.x)) < DOOR + 0.7)
 	StreetMaterials.cut_mesh(entry, is_door, false)
 	StreetMaterials.cut_mesh(leaf, func(n, a, b, c): return not is_door.call(n, a, b, c), false)
 	gate = AnimatableBody3D.new()
 	gate.name = "Grille"
+	gate.position.x = DOOR
 	add_child(gate)
 	leaf.reparent(gate)
 	_shape(gate, Vector3(0, 1.19, -0.12), Vector3(1.28, 2.38, 0.21))
@@ -71,13 +79,13 @@ func _entrance(hall: MeshInstance3D, entry: MeshInstance3D) -> void:
 	for y in [0.17, 1.05, 2.19]:
 		_box(gate, Vector3(0, y, 0.032), Vector3(1.28, 0.075, 0.024), dark)
 	# Smooth collision over the three 12 cm risers for the walking capsule.
-	_solid(self, Vector3(0, -0.20, -0.53), Vector3(1.86, 0.40, 1.06))
-	var ramp := _solid(self, Vector3(0, -0.25, -1.42), Vector3(2.1, 0.15, 0.90))
+	_solid(self, Vector3(DOOR, -0.20, -0.53), Vector3(1.86, 0.40, 1.06))
+	var ramp := _solid(self, Vector3(DOOR, -0.25, -1.42), Vector3(2.1, 0.15, 0.90))
 	ramp.rotation.x = -atan(0.36 / 0.78)
-	_solid(self, Vector3(0, 2.52, -0.63), Vector3(1.94, 0.12, 1.26))
+	_solid(self, Vector3(DOOR, 2.52, -0.63), Vector3(1.94, 0.12, 1.26))
 	# Match the existing exterior plaster on either side of the door and above it.
-	for span in [Vector2(-8, -0.64), Vector2(0.64, 7), Vector2(-0.64, 0.64)]:
-		var low := 2.36 if span.x < 0 and span.y > 0 else -0.387
+	for span in [Vector2(-8, DOOR - 0.64), Vector2(DOOR + 0.64, 7), Vector2(DOOR - 0.64, DOOR + 0.64)]:
+		var low := 2.36 if span.x < DOOR and span.y > DOOR else -0.387
 		var p := Vector3((span.x + span.y) / 2, (low + 2.963) / 2, 0.09)
 		var size := Vector3(span.y - span.x, 2.963 - low, 0.18)
 		_box(self, p, size, facade)
@@ -88,10 +96,10 @@ func _entrance(hall: MeshInstance3D, entry: MeshInstance3D) -> void:
 			_box(self, Vector3(p.x, 0.18, 0.22), Vector3(size.x, 0.014, 0.044), brass)
 	_box(self, Vector3(-0.5, 2.83, 0.24), Vector3(14.6, 0.14, 0.08), dark)
 	_box(self, Vector3(-0.5, 2.75, 0.23), Vector3(14.6, 0.02, 0.064), brass)
-	for x in [-0.66, 0.66]:
+	for x in [DOOR - 0.66, DOOR + 0.66]:
 		_box(self, Vector3(x, 1.2, 0.218), Vector3(0.09, 2.4, 0.06), dark)
-	_box(self, Vector3(0, 2.38, 0.218), Vector3(1.41, 0.09, 0.06), dark)
-	var sign := _mount(Vector3(0, 2.66, -1.31), PI)
+	_box(self, Vector3(DOOR, 2.38, 0.218), Vector3(1.41, 0.09, 0.06), dark)
+	var sign := _mount(Vector3(DOOR, 2.66, -1.31), PI)
 	_box(sign, Vector3.ZERO, Vector3(3.84, 0.51, 0.075), brass)
 	_box(sign, Vector3(0, 0, 0.04), Vector3(3.80, 0.47, 0.02), green)
 	_label(sign, "G A L E R I A   S Z T U K I", 0.086, 0.199, CREAM, 0.055)
@@ -103,11 +111,11 @@ func _physics_process(dt: float) -> void:
 	if cam == null:
 		return
 	var eye := to_local(cam.global_position)
-	var near := absf(eye.x) < 1.65 and absf(eye.z) < 2.5 and absf(eye.y - 1.45) < 2
+	var near := absf(eye.x - DOOR) < 1.65 and absf(eye.z) < 2.5 and absf(eye.y - 1.45) < 2
 	if visits and visits.actor:
 		var guest := to_local(visits.actor.global_position)
-		near = near or (absf(guest.x) < 1.0 and absf(guest.z) < 2.0)
-	var target := -1.38 if near else 0.0
+		near = near or (absf(guest.x - DOOR) < 1.0 and absf(guest.z) < 2.0)
+	var target := DOOR - 1.38 if near else DOOR
 	if gate.position.x != target:
 		gate.position.x = move_toward(gate.position.x, target, dt * 3.2)
 
@@ -144,10 +152,10 @@ func _room() -> void:
 	_label(title, "Dziecko Boga", 0.08, 0.46, CREAM)
 	_label(title, "Krzychu Manikowski   /   Retrospektywa", -0.38, 0.134, CREAM)
 	_label(title, "Kurator wystawy   •   również Krzychu Manikowski", -0.6, 0.092, GOLD)
-	var quote := _mount(Vector3(3.72, 1.55, 0.22), 0)
+	var quote := _mount(Vector3(4.55, 1.55, 0.22), 0)
 	_label(quote, "„Góra mnie pilnuje,\nrozumiesz, chuju złoty?”", 0.11, 0.245, CREAM)
 	_label(quote, "K R Z Y C H U    M A N I K O W S K I", -0.41, 0.084, GOLD)
-	var exit_sign := _mount(Vector3(0, 2.6, 0.23), 0)
+	var exit_sign := _mount(Vector3(DOOR, 2.6, 0.23), 0)
 	_label(exit_sign, "↓   WYJŚCIE", 0, 0.11, CREAM)
 	var clear := FogVolume.new()
 	clear.position = Vector3(-0.5, HEIGHT / 2, 3.6)

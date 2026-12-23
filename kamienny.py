@@ -5,7 +5,7 @@ rnd=random.Random(511)
 x0,x1,y0,y1=100.5,113.5,-1.62,6.78
 h,peak=3.78,7.98
 joint=noisy('Jasna spoina',(.32,.288,.233),(.55,.53,.45),22,bump=.18)
-brick=noisy('Cegła licowa',(.18,.048,.024),(.46,.157,.067),9,bump=.28)
+brick=noisy('Cegła licowa',(.135,.038,.022),(.33,.112,.055),9,bump=.28)
 gable_body('Dom z kamienia',x0,x1,y0,y1,h,peak,joint)
 gable_roof('Dom z kamienia | pokrycie',x0,x1,y0,y1,h,peak,M['roof'],.29,.19)
 # Clip a convex field to one side of a line. Each piece of stone has its own joints.
@@ -114,7 +114,7 @@ finish('12 | pelargonie',bm,[M['post_green'],simple('Róż kwiatów',(.68,.065,.
 
 # Pavement tapers away from the kerb at the greenhouses.
 bm=bmesh.new()
-for a,b,l,r,w,v in [(89.5,102,-8.1,-7.42,2.2,1.66),(102,113.5,-7.42,-7.21,1.66,1.58),(117.4,125,-7.21,-6.02,1.58,1.64),(125,154,-6.02,-6.02,1.64,1.64),(157,166,-6.02,-6.32,1.64,1.64),(166,173,-6.32,-8.1,1.64,1.64),(173,250,-8.1,-8.1,1.64,1.64)]:
+for a,b,l,r,w,v in [(89.5,102,-8.1,-7.42,2.2,1.66),(102,113.5,-7.42,-7.21,1.66,1.58),(117.4,129,-7.21,-6.3,1.58,1.64),(129,163.8,-6.3,-6.3,1.64,1.6),(168.1,181.2,-6.3,-6.4,1.6,1.6),(181.2,190.6,-6.4,-8.1,1.6,1.64),(190.6,EAST_END,-8.1,-8.1,1.64,1.64)]:
     prism(bm,[(a,l),(b,r),(b,r+v),(a,l+w)],'z',-.08,.058)
 finish('Chodnik przy polu',bm,M['pavers'],group)
 stonework('Zjazd z kostki',[(113.5,117.4,-8.1,-4.73,-.05,.06)],M['pavers_red'])
@@ -123,27 +123,28 @@ stonework('Ogródek piaszczysty',[(89.5,99,-4.89,-3.05,-.08,.015)],M['sand'])
 aggregate=noisy('Żwir z piaskiem',(.116,.097,.072),(.42,.381,.311),28,bump=.41)
 stonework('Wjazd do gospodarstwa',[(113.53,117.41,-4.76,-1.62,-.09,.017),(113.9,114.85,-1.62,21,-.05,.017),(115.67,116.62,-1.62,21,-.05,.017),(113.55,117.38,-1.62,21,-.06,.006,1)],[aggregate,M['sand']])
 estate('Auto za domem',115.51,13.43,91,M['frame_grey'])
-estate('Białe kombi',141.16,-6.85,2,M['pvc'])
-stonework('Dojazd do tuneli',[(132.62,136.31,-8.09,12,-.05,.021),(137.9,144,-8.04,-6.02,-.07,.009)],aggregate)
+estate('Białe kombi',145.1,-5.75,2,M['pvc'])
+stonework('Dojazd do tuneli',[(137.2,140.7,-8.09,20,-.05,.021),(137.2,140.7,-8.04,-7.9,-.07,.009)],aggregate)
 # Hollow clay block courses with mortar and small recessed window.
-stonework('Budynek gospodarczy | spoiny',[(124,132.5,-.4,6.8,0,3.21)],joint)
+stonework('Budynek gospodarczy | spoiny',[(123.2,132.5,-.4,6.8,0,3.21)],joint)
 bm=bmesh.new()
 for j in range(14):
     z=.025+j*.227
     for side in range(3):
-        length=8.5 if not side else 7.2
+        length=9.3 if not side else 7.2
         u=0
         while u<length-.019:
             w=.185 if j%2 and u==0 else .37
             b=min(u+w-.015,length)
             idx=rnd.choice([0,0,0,1,2])
-            if not side:box(bm,124+u,124+b,-.433,-.395,z,z+.209,idx)
+            if not side:box(bm,123.2+u,123.2+b,-.433,-.395,z,z+.209,idx)
             else:
-                x=123.968 if side==1 else 132.496
+                x=123.168 if side==1 else 132.496
                 box(bm,x,x+.037,u-.4,b-.4,z,z+.209,idx)
             u+=w
-finish('Pustaki ceramiczne',bm,[brick,rust,noisy('Cegła jasna',(.31,.084,.032),(.51,.216,.12),8)],group)
-stonework('Gospodarczy | obróbki',[(123.76,132.74,-.53,7,3.21,3.285),(130.14,131.65,-.498,-.4,1.19,2.15,1),(130.25,131.54,-.523,-.498,1.31,2.04,2)]+[(124.13+j*.914,124.21+j*.914,-.596,-.42,3.09,3.24,3) for j in range(10)],[M['roof'],M['concrete'],smoke,wood])
+finish('Pustaki ceramiczne',bm,[brick,rust,noisy('Cegła jasna',(.20,.062,.032),(.33,.135,.082),8)],group)
+stonework('Gospodarczy | obróbki',[(122.96,132.74,-.53,7,3.21,3.285),(130.14,131.65,-.498,-.4,1.19,2.15,1),(130.25,131.54,-.523,-.498,1.31,2.04,2)]+[(123.4+j*.99,123.48+j*.99,-.596,-.42,3.09,3.24,3) for j in range(10)],[M['roof'],M['concrete'],smoke,wood])
+shift(['Budynek gospodarczy','Pustaki ceramiczne','Gospodarczy |'],4.4,1.2)
 # Repeated ribs under milky covers, one uncovered glasshouse.
 film=noisy('Folia mleczna',(.48,.594,.56),(.83,.88,.79),4,rough=.34)
 for i,(cx,start,end) in enumerate([(121.9,10,27),(128.7,9,26),(135.5,6.1,24),(142.3,5.3,24),(149,5,21)]):
@@ -189,14 +190,16 @@ for j in range(66):
     r=rnd.uniform(.04,1.23)
     bmesh.ops.create_icosphere(bm,subdivisions=1,radius=.32,matrix=Matrix.Translation((138+r*cos(u),2+r*sin(u),1.31-r)))
 finish('Pryzma słomy',bm,noisy('Słoma',(.22,.123,.039),(.55,.36,.15),32),group)
-grass('GrassPole',117.6,132.5,-4.28,-.48,160,seed=412,hmul=3.12)
-grass('GrassFarm',136.45,147,-4.28,4.62,119,seed=414,hmul=3.37,flowers=lambda x,y:True)
+shift(['Folia ','Pałąki ','GrassTunnel'],5,8)
+shift(['Skrzynki ogrodnicze','Pryzma słomy'],5.4,1.5)
+grass('GrassPole',117.6,137,-4.5,.6,160,seed=412,hmul=3.12)
+grass('GrassFarm',140.9,163.5,-4.5,5.5,110,seed=414,hmul=3.37,flowers=lambda x,y:True)
 grass('GrassBank',90,125,-21.5,-15.45,99,seed=417,hmul=3.45)
 chainlink('Sad po drugiej stronie',(90,-21.6),(122,-21.6),1.34,2.55,M['chainlink_green'],False)
 for j,(x,y,r) in enumerate([(118.27,-2.61,.87),(119.73,-1.56,1.33),(121.5,.87,1.23),(118.29,2.36,1.11),(104,-20.4,1.44),(110,-20.3,1.36),(115,-19.74,1.42),(118,-19.2,1.87),(34.5,-3.5,1.14)]):
     shrub('Zarośla ogrodu '+str(j),x,y,r,(.095,.197,.038),2450,312+j)
 thuja('Świerk przy szczycie',103.3,8.35,13.84,2.14,9200,602)
-for j,(x,y) in enumerate([(106,-24),(111,-24),(116,-23),(151,18),(157,27),(139,-20),(134,28),(118,23)]):
+for j,(x,y) in enumerate([(106,-24),(111,-24),(116,-23),(166.5,21),(170,33),(142.6,-22.5),(134,42),(118,23)]):
     tree('Sad przy drodze '+str(j),x,y,4.45,3.51,1780+j)
 # Only the reverse of the sign is visible.
 bm=bmesh.new()
@@ -205,7 +208,7 @@ cylinder(bm,(110.23,-17.29,0),(110.04,-17.32,2.72),.037)
 cylinder(bm,(110.52,-17.3,0),(110.46,-17.3,.73),.023)
 finish('Tył znaku',bm,steel,group)
 stonework('Naprawy na skraju',[(96,116,-14.41,-13.94,-.06,-.035),(118,124,-14.39,-13.48,-.06,-.035)],M['asphalt_patch'])
-stonework('Pojemnik przy drodze',[(125,125.58,-16.05,-15.39,.09,1.02),(124.96,125.62,-16.1,-15.36,1.02,1.1)],black)
+stonework('Pojemnik przy drodze',[(127.8,128.38,-16.05,-15.39,.09,1.02),(127.76,128.42,-16.1,-15.36,1.02,1.1)],black)
 # View back to the courtyard by 14.
 stonework('14 | boczna droga',[(x,x+.72,8.98,18,-.07,.02) for x in (35.56,37.13)],gravel)
 stonework('14 | oficyna',[(30,34.61,8,16,0,4.23),(29.86,34.76,7.88,16.18,4.23,4.34,1),(34.6,34.68,10.2,11.62,.02,2.26,2),(34.61,34.68,13.4,14.61,1.1,2.07,3)],[plaster,M['roof'],wood,smoke])
@@ -214,7 +217,7 @@ stonework('14 | stara furtka',[(x,x+.061,-1.68,-1.6,0,1.65) for x in (37.06,37.9
 stonework('Murki po stronie pola',[(117.52,120.26,-1.2,-1.09,0,1.08),(117.37,117.57,-1.24,-1.04,0,1.24,1),(117.42,117.72,-1.32,-1.23,.81,1.08,2)],[M['render_light'],wood,M['pvc']])
 plumbing('Podpórka siatki',[(.032,[(100,-4.91,1.16),(99.4,-4.91,.02)])],black)
 bm=bmesh.new()
-for a,b,c,d,z in [(113.6,117.31,-4.6,-1.66,.018),(113.9,114.85,-1.56,10,.018),(115.67,116.62,-1.56,10,.018),(132.68,136.28,-4.25,8,.022)]:
+for a,b,c,d,z in [(113.6,117.31,-4.6,-1.66,.018),(113.9,114.85,-1.56,10,.018),(115.67,116.62,-1.56,10,.018),(137.3,140.6,-4.25,9,.022)]:
     for _ in range(int((b-a)*(d-c)*34)):
         x,y,r=rnd.uniform(a,b),rnd.uniform(c,d),rnd.uniform(.008,.045)
         f=bm.faces.new([bm.verts.new((x+r*cos(k*pi*.4),y+r*.65*sin(k*pi*.4),z+rnd.uniform(.001,.003))) for k in range(5)])
@@ -235,6 +238,7 @@ views=[
 (101.62,-12.75,101.69,-1.4,3.41,15.2),(121.23,-12.52,123.67,-1,3.44,16),
 (116.7,-11.4,97,-17.4,3.65,17),(136.91,-11.5,133.7,-.4,3.8,16)]
 for i,(x,y,u,v,z,lens) in enumerate(views,1):
+    if i in (6,10,12):x+=4.4;u+=4.4                      # the hollow-block shed
     cam=add_cam('CamKamienny'+str(i),(x,y,2.31),(u,v,z),lens)
     if i==1:cam_stone=cam
 

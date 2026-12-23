@@ -87,12 +87,12 @@ func run():
 	print("route problems: ", problems)
 
 	# 2. pictures in the yard: from the road like the user's screenshot, and close
-	k.global_position = Vector3(-110.4, 0.0, -0.6)
+	k.global_position = Vector3(-110.3, 0.0, -6.4)
 	k.rotation.y = 0.6
 	k.at = "corner"
 	for i in 3:
 		await physics_frame
-	look(Vector3(-104.5, 1.7, 13.5), Vector3(-108.0, 1.2, -6.0), 60.0)
+	look(Vector3(-104.5, 1.7, 10.5), Vector3(-108.0, 1.2, -9.0), 60.0)
 	await shot("yard")
 	look(k.global_position + Vector3(1.6, 1.55, 2.2), k.global_position + Vector3(0, 1.1, 0), 45.0)
 	await shot("corner")

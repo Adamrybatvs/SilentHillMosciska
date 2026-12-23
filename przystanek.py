@@ -22,25 +22,6 @@ def stones(bm,x,y,z,rx,ry,rz,mi=0):
             bm.faces.new([a[i-1],a[i],b[i],b[i-1]]).material_index=mi
     for ring in [loops[0],loops[-1]]:bm.faces.new(ring).material_index=mi
 
-# A flared entrance, a worn pair of tyre tracks and a shared turning area.
-bm=bmesh.new()
-prism(bm,[(-71.81,ROAD_Y1),(-63.52,ROAD_Y1),(-64.59,-2),(-64.2,6),(-63.1,10),(-68.47,10),(-67.9,1),(-68.37,-3.6)],'z',-.1,.017)
-prism(bm,[(-68.47,9.95),(-50,9.95),(-50,13.2),(-62,13.2),(-63.35,19.5),(-71.8,19.5)],'z',-.11,.019)
-for side in [-1,1]:
-    left=[];right=[]
-    for j in range(46):
-        y=ROAD_Y1+j*.43
-        x=-66.25+.32*sin(y*.235)+side*.84
-        width=.212+pr.uniform(-.101,.103)
-        left.append((x-width,y))
-        right.append((x+width,y))
-    prism(bm,left+right[::-1],'z',.018,.024,1)
-for j in range(390):
-    y=pr.uniform(-8,9.9)
-    x=pr.uniform(-67.84,-64.66)
-    r=pr.uniform(.012,.061)
-    stones(bm,x,y,.022,r,r*.79,r*.35,pr.randrange(2,4))
-detail('Wjazd | szuter i koleiny',bm,[aggregate,dust,M['stone'],M['sand']])
 estate('Srebrne auto na podwórzu',-66.46,15.92,84,silver)
 stonework('Garaże w głębi',[(-63.1,-50,13.28,19.75,0,3.54),(-63.29,-49.8,13.02,19.98,3.54,3.69,1),
     (-74.1,-62.2,23.14,23.38,0,2.85),(-74.2,-62.1,19.83,23.62,2.85,3,2)],[worn,edge,clay])
@@ -78,22 +59,16 @@ stonework('Wejście | murki i stopnie',[(HX0-1.12,HX0-.24,3.12,4.62,0,.129),
     (HX0-.82,HX0,3.16,4.56,.14,.29),(HX0-.53,HX0,3.16,4.56,.29,.45),
     (HX0-.18,HX0-.078,3.36,4.32,.45,2.33,1)], [M['concrete'],wood])
 casements('Okienka na szczycie',[(y,4.3,.28,.46,'') for y in (1.63,6.17)],HX0-.009,-1,'x')
-stonework('Skrzynka przy siedemnastce',[(-61.65,-61.27,-4.71,-4.43,0,.95),(-61.68,-61.24,-4.74,-4.4,.95,1,1),
-    (-61.52,-61.42,-4.722,-4.71,.69,.79,1)],[white,edge])
-bm=bmesh.new()
-box(bm,-50.4,-49.57,-1.03,-.57,3.54,4.11)
-cylinder(bm,(-50.12,-1.03,3.83),(-50.12,-1.047,3.83),.211,24,1)
-for j in range(-5,6):
-    box(bm,-50.33,-49.91,-1.063,-1.047,3.822+j*.035,3.832+j*.035,2)
-detail('Chłodzenie siedemnastki',bm,[M['pvc'],edge,M['metal']])
-for i,x in enumerate([-60.47,-58.72,-56.26]):
+stonework('Skrzynka przy siedemnastce',[(HX0+1.2,HX0+1.58,-4.71,-4.43,0,.95),(HX0+1.17,HX0+1.61,-4.74,-4.4,.95,1,1),
+    (HX0+1.33,HX0+1.43,-4.722,-4.71,.69,.79,1)],[white,edge])
+for i,x in enumerate([HX0+2.6,HX0+5.4]):
     shrub('Krzewy przy siedemnastce',x,-1.96,.68,(.087,.167,.033),1500,713+i,flower=((.69,.2,.29),.1))
 
 # Garden at the light green end of the row.
-casements('Szczyt nad ogrodem',[(1.73,4,.48,.96,''),(4.36,4.08,1.12,1.16,'lace')],-69.8,1,'x')
+casements('Szczyt nad ogrodem',[(1.73,3.75,.48,.96,''),(4.36,3.7,1.3,1.25,'lace')],-69.8,1,'x')
 bm=bmesh.new()
 dish(bm,-79.04,-.69,2.64,.407,-.59)
-dish(bm,-95.12,-.69,2.32,.315,.21)
+dish(bm,ZE-25.6,-.69,2.32,.315,.21)
 detail('Grafitowe anteny',bm,tin)
 bm=bmesh.new()
 dish(bm,0,0,4.32,.309,-.68)
@@ -106,7 +81,7 @@ stonework('Jasny grys w ogródku',[(-77.13,-69.84,-4.14,-.71,-.1,.027)],M['sand'
 chainlink('Powrót siatki',(-68.5,-4.18),(-68.5,8.48),1.04,2.1,kerb=False)
 bpy.data.objects['Powrót siatki_posts'].data.materials[0]=redframe
 bm=bmesh.new()
-box(bm,-103,-68.5,-4.218,-4.15,1,1.054)
+box(bm,-105.3,-68.5,-4.218,-4.15,1,1.054)
 box(bm,-68.54,-68.46,-4.19,8.49,1,1.05)
 for j in range(13):
     x=-69.78+j*.091
@@ -126,7 +101,7 @@ for j in range(11):
 shrub('Złoty krzew',-68.86,4.8,1.14,(.398,.36,.025),4200,551,squash=1.18,flower=((.93,.418,.016),.55))
 thuja('Zieleń na narożniku',-69.31,7.47,5.26,1.24,6200,493)
 bm=bmesh.new()
-for x in [-78.16,-77.04,-73.54,-72.56]:
+for x in [ZE-7.5,ZE-6.5,ZE-3.4,ZE-2.4]:
     box(bm,x-.28,x+.28,-1.03,-.72,.56,.766)
     for j in range(21):
         u=x+pr.uniform(-.268,.268)
@@ -153,8 +128,8 @@ detail('Wiatraczek i gąski w ogródku',bm,[wood,redframe,white,flower_colors[1]
 # Low apartment block and the red roof beyond the western gable.
 # Open grass between the birch and the shelter. Keep the centre unobstructed.
 for i,(x,y,h,r) in enumerate([(-70.4,-26.94,3.97,2.02),(-82.3,-28.87,3.97,2.61),(-51.5,-35.89,4.61,2.84),
-        (-86.69,-31.25,4.75,4.05),(-94.24,-39.4,5.43,4.28),(-97.1,-41.54,6.11,5.17),
-        (-149,-39,6.76,4.72),(-116,43,5.86,5.07),(-126.4,19,6.2,5.65)]):
+        (-81.6,-37.5,4.75,4.05),(-91.5,-45,5.43,4.28),(-98,-47.5,6.11,5.17),
+        (-146,-52,6.76,4.72),(-116,47,5.86,5.07),(-128,24.5,6.2,5.65)]):
     tree('Zadrzewienie skraju %d'%i,x,y,h,r,907+i)
 birch_tree('Wierzba nad rowem',-72.7,-44.12,10.6)
 grass('Kępy w rowie',-78,-70,-25.5,-21.7,140,skip=lambda x,y:y>-23+sin(x*1.7),seed=723,hmul=4.4,flowers=lambda x,y:True)
@@ -177,7 +152,7 @@ for j in range(21):
 detail('Czarna plandeka',bm,M['black_metal'])
 # Concrete distribution poles and the low utility hut in the orchard.
 bm=bmesh.new()
-beam(bm,(-98.72,PY,0),(-96.7,PY,8.58),.174)
+beam(bm,(-89.6,2.3,0),(-86.6,2.3,8.58),.174)
 # Both sloping concrete webs have through slots between transverse ribs.
 for offset in (0,-1.94):
     def web(t,dy=0):return (orchard_x+offset*(1-t),orchard_y+dy,9*t)
@@ -185,7 +160,7 @@ for offset in (0,-1.94):
         beam(bm,web(0,dy),web(1,dy),.094)
     for k in range(15):beam(bm,web(k/15,-.078),web(k/15,.078),.12)
 beam(bm,web(.6),(orchard_x,orchard_y,5.4),.065,1)
-for x,y in [(orchard_x,orchard_y),(-96.7,PY)]:
+for x,y in [(orchard_x,orchard_y),(-86.6,2.3)]:
     for d in (-1,1):
         for j in range(3):
             cylinder(bm,(x,y,7.82+j*.325),(x+d*.4,y,7.82+j*.325),.025,7,1)
@@ -194,8 +169,6 @@ detail('Zastrzały i izolatory',bm,[M['pole'],edge,white])
 for d in (-.38,.38):
     wire('Przewód za przystankiem',sag((orchard_x+d,orchard_y,8.56),(-75+d,-65,8.57),.88))
 plumbing('Słup polny',[(.113,[(-75,-65,0),(-75,-65,8.7)]),(.044,[(-75.48,-65,8.54),(-74.52,-65,8.54)])],M['pole'])
-stonework('Budynek pod drzewami',[(-81.25,-75.87,-35.1,-30.36,0,2.92),(-81.37,-75.71,-35.2,-30.14,2.92,3.05,1),
-    (-80.88,-79.41,-30.37,-30.3,0,2.25,2)],[M['render_khaki'],edge,wood])
 for j in range(5):shrub('Podszyt przy wiacie',-80.1-j*.91,-24.78,.91,(.093,.204,.052),1100,270+j,squash=1.28)
 
 # White limewash over staggered masonry and pale yellow inner faces.
@@ -360,19 +333,6 @@ cylinder(bm,(-84.91,-15.17,.029),(-84.9,-15.17,.029),.068,16,1)
 detail('Pobielone kamienie i przepust',bm,[white,edge,M['metal']])
 estate('Samochód przy zatoce',-93.4,-14.94,1,silver)
 estate('Auto za przystankiem',-105,-20.4,29,M['frame_grey'])
-# Irregular margins of the gravel pads and a thin scatter of pale chips.
-bm=bmesh.new()
-for x0,x1,y0,y1 in [(-77.35,-71.8,ROAD_Y1,-4.31),(-63.5,-55.25,ROAD_Y1,-4.4),(-85.84,-79.7,-19.45,-15.58)]:
-    for j in range(510):
-        u=pr.uniform(x0,x1)
-        v=pr.uniform(y0,y1)
-        r=pr.uniform(.014,.059)
-        stones(bm,u,v,.04 if y0<-10 else .021,r,r*.75,r*.265,pr.randrange(3))
-    for j in range(110):
-        u=pr.choice([x0,x1])+pr.uniform(-.13,.13)
-        v=pr.uniform(y0,y1)
-        stones(bm,u,v,.009,pr.uniform(.037,.193),.105,.022,pr.choice([0,2]))
-detail('Łaty szutru',bm,[aggregate,M['stone'],dust])
 # Short alternating swathes stop before the logs and the roadside ditch.
 for j in range(7):
     x=-69.3+j*1.84

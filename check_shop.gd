@@ -43,65 +43,65 @@ func run():
 	cam = Camera3D.new()
 	game.add_child(cam)
 	cam.current = true
-	look(Vector3(-120, 1.7, 10), Vector3(-146, 1.5, 10))
+	look(Vector3(-143.4, 1.7, 13.0), Vector3(-169.4, 1.5, 13.0))
 	for i in 10:
 		await physics_frame
 	var space = game.get_world_3d().direct_space_state
 	var ok: bool = shop.ready_done
 	print("shop ready: ", ok)
-	var h := ray(space, Vector3(-145.0, 1.0, 8.0), Vector3(-148.0, 1.0, 8.0))
+	var h := ray(space, Vector3(-168.4, 1.0, 11.0), Vector3(-171.4, 1.0, 11.0))
 	print("closed door ray: ", h.collider.get_parent().name if h else "nothing")
 	ok = ok and h and h.collider.name == "LeafBody"
-	h = ray(space, Vector3(-145.0, 1.0, 6.7), Vector3(-148.0, 1.0, 6.7))
+	h = ray(space, Vector3(-168.4, 1.0, 9.7), Vector3(-171.4, 1.0, 9.7))
 	print("front wall ray: ", "%.3f %s" % [h.position.x, h.collider.get_parent().name] if h else "nothing")
-	ok = ok and h and absf(h.position.x + 146.256) < 0.03
-	h = ray(space, Vector3(-150.0, 2.5, 11.0), Vector3(-150.0, -1.0, 11.0))
+	ok = ok and h and absf(h.position.x + 169.656) < 0.03
+	h = ray(space, Vector3(-173.4, 2.5, 14.0), Vector3(-173.4, -1.0, 14.0))
 	print("floor ray: ", "%.3f %s" % [h.position.y, h.collider.get_parent().name] if h else "nothing")
 	ok = ok and h and absf(h.position.y - 0.12) < 0.01
 
 	# outside, door shut
-	look(Vector3(-139.5, 1.7, 11.5), Vector3(-146.3, 1.4, 10.5), 60.0)
+	look(Vector3(-162.9, 1.7, 14.5), Vector3(-169.7, 1.4, 13.5), 60.0)
 	await shot("outside")
 	# walk up to the door: it opens
-	look(Vector3(-145.0, 1.65, 8.0), Vector3(-150.0, 1.3, 9.0), 70.0)
+	look(Vector3(-168.4, 1.65, 11.0), Vector3(-173.4, 1.3, 12.0), 70.0)
 	for i in 90:
 		await physics_frame
 	print("door angle near: %.2f, bell played: %s" % [shop.angle, shop.bell.playing or shop.bell.get_playback_position() > 0.0])
 	ok = ok and shop.is_open()
 	await shot("doorway")
-	h = ray(space, Vector3(-145.0, 1.0, 8.0), Vector3(-148.0, 1.0, 8.0))
+	h = ray(space, Vector3(-168.4, 1.0, 11.0), Vector3(-171.4, 1.0, 11.0))
 	print("open door ray: ", h.collider.get_parent().name if h else "nothing")
 	ok = ok and not h
 	# inside
-	look(Vector3(-147.3, 1.65, 7.6), Vector3(-155.0, 1.2, 12.0), 70.0)
+	look(Vector3(-170.7, 1.65, 10.6), Vector3(-178.4, 1.2, 15.0), 70.0)
 	await shot("entrance")
-	look(Vector3(-150.4, 1.6, 9.2), Vector3(-155.0, 1.3, 11.4), 65.0)
+	look(Vector3(-173.8, 1.6, 12.2), Vector3(-178.4, 1.3, 14.4), 65.0)
 	await shot("counter")
-	look(Vector3(-151.2, 1.6, 12.6), Vector3(-155.0, 1.2, 14.6), 65.0)
+	look(Vector3(-174.6, 1.6, 15.6), Vector3(-178.4, 1.2, 17.6), 65.0)
 	await shot("deli")
-	look(Vector3(-154.6, 1.75, 15.4), Vector3(-146.6, 1.0, 9.0), 70.0)
+	look(Vector3(-178.0, 1.75, 18.4), Vector3(-170.0, 1.0, 12.0), 70.0)
 	await shot("room")
 	var canvas_mask = root.canvas_cull_mask
 	root.canvas_cull_mask = 0
-	look(Vector3(-149.65, 1.58, 12.25), Vector3(-147.1, 1.02, 11.87), 60.0)
+	look(Vector3(-173.05, 1.58, 15.25), Vector3(-170.5, 1.02, 14.87), 60.0)
 	await shot("window")
-	look(Vector3(-147.65, 1.52, 13.04), Vector3(-146.88, 1.35, 13.16), 58.0)
+	look(Vector3(-171.05, 1.52, 16.04), Vector3(-170.28, 1.35, 16.16), 58.0)
 	await shot("wine")
 	root.canvas_cull_mask = canvas_mask
-	h = ray(space, Vector3(-147.13, 1.6, 10.96), Vector3(-147.13, .2, 10.96))
+	h = ray(space, Vector3(-170.53, 1.6, 13.96), Vector3(-170.53, .2, 13.96))
 	ok = ok and h and absf(h.position.y - .868) < .01
 	# leave: the door shuts
-	look(Vector3(-139.5, 1.7, 11.5), Vector3(-146.3, 1.4, 10.5), 60.0)
+	look(Vector3(-162.9, 1.7, 14.5), Vector3(-169.7, 1.4, 13.5), 60.0)
 	for i in 180:
 		await physics_frame
 	print("door angle after leaving: %.2f" % shop.angle)
 	ok = ok and absf(shop.angle) < 0.01
 	# Marysia walks in to the counter and back out with the jar
 	m.frozen = false
-	m.global_position = Vector3(-141.0, 0.0, 7.95)
+	m.global_position = Vector3(-164.4, 0.0, 10.95)
 	m.path.assign([m.SHOP_DOOR])
 	m._set_state("to_shop")
-	look(Vector3(-130, 30, 40), Vector3(-146, 0, 8))
+	look(Vector3(-153.4, 30, 43.0), Vector3(-169.4, 0, 11.0))
 	Engine.time_scale = 4.0
 	var t := 0.0
 	while m.state != "in_shop" and t < 120.0:
@@ -113,9 +113,9 @@ func run():
 	Engine.time_scale = 1.0
 	for i in 40:
 		await physics_frame
-	look(Vector3(-149.6, 1.6, 9.6), Vector3(-153.0, 1.1, 10.9), 60.0)
+	look(Vector3(-173.0, 1.6, 12.6), Vector3(-176.4, 1.1, 13.9), 60.0)
 	await shot("marysia")
-	look(Vector3(-130, 30, 40), Vector3(-146, 0, 8))
+	look(Vector3(-153.4, 30, 43.0), Vector3(-169.4, 0, 11.0))
 	m.wait = 0.0                     # ends her wait only without Halinka; with her, the counter scene does
 	Engine.time_scale = 4.0
 	t = 0.0
@@ -124,7 +124,7 @@ func run():
 	while t < 4.0 * 120.0 and not left_shop:
 		await physics_frame
 		t += 4.0 / 60.0
-		left_shop = m.state == "to_home" and m.global_position.x > -145.0
+		left_shop = m.state == "to_home" and m.global_position.x > -168.4
 	Engine.time_scale = 1.0
 	print("Marysia out of the shop: %s after %.0f s, jar %s" % [left_shop, t, m.jar.visible])
 	ok = ok and left_shop and m.jar.visible

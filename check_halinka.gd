@@ -71,26 +71,26 @@ func run():
 	cam = Camera3D.new()
 	game.add_child(cam)
 	cam.current = true
-	look(Vector3(-120, 1.7, 10), Vector3(-146, 1.5, 10))
+	look(Vector3(-143.4, 1.7, 13.0), Vector3(-169.4, 1.5, 13.0))
 	await wait(0.5)
 
 	# come in through the door
-	look(Vector3(-147.6, 1.65, 8.2), Vector3(-154.0, 1.4, 10.7), 70.0)
+	look(Vector3(-171.0, 1.65, 11.2), Vector3(-177.4, 1.4, 13.7), 70.0)
 	await wait(1.5)
 	print("after walking in: last bark '%s'" % h.last_bark)
 	await shot("entrance")
 	# up to the counter: "Czego?"
-	look(Vector3(-152.3, 1.65, 10.4), Vector3(-154.3, 1.45, 10.7), 60.0)
+	look(Vector3(-175.7, 1.65, 13.4), Vector3(-177.7, 1.45, 13.7), 60.0)
 	await wait(0.6)
 	print("at the counter: last bark '%s', can talk %s, subtitle '%s'" % [h.last_bark, h.can_talk, h.sub_label.text])
 	ok = ok and h.last_bark == "czego" and h.can_talk and h.voice.playing
 	await wait(0.8)
 	await shot("counter")
-	look(Vector3(-153.15, 1.58, 10.75), Vector3(-154.3, 1.5, 10.7), 38.0)
+	look(Vector3(-176.55, 1.58, 13.75), Vector3(-177.7, 1.5, 13.7), 38.0)
 	await wait(0.5)
 	await shot("face")
 	# E: the dialogue opens at "Czego?" in daytime
-	look(Vector3(-152.3, 1.65, 10.4), Vector3(-154.3, 1.45, 10.7), 60.0)
+	look(Vector3(-175.7, 1.65, 13.4), Vector3(-177.7, 1.45, 13.7), 60.0)
 	await wait(0.3)
 	h.start_dialogue()
 	await wait(0.4)
@@ -104,7 +104,7 @@ func run():
 	h.dialogue.close()
 	await wait(0.2)
 	# loitering at the shelves: an idle bark, "Nie macać" allowed there
-	look(Vector3(-148.2, 1.65, 14.6), Vector3(-146.8, 1.1, 15.6), 60.0)
+	look(Vector3(-171.6, 1.65, 17.6), Vector3(-170.2, 1.1, 18.6), 60.0)
 	h.voice.stop()
 	h.idle_left = 0.05
 	await wait(0.4)
@@ -113,10 +113,10 @@ func run():
 	# Marianna at the counter: the whole scene, she speaks first and leaves with the jar
 	h.voice.stop()
 	h.idle_left = 999.0
-	var nearby := Vector3(-149.0, 1.6, 12.9)
-	var counter := Vector3(-153.6, 1.2, 10.7)
+	var nearby := Vector3(-172.4, 1.6, 15.9)
+	var counter := Vector3(-177.0, 1.2, 13.7)
 	look(Vector3(187, 2.0, 24), counter)
-	m.global_position = Vector3(-152.45, 0.12, 10.75)
+	m.global_position = Vector3(-175.85, 0.12, 13.75)
 	m.rotation.y = PI / 2
 	m.visible = true
 	m.jar.visible = false
@@ -128,7 +128,7 @@ func run():
 	print("Marianna at the counter: first line '%s', her voice playing %s" % [h.last_bark, m.voice.playing])
 	ok = ok and h.last_bark == "m_masz" and m.voice.playing and not h.voice.playing
 	var subtitles_ok: bool = not h.sub_box.visible
-	for eye in [nearby, Vector3(-147.6, 1.65, 8.2), Vector3(-152.45, 1.65, 6.1), nearby]:
+	for eye in [nearby, Vector3(-171.0, 1.65, 11.2), Vector3(-175.85, 1.65, 9.1), nearby]:
 		look(eye, counter)
 		await process_frame
 		await process_frame
@@ -154,7 +154,7 @@ func run():
 		print("line ", h.last_bark, " paid ", h.paid, " jar ", m.jar.visible)
 		if h.last_bark in ["h_masz", h.PAY_KEY]:
 			ok = ok and h.sub_box.visible
-			look(Vector3(-120, 1.7, 10), counter)
+			look(Vector3(-143.4, 1.7, 13.0), counter)
 			await process_frame
 			await process_frame
 			ok = ok and not h.sub_box.visible
@@ -166,9 +166,9 @@ func run():
 		if h.last_bark == h.PAY_KEY:
 			ok = ok and not m.jar.visible and h.paid == 0
 			await wait(1.3)
-			look(Vector3(-152.59, 1.43, 11.37), Vector3(-153.04, 0.99, 10.90), 48.0)
+			look(Vector3(-175.99, 1.43, 14.37), Vector3(-176.44, 0.99, 13.9), 48.0)
 			await shot("payment")
-			look(Vector3(-149.0, 1.6, 12.9), Vector3(-153.6, 1.2, 10.7), 60.0)
+			look(Vector3(-172.4, 1.6, 15.9), Vector3(-177.0, 1.2, 13.7), 60.0)
 		if h.last_bark == "m_obrigada":
 			ok = ok and h.coins.size() == 5 and h.paid == 490 and m.jar.visible
 			await shot("marysia_jar")
@@ -191,7 +191,7 @@ func run():
 	else:
 		atm.set("mode", "night")
 	await wait(0.5)
-	look(Vector3(-152.3, 1.65, 10.4), Vector3(-154.3, 1.45, 10.7), 60.0)
+	look(Vector3(-175.7, 1.65, 13.4), Vector3(-177.7, 1.45, 13.7), 60.0)
 	await wait(0.5)
 	await shot("night")
 	h.start_dialogue()

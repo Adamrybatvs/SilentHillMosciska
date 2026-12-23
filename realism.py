@@ -351,7 +351,7 @@ def far_trees(cards):
 # The shop interior in Godot has its own VoxelGI (shop_interior.gd, ROOM). Godot lights every mesh
 # whose bounding box touches that box with it, which leaves the shaded side of a big outdoor crown
 # black. So no plant mesh may reach into the box: (x0, x1), (y0, y1), top, in Blender axes.
-SHOP_X, SHOP_Y, SHOP_TOP = (-155.76, -146.06), (-16.60, -6.10), 3.30
+SHOP_X, SHOP_Y, SHOP_TOP = (-179.16, -169.46), (-19.60, -9.10), 3.30
 
 
 def shop_side(lo, hi):

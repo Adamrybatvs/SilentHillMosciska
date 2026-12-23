@@ -12,7 +12,7 @@ Parametr `-- --route` uruchamia grę na początku trasy. Kamery `CamTrasa01`–`
 | 1:30–2:00 | 14–18 | Biało-szary bliźniak, szeregowce, brzoza i przystanek |
 | 2:00–2:45 | 19–25 | Warsztaty, blok, rozwidlenie, sklep, przyczepa i ciągnik przy domu 21 |
 
-`trasa.py` powstaje w układzie ulicy przed wygięciem terenu. Wschodni łuk zaczyna się za przybudówką, przy X = 207 m. Odcinek za sklepem i kamery powstają w `luk.py` po wygięciu. Granicę mgły i ruchu gracza opisuje 11 punktów w `godot/atmosphere/perimeter.gd`. Przy zmianie zasięgu mapy sprawdź też `NAV_BOX` w `godot/characters/spider/spiders.gd`.
+`trasa.py` i `boisko.py` powstają w układzie ulicy przed wygięciem terenu. Wschodni łuk zaczyna się przy X = 209,5 m. Odcinek za sklepem i kamery powstają w `luk.py` po wygięciu. Granicę mgły i ruchu gracza opisuje wielokąt `EDGE` w `godot/atmosphere/perimeter.gd`. Przy zmianie zasięgu mapy sprawdź też `NAV_BOX` w `godot/characters/spider/spiders.gd`.
 
 Wymiary, głębokość działek, zasłonięte elewacje oraz położenie wyposażenia boiska są szacunkowe. Nieczytelne tablice przy boisku i przyczepie mają uproszczony układ graficzny. Wersja sprzed tego przejazdu znajduje się w `out/mosciska_przed_filmem.blend`. Przebudowa z kodu odtwarza kamery trasy, ale pomija dodatkową ręczną kamerę `Camera` zachowaną w lokalnym pliku.
 
@@ -31,6 +31,63 @@ In Godot, the playable area ends in drifting mist beyond house 21, the playgroun
 | CamBrickAndWillow | 4 | [Brick house and willow](out/brickandwillow.png) |
 | CamFromTerrace | 5 | [Approach from the terrace](out/fromterrace.png) |
 | CamCottages | Additional inspection | [Cottage elevation](out/cottages.png) |
+
+## Od kamiennego domu do boiska: układ z nagrania Street View
+
+Odcinek X = 114–290 m odczytano 2026-12-23 z nagrania ekranu Street View (zdjęcia z maja 2025). Adresy siedmiu panoram podają współrzędne, kierunek, pochylenie i kąt widzenia. Położenie przedmiotów wyznaczają przecięcia promieni z dwóch panoram albo punkt styku z ziemią. Przy jezdni dokładność wynosi około 0,5 m, a w głębi pól jest wyraźnie mniejsza.
+
+| Fragment | Moduł | Położenie |
+| --- | --- | --- |
+| Garaż z pustaków, wjazd, tunele | `kamienny.py` | X 127–164 |
+| Spichlerz, słupy przy tunelach, wiata, hala | `wiata.py` | X 131–190 |
+| Budynek z czerwonym dachem, brama, barierki, boisko, hydrofornia, sady, zboże | `boisko.py` | X 182–290 |
+| Krzywizna drogi | `mosciska.py`, `bend()` | od X 203 |
+
+- Poprzedni model miał między kamiennym domem a spichlerzem o 15,6 m ulicy za mało. Wszystko na wschód od kamiennego domu przesunięto, a wieś na zachód od niego została na miejscu.
+- Budynek przy boisku powstaje prosto, równolegle do osi, i dopiero gotowy dostaje macierz `site` w `boisko.py`. Galeria (`godot/gallery/gallery.gd`) odczytuje to położenie z modelu. Jej stałe są zapisane w układzie budynku, a drzwi stoją w `DOOR`.
+- Latarnie w `godot/atmosphere/street_lamps.gd` mają współrzędne po wygięciu. Po zmianie `POLES` albo `bend()` trzeba je przeliczyć.
+- Napisów z banerów i tablic nie przepisano. Wizerunki osób z banerów pominięto.
+- Wersja sprzed tej przebudowy znajduje się w `out/mosciska_przed_streetview.blend`.
+- Współrzędne w tabeli i w modułach `kamienny.py`, `wiata.py` i `boisko.py` pochodzą sprzed późniejszego przesunięcia o 6,5 m na wschód (niżej). W gotowej scenie do każdego X trzeba dodać 6,5 m.
+
+## Od domu nr 12 do szeregowca nr 17: układ z drugiego nagrania
+
+Odcinek odczytano 2026-12-23 z drugiego nagrania Street View. Kierunki kamer z adresów rozjeżdżały się z obrazem, dlatego policzono je razem ze wspólnymi punktami widocznymi na kilku kadrach. Środek modelu był o około 6,5 m za krótki.
+
+| Fragment | Moduł |
+| --- | --- |
+| Domy 13 i 14, ogródki, podjazdy | `wschod.py`, `nr12.py` (współrzędne końcowe) |
+| Biały dom z panelami, chodnik, łaty na jezdni | `build_house.py` |
+| Droga polna, skrzynki, zjazd do bliźniaka | `mosciska.py`, `zjazd.py` |
+| Rozsunięcie wsi i ustawienie gotowych obiektów | `srodek.py` |
+
+- `srodek.py` działa po `boisko.py` i przed `bend()`. Wszystko, czego środek leży na wschód od X = 74,5 m, przesuwa o 6,5 m. Zielony dom z ogrodem i długą szopę obraca, słupy przestawia i przeciąga między nimi przewody.
+- Ta przebudowa nie ruszyła zabudowy po prawej stronie ulicy od domu nr 15 na zachód. Szeregowce i sklep przesunęła dopiero następna (niżej).
+- W rzeczywistości droga skręca o około 12° między nr 12 a szeregowcem. W modelu jest prosta, a domy zachowują położenie względem krawędzi jezdni.
+- Przy zmianie `GAP` w `srodek.py` trzeba poprawić: `bend()`, `perimeter.gd`, `street_lamps.gd`, `spiders.gd`, `visits.gd`, `luk.py` (kamery) oraz `check_look.gd`, `check_perf.gd` i `check_opening.gd`.
+- Wersja sprzed tej przebudowy znajduje się w `out/mosciska_przed_streetview2.blend`.
+
+## Od szeregowca nr 17 do sklepu: układ z trzeciego nagrania
+
+Odcinek odczytano 2026-12-23 z trzeciego nagrania Street View, z 12 miejsc postoju kamery. Zachodnia część modelu była zbyt ciasna: sklep stał o około 23 m za blisko, a szeregowiec nr 17 miał 48 m zamiast około 37 m.
+
+| Fragment | Moduł |
+| --- | --- |
+| Szeregowiec nr 17 z ogrodem, słupy przy drodze | `build_house.py` |
+| Zielony szeregowiec: długość, okna, kominy | `zachod.py` |
+| Fale eternitu na obu dachach, przewody od anten | `trasa.py` |
+| Położenie wszystkich gotowych obiektów na zachód od X = −17 m, nowe podjazdy, plac, parterowy dom, płoty, łaty, krawężnik, trawa, silosy | `zachod_uklad.py` |
+
+- `zachod_uklad.py` działa na samym końcu, po `luk.py`. Starsze moduły budują po staremu, a ten plik przenosi i obraca gotowe obiekty według początku nazwy. Reguła bez pasujących obiektów przerywa budowę.
+- Szeregowce stoją skośnie do drogi: nr 17 o 7,4°, zielony o 4,2°.
+- Zachodni łuk zaczyna się teraz przy X = −138,4 m (`CURVE` w `mosciska.py`). `sklep.py` i `luk.py` nadal liczą od −115 m i dopiero potem są przesuwane. Promień 42 m i skręt 62° zostały, choć nagranie sugeruje około 55 m.
+- Sklep z otoczeniem przesunięto o (−23,4; −3) m. W Godocie to `MOVED` w `godot/shop/shop_interior.gd`. Wnętrze i jego stałe pozostają w starym układzie, a węzeł `Shop` stoi w punkcie przesunięcia. `halinka.gd`, `marysia.gd` i testy mają już współrzędne świata.
+- Przystanek przesunięto o (−5,5; −1,4) m, razem z pomnikiem Grzegorza i sceną przyjazdu. Jezdnia przy nim rozszerza się na południe (`south_widening`).
+- Przy zmianie układu trzeba poprawić: `street_lamps.gd`, `perimeter.gd`, `spiders.gd`, `krzychu.gd`, `marysia.gd`, `halinka.gd`, `arrival.gd`, `outbreak.gd`, `visits.gd`, `main.tscn`, `SHOP_X` i `SHOP_Y` w `realism.py` oraz testy `check_*.gd`.
+- Płoty postawione skośnie nie mieszczą się w prostym obrysie, więc gęste przęsła dostają kolizję w kształcie obróconego pudełka (`panel_box` w `godot/materials.gd`). Bez tego kuta brama bliźniaka zatrzymywała grę na 163 ms, teraz najdłuższa klatka przy niej ma 12 ms (`check_mlody_perf.gd`).
+- Podwórko Krzycha jest o około 6 m dłuższe w przejściu, dlatego stoi on w jednym miejscu 25–55 s zamiast 20–45 s. Stasiu idzie przez całe podwórko około 40 s i wcześniej zwykle nie zdążał.
+- Spacer po całej wsi w 2560×1440 (`check_perf.gd --test=walk`, 2026-12-23, drugie okrążenie, 95. percentyl klatki): dzień 15,3 ms, mgła 11,6 ms, noc 12,9 ms.
+- Wersja sprzed tej przebudowy znajduje się w `out/mosciska_przed_streetview3.blend`.
 
 ## Rebuild
 
@@ -87,7 +144,7 @@ H lub parametr `-- --stone` ustawia pierwszy widok. Kamery CamKamienny1–6 odpo
 
 ## Zakręt za tunelami
 
-`wiata.py` dodaje ceglany budynek gospodarczy z okiennicą, drzewo, słupy, wiatę, skrzyniopalety i plac zabaw. Wymiary, przebieg łuku i rozmieszczenie obiektów zasłoniętych na zdjęciach są szacunkowe. Kopia poprzedniej sceny znajduje się w `out/mosciska_przed_wiata.blend`.
+`wiata.py` dodaje ceglany budynek gospodarczy z okiennicą, słupy, wiatę, skrzyniopalety i plac zabaw. Wymiary, przebieg łuku i rozmieszczenie obiektów zasłoniętych na zdjęciach są szacunkowe. Kopia poprzedniej sceny znajduje się w `out/mosciska_przed_wiata.blend`.
 
 Klawisz J lub parametr `-- --barn` przenosi do początku serii CamWiata1–9. L lub parametr -- --playground pokazuje szczyt wiaty od ulicy. CamWiata10–14 odpowiadają pięciu zdjęciom placu i hali. Wersję sprzed korekty z silosem zachowano w out/mosciska_przed_placem.blend. Tab i Shift+Tab przełączają kadry w obu kierunkach.
 
@@ -133,7 +190,7 @@ Nocą w lewym dolnym rogu widać pasek obłąkania (`godot/ui/sanity.gd`, węze�
 
 ## Wnętrze sklepu GS nr 22
 
-Sklep da się otworzyć i wejść do środka. Wnętrze buduje `build_shop_interior.py`: `blender -b --factory-startup --python build_shop_interior.py [-- --render out/shop]` zapisuje `godot/shop/sklep_wnetrze.glb`, około 266 tys. wierzchołków (z tego 222 tys. to towary). Współrzędne w skrypcie to od razu współrzędne świata Godota: wierzchołek w Blenderze ma postać (x, −z, y), więc model nie potrzebuje transformacji. Układ wzorowany jest na zdjęciach wiejskich sklepów GS z lat 90 znalezionych w sieci (bez nazw firm):
+Sklep da się otworzyć i wejść do środka. Wnętrze buduje `build_shop_interior.py`: `blender -b --factory-startup --python build_shop_interior.py [-- --render out/shop]` zapisuje `godot/shop/sklep_wnetrze.glb`, około 266 tys. wierzchołków (z tego 222 tys. to towary). Współrzędne w skrypcie to układ Godota sprzed przesunięcia sklepu: wierzchołek w Blenderze ma postać (x, −z, y), a węzeł `Shop` dodaje przesunięcie `MOVED` = (−23,4; 0; 3). Układ wzorowany jest na zdjęciach wiejskich sklepów GS z lat 90 znalezionych w sieci (bez nazw firm):
 - lada w poprzek sali, x od −153,7 do −153,0, z trzech części: przeszklona witryna z cukierkami; lada z wagą z tarczą, kasą, tacką na drobne i stojakiem z cukierkami; chłodnicza lada z wędlinami, serem i szynką;
 - za ladą zielone regały z butelkami, słoikami, puszkami i paczkami, a na wysokości oczu rząd słoików z napisem „MAJONEZ”;
 - za chłodniczą ladą białe kafelki z drążkiem, na którym wiszą kiełbasy;
@@ -149,9 +206,9 @@ Każda ściana ma UV (w metrach albo w atlasie etykiet) i własne normalne: bute
 Tekstury powierzchni robi `shop_textures.py` (numpy w Blenderze, nic nie jest pobierane): `blender -b --factory-startup --python shop_textures.py [-- floor paint decals ...]`, około 12 s. Każdy zestaw to `_alb`, `_rough` i `_nor` w `godot/shop/tex/`: podłoga z płytek (1,2 m), lamperia (1,5 m), tynk (1,5 m), kafelki (0,6 m), okleina drewniana (1,0 m), laminat (0,8 m), stal (0,5 m), farba (0,6 m), sosna (1,0 m) i karton (0,6 m). Do tego trzy kalkomanie z przezroczystością: brud, wydeptana ścieżka i zaciek na suficie.
 
 Węzeł `Shop` w `main.tscn` uruchamia `godot/shop/shop_interior.gd`. Po `_ready` w `main.gd` skrypt:
-- wycina z siatek ulicy przednią płaszczyznę bryły „Sklep” (powierzchnie „Tynk sklepu” i „Front sklepu” przy x > −146,30), stare skrzydło drzwi z „Wejście sklepu” i nieprzezroczyste szyby „Odbicie nieba” z „Witryna i gablotka”, a potem odbudowuje ich kolizje;
+- wycina z siatek ulicy przednią płaszczyznę bryły „Sklep” (powierzchnie „Tynk sklepu” i „Front sklepu” przy x > −169,70), stare skrzydło drzwi z „Wejście sklepu” i nieprzezroczyste szyby „Odbicie nieba” z „Witryna i gablotka”, a potem odbudowuje ich kolizje;
 - wstawia model, w którym zewnętrzna strona nowej ściany frontowej dostaje materiał „Front sklepu” z ulicy;
-- obsługuje drzwi na zawiasie przy z = 7,27. Otwierają się do środka (−1,45 rad), gdy gracz albo Marianna są bliżej niż 2,4 m od środka drzwi, a zamykają 1,2 s po odejściu. Przy otwieraniu dzwoni mosiężny dzwonek, generowany w kodzie z kilku tonów;
+- obsługuje drzwi na zawiasie przy z = 10,27. Otwierają się do środka (−1,45 rad), gdy gracz albo Marianna są bliżej niż 2,4 m od środka drzwi, a zamykają 1,2 s po odejściu. Przy otwieraniu dzwoni mosiężny dzwonek, generowany w kodzie z kilku tonów;
 - daje materiałom tekstury według nazwy (`TEXTURED`, powtórzenie `uv1_scale = 1 / rozmiar`), etykietom atlas, a szkłu butelek ostre odbicia;
 - dodaje sześć reflektorów pod świetlówkami z miękkimi cieniami (`light_size` 0,45), przy każdym słabe światło na sufit, światło w lodówce, sondę odbić z własnym kolorem otoczenia (`ReflectionProbe`, żeby niebo nie rozjaśniało wnętrza), `VoxelGI` na całą salę wypiekany przy starcie (około 1,4 s na RTX 3070) i ujemny `FogVolume`, który nie wpuszcza mgły wolumetrycznej. Nocą jedna świetlówka z tyłu migocze;
 - kładzie kalkomanie brudu: ścieżkę od drzwi do lady, brud pod ladą i w kątach, zacieki na suficie, otarcia przy drzwiach.
@@ -218,13 +275,13 @@ W `godot/gallery/comments.json` każdemu mieszkańcowi przypisano po jednej kwes
 
 ## Rewir Krzycha
 
-Krzychu mieszka teraz na podwórku przy warsztatach (`godot/characters/krzychu/krzychu.gd`): na asfaltowym podjeździe między blokiem przy drodze (x od −122 do −111) a zachodnim szeregowcem (x −103) i na placu za nim, przy starych garażach, hali i stodole. Ma tam siedem miejsc (`SPOTS`): róg bloku przy podjeździe (ulubione, tam stoi w `main.tscn`), wylot podjazdu przy drodze, środek podjazdu, chodnik pod oknami bloku, róg przy garażach, ścianę stodoły i miejsce za białym autem na placu. Na każdym stoi 20–45 s, potem przechodzi na inne. Idzie po grafie (`JUNCTIONS`, `EDGES`, najkrótsza droga liczona algorytmem Dijkstry), który omija auto zaparkowane na placu. Co 4–8 minut idzie główną drogą (pas z = 8,4, obok aut przy x od −77 do −56 pas z = 10,3) na swoje stare miejsce pod płotem Ewonki, stoi tam 1–2 minuty i wraca na róg bloku. Droga w jedną stronę zajmuje około 3,5 minuty. Po drodze krzyczy jak dawniej, gracz może go zatrzymać, a rozmowa, „Do chin”, gapienie się i nocna aura działają w każdym miejscu. Klawisz K stawia gracza przed Krzychem, a jeśli tam jest przeszkoda, to od strony +Z, za nim albo z boku.
+Krzychu mieszka teraz na podwórku przy warsztatach (`godot/characters/krzychu/krzychu.gd`): na asfaltowym podjeździe między blokiem przy drodze (x od −128 do −113) a zielonym szeregowcem (x −99) i na placu za nim, przy starych garażach, hali i stodole. Ma tam siedem miejsc (`SPOTS`): róg bloku przy podjeździe (ulubione, tam stoi w `main.tscn`), wylot podjazdu przy drodze, środek podjazdu, chodnik pod oknami bloku, róg przy garażach, ścianę stodoły i miejsce za białym autem na placu. Na każdym stoi 25–55 s, potem przechodzi na inne. Idzie po grafie (`JUNCTIONS`, `EDGES`, najkrótsza droga liczona algorytmem Dijkstry), który omija auto zaparkowane na placu. Co 4–8 minut idzie główną drogą (pas z = 8,4–8,6) na swoje stare miejsce pod płotem Ewonki, stoi tam 1–2 minuty i wraca na róg bloku. Droga w jedną stronę zajmuje około 3,5 minuty. Po drodze krzyczy jak dawniej, gracz może go zatrzymać, a rozmowa, „Do chin”, gapienie się i nocna aura działają w każdym miejscu. Klawisz K stawia gracza przed Krzychem, a jeśli tam jest przeszkoda, to od strony +Z, za nim albo z boku.
 
 Sprawdzenie: `Godot_console --path godot --script ../check_krzychu_yard.gd -- --shots=`. Test sprawdza raycastami każdy odcinek grafu w trzech pasach, bo Krzychu zatacza się do 0,28 m na boki. Sprawdza też, czy z każdego miejsca da się dojść do każdego. Potem Krzychu idzie do wrót, do Ewonki i z powrotem przy `time_scale` 6, a na koniec sprawdzamy, czy gracz go zatrzymuje. Zrzuty zapisują się w `out/godot/krzychu_yard/corner/gates/ewonka.png`. Ostatni przebieg: 0 problemów na trasie, test zaliczony. W `check_krzychu.gd` usunięty jest warunek, że Jacek śpiewa, bo Jacek śpiewa teraz tylko co jakiś czas.
 
 ## Marianna idzie po majonez
 
-Marianna to Brazylijka mieszkająca u Ewonki (węzeł "Marysia" w `main.tscn`, zachowanie w `godot/characters/marysia/marysia.gd`). W dzień wychodzi drzwiami Ewonki, schodzi po schodkach, przechodzi przez furtkę i idzie poboczem na zachód do sklepu, około 146 m. Przy dwóch zaparkowanych kombi (x od −62 do −58,5 i od −76 do −72,4) i hydrancie w kwietniku (x −71) schodzi na skraj jezdni (z = 9,7). Po drodze co 5–10 s mamrocze „Jeden majonez… kupować… kupić majonez”. Przy drzwiach sklepu czeka, aż się otworzą, kupuje majonez przy ladzie (scena „Majonez przy ladzie”), wychodzi ze słoikiem majonezu w prawej ręce („Mam majonez! … Tá bom”) i wraca do domu. W domu zostaje 35–70 s i idzie znowu. Na początku gry jest już w drodze, w losowym miejscu między x −60 a −14.
+Marianna to Brazylijka mieszkająca u Ewonki (węzeł "Marysia" w `main.tscn`, zachowanie w `godot/characters/marysia/marysia.gd`). W dzień wychodzi drzwiami Ewonki, schodzi po schodkach, przechodzi przez furtkę i idzie poboczem na zachód do sklepu, około 175 m. Od x = −141 przechodzi na skos przez łuk do drzwi sklepu. Po drodze co 5–10 s mamrocze „Jeden majonez… kupować… kupić majonez”. Przy drzwiach sklepu czeka, aż się otworzą, kupuje majonez przy ladzie (scena „Majonez przy ladzie”), wychodzi ze słoikiem majonezu w prawej ręce („Mam majonez! … Tá bom”) i wraca do domu. W domu zostaje 35–70 s i idzie znowu. Na początku gry jest już w drodze, w losowym miejscu między x −60 a −14.
 
 Gdy gracz stanie przed nią bliżej niż 2,4 m, zatrzymuje się, odwraca do niego i mówi „Oi! Przepraszam… ja idę kupić majonez”, „Oi! Ty mówisz po polsku? Super, ja… pół na pół!” albo „Przepraszam, nie masz trochę portugalski?” (w drodze powrotnej ze słoikiem „Mam majonez!”). Rusza dalej, gdy gracz odejdzie na 4,2 m. W pobliżu (do 14,5 m) kwestie uliczne dostają napisy „Marianna:”. Klawisz E (do 3,2 m, poza progiem domu Ewonki i ladą w sklepie, żeby nie przerywać sceny z Halinką) otwiera pełną rozmowę w `DialogueBox`: `dialogue.json` w dzień (inne otwarcie `start_jar`, gdy niesie słoik), `dialogue_fog.json` we mgle i `dialogue_night.json` nocą. Marianna miesza polski z brazylijskim portugalskim. Rozmawia o majonezie i nauce języka, a o zakupach u Halinki opowiada dopiero ze słoikiem w ręce. We mgle martwi się o loki, nocą żartuje ze stanu konta. Pytania gracza, odpowiedzi i kwestie uliczne nie zapowiadają wydarzeń fabularnych. We mgle i nocą szybkim krokiem wraca do domu i zostaje w środku do dnia (po drodze rzuca krótkie kwestie paniki, ale nadal można ją zagadać klawiszem E). Drzwi Ewonki (`FrontDoor`) otwiera tylko wtedy, gdy Ewonka stoi na schodach albo jest w środku. Przechodzi lewą połową drzwi, obok Ewonki. W uruchomieniach z `--shots` stoi w miejscu przy furtce.
 

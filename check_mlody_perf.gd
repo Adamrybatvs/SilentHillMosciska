@@ -98,6 +98,8 @@ func walk(lane: float) -> Dictionary:
 	var last := Time.get_ticks_usec()
 	var t0 := last
 	while Time.get_ticks_usec() - t0 < WALK_SECONDS * 1e6:
+		if not Input.is_physical_key_pressed(KEY_W):   # Godot lets go of held keys when the window loses focus
+			press(KEY_W, true)
 		await process_frame
 		var now := Time.get_ticks_usec()
 		rows.append({"dt": (now - last) / 1000.0, "phys": Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0,

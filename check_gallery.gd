@@ -27,33 +27,38 @@ func shot(id: String) -> void:
 	root.get_texture().get_image().save_png(out + "/gallery_" + id + ".png")
 
 
+## A spot given in the layout of the building (boisko.py): facade at z 20.6, door at x 188.65.
+func at(x: float, y: float, z: float) -> Vector3:
+	return gallery.to_global(Vector3(x - 187.0, y - 0.387, z - 20.6))
+
+
 func run() -> void:
 	var game := (load("res://main.tscn") as PackedScene).instantiate()
 	root.add_child(game)
 	gallery = game.get_node("Gallery")
 	player = game.get_node("Player")
-	player.place(Vector3(187, 1.7, 13.6), Vector3(0, 0.06, 1))
+	player.place(at(188.65, 1.7, 13.6), gallery.global_basis * Vector3(0, 0.06, 1))
 	for i in 8:
 		await physics_frame
 	root.canvas_cull_mask = 0
 	await shot("outside")
 	var space := gallery.get_world_3d().direct_space_state
-	var ray := PhysicsRayQueryParameters3D.create(Vector3(187, 1.4, 19.5), Vector3(187, 1.4, 21.2), 1)
+	var ray := PhysicsRayQueryParameters3D.create(at(188.65, 1.4, 19.5), at(188.65, 1.4, 21.2), 1)
 	check(space.intersect_ray(ray).get("collider") == gallery.gate, "Closed door")
-	player.place(Vector3(187, 1.7, 17.7), Vector3.BACK)
+	player.place(at(188.65, 1.7, 17.7), gallery.global_basis.z)
 	Input.action_press("ui_up")
 	for i in 166:
 		await physics_frame
 	Input.action_release("ui_up")
 	print("After walking in ", player.global_position)
 	check(space.intersect_ray(ray).is_empty(), "Open door")
-	check(player.global_position.z > 21.3 and absf(player.global_position.y - 0.387) < 0.03, "Walk inside")
+	check(gallery.to_local(player.global_position).z > 0.7 and absf(player.global_position.y - 0.387) < 0.03, "Walk inside")
 	await shot("hall")
 	Input.action_press("ui_down")
 	for i in 170:
 		await physics_frame
 	Input.action_release("ui_down")
-	check(player.global_position.z < 18.2, "Walk out")
+	check(gallery.to_local(player.global_position).z < -2.4, "Walk out")
 	for i in 32:
 		await physics_frame
 	check(space.intersect_ray(ray).get("collider") == gallery.gate, "Door closes after leaving")
@@ -81,11 +86,11 @@ func run() -> void:
 	for view in [[189, 23.0, 194, 24.6, "statues"], [188, 24.2, 179, 24.2, "portraits"],
 			[190.9, 22.25, 185, 27.1, "interior"],
 			[187.0, 26.4, 184, 20.6, "exit"]]:
-		var pos := Vector3(view[0], 2.037, view[1])
-		player.place(pos, Vector3(view[2], 1.9, view[3]) - pos)
+		var pos := at(view[0], 2.037, view[1])
+		player.place(pos, at(view[2], 1.9, view[3]) - pos)
 		await shot(view[4])
 	game.get_node("Atmosphere").set_mode("night")
-	player.place(Vector3(185, 2.037, 22.35), Vector3(0.75, -0.07, 1))
+	player.place(at(185, 2.037, 22.35), gallery.global_basis * Vector3(0.75, -0.07, 1))
 	for i in 12:
 		await physics_frame
 	await shot("night")

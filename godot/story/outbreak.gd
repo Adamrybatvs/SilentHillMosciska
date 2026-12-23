@@ -216,9 +216,9 @@ func _physics_process(_delta: float) -> void:
 	var tw := create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	tw.tween_property(veil, "color:a", 1.0, 0.65)
 	tw.tween_callback(func():
-		var east := edge.x > -83.45
+		var east := edge.x > -88.95
 		var side := 1.0 if east else -1.0
-		main.player.place(Vector3(-83.45 - side * 12.0, 1.75, 12.0), Vector3(side, 0, 0.6))
+		main.player.place(Vector3(-88.95 - side * 12.0, 1.75, 12.0), Vector3(side, 0, 0.6))
 		main.player.feet.reset()
 		crossings += 1)
 	tw.tween_interval(0.25)
@@ -292,7 +292,7 @@ func _make_hud() -> void:
 func _wake_up() -> void:
 	var player = main.player
 	if not main.explicit_start:
-		player.place(Vector3(-83.45, 1.77, 21.45), Vector3(0.55, -0.07, -1))
+		player.place(Vector3(-88.95, 1.77, 22.85), Vector3(0.55, -0.07, -1))
 		if first_wait < 0:
 			player.wake_up(6.4, 4.0)
 			var hangover := preload("res://story/hangover.gd").new()

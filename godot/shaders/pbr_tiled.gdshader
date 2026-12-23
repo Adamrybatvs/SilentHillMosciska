@@ -54,6 +54,12 @@ void fragment() {
 		nrm = normalize(mix(n1, n2, blend)) * 0.5 + 0.5;
 	}
 
+	// The scanned asphalt is far more cracked than the road in the village: fill the cracks in.
+	if (aggregate) {
+		vec3 plain = textureLod(albedo_tex, uv, 7.0).rgb;
+		alb = mix(alb, max(alb, plain * 0.86), 0.72);
+	}
+
 	ALBEDO = alb * t;
 	ROUGHNESS = clamp(rgh * rough_mul, 0.04, 1.0);
 

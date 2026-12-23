@@ -5,11 +5,11 @@ fy=FY_S
 graphite=simple('Malowane przęsła',(.038,.045,.054),.54,.32)
 split=[noisy('Łupek słupka '+str(j),tuple(.56*c for c in col),col,16,bump=.43) for j,col in enumerate([(.33,.31,.26),(.43,.412,.362),(.279,.276,.264)])]
 bm=bmesh.new()
-for x in [-31.4,-26.6,-21.7,-20.1,-15.9,-8.4]:
+for x in [-31.4,-26.6,-21.7,-20.1,-15.9,-11.1]:
     for j in range(8):
         box(bm,x-.188,x+.188,fy-.185,fy+.185,.181*j,.181*j+.178,rng.randrange(3))
     box(bm,x-.219,x+.219,fy-.214,fy+.214,1.446,1.503,3)
-for a,b,n in [(-31.4,-21.7,4),(-15.9,-8.4,3),(-21.7,-20.1,1)]:
+for a,b,n in [(-31.4,-21.7,4),(-15.9,-11.1,2),(-21.7,-20.1,1)]:
     gate=n==1
     if not gate:
         for j in range(2):
@@ -35,7 +35,7 @@ for a,b,n in [(-31.4,-21.7,4),(-15.9,-8.4,3),(-21.7,-20.1,1)]:
 box(bm,-12.05,-11.89,fy+.039,fy+.058,.622,.87,4)
 box(bm,-12.02,-11.95,fy+.059,fy+.061,.751,.818,5)
 finish('Przęsła, furtka i dzielone słupki',bm,split+[graphite,M['pvc'],blue],farm,.003)
-chainlink('Granica z łąką',(-8.4,fy),(-10.92,-37),1.41,2.24,M['chainlink_green'],False)
+chainlink('Granica z łąką',(-11.1,fy),(-13.6,-37),1.41,2.24,M['chainlink_green'],False)
 # Bordered paving with a turn towards the sheds.
 bm=bmesh.new()
 sections=[(SY,-20.1,-15.9),(-22.43,-19.94,-16.06),(-27,-19.93,-16.12),(-30,-19.94,-16.24),(-33,-19.84,-15.26),(-35,-19.5,-12.26),(-37,-19,-11.85),(-39,-17.56,-12)]
@@ -78,7 +78,7 @@ for i,(x,y,h,r) in enumerate([(-2.51,-27.5,5.61,3.84),(-2.07,-24.3,3.15,2.09),(-
     tree('Sad przy altanie '+str(i),x,y,h,r,881+i)
 for i,(x,y,r) in enumerate([(-8.86,-23.9,.65),(-9.92,-24.38,.83),(-11.45,-26,1.31),(-12.4,-27.4,1.41),(-23.66,-24.45,.52),(-28,-24.14,.47),(-2.16,-21.42,1.3),(-6.55,-23.25,1.19)]):
     shrub('Rabata przed domem '+str(i),x,y,r,(.39,.42,.045) if not i else (.133,.22,.038),1700,740+i)
-grass('GrassMeadow',-8.67,1.45,-23.03,-19.11,242,skip=lambda x,y:y>-21.55+1.84*math.sin((x+7.86)*.38),seed=714,flowers=lambda x,y:x<-4.3,hmul=6.9)
+grass('GrassMeadow',-21,-1.3,-23.03,-19.11,242,skip=lambda x,y:y>-21.55+1.84*math.sin((x+7.86)*.38),seed=714,flowers=lambda x,y:x<-9,hmul=2.0)
 grass('GrassDaisies',-31.3,-21.79,fy+.22,fy+1.43,186,seed=669,flowers=lambda x,y:True,hmul=.85)
 # Dark glazing strip at the seam joining the two tiled roof halves.
 bm=bmesh.new()
@@ -92,9 +92,9 @@ finish('Łączenie dachu i lampki pod okapem',bm,[graphite,steel,M['pvc']],farm)
 for piece in ['Altana i stół z ławkami','Czterospadowy dach altany']:
     bpy.data.objects[piece].data.transform(Matrix.Translation((1.38,1.26,0)))
 # Continue the grass and kerbstones up to the field entrance.
-batch('Trawnik przy hydrancie',[(-9.62,1.05,SY-.83,SY,-.05,.0015)],[M['grass']])
-batch('Krawędź przy wjeździe',[(x,x+.886,SY-.151,SY,-.07,.011) for x in [-20.95,-15.88,-14.98,-14.08,-13.18,-12.28,-11.38,-10.48,-9.58,-8.68,-7.78,-6.88,-5.98,-5.08,-4.18,-3.28,-2.38,-1.48,-.58]],[M['concrete']])
-grass('GrassEntry',-9.57,1.03,SY-.82,SY-.15,186,seed=117,hmul=.43)
+batch('Trawnik przy hydrancie',[(-26.3,-3.1,SY-.83,SY,-.05,.0015)],[M['grass']])
+batch('Krawędź przy wjeździe',[(x,x+.886,SY-.151,SY,-.07,.011) for x in [-31.49]+[-26.35+.9*k for k in range(26)]],[M['concrete']])
+grass('GrassEntry',-26.25,-3.15,SY-.82,SY-.15,186,seed=117,hmul=.43)
 views=[(-4.42,-11.28,-4.34,-27,4.09,16),(-4.42,-11.28,3.85,-26,3.72,16),(2.84,-11.46,-16,-26,3.21,17),(-19.42,-11.88,-21.78,-27,3.02,18.3)]
 for i,(x,y,u,v,z,lens) in enumerate(views,1):
     cam=add_cam('CamZjazd'+str(i),(x,y,2.28),(u,v,z),lens)

@@ -3,10 +3,11 @@ extends MeshInstance3D
 
 # Godot X/Z, in order around house 21, gardens, playground and farm lane.
 const EDGE := [
-	Vector2(-195, -83), Vector2(-133, -83), Vector2(-89, -32),
-	Vector2(142, -32), Vector2(181, -54), Vector2(248, -54),
-	Vector2(248, 56), Vector2(-84, 56), Vector2(-106, 69),
-	Vector2(-168, 69), Vector2(-195, 34)
+	Vector2(-218.4, -83), Vector2(-156.4, -83), Vector2(-97, -54), Vector2(-85, -32),
+	Vector2(148.5, -32), Vector2(164.5, -76), Vector2(210.5, -76), Vector2(222.5, -118),
+	Vector2(292.5, -118), Vector2(292.5, 112), Vector2(172.5, 112), Vector2(148.5, 56),
+	Vector2(-84, 56), Vector2(-106, 69),
+	Vector2(-191.4, 69), Vector2(-218.4, 37)
 ]
 
 var environment: Environment

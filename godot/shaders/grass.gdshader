@@ -26,8 +26,9 @@ void fragment() {
 	vec3 n = FRONT_FACING ? NORMAL : -NORMAL;
 	NORMAL = n;
 	float broad = patch_noise(wpos.xz * 0.16);
-	ALBEDO = COLOR.rgb * mix(vec3(1.16, 1.02, 0.78), vec3(0.86, 0.97, 0.92), broad) * (1.0 - 0.22 * dampness);
+	ALBEDO = COLOR.rgb * mix(vec3(1.02, 1.06, 0.62), vec3(0.76, 1.00, 0.70), broad) * (1.0 - 0.22 * dampness);
 	BACKLIGHT = COLOR.rgb * vec3(0.75, 0.85, 0.28) * (1.0 - 0.4 * dampness);
 	ROUGHNESS = mix(0.72, 0.42, dampness * 0.7);
-	SPECULAR = 0.18;
+	// Same as in leaf_cards: no frosting where the smoothed normal leans away from the eye.
+	SPECULAR = 0.18 * smoothstep(0.05, 0.45, dot(NORMAL, VIEW));
 }

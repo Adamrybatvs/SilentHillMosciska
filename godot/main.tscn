@@ -23,7 +23,7 @@
 script = ExtResource("1")
 
 [node name="PomnikGrzesia" type="StaticBody3D" parent="."]
-position = Vector3(-76, 0, 19.7)
+position = Vector3(-81.5, 0, 20.7)
 rotation = Vector3(0, -2.617994, 0)
 script = ExtResource("17_grzes")
 
@@ -43,10 +43,10 @@ rozmiar_chmur = 0.25
 predkosc_chmur = 0.12
 
 [node name="Krzychu" parent="." unique_id=1266472010 instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -110.4, 0, -0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -110.3, 0, -6.4)
 
 [node name="Stasiu" parent="." unique_id=1730492230 instance=ExtResource("14_stasiu")]
-transform = Transform3D(0.3507, 0, -0.9365, 0, 1, 0, 0.9365, 0, 0.3507, -109.2, 0, -0.14)
+transform = Transform3D(0.3507, 0, -0.9365, 0, 1, 0, 0.9365, 0, 0.3507, -109.1, 0, -5.94)
 
 [node name="Ewonka" parent="." unique_id=416244834 instance=ExtResource("3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.69, 0.04)
@@ -73,15 +73,15 @@ script = ExtResource("9")
 script = ExtResource("12_shop")
 
 [node name="Halinka" parent="." unique_id=1730492216 instance=ExtResource("13_halinka")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -154.3, 0.12, 10.7)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -177.7, 0.12, 13.7)
 
 [node name="Marysia" type="Node3D" parent="." unique_id=2107311405]
 script = ExtResource("11_marysia")
 
 [node name="Mlody" type="Node3D" parent="."]
-position = Vector3(-128.1, 0.018, -8.45)
+position = Vector3(-138.2, 0.018, -8.9)
 script = ExtResource("15_mlody")
 
 [node name="Brutus" type="Node3D" parent="."]
-position = Vector3(-126.1, 0.018, -6.9)
+position = Vector3(-136.2, 0.018, -7.35)
 script = ExtResource("16_brutus")

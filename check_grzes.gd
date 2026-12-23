@@ -37,7 +37,7 @@ func run() -> void:
 		var ray := PhysicsRayQueryParameters3D.create(monument.to_global(Vector3(x, 1, 2)),
 			monument.to_global(Vector3(x, 1, -1)), 1)
 		ok = ok and space.intersect_ray(ray).get("collider") == monument
-	var gap := PhysicsRayQueryParameters3D.create(Vector3(-79, 1, 16), Vector3(-79, 1, 22), 1)
+	var gap := PhysicsRayQueryParameters3D.create(Vector3(-84.5, 1, 17), Vector3(-84.5, 1, 23), 1)
 	ok = ok and space.intersect_ray(gap).is_empty()
 	print("Pomnik Grzesia: marble, ", wicks.size(), " candles, collision and passage ", "OK" if ok else "FAILED")
 	if "--shots=" in OS.get_cmdline_user_args() and DisplayServer.get_name() != "headless":
@@ -46,7 +46,7 @@ func run() -> void:
 		player.flying = true
 		player.set_process_unhandled_input(false)
 		player.set_physics_process(false)
-		for shot in [["stop", Vector3(-82.4, 1.7, 18.45), 2.0, 50.0],
+		for shot in [["stop", Vector3(-87.9, 1.7, 19.85), 2.0, 50.0],
 				["day", monument.to_global(Vector3(0, 1.7, 6.05)), 1.94, 49.0],
 				["bust", monument.to_global(Vector3(-0.5, 3.17, 2.87)), 3.17, 43.0],
 				["face", monument.to_global(Vector3(0.25, 3.49, 2.05)), 3.56, 38.0],

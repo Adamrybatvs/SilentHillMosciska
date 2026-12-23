@@ -3,8 +3,8 @@ extends Node3D
 
 signal finished
 
-const STOP := Vector3(-86.35, -0.035, 13.04)
-const VERGE := Vector3(-82.4, 1.7, 18.45)
+const STOP := Vector3(-91.85, -0.035, 13.04)
+const VERGE := Vector3(-87.9, 1.7, 19.85)
 const ROAD := Vector3(1, -0.046, -0.58)
 const LINES := [
 	[1.45, 4.12, "Kierowca: Mościska! Wysiada ktoś?"],

@@ -159,6 +159,24 @@ _subresources={
 "save_to_file/fallback_path": "",
 "save_to_file/path": ""
 },
+"street_Dojazd do garaży | kamyki": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": false,
+"save_to_file/fallback_path": "",
+"save_to_file/path": ""
+},
+"street_Dojazd przy wiacie | kamyki": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": false,
+"save_to_file/fallback_path": "",
+"save_to_file/path": ""
+},
 "street_Dom kamienny | okna_001": {
 "generate/lightmap_uv": 0,
 "generate/lods": 1,
@@ -187,6 +205,15 @@ _subresources={
 "save_to_file/path": ""
 },
 "street_Gałęzie i pień": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": false,
+"save_to_file/fallback_path": "",
+"save_to_file/path": ""
+},
+"street_House17Sheets": {
 "generate/lightmap_uv": 0,
 "generate/lods": 1,
 "generate/shadow_meshes": 0,
@@ -285,24 +312,6 @@ _subresources={
 "save_to_file/fallback_path": "",
 "save_to_file/path": ""
 },
-"street_Obrzeża trawnika_001": {
-"generate/lightmap_uv": 0,
-"generate/lods": 1,
-"generate/shadow_meshes": 0,
-"lods/normal_merge_angle": 20.0,
-"save_to_file/enabled": false,
-"save_to_file/fallback_path": "",
-"save_to_file/path": ""
-},
-"street_Okna niskiego domu_002": {
-"generate/lightmap_uv": 0,
-"generate/lods": 1,
-"generate/shadow_meshes": 0,
-"lods/normal_merge_angle": 20.0,
-"save_to_file/enabled": false,
-"save_to_file/fallback_path": "",
-"save_to_file/path": ""
-},
 "street_Okna od drogi_001": {
 "generate/lightmap_uv": 0,
 "generate/lods": 1,
@@ -357,6 +366,15 @@ _subresources={
 "save_to_file/fallback_path": "",
 "save_to_file/path": ""
 },
+"street_Parterowiec | okna_001": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": false,
+"save_to_file/fallback_path": "",
+"save_to_file/path": ""
+},
 "street_Pałąki 0": {
 "generate/lightmap_uv": 0,
 "generate/lods": 1,
@@ -376,6 +394,51 @@ _subresources={
 "save_to_file/path": ""
 },
 "street_Pałąki 4": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": false,
+"save_to_file/fallback_path": "",
+"save_to_file/path": ""
+},
+"street_Piach na wysepce": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": false,
+"save_to_file/fallback_path": "",
+"save_to_file/path": ""
+},
+"street_Piach przy opasce": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": false,
+"save_to_file/fallback_path": "",
+"save_to_file/path": ""
+},
+"street_Plac przy sklepie | kamyki": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": false,
+"save_to_file/fallback_path": "",
+"save_to_file/path": ""
+},
+"street_Podjazd do bliźniaka | kamyki": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": false,
+"save_to_file/fallback_path": "",
+"save_to_file/path": ""
+},
+"street_Podwórze | wjazd | kamyki": {
 "generate/lightmap_uv": 0,
 "generate/lods": 1,
 "generate/shadow_meshes": 0,
@@ -420,15 +483,6 @@ _subresources={
 "save_to_file/fallback_path": "",
 "save_to_file/path": ""
 },
-"street_Rdzawe ramki przęseł_001": {
-"generate/lightmap_uv": 0,
-"generate/lods": 1,
-"generate/shadow_meshes": 0,
-"lods/normal_merge_angle": 20.0,
-"save_to_file/enabled": false,
-"save_to_file/fallback_path": "",
-"save_to_file/path": ""
-},
 "street_Road": {
 "generate/lightmap_uv": 0,
 "generate/lods": 1,
@@ -439,6 +493,15 @@ _subresources={
 "save_to_file/path": ""
 },
 "street_Road seam": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": false,
+"save_to_file/fallback_path": "",
+"save_to_file/path": ""
+},
+"street_Rutted verge": {
 "generate/lightmap_uv": 0,
 "generate/lods": 1,
 "generate/shadow_meshes": 0,
@@ -510,15 +573,6 @@ _subresources={
 "save_to_file/fallback_path": "",
 "save_to_file/path": ""
 },
-"street_Szeregowce | fale, zakłady i wkręty": {
-"generate/lightmap_uv": 0,
-"generate/lods": 1,
-"generate/shadow_meshes": 0,
-"lods/normal_merge_angle": 20.0,
-"save_to_file/enabled": false,
-"save_to_file/fallback_path": "",
-"save_to_file/path": ""
-},
 "street_Sąsiedzi | okna_001": {
 "generate/lightmap_uv": 0,
 "generate/lods": 1,
@@ -547,15 +601,6 @@ _subresources={
 "save_to_file/path": ""
 },
 "street_Tunele za drzewem 1 | obręcze i wrota": {
-"generate/lightmap_uv": 0,
-"generate/lods": 1,
-"generate/shadow_meshes": 0,
-"lods/normal_merge_angle": 20.0,
-"save_to_file/enabled": false,
-"save_to_file/fallback_path": "",
-"save_to_file/path": ""
-},
-"street_Tunele za drzewem 2 | obręcze i wrota": {
 "generate/lightmap_uv": 0,
 "generate/lods": 1,
 "generate/shadow_meshes": 0,
@@ -708,15 +753,6 @@ _subresources={
 "save_to_file/fallback_path": "",
 "save_to_file/path": ""
 },
-"street_Vehicle17": {
-"generate/lightmap_uv": 0,
-"generate/lods": 1,
-"generate/shadow_meshes": 0,
-"lods/normal_merge_angle": 20.0,
-"save_to_file/enabled": false,
-"save_to_file/fallback_path": "",
-"save_to_file/path": ""
-},
 "street_Wejście | stopnie, daszek i krata_001": {
 "generate/lightmap_uv": 0,
 "generate/lods": 1,
@@ -735,7 +771,16 @@ _subresources={
 "save_to_file/fallback_path": "",
 "save_to_file/path": ""
 },
-"street_Wjazd | szuter i koleiny": {
+"street_Wjazd do warsztatów | kamyki": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": false,
+"save_to_file/fallback_path": "",
+"save_to_file/path": ""
+},
+"street_Wjazd między 20 i 21 | kamyki": {
 "generate/lightmap_uv": 0,
 "generate/lods": 1,
 "generate/shadow_meshes": 0,
@@ -745,6 +790,15 @@ _subresources={
 "save_to_file/path": ""
 },
 "street_Wrota z blachy_001": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": false,
+"save_to_file/fallback_path": "",
+"save_to_file/path": ""
+},
+"street_Zachodni szereg | fale i wkręty": {
 "generate/lightmap_uv": 0,
 "generate/lods": 1,
 "generate/shadow_meshes": 0,
@@ -771,7 +825,16 @@ _subresources={
 "save_to_file/fallback_path": "",
 "save_to_file/path": ""
 },
-"street_Łaty szutru": {
+"street_Zatoka przy szeregowcu | kamyki": {
+"generate/lightmap_uv": 0,
+"generate/lods": 1,
+"generate/shadow_meshes": 0,
+"lods/normal_merge_angle": 20.0,
+"save_to_file/enabled": false,
+"save_to_file/fallback_path": "",
+"save_to_file/path": ""
+},
+"street_Zjazd obok zaułka | kamyki": {
 "generate/lightmap_uv": 0,
 "generate/lods": 1,
 "generate/shadow_meshes": 0,

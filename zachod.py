@@ -118,8 +118,8 @@ stonework('Dojazd od szarego segmentu',[(-45.3,-42,-37,SY,-.05,.014),(-42,-39.9,
 for i,x in enumerate([-23.2,-26.85,-29.97,-32.16,-40]):
     shrub('Ogródek bliźniaka %d'%i,x,-25.5,wr.uniform(.54,.91),(.24,.39,.066),n=1700,seed=510+i)
 # A separate line of houses west of the existing number 17.
-pea=noisy('Zielony tynk',(.36,.456,.15),(.596,.657,.315),1.4,bump=.24)
-worn=noisy('Stary tynk',(.134,.112,.076),(.31,.263,.176),3.7,bump=.38)
+pea=noisy('Zielony tynk',(.33,.43,.13),(.49,.57,.23),1.4,bump=.24)
+worn=noisy('Stary tynk',(.155,.138,.108),(.235,.21,.162),3.7,bump=.38)
 # Raise the colour contrast locally to produce scattered exposed patches of limewash.
 nt=worn.node_tree
 mix=next(n for n in nt.nodes if n.type=='MIX')
@@ -129,15 +129,17 @@ ramp.color_ramp.elements[1].position=.602
 nt.links.new(mix.inputs[0].links[0].from_socket,ramp.inputs[0])
 nt.links.new(ramp.outputs[0],mix.inputs[0])
 yf=-.63
-for index,(a,b,ht) in enumerate([(-103,-98.7,3.26),(-98.7,-75.6,5.56),(-75.6,-69.8,3.26)]):
+# 37.3 m by the third recording. ZE: east gable, u metres westwards from it; turned in zachod_uklad.py.
+ZE,ZA,ZB,ZW,ZR=-69.8,-75.4,-102.2,-107.1,7.95
+for index,(a,b,ht) in enumerate([(ZW,ZB,3.26),(ZB,ZA,5.4),(ZA,ZE,3.26)]):
     name="Zachodni szereg "+str(index)
-    gable_body(name,a,b,yf,yf+9.2,ht,8.48,worn if index==1 else M['render_beige'])
-    gable_roof(name+' dach',a,b,yf,yf+9.2,ht,8.48,M['roof'],ov=.34,gov_lo=.28 if index==0 else 0,gov_hi=.28 if index==2 else 0)
-roof_plane('Daszek nad parterem',[(-98.7,yf-.52),(-75.6,yf-.52),(-75.6,yf),(-98.7,yf)],lambda x,y:3.26+.54*(y-yf),M['roof'],c=west)
-stonework('Zachodni szereg | podział kolorów',[(-103,-92.7,yf-.054,yf+.01,.33,3.028),(-92.7,-69.8,yf-.054,yf+.01,.33,3.028,1),(-103,-69.8,yf-.085,yf+.02,0,.33,2)],[M['render_khaki'],pea,M['stone']])
-ground=[-100.55,-96.94,-93.57,-89.77,-85.91,-81.92,-77.6,-73.04]
+    gable_body(name,a,b,yf,yf+9.2,ht,ZR,worn if index==1 else M['render_beige'])
+    gable_roof(name+' dach',a,b,yf,yf+9.2,ht,ZR,M['roof'],ov=.34,gov_lo=.28 if index==0 else 0,gov_hi=.28 if index==2 else 0)
+roof_plane('Daszek nad parterem',[(ZB,yf-.52),(ZA,yf-.52),(ZA,yf),(ZB,yf)],lambda x,y:3.26+.54*(y-yf),M['roof'],c=west)
+stonework('Zachodni szereg | podział kolorów',[(ZW,ZE-22.2,yf-.054,yf+.01,.33,3.028),(ZE-22.2,ZE,yf-.054,yf+.01,.33,3.028,1),(ZW,ZE,yf-.085,yf+.02,0,.33,2)],[M['render_khaki'],pea,M['stone']])
+ground=[ZE-u for u in (34.3,29.8,25.2,20.7,16.1,11.5,7.0,2.9)]
 casements('Zachodni szereg | parter',[(x,.91,1.77,1.38,'brown' if j in [0,1,3,4] else ('blind' if j==2 else 'lace')) for j,x in enumerate(ground)],yf-.054,-1)
-casements('Zachodni szereg | piętro',[(x,3.64,1.13,1.27,'lace' if j%2 else '') for j,x in enumerate([-96.92,-92.96,-89.14,-85.44,-81.49,-77.94])],yf,-1)
+casements('Zachodni szereg | piętro',[(x,3.58,1.2,1.3,'lace' if j%2 else '') for j,x in enumerate([ZE-u for u in (29.8,25.3,20.8,16.5,11.8,7.4)])],yf,-1)
 parts=[]
 for x in ground[-2:]:
     for d in [-1,1]:
@@ -150,27 +152,27 @@ for x in ground[-2:]:
     parts.append((x-1.04,x+1.04,yf-.26,yf-.054,.803,.86))
 stonework('Ceglaste obramowania okien',parts,M['brick_dark'],.002)
 parts=[]
-for x in [-96,-90,-83,-77]:
-    y=yf+3.68
-    parts.extend([(x-.21,x+.21,y-.85,y+.85,6.45,9.12),(x-.25,x+.25,y-.89,y+.89,9.12,9.21,1)])
+for x,y,h in [(ZE-32,yf+3.9,.75),(ZE-23,yf+3.7,.95),(ZE-15.5,yf+5,.55),(ZE-13.4,yf+3.7,.95),(ZE-4.6,yf+3.7,.95)]:
+    parts.extend([(x-.27,x+.27,y-.6,y+.6,6.3,ZR+h),(x-.31,x+.31,y-.64,y+.64,ZR+h,ZR+h+.08,1)])
 stonework('Zachodni szereg | kominy',parts,[M['render_khaki_dark'],edge])
-lines=[(.094,[(-103.3,yf+4.6,8.55),(-69.5,yf+4.6,8.55)])]
-for a,b,h in [(-103,-98.7,2.91),(-98.7,-75.6,5.39),(-75.6,-69.8,2.91)]:
+lines=[(.094,[(ZW-.3,yf+4.6,ZR+.07),(ZE+.3,yf+4.6,ZR+.07)])]
+for a,b,h in [(ZW,ZB,2.91),(ZB,ZA,5.2),(ZA,ZE,2.91)]:
     lines.append((.075,[(a,yf-.39,h),(b,yf-.39,h)]))
-    for x in [a+.24,b-.24]+([-87.75] if h>4 else []):
+    for x in [a+.24,b-.24]+([ZE-18.4] if h>4 else []):
         lines.append((.05,[(x,yf-.39,h),(x,yf-.39,h-.21),(x,yf-.13,h-.48),(x,yf-.13,.26),(x,yf-.28,.12)]))
 plumbing('Zachodni szereg | opierzenia i rynny',lines,M['dark_trim'])
 bm=bmesh.new()
-for x,z,r in [(-100,2.55,.32),(-88.62,2.57,.38),(-87.19,2.57,.239),(-84.72,4.24,.249)]:
+for x,z,r in [(ZE-32.6,2.6,.32),(ZE-27.2,2.45,.36),(ZE-19.4,2.7,.42),(ZE-17.9,2.7,.36),(ZE-15.9,4.3,.3)]:
     dish(bm,x,yf,z,r,-.46)
 detail("Zachodni szereg | czasze",bm,M['metal'])
 bm=bmesh.new()
-box(bm,-76.85,-76.07,yf-.36,yf-.014,3.57,4.12)
-cylinder(bm,(-76.46,yf-.37,3.85),(-76.46,yf-.39,3.85),.218,28,1)
+ax=ZE-6.05
+box(bm,ax-.39,ax+.39,yf-.36,yf-.014,3.57,4.12)
+cylinder(bm,(ax,yf-.37,3.85),(ax,yf-.39,3.85),.218,28,1)
 for j in range(-6,7):
     h=.031*j
     r=math.sqrt(.213**2-h*h)
-    box(bm,-76.46-r,-76.46+r,yf-.409,yf-.391,3.844+h,3.856+h,2)
+    box(bm,ax-r,ax+r,yf-.409,yf-.391,3.844+h,3.856+h,2)
 detail("Klimatyzator na piętrze",bm,[M['pvc'],edge,M['metal']])
 # Side elevation on the older grey row seen across the gap.
 stonework('Boczne wejście nr 17',[(HX0-.08,HX0-.02,3.23,4.46,.13,2.36),(HX0-.84,HX0,2.91,4.85,2.4,2.51,1),(HX0-.79,HX0,3.14,4.6,0,.145,2)],[M['frame_brown'],edge,M['concrete']])
@@ -202,7 +204,7 @@ def birch_tree(name,x,y,h):
             leaf(bm,cl,p,(wr.random()-.5,wr.random()-.5,wr.uniform(-.45,1)),wr.uniform(.16,.29),jitter_col((.21,.39,.054),.39,wr),LEAF_SHAPE,wr)
     foliage_obj(name+' | korona',bm)
 birch_tree('Brzoza przy trawniku',-52,-26.4,12.35)
-chainlink('Granica łąki',(-62.25,-29.6),(-45.55,-29.6),1.42,kerb=False)
+chainlink('Granica łąki',(-62.25,-29.6),(-56.5,-29.6),1.42,kerb=False)
 chainlink('Ogrodzenie zagrody',(-62.25,-29.6),(-62.25,-45),1.45,kerb=False)
 for i in range(6):
     thuja('Szpaler %d'%i,-51+i*1.04,-24.19,1.71+wr.uniform(-.14,.14),.44,1800,680+i)
@@ -229,18 +231,18 @@ stonework('Wjazd do garaży',[(-61.33,-46,-38.97,-34.2,-.12,.016)],gravel)
 for i,x in enumerate([-80.8,-78.6,-72.85]):
     shrub('Zarośla %d'%i,x,-26.7,1.27,(.14,.31,.043),n=4100,seed=817+i)
 grass('Łąka przy słupie',-83,-71,-31,-23,95,seed=623,hmul=5.1,flowers=lambda x,y:True)
-orchard_x,orchard_y=-74.2,-24.4
+orchard_x,orchard_y=-77.4,-33.5
 for dx in [-.38,.38]:
-    wire('Przyłącze garaży',sag((orchard_x+dx,orchard_y,8.57),(-96.7,PY+dx,8.85),.72))
+    wire('Przyłącze garaży',sag((orchard_x+dx,orchard_y,8.57),(-50.4,.3+dx,8.85),.9))
 # Low red mesh fence, clipped hedges, service cabinets, hydrant flower bed.
-redframe=noisy('Bordowa emalia',(.13,.027,.014),(.34,.075,.033),6)
-chainlink('Siatka zachodnia',(-103.0,-4.18),(-68.5,-4.18),1.04,2.3,kerb=False)
+redframe=noisy('Bordowa emalia',(.085,.022,.013),(.19,.045,.024),6)
+chainlink('Siatka zachodnia',(-105.3,-4.18),(-68.5,-4.18),1.04,2.3,kerb=False)
 bpy.data.objects['Siatka zachodnia_posts'].data.materials[0]=redframe
 bm=bmesh.new()
-for j in range(16):
-    x=-103.0+j*2.3
+for j in range(17):
+    x=-105.3+j*2.3
     box(bm,x-.024,x+.024,-4.22,-4.155,0,1.08)
-box(bm,-103.0,-68.5,-4.22,-4.155,.055,.098)
+box(bm,-105.3,-68.5,-4.22,-4.155,.055,.098)
 for x in [-90.8,-89.82,-74.91,-73.93]:
     box(bm,x-.032,x+.032,-4.24,-4.14,0,1.14)
     for k in range(4):box(bm,x+.012+k*.03,x+.023+k*.03,-4.226,-4.21,.14,1.02)
@@ -253,7 +255,7 @@ for x,w,h in [(-87.16,.52,1.08),(-87.76,.36,.67)]:
                   (x-w/2+.04,x+w/2-.04,-4.949,-4.93,.19,h-.035,1),(x+.05,x+.082,-4.97,-4.95,h*.53,h*.61,2)])
 stonework('Skrzynki przy płocie',parts,[white,M['render_light'],edge])
 bm=bmesh.new()
-x,y=-70.96,-7.15
+x,y=-69.9,-9.85
 cylinder(bm,(x,y,0),(x,y,.36),.688,32,0)
 cylinder(bm,(x,y,.36),(x,y,.375),.64,32,1)
 x-=.36
@@ -265,15 +267,15 @@ cylinder(bm,(x,y,1.04),(x,y,1.11),.116,12,2,r1=.041)
 detail('Hydrant w kwietniku',bm,[redframe,M['wood_dark'],M['flag_red'],M['metal']])
 flower_colors=[simple('Kwiaty %d'%i,col) for i,col in enumerate([(.91,.077,.102),(.95,.55,.036),(.73,.68,.87),(.46,.065,.37)])]
 bm=bmesh.new()
-for j in range(148):
+for j in range(230):
     if j<34:
-        x,y,z=-70.81+wr.uniform(-.28,.28),-7.15+wr.uniform(-.36,.36),.37
+        x,y,z=-69.75+wr.uniform(-.28,.28),-9.85+wr.uniform(-.36,.36),.37
     elif j<85:
         x,y,z=wr.uniform(-77,-70.25),wr.uniform(-3.9,-2.62),0
         cylinder(bm,(x,y,0),(x,y,.238),.087,9,1,r1=.134)
         z=.236
     else:
-        x,y,z=wr.uniform(-101,-80.6),wr.uniform(-4,-3.46),0
+        x,y,z=wr.uniform(-105,-80.6),wr.uniform(-4,-2.6),0
     h=wr.uniform(.19,.62)
     cylinder(bm,(x,y,z),(x,y,z+h),.011,5)
     for k in range(5):
@@ -333,10 +335,6 @@ estate('Kombi przy fladze',-60.34,-6.72,118,M['car_red'])
 estate('Kombi przy rabacie',-74.21,-6.72,59,simple('Karmin',(.55,.017,.024),.272,.24))
 estate('Auto przy garażu',-57.41,-36.57,4,M['frame_grey'])
 aggregate=pbr('Szuter placu','rough_concrete',tint=(.74,.613,.479),scale_mul=.71,dirt=.46) if MANIFEST else M['sand']
-stonework('Żwirowe zatoki',[(-77.35,-71.8,ROAD_Y1,-4.31,-.04,.019),(-63.5,-55.25,ROAD_Y1,-4.4,-.04,.018)],aggregate)
-stonework('Naprawy na zachód',[(-94,-81,-9.41,-8.32,-.13,-.033),(-74,-63.7,-14.38,-13.21,-.13,-.033),(-72,-63.7,-13.21,-12.59,-.13,-.033),(-59,-51,-9.66,-8.41,-.13,-.033),(-49,-39.5,-14.33,-13.12,-.13,-.033)],M['asphalt_patch'])
-grass('Zachodnie trawniki',-115,-77.4,-7.95,-4.31,190,seed=610,hmul=.38)
-grass('Zachodni ogródek',-103,-77,-4.16,-.76,160,seed=611,hmul=.51)
 # Match the order of the six photographs.
 cam_west=add_cam('CamZachod1',(-87,-11.28,2.19),(-56,-5.27,2.57),17)
 add_cam('CamZachod2',(-89,-13.1,2.22),(-81.7,-.51,2.62),15)
@@ -372,14 +370,3 @@ for j,line in enumerate(banner_data):
     rows.append(row)
 make_obj('Baner na płocie',bm,banner_mat,c=west,recalc=False,uv=False)
 plumbing('Mocowania baneru',[(.005,[(x,-4.33,z+.03),(x,-4.409,z),(x,-4.31,z-.03)]) for x in [1.56,2.58,3.59] for z in [.208,1.055]],M["pvc"])
-# A narrow run of segmented edge blocks and grass over the former sand strip.
-bm=bmesh.new()
-for j in range(90):
-    x=-91+j*.89
-    if -21<x<-10:continue
-    box(bm,x,x+.88,SY-.154,SY,-.084,.005+wr.random()*.008)
-detail('Obrzeża trawnika',bm,M['concrete'],.007)
-bm=bmesh.new()
-for a,b in [(-104,-67.4),(-64.4,-45.3),(-42,-20.1),(-15.9,-9.6)]:
-    box(bm,a,b,SY-.82,SY-.15,-.095,.001)
-detail('Darń przy obrzeżach',bm,M['grass'])

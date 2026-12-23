@@ -141,7 +141,7 @@ for x,y in [(-103,-6.1),(-101,-5.5),(-99,-5.65)]:
 detail('Głaz i kępy',bm,[M['stone'],M['grass']])
 
 # ------------------------------------------------------------------ Twin duplex & yard (Photos 1, 2, 3)
-red_tile=noisy('Blachodachówka czerwona',(.36,.072,.044),(.56,.132,.082),9,rough=.52,bump=.22)
+red_tile=noisy('Blachodachówka czerwona',(.21,.018,.022),(.33,.035,.038),9,rough=.52,bump=.22)
 beige_warm=noisy('Tynk kremowy bliźniaka',(.66,.52,.31),(.84,.69,.44),7,rough=.84,bump=.20)
 dx0,dxm,dx1=-142.2,-135.4,-128.6     # Two 6.8 m halves -> 6.14 m yard gap to PRL block at -122.46!
 dy0,dy1=6.8,14.4                     # Front wall y=6.8, back wall y=14.4, ridge y=10.6

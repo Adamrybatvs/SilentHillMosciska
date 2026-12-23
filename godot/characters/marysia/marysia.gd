@@ -26,14 +26,11 @@ const DOORWAY := Vector3(-0.2, 0.69, -0.25)
 const LANDING := Vector3(-0.3, 0.69, 0.35)
 const OUT_PATH := [Vector3(-0.2, 0.0, 1.5), Vector3(0.0, 0.0, 4.3), Vector3(-0.6, 0.0, 6.9),
 	Vector3(-9.0, 0.0, 7.3), Vector3(-56.5, 0.0, 7.6),
-	# two estate cars parked on the verge (x -62..-58.5 and -76..-72.4) and a hydrant bed at x -71:
-	# round them on the edge of the road
-	Vector3(-58.0, 0.0, 9.7), Vector3(-76.8, 0.0, 9.7), Vector3(-78.3, 0.0, 7.7),
-	Vector3(-120.0, 0.0, 7.7), Vector3(-141.0, 0.0, 7.95)]
-const SHOP_DOOR := Vector3(-145.75, 0.0, 8.0)    # in front of the shop door (front at x -146.1)
+	Vector3(-100.0, 0.0, 7.7), Vector3(-141.0, 0.0, 7.7), Vector3(-164.4, 0.0, 10.95)]
+const SHOP_DOOR := Vector3(-169.15, 0.0, 11.0)    # in front of the shop door (front at x -169.5)
 const SHOP_YAW := PI / 2                         # facing -X, the door
-const SHOP_IN := Vector3(-147.4, 0.0, 8.0)       # just inside the door (shop/shop_interior.gd)
-const COUNTER := Vector3(-152.45, 0.0, 10.75)    # in front of the scale on the counter
+const SHOP_IN := Vector3(-170.8, 0.0, 11.0)       # just inside the door (shop/shop_interior.gd)
+const COUNTER := Vector3(-175.85, 0.0, 13.75)    # in front of the scale on the counter
 
 const HOME_TIME := Vector2(35.0, 70.0)           # seconds at home between errands
 const SHOP_TIME := Vector2(18.0, 35.0)           # seconds inside the shop

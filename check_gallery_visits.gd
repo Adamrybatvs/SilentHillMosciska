@@ -25,7 +25,7 @@ func run() -> void:
 	var visits = hall.visits
 	var player = game.get_node("Player")
 	var weather = game.get_node("Atmosphere")
-	player.place(Vector3(187, 2.037, 24), Vector3.BACK)
+	player.place(hall.to_global(Vector3(0, 1.65, 3.4)), hall.global_basis.z)
 	for i in 4:
 		await physics_frame
 	visits.set_physics_process(false)
@@ -58,7 +58,7 @@ func run() -> void:
 			if not visits.resident:
 				break
 			check(get_nodes_in_group("gallery_visitor") == [npc], "More than one visitor")
-			if body.global_position.z > 20.6:
+			if hall.to_local(body.global_position).z > 0.0:
 				inside += 0.1
 			if visits.caption.visible:
 				var work: String = visits.current
@@ -79,17 +79,17 @@ func run() -> void:
 	player.place(road + Vector3(0.7, 1.65, 0), Vector3.LEFT)
 	visits._physics_process(0.1)
 	check(road == visits.actor.global_position, "Visitor walked through player")
-	player.place(Vector3(187, 2.037, 24), Vector3.BACK)
+	player.place(hall.to_global(Vector3(0, 1.65, 3.4)), hall.global_basis.z)
 	var crossed := false
 	for i in 800:
 		if visits.current != "":
 			break
 		visits._physics_process(0.1)
-		if visits.actor.global_position.z > 18.4:
+		if hall.to_local(visits.actor.global_position).z > -2.2:
 			await physics_frame
-			if absf(visits.actor.global_position.z - 20.6) < 0.13:
+			if absf(hall.to_local(visits.actor.global_position).z) < 0.13:
 				crossed = true
-				check(hall.gate.position.x < -1.0, "Gate shut on visitor")
+				check(hall.gate.position.x < 0.65, "Gate shut on visitor")
 	check(crossed and visits.current != "", "Reached first exhibit")
 	for i in 35:
 		visits._physics_process(0.1)

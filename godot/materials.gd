@@ -65,7 +65,9 @@ func _apply_noisy_detail(m: ShaderMaterial, name: String, d: Dictionary) -> void
 		cfg = {"prefix": "proc_birch", "scale": 1.40, "nstr": 1.35, "dstr": 0.96, "rmix": 0.78, "ao": 0.34}
 	elif name.begins_with("Kamień polny") or name.begins_with("Łupek słupka"):
 		cfg = {"prefix": "proc_stone", "scale": 1.10, "nstr": 1.90, "dstr": 0.86, "rmix": 0.74, "ao": 0.52}
-	elif name in ["Żwir polny", "Żwir z piaskiem", "Ubita ziemia", "Dry wheel rut", "Sand", "Przetarcia"]:
+	elif name in ["Sand", "Wydeptany piach", "Uschnięte chwasty", "Mokry tłuczeń"]:      # fine grain; at gravel scale it reads as cobbles
+		cfg = {"prefix": "proc_gravel", "scale": 4.2, "nstr": 0.75, "dstr": 0.55, "rmix": 0.60, "ao": 0.30}
+	elif name in ["Żwir polny", "Żwir z piaskiem", "Ubita ziemia", "Dry wheel rut", "Przetarcia", "Jasny tłuczeń"]:
 		cfg = {"prefix": "proc_gravel", "scale": 1.45, "nstr": 1.65, "dstr": 0.78, "rmix": 0.72, "ao": 0.46}
 	elif name in ["Cegła jasna", "Cegła licowa", "Stary mur ceglany", "Bielona cegła", "Rama ceglana",
 			"Kiln 0", "Kiln 1", "Kiln 2", "Kiln 3"] or name.begins_with("Wypał"):
@@ -415,24 +417,64 @@ const PANEL_TRIANGLES := 2000
 
 
 func is_dense_panel(mi: MeshInstance3D) -> bool:
-	var size := mi.get_aabb().size
-	if minf(size.x, size.z) >= PANEL_THICKNESS or size.y < 0.3:
-		return false                       # only standing panels; flat patches on the ground stay trimesh
+	return mi.get_aabb().size.y >= 0.3 and panel_box(mi).size != Vector3.ZERO
+
+
+## Box round a standing panel, in a frame turned about Y by "yaw"; an empty box when the mesh is not one.
+## Fences built square to the road and turned with their house are thin only in that turned frame.
+func panel_box(mi: MeshInstance3D) -> Dictionary:
+	var none := {"size": Vector3.ZERO, "center": Vector3.ZERO, "yaw": 0.0}
+	var aabb := mi.get_aabb()
+	var thin := minf(aabb.size.x, aabb.size.z)
+	if thin >= PANEL_THICKNESS and thin > 0.25 * maxf(aabb.size.x, aabb.size.z):
+		return none
 	var tris := 0
 	for s in mi.mesh.get_surface_count():
 		var n: int = mi.mesh.surface_get_array_index_len(s)
 		tris += (n if n > 0 else mi.mesh.surface_get_array_len(s)) / 3
-	return tris > PANEL_TRIANGLES
+	if tris <= PANEL_TRIANGLES:
+		return none
+	if thin < PANEL_THICKNESS:
+		return {"size": aabb.size, "center": aabb.get_center(), "yaw": 0.0}
+	var points := PackedVector2Array()
+	for s in mi.mesh.get_surface_count():
+		var v: PackedVector3Array = mi.mesh.surface_get_arrays(s)[Mesh.ARRAY_VERTEX]
+		for i in range(0, v.size(), maxi(1, v.size() / 3000)):
+			points.append(Vector2(v[i].x, v[i].z))
+	var mean := Vector2.ZERO
+	for p in points:
+		mean += p / points.size()
+	var xx := 0.0
+	var zz := 0.0
+	var xz := 0.0
+	for p in points:
+		var d := p - mean
+		xx += d.x * d.x
+		zz += d.y * d.y
+		xz += d.x * d.y
+	var along := Vector2.from_angle(0.5 * atan2(2.0 * xz, xx - zz))
+	var low := Vector2(INF, INF)
+	var high := -low
+	for p in points:
+		var q := Vector2((p - mean).dot(along), (p - mean).dot(along.orthogonal()))
+		low = low.min(q)
+		high = high.max(q)
+	if high.y - low.y >= PANEL_THICKNESS:
+		return none
+	var middle := mean + along * (low.x + high.x) / 2.0 + along.orthogonal() * (low.y + high.y) / 2.0
+	return {"size": Vector3(high.x - low.x, aabb.size.y, high.y - low.y),
+		"center": Vector3(middle.x, aabb.get_center().y, middle.y), "yaw": -along.angle()}
 
 
 ## Same node layout as create_trimesh_collision(): a StaticBody3D "<name>_col" under the mesh.
 func add_box_collision(mi: MeshInstance3D) -> void:
-	var aabb := mi.get_aabb()
+	var panel := panel_box(mi)
 	var box := BoxShape3D.new()
-	box.size = aabb.size.max(Vector3.ONE * 0.05)        # banners are 4 mm thin: keep the box solid
+	box.size = panel.size.max(Vector3.ONE * 0.05)       # banners are 4 mm thin: keep the box solid
 	var shape := CollisionShape3D.new()
 	shape.shape = box
-	shape.position = aabb.get_center()
+	shape.position = panel.center
+	shape.rotation.y = panel.yaw
 	var body := StaticBody3D.new()
 	body.name = String(mi.name) + "_col"
 	body.add_child(shape)

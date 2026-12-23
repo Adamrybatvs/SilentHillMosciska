@@ -7,8 +7,10 @@ const MOTION := preload("res://gallery/visitor_motion.gd")
 enum Leg { APPROACH, TOUR, RETURN }
 const ROAD_SPEED := 1.4
 const ROAD_Z := 13.55
-const ENTRY := [Vector3(187, 0.02, ROAD_Z), Vector3(187, 0.03, 18.78),
-	Vector3(187, 0.387, 19.56), Vector3(187, 0.387, 22.1)]
+# From the road to the hall, in the gallery's own coordinates.
+const DOOR := 1.65                                # same as gallery.gd
+const ENTRY := [Vector3(DOOR, -0.367, -7.05), Vector3(DOOR, -0.357, -1.82),
+	Vector3(DOOR, 0, -1.04), Vector3(DOOR, 0, 1.5)]
 # Stay a little to the side of each plaque. The two benches are at local z = 3.25.
 const STOPS := {
 	"01": Vector3(-6.34, 0, 1.55), "02": Vector3(-6.34, 0, 4.77),
@@ -114,7 +116,7 @@ func _available(npc: Node3D, camera: Camera3D) -> bool:
 		&"Ewonka":
 			return npc.state == "out" and not npc.opening_dialogue and npc.clock < npc.wait
 		&"Marysia":
-			return npc.state == "to_shop" and not npc.frozen and npc.global_position.x > -135
+			return npc.state == "to_shop" and not npc.frozen and npc.global_position.x > -158
 		&"Halinka":
 			# Only take a break once Marianna has finished at the counter.
 			return npc.scene_step < 0 and npc.marysia.state in ["to_home", "open_in", "enter", "home"]
@@ -132,13 +134,13 @@ func _pick(camera: Camera3D) -> void:
 	cooldown = 5.0
 	# The far side of the village is up to 340 metres away. Skip the unseen part
 	# of the journey, starting farther down the road if the player is watching it.
-	var start := Vector3(166, 0.02, ROAD_Z)
+	var start := Vector3(202.5, 0.02, ROAD_Z)
 	while not _out_of_sight(camera, start):
 		start.x -= 12.0
 	var story := main.get_node_or_null("Outbreak")
 	if story and story.chapter == STORY.Chapter.FREE:
 		# Don't send anyone out just before a scheduled siren.
-		if story.left < 147.0 + (187.0 - start.x) / ROAD_SPEED:
+		if story.left < 147.0 + (224.5 - start.x) / ROAD_SPEED:
 			return
 	if queue.is_empty():
 		queue = comments.keys()
@@ -169,7 +171,7 @@ func _begin(npc: Node3D, start: Vector3) -> void:
 	motion = MOTION.new(npc)
 	actor.global_position = start
 	actor.rotation.y = motion.yaw(Vector3.RIGHT)
-	route.assign(ENTRY)
+	route.assign(ENTRY.map(gallery.to_global))
 	works = STOPS.keys()
 	if randf() < 0.5:
 		works.reverse()
@@ -178,12 +180,12 @@ func _begin(npc: Node3D, start: Vector3) -> void:
 
 func _walk(dt: float, camera: Camera3D) -> void:
 	var pos := actor.global_position
-	if leg == Leg.RETURN and pos.x < 175.0 and _out_of_sight(camera, pos) and _out_of_sight(camera, origin.origin):
+	if leg == Leg.RETURN and pos.x < 212.5 and _out_of_sight(camera, pos) and _out_of_sight(camera, origin.origin):
 		_finish()
 		return
 	var goal := route.front() as Vector3
 	var delta := goal - pos
-	var pace := ROAD_SPEED if pos.z < 18.6 else 0.93
+	var pace := ROAD_SPEED if gallery.to_local(pos).z < -2.0 else 0.93
 	var step := minf(delta.length(), dt * pace)
 	actor.rotation.y = lerp_angle(actor.rotation.y, motion.yaw(delta), minf(1.0, 7.0 * dt))
 	var toward: Vector3 = main.player.global_position - pos
@@ -253,7 +255,7 @@ func _view(dt: float, camera: Camera3D, modal: bool) -> void:
 		route.append(gallery.to_global(STOPS[works.front()]))
 	else:
 		leg = Leg.RETURN
-		route.assign(ENTRY)
+		route.assign(ENTRY.map(gallery.to_global))
 		route.reverse()
 		route.append(Vector3(2.0, 0.02, ROAD_Z))
 

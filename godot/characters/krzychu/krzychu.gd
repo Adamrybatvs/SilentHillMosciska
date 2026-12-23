@@ -38,7 +38,7 @@ const WHAT_LINES := [preload("res://characters/krzychu/co_jest_1.mp3"), preload(
 const DARK_LINES := [preload("res://characters/krzychu/ciemno_1.mp3"), preload("res://characters/krzychu/ciemno_2.mp3")]
 const FEARLESS_LINES := [preload("res://characters/krzychu/nie_boje_1.mp3"), preload("res://characters/krzychu/nie_boje_2.mp3")]
 const DARK_TIME := Vector2(20.0, 40.0)       # seconds between the lines; the first comes 4-10 s after nightfall
-const STAND_TIME := Vector2(20.0, 45.0)      # seconds on one spot in the yard
+const STAND_TIME := Vector2(25.0, 55.0)      # seconds on one spot in the yard; Stasiu needs ~40 s to cross it
 const VISIT_TIME := Vector2(60.0, 120.0)     # seconds by Ewonka's fence
 const VISIT_EVERY := Vector2(240.0, 480.0)   # seconds of yard life between visits to Ewonka
 const SHOUT_TIME := Vector2(12.0, 25.0)      # seconds between shouts while walking
@@ -48,22 +48,22 @@ const STOP_DISTANCE := 3.0                   # the player this close stops him
 const RESUME_DISTANCE := 5.0                 # and he walks on when the player is this far for 2 s
 # Spots he stands on (Godot x, z) and the way he faces there (yaw, 0 = +Z, towards the road).
 const SPOTS := {
-	"corner": [Vector2(-110.4, -0.6), 0.6],      # corner of the block by the drive, watching the road
-	"mouth": [Vector2(-106.0, 4.6), 0.0],        # end of the drive, at the road
-	"drive": [Vector2(-107.6, -7.0), 0.2],
-	"front": [Vector2(-115.0, -0.2), 1.4],       # under the block's windows
-	"gates": [Vector2(-109.2, -20.9), 0.8],      # by the old garages and the workshop, looking over the yard
-	"barn": [Vector2(-103.8, -15.5), 1.57],
-	"car": [Vector2(-112.5, -17.4), 0.5],        # behind the white car in the yard
+	"corner": [Vector2(-110.3, -6.4), 0.6],      # corner of the block by the drive, watching the road
+	"mouth": [Vector2(-107.0, 4.6), 0.0],        # end of the drive, at the road
+	"drive": [Vector2(-106.8, -10.0), 0.2],
+	"front": [Vector2(-114.5, -3.0), 1.4],       # by the garden fence, under the block's windows
+	"gates": [Vector2(-108.6, -25.3), 0.8],      # by the old garages and the workshop, looking over the yard
+	"barn": [Vector2(-103.6, -23.6), 1.57],
+	"car": [Vector2(-111.6, -22.4), 0.5],        # behind the white car in the yard
 	"ewonka": [Vector2(-1.19, 5.18), 0.0],       # his old place by Ewonka's fence
 }
 const FAVOURITE := ["corner", "corner", "corner", "mouth", "mouth", "drive", "front", "gates", "barn", "car"]
 # junctions: j* in the yard (round the parked car), r* along the main road east to Ewonka's
-# (z 8.4, north of Marysia's lane; z 10.3 past the parked cars at x -77..-56)
+# (z 8.4, north of Marysia's lane)
 const JUNCTIONS := {
-	"j1": Vector2(-108.0, 0.3), "j2": Vector2(-106.5, -12.5), "j3": Vector2(-106.0, -19.5),
-	"j4": Vector2(-111.5, -12.7), "r1": Vector2(-105.0, 8.4), "r2": Vector2(-79.0, 8.4),
-	"r3": Vector2(-77.0, 10.3), "r4": Vector2(-58.0, 10.3), "r5": Vector2(-56.0, 8.3),
+	"j1": Vector2(-107.6, -1.5), "j2": Vector2(-106.6, -14.0), "j3": Vector2(-105.3, -23.9),
+	"j4": Vector2(-111.6, -16.6), "r1": Vector2(-105.0, 8.4), "r2": Vector2(-79.0, 8.4),
+	"r3": Vector2(-77.0, 8.6), "r4": Vector2(-58.0, 8.6), "r5": Vector2(-56.0, 8.3),
 	"r6": Vector2(-9.0, 8.0), "r7": Vector2(-1.4, 7.3),
 }
 const EDGES := [["corner", "j1"], ["mouth", "j1"], ["front", "j1"], ["drive", "j1"], ["drive", "j2"],

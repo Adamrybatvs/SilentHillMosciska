@@ -57,7 +57,7 @@ func friday(game, story) -> void:
 	if "--capture-friday" not in args:
 		await create_timer(56.0).timeout
 		expect(story.objective.text.contains("Jacka") and jacek.state == "stand", "Jacek waits for a late arrival")
-	game.player.place(Vector3(245, 1.65, 12), Vector3.RIGHT)
+	game.player.place(Vector3(286, 1.65, 0), Vector3.RIGHT)
 	await create_timer(3.0).timeout
 	expect(story.crossings == 0 and game.player.position.x > 240 and story.atmo.mode == "day", "no road loop or night before invitation")
 	game.player.place(Vector3(-12.1, 1.65, 7.25), Vector3.FORWARD)
@@ -160,14 +160,14 @@ func run() -> void:
 		return
 	await press(KEY_E)
 	expect(not paused and story.chapter == story.Chapter.LEAVE, "escape objective after tape")
-	game.player.place(Vector3(244, 1.65, 12), Vector3.RIGHT)
+	game.player.place(Vector3(286, 1.65, 0), Vector3.RIGHT)   # within 9 m of perimeter.gd's east side
 	await create_timer(2.5).timeout
-	expect(story.crossings == 1 and game.player.position.distance_to(Vector3(-95, 0, 12)) < 2, "road loops to bus stop")
+	expect(story.crossings == 1 and game.player.position.distance_to(Vector3(-100.5, 0, 12)) < 2, "road loops to bus stop")
 	expect(story.chapter == story.Chapter.FREE, "first loop ends chapter three")
 	await screenshot("powrot")
-	game.player.place(Vector3(-165, 1.65, -79), Vector3.FORWARD)
+	game.player.place(Vector3(-188.4, 1.65, -79), Vector3.FORWARD)
 	await create_timer(2.5).timeout
-	expect(story.crossings == 2 and game.player.position.distance_to(Vector3(-71, 0, 12)) < 2, "west exit still loops")
+	expect(story.crossings == 2 and game.player.position.distance_to(Vector3(-76.5, 0, 12)) < 2, "west exit still loops")
 	await create_timer(9.0).timeout
 	expect(story.phase == "night", "first night starts")
 	await create_timer(17.0).timeout

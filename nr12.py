@@ -2,7 +2,7 @@
 prior=set(scene.objects)
 yard=coll("Wschód | posesje 13 i 12")
 rd=random.Random(1312)
-red=noisy('Czerwony dach z blachy',(.31,.038,.028),(.55,.093,.069),8)
+red=noisy('Czerwony dach z blachy',(.17,.021,.019),(.33,.044,.036),8)
 black=M['dark_trim']
 wood=M['frame_brown']
 def digits(value,x,y,z,size,mat):
@@ -17,12 +17,13 @@ def digits(value,x,y,z,size,mat):
     ob.location=x,y,z
     ob.rotation_euler.x=pi/2
 
-stonework('13 | tabliczka',[(65.42,65.66,front-.05,front,2.1,2.28)],blue)
-digits('13',65.54,front-.057,2.19,.15,M['pvc'])
-stonework('13 | chodniczek i droga do sadu',[(66,67,-5.9,5,-.05,.029),(67,69.81,-5.9,12,-.05,.015,1),(67.1,69.66,12,17,-.05,.011,1)],[M['cobbles'],M['sand']])
-stonework('13 | furtka',[(66,67,-1.37,-1.32,.08,1.58)]+[(66+i*.087,66.042+i*.087,-1.403,-1.36,.1,1.61,1) for i in range(12)]+[(66.97,67.05,-1.44,-1.29,0,1.75)],[black,wood])
+stonework('13 | tabliczka',[(68.3,68.54,front-.05,front,2.35,2.53)],blue)
+digits('13',68.42,front-.057,2.44,.15,M['pvc'])
+stonework('13 | chodniczek i droga do sadu',[(69.15,70,-6.4,5,-.05,.029),(70,73.25,-6.4,12,-.05,.015,1),(70.1,73.1,12,17,-.05,.011,1)],[M['cobbles'],M['sand']])
+stonework('13 | wrota w szczycie',[(69,69.035,-1.95,.09,.36,2.14)]+[(69.035,69.06,-1.91+i*.166,-1.757+i*.166,.4,2.1,1) for i in range(12)]+[(69.06,69.085,-.95,-.91,1.1,1.3)],[black,wood])
+stonework('13 | próg wrót',[(69,69.7,-2.1,.25,0,.34)],M['concrete'])
 # Old shed: west door, rough foundation and overhanging sheet.
-wall13=noisy('Wapno ze śladami wilgoci',(.147,.126,.091),(.48,.435,.346),1.85,bump=.43)
+wall13=noisy('Wapno ze śladami wilgoci',(.27,.245,.195),(.50,.46,.38),1.3,bump=.4)
 stonework('13 | składzik',[(69.8,76.4,-2.62,2.35,0,3.21),(69.77,76.43,-2.65,2.38,0,.19,1),(69.758,69.8,-2.14,-1.18,.03,1.93,2),(72.96,73.125,-2.647,-2.61,2.07,2.175,2)],[wall13,M['stone'],black])
 stonework('13 | drzwi z desek',[(69.737,69.758,-2.11+i*.09,-2.032+i*.09,.065,1.9) for i in range(10)]+[(69.72,69.74,-2.11,-1.23,z,z+.048,1) for z in (.23,1.59)],[wood,black])
 stonework('13 | okap',[(69.71,76.49,-2.89,2.42,3.21,3.27)]+[(x,x+.091,-2.84,-2.58,3.08,3.21,1) for x in [69.9+j*.78 for j in range(9)]],[M['roof'],wood])
@@ -55,8 +56,7 @@ cylinder(bm,(74,PY-1.24,10.51),(74,PY-1.87,10.7),.135,12,1,.075)
 box(bm,73.826,73.89,PY-1.22,PY-.91,1.39,1.86,3)
 finish('Słup rozkraczny z lampą',bm,[M['pole'],steel,black,M['pvc']],yard)
 plumbing('13 | maszt',[(.025,[(69.87,1.57,3.2),(69.87,1.57,4.76)]),(.022,[(69.87,1.31,4.69),(69.87,1.82,4.69)])],black)
-wire('13 | napowietrzny',sag((69.87,1.57,4.73),(66.08,1.54,5.35),.55))
-wire('13 | odgałęzienie',sag((66.08,1.54,5.35),(73.68,PY+.26,6.99),.63))
+wire('13 | odgałęzienie',sag((69.08,1.54,5.35),(78.73,PY+.01,6.99),.63))
 # White garage and house. Shallow red roof with dark rafter tails.
 for tag,a,b,y,t,h,peak,axis in [('Garaż',78,83.8,-1.3,4.43,2.52,3.2,'x'),('12',90,99,-3.04,6.37,3.45,4.53,'y')]:
     gable_body(tag+' | ściany',a,b,y,t,h,peak,white,axis)
@@ -85,11 +85,11 @@ stonework('12 | roleta i komin',[(94.96,96.68,-3.22,-3.04,2.56,2.73),(94.98,96.6
 plumbing('12 | rynny',[(.06,[(x,6.58,3.37),(x,-3.18,3.37),(x,-3.18,3.04),(x+.21*d,-3.18,2.96),(x+.21*d,-3.18,.15)]) for x,d in [(89.65,1),(99.35,-1)]],black)
 
 # Chain-link perimeter, welded gate and braces.
-for i,(a,b) in enumerate([((76.55,-4.91),(85.8,-4.91)),((89.5,-4.91),(100,-4.91)),((76.55,-4.91),(76.55,9)),((100,-4.91),(100,7))]):
+for i,(a,b) in enumerate([((74.85,-4.91),(85.8,-4.91)),((89.5,-4.91),(100,-4.91)),((74.85,-4.91),(75.35,9)),((100,-4.91),(100,7))]):
     tag='12 | siatka '+str(i)
     chainlink(tag,a,b,1.34,2.4,M['chainlink_green'],False)
     bpy.data.objects[tag+'_posts'].data.materials[0]=black
-stonework('12 | podjazd',[(85.8,89.5,-5.94,7.36,-.065,.016),(76.6,100,-5.24,-4.82,-.06,.009),(83.81,85.81,-.32,3.54,-.055,.014)],M['sand'])
+stonework('12 | podjazd',[(85.8,89.5,-5.94,7.36,-.065,.016),(74.9,100,-5.24,-4.82,-.06,.009),(83.81,85.81,-.32,3.54,-.055,.014)],M['sand'])
 bm=bmesh.new()
 for x in [85.8,87.65,89.5]:
     box(bm,x-.035,x+.035,-4.96,-4.87,0,1.44)
@@ -106,27 +106,25 @@ for x,d in [(85.8,-1),(89.5,1)]:
 box(bm,88.43,88.74,-4.966,-4.92,1.04,1.18,1)
 finish('12 | brama dwuskrzydłowa',bm,[black,simple('Mosiężna plakietka',(.66,.36,.065))],yard)
 # Dense trimmed hornbeam. Use leaf cards only on the visible shell.
-hedges=[(77.08,85.69,-4.35,-3.49),(77.08,77.92,-3.49,3.4)]
+hedges=[(75.4,85.69,-4.35,-3.49),(75.6,76.44,-3.49,3.4)]
 stonework('12 | żywopłot',[(a,b,c,d,.17,1.26) for a,b,c,d in hedges],M['thuja_core'],.08)
 bm=bmesh.new()
 cl=bm.loops.layers.color.new('Col')
 for a,b,c,d in hedges:
-    for j in range(8200):
+    for j in range(21000):
         x,y,z=rd.uniform(a,b),rd.uniform(c,d),rd.uniform(.16,1.27)
         if j%3==0: z=1.27
         elif a+1<b: y=rd.choice((c,d))
         else: x=rd.choice((a,b))
-        leaf(bm,cl,Vector((x,y,z)),Vector((rd.uniform(-1,1),rd.uniform(-1,1),rd.uniform(.1,1))),rd.uniform(.043,.082),jitter_col((.115,.245,.031),.42,rd),IVY_SHAPE,rd)
+        leaf(bm,cl,Vector((x,y,z)),Vector((rd.uniform(-1,1),rd.uniform(-1,1),rd.uniform(.1,1))),rd.uniform(.05,.09),jitter_col((.17,.35,.045),.34,rd),IVY_SHAPE,rd)
 foliage_obj('12 | liście grabu',bm)
 for j,(x,y,r) in enumerate([(83.73,-2.16,1.91),(71.35,4.62,2.11)]):
     shrub('Biały bez '+str(j),x,y,r,(.067,.14,.026),11800,661+j,squash=1.06,flower=((.87,.81,.61),.155))
 for j,(x,y) in enumerate([(81,8.2),(91,12),(71,18),(100,14),(108,11),(117,-21)]):
     tree('Sad przy dwunastce '+str(j),x,y,4.34,3.19,823+j)
 thuja('Świerk za garażem',79.34,5.75,9.34,2.3,13600,747)
-grass('Grass12',69.85,85.74,-5.88,-2.67,205,seed=316,hmul=.55)
-grass('GrassPrairie',66,90,-24,-15.58,98,seed=317,flowers=lambda x,y:True,hmul=4.18)
-for j in range(9):
-    shrub('Zarośla '+str(j),64+j*2.7,-20.4-rd.uniform(-1,2),rd.uniform(1.34,2.6),(.07,.17,.028),2400,391+j)
+grass('Grass12',75,85.74,-6.2,-2.67,205,seed=316,hmul=.55)
+grass('GrassPrairie',67.6,96.5,-24,-15.4,120,seed=317,flowers=lambda x,y:True,hmul=3.6)
 # Blue sheet on stacked materials and a small timber deer planter.
 bm=bmesh.new()
 rows=[]
@@ -156,7 +154,7 @@ for j in range(24):
     cylinder(bm,(x,y,.78),(x,y,z),.012,5,1)
     cylinder(bm,(x,y,z),(x,y,z+.04),.038,6,2)
 finish('12 | kwietnik sarenka',bm,[wood,M['post_green'],white],yard)
-stonework('Naprawy na wysokości słupa',[(a,b,y,y+w,-.065,-.034) for a,b,y,w in [(67,80,-14.42,.51),(73,78.6,-11.42,.52),(86,93,-9.37,.64),(91,96,-14.41,.7)]],M['asphalt_patch'])
+stonework('Naprawy na wysokości słupa',[(a,b,y,y+w,-.065,-.034) for a,b,y,w in [(79.1,92,-11.25,.75),(86.5,99.5,-14.41,1.0)]],M['asphalt_patch'])
 
 # Orchard and a low boundary across the backs of the gardens.
 chainlink('Granica sadu',(61,19),(103,19),1.27,2.7,M['chainlink_green'],False)
@@ -170,7 +168,7 @@ stonework('Komórka | wejście',[(66.33,67.63,13.95,14,0,1.94)],wood)
 for j in range(5): shrub('Krzew owocowy '+str(j),80+3.1*j,17,1.24,(.15,.22,.038),1100,1911+j)
 # Broken wheel tracks in compacted sand.
 bm=bmesh.new()
-for x in (67.55,69.12,86.84,88.38):
+for x in (70.7,72.2,86.84,88.38):
     for j in range(116):
         y=-5.87+.105*j
         u=x+.09*sin(y*.7)+rd.uniform(-.041,.041)

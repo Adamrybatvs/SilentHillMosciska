@@ -1,7 +1,8 @@
 ## Night street lighting: sodium lamps on the concrete poles along the near verge.
 ## The pole heads come from build_house.py (POLES, PY = FENCE_Y - 0.45, head 1.29-1.86 m off the pole
-## towards the road, underside at 10.29 m), nr12.py (74) and wiata.py (152).
-## At 232 the road bends by 1.875 m towards Blender +Y.
+## towards the road, underside at 10.29 m), srodek.py (31.6, 79.05) and wiata.py (163.2);
+## srodek.py moves every pole east of number 12 by 6.5 m.
+## East of 209.5 the road bends towards Blender +Y: 0.15 m at 218.8, 5.05 m at 264.3.
 ## One lamp near the house flickers and buzzes, one further east stutters now and then; the rest burn.
 ## fog_town.gd creates this node and calls set_on() when night starts or ends.
 extends Node3D
@@ -9,18 +10,18 @@ extends Node3D
 const SODIUM := Color(1.0, 0.62, 0.30)
 # Godot (x, y, z) of the lamp head underside, kind, shadows
 const LAMPS := [
-	[Vector3(-147.55, 9.50, -10.03), "on", false],
-	[Vector3(-124, 10.2, 5.93), "on", false],
-	[Vector3(-116, 9.28, 21.5), "on", false],
-	[Vector3(-96.7, 10.2, 6.33), "on", false],
-	[Vector3(-55.94, 10.2, 6.33), "on", false],
+	[Vector3(-165.6, 10.2, -4.2), "on", false],
+	[Vector3(-147.1, 9.26, 18.77), "on", false],
+	[Vector3(-132.7, 10.2, -1.42), "on", false],
+	[Vector3(-86.6, 10.2, -0.72), "on", false],
+	[Vector3(-50.4, 10.2, 1.28), "on", false],
 	[Vector3(-6.9, 10.2, 6.33), "flicker", true],
-	[Vector3(28.7, 10.2, 6.33), "on", true],
-	[Vector3(74.0, 10.45, 6.30), "on", false],
-	[Vector3(118.5, 10.2, 7.55), "stutter", false],
-	[Vector3(152.0, 10.45, 5.41), "on", false],
-	[Vector3(185.5, 10.2, 6.33), "on", false],
-	[Vector3(232.0, 10.2, 4.45), "on", false],
+	[Vector3(31.6, 10.2, 7.63), "on", true],
+	[Vector3(79.05, 10.45, 6.55), "on", false],
+	[Vector3(125.0, 10.2, 7.55), "stutter", false],
+	[Vector3(169.7, 10.45, 5.41), "on", false],
+	[Vector3(218.8, 10.2, 2.63), "on", false],
+	[Vector3(264.3, 10.2, -4.97), "on", false],
 ]
 
 var lamps: Array = []          # {light, glow_mat, kind, level, timer, buzz}

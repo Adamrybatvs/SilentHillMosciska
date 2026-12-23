@@ -423,9 +423,9 @@ if os.path.exists(os.path.join(TEX_DIR, "manifest.json")):
     M["concrete"] = pbr("Concrete", "concrete_floor_02")
     M["stone"] = pbr("Plinth", "rough_concrete", tint=(0.7, 0.7, 0.68))
     M["roof"] = M["roof_y"] = pbr("Roof", "asbestos_sheet_02", tint=(0.6, 0.58, 0.55), dirt=0.45, normal_strength=2.5)
-    M["pavers"] = pbr("Pavers", "concrete_pavers_02")
+    M["pavers"] = pbr("Pavers", "concrete_pavers_02", tint=(1.22, 1.38, 1.50))
     M["slabs"] = pbr("DriveSlabs", "overgrown_concrete_pavers")
-    M["asphalt"] = pbr("Asphalt", "asphalt_02", tint=(1.69, 1.60, 1.43), scale_mul=1.21)
+    M["asphalt"] = pbr("Asphalt", "asphalt_02", tint=(2.24, 2.12, 1.90), scale_mul=1.21)
     M["grass"] = pbr("GroundGrass", "sparse_grass", tint=(.95,2.29,.68),scale_mul=1.6)
     M["shed"] = pbr("ShedBoards", "weathered_planks")
     print("Image textures loaded from", TEX_DIR)
@@ -440,13 +440,14 @@ def render_mat(name, tint, fallback):
     return noisy(name, *fallback, scale=2, bump=0.3)
 
 M["render_white"] = noisy("RenderWhite", (.65,.64,.59), (.88,.87,.82),scale=3,bump=.18,bump_scale=120)
+M["fresh_white"] = noisy("FreshWhite", (.80,.80,.78), (.90,.90,.88), scale=1.2, bump=.08, bump_scale=120)
 M["render_light"] = render_mat("RenderLightGrey", (1.3, 1.3, 1.28), ((0.50, 0.50, 0.48), (0.58, 0.58, 0.56)))
-M["render_bluegrey"] = render_mat("RenderBlueGrey", (0.55, 0.6, 0.7), ((0.18, 0.20, 0.23), (0.24, 0.26, 0.30)))
+M["render_bluegrey"] = render_mat("RenderBlueGrey", (0.36, 0.42, 0.55), ((0.12, 0.14, 0.18), (0.17, 0.19, 0.24)))
 M["render_beige"] = render_mat("RenderBeige", (1.1, 0.95, 0.72), ((0.40, 0.35, 0.27), (0.48, 0.42, 0.33)))
-M["sand"] = noisy("Sand", (0.18, 0.125, 0.066), (0.36, 0.277, 0.165), scale=8, bump=0.1, bump_scale=60)
+M["sand"] = noisy("Sand", (0.225, 0.172, 0.108), (0.42, 0.345, 0.235), scale=8, bump=0.1, bump_scale=60)
 if MANIFEST:
     M["cobbles"] = pbr("Cobbles", "concrete_pavers_02", scale_mul=0.45, tint=(0.75, 0.75, 0.72), dirt=0.45)
-    M["pavers_red"] = pbr("PaversRed", "concrete_pavers_02", tint=(1.3, 0.62, 0.55))
+    M["pavers_red"] = pbr("PaversRed", "concrete_pavers_02", tint=(1.66, 1.30, 1.27))
     M["concrete_fence"] = pbr("ConcreteBlock", "concrete_floor_02", tint=(0.9, 0.9, 0.9))
     M["pole"] = pbr("PoleConcrete", "concrete_floor_02", tint=(1.1, 1.1, 1.1))
 else:
@@ -465,7 +466,7 @@ M["render_khaki"] = render_mat("RenderKhaki", (0.80, 0.74, 0.58), ((0.30, 0.28, 
 M["render_khaki_dark"] = render_mat("RenderKhakiDark", (0.66, 0.62, 0.50), ((0.25, 0.23, 0.19), (0.30, 0.28, 0.23)))
 M["render_grey"] = render_mat("RenderGrey", (1.0, 1.0, 0.97), ((0.38, 0.38, 0.36), (0.44, 0.44, 0.42)))
 M["render_green"] = render_mat("RenderGreen", (0.55, 0.95, 0.35), ((0.20, 0.35, 0.12), (0.25, 0.42, 0.15)))
-M["chainlink_green"] = chainlink_mat("ChainLinkGreen", color=(0.04, 0.15, 0.06), metal=0.2)
+M["chainlink_green"] = chainlink_mat("ChainLinkGreen", cell=(0.06, 0.06), wire=0.0032, color=(0.03, 0.10, 0.045), metal=0.1)
 M["board_fence"] = brick_mat("BoardFence", (0.12, 0.04, 0.025), (0.16, 0.055, 0.035), (0.03, 0.012, 0.008), bw=0.14, rh=3.0, dirt=0.25)
 M["metal_light"] = metal_roof("TrapezLight", (0.42, 0.43, 0.44), pitch=0.2, rib=0.25)
 M["car_red"] = simple("CarRed", (0.42, 0.012, 0.012), 0.2, metal=0.3)
@@ -473,7 +474,7 @@ M["tyre"] = simple("Tyre", (0.015, 0.015, 0.015), 0.85)
 M["paint_white"] = simple("PaintWhite", (0.72, 0.72, 0.70), 0.6)
 M["flag_red"] = simple("FlagRed", (0.55, 0.02, 0.03), 0.7)
 M["pot"] = simple("Terracotta", (0.33, 0.11, 0.05), 0.8)
-M["asphalt_patch"] = (pbr("AsphaltPatch", "asphalt_02", tint=(0.42, 0.42, 0.42)) if MANIFEST
+M["asphalt_patch"] = (pbr("AsphaltPatch", "asphalt_02", tint=(0.86, 0.83, 0.78)) if MANIFEST
                       else noisy("AsphaltPatch", (0.05, 0.05, 0.05), (0.08, 0.08, 0.08), scale=5))
 
 # ---------------------------------------------------------------- cutters (openings)
@@ -719,24 +720,26 @@ make_obj("Lamp", bm, M["pvc"])
 LANE_X0, LANE_X1 = -12.6, -8.6            # cobbled lane to the back yards, left of the house
 ROAD_Y1 = FENCE_Y - 3.95                  # road edge (kerb side)
 ROAD_Y0 = ROAD_Y1 - 6.2                   # far road edge
-bm = bmesh.new(); box(bm, -250, 250, FENCE_Y - 3.8, 160, -0.2, 0.0)
+EAST_END = 330.0                          # the road runs on past the pitch
+WEST_END = -275.0
+bm = bmesh.new(); box(bm, WEST_END, EAST_END, FENCE_Y - 3.8, 160, -0.2, 0.0)
 make_obj("Lawn", bm, M["grass"], c=C_SITE)
-bm = bmesh.new(); box(bm, -250, 250, -160, ROAD_Y0 - 0.8, -0.2, 0.0)
+bm = bmesh.new(); box(bm, WEST_END, EAST_END, -160, ROAD_Y0 - 0.8, -0.2, 0.0)
 make_obj("LawnFarSide", bm, M["grass"], c=C_SITE)
 # pavement only from the lane eastwards (none in front of no. 17)
-bm = bmesh.new(); box(bm, LANE_X1, 89.5, FENCE_Y - 3.8, FENCE_Y - 1.6, -0.2, 0.06)
+bm = bmesh.new(); box(bm, LANE_X1, 89.5, FENCE_Y - 3.8, FENCE_Y - 2.1, -0.2, 0.06)
 make_obj("Sidewalk", bm, M["pavers"], c=C_SITE)
 bm = bmesh.new()
-for x0, x1 in ((8.1, 11.5), (25.4, 29.2), (35.2,38), (67,69.8), (85.8,89.5)):  # red pavers where driveways cross the pavement
+for x0, x1 in ((8.1, 11.5), (25.4, 31.0), (38.0, 41.7), (67.6, 73.3), (85.8, 89.5)):  # red pavers where driveways cross the pavement
     box(bm, x0, x1, FENCE_Y - 3.8, FENCE_Y - 1.6, -0.2, 0.062)
 make_obj("SidewalkRed", bm, M["pavers_red"], c=C_SITE)
-bm = bmesh.new(); box(bm, LANE_X1, 250, FENCE_Y - 3.95, FENCE_Y - 3.8, -0.2, 0.12)
+bm = bmesh.new(); box(bm, LANE_X1, EAST_END, FENCE_Y - 3.95, FENCE_Y - 3.8, -0.2, 0.12)
 make_obj("Curb", bm, M["concrete"], c=C_SITE)
-bm = bmesh.new(); box(bm, -250, 250, ROAD_Y0, ROAD_Y1, -0.2, -0.04)
+bm = bmesh.new(); box(bm, WEST_END, EAST_END, ROAD_Y0, ROAD_Y1, -0.2, -0.04)
 make_obj("Road", bm, M["asphalt"], c=C_SITE)
 bm = bmesh.new()
-box(bm, -250, LANE_X1, ROAD_Y1, FENCE_Y - 3.2, -0.2, -0.02)   # sandy shoulder where there is no pavement
-box(bm, -250, 250, ROAD_Y0 - 0.8, ROAD_Y0, -0.2, -0.023)        # far-side shoulder
+box(bm, WEST_END, LANE_X1, ROAD_Y1, FENCE_Y - 3.2, -0.2, -0.02)   # sandy shoulder where there is no pavement
+box(bm, WEST_END, EAST_END, ROAD_Y0 - 0.8, ROAD_Y0, -0.2, -0.023)        # far-side shoulder
 make_obj("Shoulder", bm, M["sand"], c=C_SITE)
 bm = bmesh.new(); box(bm, LANE_X0, LANE_X1, ROAD_Y1, 32.0, -0.2, 0.02)
 make_obj("Lane", bm, M["cobbles"], c=C_SITE)
@@ -792,8 +795,11 @@ make_obj("Fence", bm, M["fence"], c=C_SITE)
 
 # utility poles with street lamps + wires
 PX, PY = -6.9, FENCE_Y - 0.45
-PITCH_POLE = 185.5
-POLES = [-208.0, -178.0, -160.0, -149.0, -124.0, -96.7, -55.94, PX, 28.7, 74.0, 118.5, 152.0, PITCH_POLE, 232.0]
+# The eastern poles were measured on the Street View recording; they do not keep one line.
+FIELD_POLE, PITCH_POLE = 163.2, 212.3
+POLES = [-231.4, -201.4, -183.4, -165.6, -132.7, -86.6, -50.4, PX, 28.7, 74.0, 118.5, FIELD_POLE, PITCH_POLE, 257.8, 304.0]
+# West of the brick house the line leaves the road and follows the garden fences of the terraces.
+POLE_Y = {-165.6: -6.1, -132.7: 3.0, -86.6: 2.3, -50.4: .3, 118.5: -5.97, FIELD_POLE: PY, PITCH_POLE: -1.2, 257.8: 1.5, 304.0: 1.6}
 
 
 def pole(name, x, y):
@@ -817,8 +823,8 @@ def pole(name, x, y):
 
 
 for i, x in enumerate(POLES):
-    if x in (74,152): continue  # custom street lamps
-    pole("Pole" if x == PX else f"Pole{i}", x, PY if x!=118.5 else -5.97)
+    if x in (74,FIELD_POLE): continue  # custom street lamps
+    pole("Pole" if x == PX else f"Pole{i}", x, POLE_Y.get(x, PY))
 
 
 def wire(name, pts):
@@ -838,7 +844,7 @@ def sag(a, b, s, n=30):
 spans = list(zip(POLES[:-1], POLES[1:]))
 for si, (xa, xb) in enumerate(spans):
     for k, oy in enumerate((-0.8, -0.3, 0.3, 0.8)):
-        wire(f"Wire{si}_{k}", sag((xa, (PY if xa!=118.5 else -5.97) + oy, 8.85), (xb, (PY if xb!=118.5 else -5.97) + oy, 8.85), 0.012 * abs(xb - xa)))
+        wire(f"Wire{si}_{k}", sag((xa, POLE_Y.get(xa, PY) + oy, 8.85), (xb, POLE_Y.get(xb, PY) + oy, 8.85), 0.012 * abs(xb - xa)))
 wire("ServiceDrop", sag((PX, PY + 0.8, 8.7), (-W / 2 + 0.6, 1.0, 6.2), 0.25))
 
 # ---------------------------------------------------------------- neighbouring buildings
@@ -927,18 +933,18 @@ bm = bmesh.new(); box(bm, 10.1, 11.4, FENCE_Y - 1.6, 0.02, -0.2, 0.02)
 make_obj("DriveTrackSand", bm, M["sand"], c=C_SITE)
 
 # ---- white neighbour house (right): render with pilasters and frieze, trapezoid steel roof, PV
-NX0, NX1, NY0, NY1, NH, NRZ = 11.6, 25.0, -2.0, 7.0, 3.4, 7.6
+NX0, NX1, NY0, NY1, NH, NRZ = 13.3, 25.35, -3.4, 5.6, 3.6, 7.85
 NT = (NRZ - NH) / ((NY1 - NY0) / 2)
 NL = NX1 - NX0
 NYM = (NY0 + NY1) / 2
-nb = gable_body("NeighbourHouse", NX0, NX1, NY0, NY1, NH, NRZ, M["render_white"])
+nb = gable_body("NeighbourHouse", NX0, NX1, NY0, NY1, NH, NRZ, M["fresh_white"])
 add_cuts(nb, C_CUT_N)
-NWIN = [(14.5, 1.45), (18.2, 1.45), (22.1, 1.45)]        # front windows: centre x, width
+NWIN = [(14.85, 1.45), (18.3, 1.45), (22.2, 1.45)]        # front windows: centre x, width
 for i, (cx, w) in enumerate(NWIN):
     ncutter(f"cut_nwin{i}", cx - w / 2, cx + w / 2, NY0 - 0.3, NY0 + 0.2, 1.15, 2.55)
     window(f"NeighbourWin{i}", cx - w / 2, cx + w / 2, 1.15, 2.55, NY0 + 0.12, (0.5,), frame_mat=M["frame_grey"], fw=0.08)
-ncutter("cut_nwinG", NX0 - 0.3, NX0 + 0.2, 2.1, 2.9, 4.4, 5.3)
-window("NeighbourWinG", 2.1, 2.9, 4.4, 5.3, NX0 + 0.12, (), facing="left", frame_mat=M["frame_grey"], fw=0.07)
+ncutter("cut_nwinG", NX0 - 0.3, NX0 + 0.2, 0.7, 1.5, 4.7, 5.6)
+window("NeighbourWinG", 0.7, 1.5, 4.7, 5.6, NX0 + 0.12, (), facing="left", frame_mat=M["frame_grey"], fw=0.07)
 bm = bmesh.new()
 for cx, w in NWIN:
     box(bm, cx - w / 2 - 0.05, cx + w / 2 + 0.05, NY0 - 0.08, NY0 + 0.1, 1.08, 1.15)
@@ -947,9 +953,9 @@ bm = bmesh.new()
 box(bm, NX0 - 0.06, NX1 + 0.06, NY0 - 0.07, NY0 + 0.01, NH - 0.45, NH)          # frieze under the eaves
 for px in (NX0, NX0 + NL / 3, NX0 + 2 * NL / 3, NX1):                           # pilasters
     box(bm, max(NX0 - 0.06, px - 0.25), min(NX1 + 0.06, px + 0.25), NY0 - 0.07, NY0 + 0.01, 0.63, NH - 0.45)
-make_obj("NeighbourRelief", bm, M["render_white"], c=C_SITE)
+make_obj("NeighbourRelief", bm, M["fresh_white"], c=C_SITE)
 bm = bmesh.new(); box(bm, NX0 - 0.04, NX1 + 0.04, NY0 - 0.04, NY1 + 0.04, 0.0, 0.58)
-make_obj("NeighbourPlinth", bm, M["render_light"], c=C_SITE)
+make_obj("NeighbourPlinth", bm, M["fresh_white"], c=C_SITE)
 bm = bmesh.new(); box(bm, NX0 - 0.09, NX1 + 0.09, NY0 - 0.1, NY1 + 0.09, 0.58, 0.63)
 make_obj("NeighbourPlinthLedge", bm, M["dark_trim"], c=C_SITE)
 gable_roof("NeighbourRoof", NX0, NX1, NY0, NY1, NH, NRZ, M["metal_anthracite"], ov=0.45, gov=0.35)
@@ -969,52 +975,41 @@ def pv_grid(x0, s_top, cols, rows, pw, ph):
             s1 = s_top - r_ * (ph + 0.02) * cosN
             on_slope(bm, xa, xa + pw, s1 - ph * cosN, s1, NY0, NH, NT, 0.10, 0.14)
 
-pv_grid(18.0, 4.1, 3, 1, 1.72, 1.04)      # landscape top row
-pv_grid(18.0, 3.32, 2, 2, 1.04, 1.72)     # left block
-pv_grid(21.3, 3.32, 3, 2, 1.04, 1.72)     # right block
+pv_grid(18.55, 2.95, 2, 2, 1.14, 0.95)    # small block by the chimney
+pv_grid(21.42, 3.36, 3, 2, 1.15, 1.93)    # large block up to the gable
 make_obj("NeighbourPV", bm, M["solar"], c=C_SITE)
 bm = bmesh.new()
-for cx in (17.2, 20.72):                  # roof windows
+for cx in (18.05, 20.99):                  # roof windows
     on_slope(bm, cx - 0.39, cx + 0.39, 1.5, 1.5 + 1.18 * cosN, NY0, NH, NT, 0.08, 0.2, 0)
     on_slope(bm, cx - 0.31, cx + 0.31, 1.56, 1.5 + 1.1 * cosN, NY0, NH, NT, 0.2, 0.21, 1)
 make_obj("NeighbourSkylights", bm, [M["dark_trim"], M["glass"]], c=C_SITE)
-bm = bmesh.new(); box(bm, 17.3, 17.8, NYM - 0.25, NYM + 0.25, NRZ - 1.0, NRZ + 0.75)
+bm = bmesh.new(); box(bm, 19.65, 20.15, NYM - 0.25, NYM + 0.25, NRZ - 1.0, NRZ + 0.75)
 make_obj("NeighbourChimney", bm, M["brick_dark"], c=C_SITE)
 bm = bmesh.new()
-cylinder(bm, (17.55, NYM, NRZ + 0.75), (17.55, NYM, NRZ + 0.95), 0.08, 10)
-cylinder(bm, (17.55, NYM, NRZ + 0.95), (17.55, NYM, NRZ + 1.25), 0.16, 14, r1=0.12)
+cylinder(bm, (19.9, NYM, NRZ + 0.75), (19.9, NYM, NRZ + 0.95), 0.08, 10)
+cylinder(bm, (19.9, NYM, NRZ + 0.95), (19.9, NYM, NRZ + 1.25), 0.16, 14, r1=0.12)
 make_obj("NeighbourTurbine", bm, M["metal"], c=C_SITE)
-chainlink("ChainLinkS", (NX0, FENCE_Y), (25.4, FENCE_Y))
-chainlink("ChainLinkW", (NX0, FENCE_Y), (NX0, NY0 - 0.05))
-chainlink("ChainLinkE", (25.4, FENCE_Y), (25.4, NY0 + 0.05))
-# black bar gate east of the neighbour, gravel path, grey concrete panel fence behind
-GY = NY0 + 0.2
-bm = bmesh.new()
-for gx in (25.4, 29.1):
-    box(bm, gx - 0.18, gx + 0.18, GY - 0.18, GY + 0.18, 0.0, 1.9)
-make_obj("EastGatePosts", bm, M["brick_dark"], c=C_SITE)
-bm = bmesh.new()
-for z in (0.12, 1.55):
-    cylinder(bm, (25.58, GY, z), (28.92, GY, z), 0.025, 6)
-gx = 25.7
-while gx < 28.9:
-    cylinder(bm, (gx, GY, 0.08), (gx, GY, 1.65), 0.012, 6)
-    gx += 0.12
-make_obj("EastGate", bm, M["black_metal"], c=C_SITE)
-bm = bmesh.new(); box(bm, 25.4, 29.1, FENCE_Y - 1.6, GY, -0.2, 0.02)
+chainlink("ChainLinkS", (11.5, -5.05), (24.5, -5.5))
+chainlink("ChainLinkW", (11.5, -5.05), (NX0, NY0 - 0.05))
+chainlink("ChainLinkE", (24.5, -5.5), (NX1, NY0 - 0.05))
+# open gravel drive east of the neighbour, grey concrete panel fence behind; the gate and porch are in srodek.py
+GY = NY0 + 0.6
+bm = bmesh.new(); box(bm, 25.4, 30.4, FENCE_Y - 2.1, 9.0, -0.2, 0.02)
 make_obj("EastGravelPath", bm, M["sand"], c=C_SITE)
-bm = bmesh.new(); box(bm, 29.1, 29.2, GY, 14.0, 0.0, 1.8)
+bm = bmesh.new(); box(bm, 30.5, 30.6, GY, 14.0, 0.0, 1.8)
 make_obj("ConcretePanelFence", bm, M["concrete_fence"], c=C_SITE)
 
 # ---- house no. 17: long two-storey terrace (four dwellings) west of the lane.
 #      Both ends are 1.5-storey (roof down to the ground floor), the middle has a full upper floor
 #      with an asbestos pent skirt between the storeys.
-HX0, HXW, HXM, HX1 = -62.6, -55.5, -21.5, -14.6   # west gable | west catslide | two-storey middle | east catslide
+# Measured on the third recording: 37.3 m long; west of the lane it turns away from the road by 7.4 degrees.
+# Built square to the street here, turned in zachod_uklad.py.
+HX0, HXW, HXM, HX1 = -54.9, -52.0, -23.7, -17.6   # west gable | west catslide | two-storey middle | east catslide
 HY0, HY1 = -0.6, 8.4
 HYM = (HY0 + HY1) / 2
 HG = 3.0                                  # top of the ground floor render
-HA, HB, HR = 5.2, 3.2, 8.8                # eaves of the middle part, eaves of the end parts, ridge
-HXC = -40.0                               # ground-floor colour changes here (khaki west, blue-grey east)
+HA, HB, HR = 5.2, 3.2, 8.2                # eaves of the middle part, eaves of the end parts, ridge
+HXC = HX1 - 25.3                               # ground-floor colour changes here (khaki west, blue-grey east)
 hW = gable_body("House17West", HX0, HXW, HY0, HY1, HB, HR, M["render_khaki"])
 hA = gable_body("House17Mid", HXW, HXM, HY0, HY1, HA, HR, M["render_khaki"])
 hB = gable_body("House17East", HXM, HX1, HY0, HY1, HB, HR, M["render_beige"])
@@ -1039,12 +1034,11 @@ cylinder(bm, (HX0 - 0.35, HYM, HR + 0.06), (HX1 + 0.35, HYM, HR + 0.06), 0.11, 8
 make_obj("House17Ridge", bm, M["ridge"], c=C_SITE)
 
 W17 = []   # (name, facing, h0, h1, z0, z1, mullions, frame)
-for i, (cx, fr) in enumerate([(-59.2, "pvc"), (-52.3, "pvc"), (-47.6, "pvc"), (-43.2, "pvc"),
-                              (-37.3, "pvc"), (-32.6, "frame_brown"), (-28.6, "pvc"), (-25.4, "pvc"),
-                              (-19.9, "pvc"), (-16.9, "pvc")]):
-    W17.append((f"W17g{i}", "front", cx - 0.7, cx + 0.7, 0.95, 2.2, (0.5,), M[fr]))
-for i, cx in enumerate((-53.0, -47.0, -42.0, -36.5, -30.5, -25.0)):
-    W17.append((f"W17u{i}", "front", cx - 0.6, cx + 0.6, 3.7, 4.75, (0.5,), M["pvc"]))
+for i, (u, w, fr) in enumerate([(35.5, 1.6, "pvc"), (31.5, 1.6, "pvc"), (27.0, 1.45, "pvc"), (22.4, 1.4, "pvc"),
+                                (18.1, 1.6, "pvc"), (13.6, 1.75, "frame_brown"), (8.8, 2.1, "pvc"), (4.1, 2.1, "pvc")]):
+    W17.append((f"W17g{i}", "front", HX1 - u - w / 2, HX1 - u + w / 2, 0.9, 2.25, (0.5,), M[fr]))
+for i, (u, w) in enumerate(((31.8, 1.0), (27.1, 1.05), (22.8, 1.15), (18.2, 1.2), (13.6, 1.3), (8.8, 1.55))):
+    W17.append((f"W17u{i}", "front", HX1 - u - w / 2, HX1 - u + w / 2, 3.55, 4.9, (0.5,), M["pvc"]))
 W17 += [("W17e0", "east", 1.9, 2.8, 4.6, 5.7, (), M["pvc"]),
         ("W17e1", "east", 4.0, 4.9, 4.6, 5.7, (), M["pvc"]),
         ("W17e2", "east", 5.4, 6.3, 1.0, 2.1, (), M["pvc"])]
@@ -1070,17 +1064,19 @@ cylinder(bm, (HXW, HY0 - 0.55, gzA), (HXM, HY0 - 0.55, gzA), 0.065, 10)
 cylinder(bm, (HX0 - 0.35, HY0 - 0.55, gzB), (HXW, HY0 - 0.55, gzB), 0.065, 10)
 cylinder(bm, (HXM, HY0 - 0.55, gzB), (HX1 + 0.35, HY0 - 0.55, gzB), 0.065, 10)
 cylinder(bm, (HXW, HY0 - 0.78, HG - 0.12), (HXM, HY0 - 0.78, HG - 0.12), 0.05, 8)   # small gutter on the pent
-for dx in (-55.2, -45.6, -36.0, -27.0, -21.8):
+for dx in (HXW + .1, HX1 - 21.0, HXM - .1):
     cylinder(bm, (dx, HY0 - 0.6, 0.1), (dx, HY0 - 0.6, gzA), 0.045, 8)
 cylinder(bm, (HX1 - 0.2, HY0 - 0.1, 0.1), (HX1 - 0.2, HY0 - 0.1, gzB), 0.045, 8)
 cylinder(bm, (HX0 + 0.2, HY0 - 0.1, 0.1), (HX0 + 0.2, HY0 - 0.1, gzB), 0.045, 8)
-make_obj("House17Gutters", bm, M["gutter_ochre"], c=C_SITE)
+make_obj("House17Gutters", bm, simple("GutterOldOchre", (0.21, 0.145, 0.06), 0.65), c=C_SITE)
 
 bm = bmesh.new()                                         # six chimneys, two on the front slope
-for cx, dy in ((-59.0, 0.0), (-51.0, -1.0), (-44.5, 0.0), (-37.5, -1.0), (-29.0, 0.0), (-22.15, 0.0)):
-    box(bm, cx - 0.3, cx + 0.3, HYM + dy - 0.32, HYM + dy + 0.32, HR - 2.2, HR + 0.95)
-    box(bm, cx - 0.37, cx + 0.37, HYM + dy - 0.39, HYM + dy + 0.39, HR + 0.95, HR + 1.03)
-make_obj("House17Chimneys", bm, M["render_light"], c=C_SITE)
+for u, dy, h in ((32.1, -.6, .5), (24.6, -.6, .5), (16.1, .5, .25), (5.9, -.6, .62)):
+    cx = HX1 - u
+    box(bm, cx - 0.36, cx + 0.36, HYM + dy - 0.68, HYM + dy + 0.68, HR - 2.2, HR + h)
+    box(bm, cx - 0.42, cx + 0.42, HYM + dy - 0.74, HYM + dy + 0.74, HR + h, HR + h + .07)
+box(bm, HX1 - 15.25, HX1 - 14.55, HYM - 1.75, HYM - 1.05, HR - 2.6, HR + 0.6, 1)   # clad in dark sheet
+make_obj("House17Chimneys", bm, [M["render_khaki"], M["metal_anthracite"]], c=C_SITE)
 
 
 def dish(bm, x, y_wall, z, r=0.3, yaw=0.3):
@@ -1096,12 +1092,12 @@ def dish(bm, x, y_wall, z, r=0.3, yaw=0.3):
     cylinder(bm, f - d * 0.04, f + d * 0.06, 0.035, 8)             # LNB
 
 bm = bmesh.new()
-for x, z, r in ((-61.9, 2.5, 0.3), (-53.9, 4.95, 0.32), (-38.4, 4.9, 0.3),
-                (-34.0, 2.45, 0.3), (-24.0, 2.55, 0.28)):
+for x, z, r in ((HX0 + .3, 2.5, 0.36), (HX1 - 33.4, 2.75, 0.4), (HX1 - 32.9, 4.6, 0.4),
+                (HX1 - 14.7, 2.75, 0.38), (HX1 - 12.2, 4.45, 0.4)):
     dish(bm, x, HY0, z, r)
 make_obj("House17Dishes", bm, M["pvc"], c=C_SITE)
 bm = bmesh.new()                                         # two Yagi TV aerials on wall brackets
-for ax in (-45.0, -41.6):
+for ax in (HX1 - 19.6, HX1 - 16.9):
     y = HY0 - 0.35
     cylinder(bm, (ax, HY0, 4.1), (ax, y, 4.1), 0.015, 6)
     cylinder(bm, (ax, y, 3.95), (ax, y, 5.35), 0.02, 6)
@@ -1112,14 +1108,14 @@ for ax in (-45.0, -41.6):
         cylinder(bm, (ex, y - hw, 5.2), (ex, y + hw, 5.2), 0.006, 4)
 make_obj("House17Aerials", bm, M["metal"], c=C_SITE)
 bm = bmesh.new()                                         # split air-conditioner outdoor unit
-box(bm, -46.7, -45.85, HY0 - 0.32, HY0 - 0.02, 1.7, 2.26)
+box(bm, HX1 - 29.95, HX1 - 29.1, HY0 - 0.32, HY0 - 0.02, 1.7, 2.26)
 make_obj("House17AC", bm, M["pvc"], c=C_SITE)
 bm = bmesh.new()
-cylinder(bm, (-46.45, HY0 - 0.33, 1.98), (-46.45, HY0 - 0.31, 1.98), 0.19, 18)
+cylinder(bm, (HX1 - 29.7, HY0 - 0.33, 1.98), (HX1 - 29.7, HY0 - 0.31, 1.98), 0.19, 18)
 make_obj("House17ACGrille", bm, M["dark_trim"], c=C_SITE)
 # national flag on a short pole from the wall
 bm = bmesh.new()
-pa, pb = Vector((-44.6, HY0, 2.25)), Vector((-44.6, HY0 - 1.05, 3.05))
+pa, pb = Vector((HX1 - 27.6, HY0, 2.2)), Vector((HX1 - 27.6, HY0 - 1.05, 3.0))
 cylinder(bm, pa, pb, 0.015, 6)
 make_obj("FlagPole", bm, M["pvc"], c=C_SITE)
 for nm, z_off, mat in (("FlagWhite", 0.0, "paint_white"), ("FlagRed", 0.32, "flag_red")):
@@ -1134,13 +1130,22 @@ for nm, z_off, mat in (("FlagWhite", 0.0, "paint_white"), ("FlagRed", 0.32, "fla
 cu = bpy.data.curves.new("House17Number", "FONT"); cu.body = "17"; cu.size = 0.32; cu.extrude = 0.01
 cu.align_x = "CENTER"
 tob = bpy.data.objects.new("House17Number", cu); C_SITE.objects.link(tob)
-tob.location = (-15.6, HY0 - 0.04, 2.35); tob.rotation_euler = (math.radians(90), 0, 0)
+tob.location = (HX1 - .95, HY0 - 0.04, 2.35); tob.rotation_euler = (math.radians(90), 0, 0)
 cu.materials.append(M["dark_trim"])
 
 # green chain-link fence in front of the whole terrace, gravel parking at the west end
-chainlink("Fence17", (-62.0, FENCE_Y), (-18.0, FENCE_Y), h=1.1, mesh_mat=M["chainlink_green"], kerb=False)
-chainlink("Fence17Ret", (-18.0, FENCE_Y), (-18.0, -3.4), h=1.1, mesh_mat=M["chainlink_green"], kerb=False)
-chainlink("Fence17RetW", (-62.0, FENCE_Y), (-62.0, HY0 - 0.1), h=1.1, mesh_mat=M["chainlink_green"], kerb=False)
+chainlink("Fence17", (HX0 + .8, FENCE_Y), (HX1 - .9, FENCE_Y), h=1.1, mesh_mat=M["chainlink_green"], kerb=False)
+chainlink("Fence17RetW", (HX0 + .8, FENCE_Y), (HX0 + .8, HY0 - 0.1), h=1.1, mesh_mat=M["chainlink_green"], kerb=False)
+bm = bmesh.new()                                         # green frames, thin rusty posts between them
+n, w = 15, (HX1 - .9 - HX0 - .8) / 15
+for k in range(n + 1):
+    x = HX0 + .8 + w * k
+    box(bm, x - .03, x + .03, FENCE_Y - .05, FENCE_Y + .01, 0, 1.22)
+    if k < n:
+        for z in (.12, 1.12):
+            box(bm, x, x + w, FENCE_Y - .045, FENCE_Y - .005, z, z + .045)
+        box(bm, x + w / 2 - .02, x + w / 2 + .02, FENCE_Y + .01, FENCE_Y + .05, 0, 1.15, 1)
+make_obj("Fence17Frames", bm, [simple("PostDarkGreen", (0.012, 0.05, 0.022), 0.6), M["frame_brown"]], c=C_SITE)
 
 
 
@@ -1183,24 +1188,25 @@ for py in (PY0 + 0.6, PY1 - 0.7):
     box(bm, HX1 + 1.93, HX1 + 2.18, py - 0.15, py + 0.15, 1.95, 2.1)
 make_obj("House17PotFlowers", bm, M["flag_red"], c=C_SITE)
 bm = bmesh.new()
-box(bm, -14.25, -13.3, PY0 - 0.04, PY0, 0.15, 2.2)          # door
-box(bm, -14.75, -12.35, PY0 - 1.0, PY0, 2.36, 2.46)         # canopy
-for cx in (-14.7, -12.4):
+box(bm, HX1 + .35, HX1 + 1.3, PY0 - 0.04, PY0, 0.15, 2.2)          # door
+box(bm, HX1 - .15, HX1 + 2.25, PY0 - 1.0, PY0, 2.36, 2.46)         # canopy
+for cx in (HX1 - .1, HX1 + 2.2):
     box(bm, cx - 0.05, cx + 0.05, PY0 - 1.0, PY0 - 0.9, 0.15, 2.36)
 make_obj("House17Door", bm, M["frame_brown"], c=C_SITE)
 window("House17PorchWin", PY0 + 1.4, PY0 + 2.2, 1.1, 2.0, HX1 + 1.93, (), facing="left")
-bm = bmesh.new(); box(bm, -14.45, -13.1, PY0 - 1.0, PY0, 0.0, 0.15)
+bm = bmesh.new(); box(bm, HX1 + .15, HX1 + 1.5, PY0 - 1.0, PY0, 0.0, 0.15)
 make_obj("House17Step", bm, M["concrete"], c=C_SITE)
-bm = bmesh.new(); box(bm, -18.0, -12.75, -3.4, PY0, -0.2, 0.04)
+bm = bmesh.new(); box(bm, HX1 - .8, HX1 + 3.0, -4.25, PY0, -0.2, 0.04)
 make_obj("House17Terrace", bm, M["pavers"], c=C_SITE)
 bm = bmesh.new()
-fence(bm, (-12.75, PY0), (-12.75, -3.4), h=1.0)
-fence(bm, (-12.75, -3.4), (-18.0, -3.4), h=1.0)
+fence(bm, (HX1 + 3.0, PY0), (HX1 + 3.0, -4.3), h=1.0)
+fence(bm, (HX1 + 3.0, -4.3), (HX1 - .85, -4.3), h=1.0)
 make_obj("House17TerraceFence", bm, M["fence"], c=C_SITE)
 bm = bmesh.new()                                             # bench and table on the terrace
-box(bm, -16.6, -15.0, -1.25, -0.85, 0.42, 0.48); box(bm, -16.6, -15.0, -0.85, -0.8, 0.48, 0.9)
-box(bm, -16.5, -15.1, -2.4, -1.6, 0.72, 0.77)
-for lx, ly in ((-16.45, -2.35), (-15.15, -2.35), (-16.45, -1.65), (-15.15, -1.65)):
+fx = HX1 + 2.35
+box(bm, fx - 1.6, fx, -1.95, -1.55, 0.42, 0.48); box(bm, fx - 1.6, fx, -1.55, -1.5, 0.48, 0.9)
+box(bm, fx - 1.5, fx - .1, -3.1, -2.3, 0.72, 0.77)
+for lx, ly in ((fx - 1.45, -3.05), (fx - .15, -3.05), (fx - 1.45, -2.35), (fx - .15, -2.35)):
     box(bm, lx - 0.03, lx + 0.03, ly - 0.03, ly + 0.03, 0.0, 0.72)
 make_obj("House17Furniture", bm, M["frame_brown"], c=C_SITE)
 
@@ -1276,9 +1282,15 @@ make_obj("GarageSDoor", bm, M["dark_trim"], c=C_SITE)
 
 # Road work at both edges. The white Street View navigation cross is not physical.
 bm=bmesh.new()
-for a,b,y,w in [(-23,-17,-14.35,1.14),(-6,2,-14.32,1.04),(6,14,-14.36,.95),
-                (-39,-16,-9.6,1.22),(-16,-12,-9.2,.82),(1,4,-9.05,.72)]:
-    box(bm,a,b,y,y+w,-.16,-.036)
+for a,b,y,w in [(-32.3,-26.3,-13.9,1.35),(-.8,17,-14.38,1.85),(39.9,49.5,-14.4,2.75),(49.5,63.1,-14.4,1.6),(63.1,76.2,-14.4,1.35),
+                (-52,-21.3,-9.4,1.25)]:
+    saw = random.Random(int(a * 10))
+    n = max(4, round((b - a) * 5))
+    side = [(a + (b - a) * q / n, y + saw.uniform(-.03, .05)) for q in range(n + 1)]
+    side += [(b + saw.uniform(-.12, .12), y + w * t) for t in (.3, .6)]
+    side += [(b - (b - a) * q / n, y + w + saw.uniform(-.09, .05)) for q in range(n + 1)]
+    side += [(a + saw.uniform(-.12, .12), y + w * t) for t in (.6, .3)]
+    prism(bm, side, "z", -.16, -.036)
 make_obj("RoadPatches",bm,M["asphalt_patch"],c=C_SITE)
 
 # ---------------------------------------------------------------- foliage
@@ -1506,8 +1518,8 @@ def shrub(name, cx, cy, r, base_col, n=2500, seed=0, variegated=False, squash=0.
              rnd.uniform(0.065, 0.102)*min(2.5,max(.85,r*1.35)), col, IVY_SHAPE, rnd)
     foliage_obj(name + "_leaves", bm)
 
-shrub("Shrub17Variegated", -19.0, -2.6, 0.85, (0.12, 0.25, 0.06), n=4500, seed=41, variegated=True)
-for i, sx in enumerate((-27.0, -25.2, -23.0, -21.2)):
+shrub("Shrub17Variegated", HX1 - .9, -2.7, 0.98, (0.12, 0.25, 0.06), n=4500, seed=41, variegated=True)
+for i, sx in enumerate((HX1 - 9.2, HX1 - 6.1, HX1 - 4.7, HX1 - 2.6)):
     shrub(f"Shrub17_{i}", sx, -3.75, 0.35, (0.07, 0.20, 0.04), n=700, seed=50 + i)
 
 
@@ -1536,7 +1548,7 @@ def willow(name, base, height, R, seed, n_strands=1500):
         lowest = max(0.4, p.z - length)
         out = Vector((d.x, d.y, 0)) * 0.12
         shade = 0.6 + 0.4 * rnd.random()
-        base_col = (0.27 * shade, 0.38 * shade, 0.05 * shade)
+        base_col = (0.38 * shade, 0.52 * shade, 0.10 * shade)
         z = p.z
         while z > lowest:
             q = Vector((p.x + out.x * (p.z - z), p.y + out.y * (p.z - z), z))
@@ -1544,14 +1556,14 @@ def willow(name, base, height, R, seed, n_strands=1500):
             nrm = Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-0.2, 0.2)))
             leaf(bm, cl, q, nrm, rnd.uniform(0.14, 0.2), jitter_col(base_col, 0.15, rnd), WILLOW_SHAPE, rnd)
             z -= rnd.uniform(0.06, 0.1)
-    for _ in range(26000):                               # denser cap of the crown
+    for _ in range(9000):                               # denser cap of the crown
         d = Vector((rnd.gauss(0, 1), rnd.gauss(0, 1), abs(rnd.gauss(0, 1)) * 0.8 + 0.2)).normalized()
         p = crown + Vector((d.x * R, d.y * R, d.z * height * 0.35)) * rnd.uniform(0.6, 1.02)
-        leaf(bm, cl, p, d, rnd.uniform(0.14, 0.2), jitter_col((0.22, 0.33, 0.05), 0.2, rnd), WILLOW_SHAPE, rnd)
+        leaf(bm, cl, p, d, rnd.uniform(0.14, 0.2), jitter_col((0.33, 0.47, 0.09), 0.2, rnd), WILLOW_SHAPE, rnd)
     foliage_obj(name + "_leaves", bm)
 
 
-willow("Willow", (9.6, -18.9), 10.8, 5.3, 71, n_strands=3000)
+willow("Willow", (7.7, -21.7), 10.8, 5.3, 71, n_strands=2300)
 
 
 def tree(name, bx, by, bz, r, seed, trunk_r=0.25):
@@ -1580,7 +1592,7 @@ def tree(name, bx, by, bz, r, seed, trunk_r=0.25):
 
 for i, (bx, by, bz, r) in enumerate([(38.0, -29.5, 5.5, 4.5), (-5.3, -27.0, 4.7, 3.6), (-46.5, -40.5, 5.7, 3.4),
                                      (-49.0, -47.5, 5.0, 4.1), (62.0, -28.0, 5.0, 4.5), (-76.5, -40.5, 4.5, 3.6),
-                                     (-77.0, 15.0, 5.0, 4.5), (-45.0, 16.0, 5.5, 5.0)]):
+                                     (-77.0, 22.5, 5.0, 4.5), (-45.0, 20.5, 5.5, 5.0)]):
     tree(f"TreeS{i}", bx, by, bz, r, 200 + i)
 
 # Only vegetation beyond the photographed plots. No generic house silhouettes.
@@ -1590,10 +1602,12 @@ for k in range(60):
     x = rf.choice([-1, 1]) * rf.uniform(80, 245)
     y = rf.choice([rf.uniform(14, 40), rf.uniform(-60, -38)])
     if -185<x<-90: y+=57 if y>0 else -54
-    if 110<x<175 and y>0: y+=18
-    if x>=175:
-        y = y+30 if y>0 else y-15
+    if x>110:                       # open fields: only the horizon is wooded
+        x = 110+(x-110)*1.5
+        y = y*.9+88 if y>0 else y*.8-(35 if x<170 else 72)
     r = rf.uniform(3.5, 6.5)
+    if -95 < x < -78 and 5 < y < 32:    # open sky over the green terrace in the recording
+        continue
     bmesh.ops.create_icosphere(bm, subdivisions=3, radius=r,
                                matrix=__import__("mathutils").Matrix.Translation((x, y, r * 0.85)))
 for v in bm.verts:
@@ -1601,17 +1615,16 @@ for v in bm.verts:
 make_obj("FarTrees", bm, M["thuja_core"], c=C_PLANTS)
 
 # no. 17 front gardens: small cone thujas, round shrubs, a rose bush
-thuja("Thuja17a", -53.3, -2.4, 1.5, 0.42, 3500, 61)
-thuja("Thuja17b", -36.2, -2.2, 1.3, 0.38, 3000, 62)
-thuja("Thuja17c", -59.5, -3.6, 1.1, 0.33, 2400, 63)
-for i, (sx, sy, r, col, fl) in enumerate([
-        (-57.8, -2.2, 0.45, (0.08, 0.20, 0.04), None),
-        (-49.8, -3.3, 0.55, (0.10, 0.24, 0.05), None),
-        (-44.0, -2.4, 0.5, (0.09, 0.22, 0.05), ((0.62, 0.30, 0.38), 0.25)),    # rose
-        (-40.6, -3.5, 0.6, (0.12, 0.25, 0.06), None),
-        (-33.3, -2.3, 0.45, (0.08, 0.20, 0.04), None),
-        (-30.0, -3.6, 0.35, (0.07, 0.20, 0.04), None)]):
-    shrub(f"Shrub17b_{i}", sx, sy, r, col, n=int(2200 * r), seed=80 + i, flower=fl)
+thuja("Thuja17a", HX1 - 22.2, -2.3, 1.45, 0.55, 3500, 61)
+thuja("Thuja17c", HX1 - 36.2, -2.2, 1.1, 0.33, 2400, 63)
+for i, (u, sy, r, col, fl) in enumerate([
+        (34.1, -2.0, 0.75, (0.10, 0.17, 0.05), ((0.45, 0.10, 0.09), 0.3)),     # rose
+        (32.2, -2.1, 0.62, (0.10, 0.24, 0.05), None),
+        (18.6, -2.0, 0.8, (0.10, 0.24, 0.05), None),
+        (6.0, -2.9, 0.55, (0.12, 0.27, 0.06), None),
+        (10.4, -3.1, 0.35, (0.07, 0.20, 0.04), None)]):
+    shrub(f"Shrub17b_{i}", HX1 - u, sy, r, col, n=int(2200 * r), seed=80 + i, flower=fl)
+shrub("Shrub17White", HX1 - 26.4, -2.3, .72, (0.20, 0.26, 0.13), n=2300, seed=97, variegated=True)
 
 # grass blades on the visible lawn areas
 def grass(name, x0, x1, y0, y1, density, skip=None, seed=0, flowers=None, hmul=1.0):
@@ -1644,28 +1657,27 @@ def grass(name, x0, x1, y0, y1, density, skip=None, seed=0, flowers=None, hmul=1
 def _no_grass(x, y):
     return ((abs(x) < 1.15 and y > FENCE_Y - 0.1)                     # our path
         or (LANE_X0 - 0.1 < x < LANE_X1 + 0.1)                         # cobbled lane
-        or (-18.05 < x < LANE_X0 and y > -3.45)                        # no. 17 terrace / porch
-        or (x < LANE_X0 and y > HY0 - 0.05)                            # no. 17 house
+        or (x < LANE_X0 and y > FENCE_Y - 0.1)                         # no. 17: own grass, turned with the house
         or (8.1 < x < 9.35) or (10.05 < x < 11.45)                     # driveway tracks
         or (NX0 - 0.1 < x < NX1 + 0.1 and y > NY0 - 0.1)               # neighbour house
-        or (25.3 < x < 29.2)                                           # gravel path
-        or (x < -62.3 and y < -0.7))                                   # parking at the terrace
+        or (25.3 < x < 30.5))                                          # gravel path
 
-grass("GrassYard", -64.0, 29.0, FENCE_Y + 0.05, -0.1, 550, skip=_no_grass, seed=1,
-      flowers=lambda x, y: (NX0 < x < 25.3) or x < -18.0)
-grass("GrassStrip", -78.0, 30.0, FENCE_Y - 1.58, FENCE_Y + 0.05, 550, skip=_no_grass, seed=2)
-grass("GrassVerge17", -78.0, LANE_X0, FENCE_Y - 3.2, FENCE_Y - 1.58, 550, skip=_no_grass, seed=3, hmul=.42,
+grass("Grass17Garden", HX0 + .9, HX1 - .95, FENCE_Y + 0.05, HY0 - .1, 450, seed=11, flowers=lambda x, y: True)
+grass("GrassYard", LANE_X1, 29.0, FENCE_Y + 0.05, -0.1, 550, skip=_no_grass, seed=1,
+      flowers=lambda x, y: NX0 < x < 25.3)
+grass("GrassStrip", -44.0, 38.0, FENCE_Y - 2.08, FENCE_Y + 0.05, 550, skip=_no_grass, seed=2)
+grass("GrassVerge17", -44.0, LANE_X0 - 3, FENCE_Y - 3.2, FENCE_Y - 1.58, 550, skip=_no_grass, seed=3, hmul=.42,
       flowers=lambda x, y: True)
 
 
 def _no_grass_s(x, y):
-    return (32 < x < 38 or 53 < x < 59) or (1 < x < 8.6) or (15 < x < 40 and y > -16.3) or (-20.1 < x < -15.9) or (-45.3<x<-42.0) or (-84.5<x<-78 and y<-18.8)
+    return (38.4 < x < 42.7 or 58.4 < x < 67) or (-1 < x < 6.2) or (15 < x < 38 and y > -16.3) or (-30.6 < x < -26.4) or (-53.6 < x < -44.4)
 
-grass("GrassVergeS", -80.0, 70.0, FY_S + 0.05, SY - 0.8, 260, skip=_no_grass_s, seed=7, flowers=lambda x, y: True, hmul=.47)
-grass("TallGrassS", -12.0, 1.5, FY_S + 0.2, FY_S + 1.4, 140, seed=8, hmul=6.0)
+grass("GrassVergeS", -52.0, 70.0, FY_S + 0.05, SY - 0.8, 260, skip=_no_grass_s, seed=7, flowers=lambda x, y: True, hmul=.47)
+grass("TallGrassS", -21.0, -1.2, FY_S + 0.2, FY_S + 1.4, 140, seed=8, hmul=6.0)
 
 # background tree masses
-for i, (bx, by, bz, r) in enumerate([(-22, 14, 4, 4.5), (-14, 20, 5, 5), (-2, 36, 6, 6), (26, 18, 5, 5), (34, 8, 4, 4)]):
+for i, (bx, by, bz, r) in enumerate([(-22, 17, 4, 4.5), (-19.5, 41, 5, 5), (-2, 36, 6, 6), (26, 18, 5, 5), (34, 8, 4, 4)]):
     rnd = random.Random(100 + i)
     bm = bmesh.new()
     bmesh.ops.create_icosphere(bm, subdivisions=4, radius=r,

@@ -1,11 +1,11 @@
 # Frame times at the resolution the game is played in (default 2560x1440), vsync off.
 # walk:  goes along the whole street, two passes (first = things seen for the first time), logs every frame
 # cost:  stands in a few places and switches one effect off at a time to show what it costs
-# Run: Godot_console --path godot --script ../check_perf.gd -- --no-story --test=walk [--modes=day,fog,night] [--size=2560x1440] [--quality=0..2] [--leg=2 starts at the house, where the game does]
+# Run: Godot_console --path godot --script ../check_perf.gd -- --no-story --test=walk [--modes=day,fog,night] [--size=2560x1440] [--quality=0..2] [--leg=3 starts at the house, where the game does]
 extends SceneTree
 
-const PATH := [Vector3(172, 1.7, 10.5), Vector3(60, 1.7, 9.6), Vector3(0, 1.7, 9.6), Vector3(-60, 1.7, 10.4),
-	Vector3(-128, 1.7, 9.6), Vector3(-141, 1.7, 9.0), Vector3(-138, 1.7, 24.0)]
+const PATH := [Vector3(274, 1.7, 3.0), Vector3(211.5, 1.7, 11.2), Vector3(60, 1.7, 9.6), Vector3(0, 1.7, 9.6), Vector3(-60, 1.7, 10.4),
+	Vector3(-128, 1.7, 9.6), Vector3(-164.4, 1.7, 12.0), Vector3(-161.4, 1.7, 27.0)]
 const SPEED := 14.0
 const STANDS := {"street_w": [Vector3(5.5, 1.75, 9.6), Vector3(-40.0, 2.0, 11.0)],
 	"terrace": [Vector3(-29.5, 1.75, 13.2), Vector3(-45.0, 2.8, 0.0)]}

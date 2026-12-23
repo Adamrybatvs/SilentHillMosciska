@@ -42,7 +42,9 @@ void fragment() {
 	ALBEDO = COLOR.rgb * col.rgb * 2.0 * (1.0 - 0.20 * dampness);
 	BACKLIGHT = COLOR.rgb * vec3(1.15, 1.25, 0.45) * dat.b * (1.0 - 0.45 * dampness);
 	ROUGHNESS = mix(roughness, 0.46, dampness * 0.6);
-	SPECULAR = 0.22;
+	// The crown normal often points away from the eye on the rim of a crown; the highlight then
+	// blows up and frosts the tree tops against a low sun.
+	SPECULAR = 0.22 * smoothstep(0.05, 0.45, dot(NORMAL, VIEW));
 	AO = clamp(0.35 + dot(COLOR.rgb, vec3(2.4)), 0.35, 1.0);
 	AO_LIGHT_AFFECT = 0.0;
 }

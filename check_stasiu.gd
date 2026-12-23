@@ -122,6 +122,8 @@ func run():
 	k.visit_left = INF                         # no walk to Ewonka's during the check
 	await wait(0.5)
 	k._go("gates")
+	await until(func(): return k.state == "stand", 120.0)
+	k.stand_left = INF                         # drawn anew on arrival; Stasiu must find him still there
 	var followed := await until(func(): return s.state == "stand" and s.beside == "gates", 240.0)
 	var gap: float = Vector2(s.global_position.x - k.global_position.x, s.global_position.z - k.global_position.z).length()
 	print("followed Krzychu to the gates: %s, %.2f m from him, Stasiu at %s" % [followed, gap, s.global_position])
