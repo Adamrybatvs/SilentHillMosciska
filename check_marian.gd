@@ -1,6 +1,7 @@
 # Checks Marian: model joints, all voice lines, the window he opens, the whole visit (call, Jacek's answer
 # and walk, talk, goodbye, shut window, Jacek back at his fence), Jacek keeping clear of walls and bushes,
 # the "nobody there" variant, no visits at night and an abort when the story hides Jacek.
+# His walk with the rake and Granda has its own check: check_outing.gd.
 # Takes pictures into out/godot/marian_*.png.
 # Run: Godot_console --path godot --script ../check_marian.gd -- --shots= [--part=visit|rest|perf]
 # (both parts take about a minute each and may run side by side)
@@ -91,11 +92,14 @@ func run():
 		var s = load("res://characters/marian/voice/" + key + ".mp3")
 		if s == null or s.get_length() < 0.8:
 			bad.append(key)
-	check("%d voice lines, broken %s" % [m.lines.size(), bad], bad.is_empty() and m.lines.size() == 26)
+	check("%d voice lines, broken %s" % [m.lines.size(), bad], bad.is_empty() and m.lines.size() == 51)
 	var used: Array = m.CALLS + m.ANSWERS + m.ENDS + ["call_fog", "nobody", "player", "j_nara"]
 	for k in m.SCENES:
 		used += m.SCENES[k]
-	check("every line used", used.size() == 26 and used.all(func(k): return m.lines.has(k)))
+	used += m.outing.HELLOS + m.outing.ENDS + m.outing.MUTTERS + ["w_cicho", "w_player", "j_hej", "j_pa"]
+	for k in m.outing.SCENES:
+		used += m.outing.SCENES[k]
+	check("every line used", used.size() == 51 and used.all(func(k): return m.lines.has(k)))
 
 	var part := ""
 	for a in OS.get_cmdline_user_args():

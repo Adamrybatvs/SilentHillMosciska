@@ -314,6 +314,26 @@ Model i kuchnię buduje `build_marian.py` (Blender, `blender -b --factory-startu
 
 Test: `Godot_console --path godot --script ../check_marian.gd -- --shots= [--part=visit|rest|perf]`, zrzuty w `out/godot/marian_*.png`. Ostatni przebieg (2026-12-23): obie części zaliczone, Jacek na trasie niczego nie dotyka. `--part=perf` w 2560×1440 na RTX 3070, kamera przy oknie: mediana 11,8 ms, najdłuższa klatka 12,9 ms.
 
+### Marian idzie z Grandą do Jacka
+
+Na zmianę z wizytami w oknie (`walk_next` w `marian.gd`) Marian wychodzi z podwórka przez furtkę w brązowej bramie i sam idzie do płotu Jacka. Trochę kuleje na lewą nogę i zamiast laski podpiera się grabkami, które trzyma w prawej ręce. Obok idzie jego suczka Granda. Zachowanie jest w `godot/characters/marian/outing.gd` (stan `out` w `marian.gd`), cały spacer trwa około dwóch i pół minuty.
+
+- Rusza zza domu (5,6; −7,3), tylko w dzień i we mgle, tylko gdy gracz nie widzi tego miejsca. Gdy gracz je widzi, wypada zwykła wizyta w oknie. Znika w tym samym miejscu, też poza wzrokiem gracza.
+- Otwiera furtkę, zostawia ją otwartą, omija narożnik płotu podjazdem i idzie chodnikiem (z ≈ 6,4–6,6). Jacek czeka u siebie (`host`, `is_hosting`, `release_guest` w `npc.gd`) i odwraca się do niego.
+- Przy płocie grają jedną z trzech rozmów (`SCENES` d, e, f), żegnają się i Marian wraca. Najpierw wpuszcza Grandę, potem zamyka furtkę.
+- Po drodze mówi do psa, narzeka na nogę i raz wita gracza. Gracza, który stanie mu na drodze, przepuszcza. W czasie rozmowy gracza z Jackiem [E] scena czeka.
+- Z nadejściem nocy zawraca. Gdy fabuła chowa Jacka, znikają też Marian i Granda, a furtka się zamyka.
+
+Stopy, łapy i koniec grabi stoją w miejscu, w którym zostały postawione (`gait.gd`). Nogi zginają się w biodrze, kolanie i kostce.
+
+**Furtka** (`yard_gate.gd`): po starcie gry trójkąty skrzydła są wycinane z siatki "Gate" z `street.glb` i przenoszone na zawias, a kolizja bramy jest dzielona na części. Pliki Blendera się nie zmieniają. Skrzydło jest twarde tylko po zamknięciu. Graczowi stojącemu na podwórku furtka otwiera się sama.
+
+**Granda** (`godot/characters/granda/granda.gd`): trójkolorowa, długowłosa, wymodelowana według trzech zdjęć. Idzie stępem albo kłusuje, węszy, dogania Mariana, siada przy rozmowie, merda, dyszy, patrzy na mówiącego i na gracza. Co 11–26 s szczeka, a pysk otwiera się według głośności nagrania (`loudness` w `sounds.json`). Model buduje `build_granda.py` (Blender, `blender -b --factory-startup -P build_granda.py`): skóra z pola odległości, szkielet z 24 kośćmi i 210 tys. trójkątów sierści w kępkach. Sierść i skórę cieniują `fur.gdshader` i `skin.gdshader`.
+
+Kwestie Mariana i Jacka oraz dźwięki psa pochodzą z ElevenLabs i pobiera je `sound_design/fetch_marian.py`. Po zmianie dźwięków psa trzeba uruchomić `Godot_console --headless --path godot --script ../sound_design/bark_envelope.gd`.
+
+Test: `check_outing.gd`, części `out`, `talk`, `home`, `rules`, `perf` (polecenia w nagłówku pliku), zrzuty w `out/godot/outing_*.png`. Sprawdza między innymi, czy Marian i Granda w nic nie wchodzą i czy stopy się nie ślizgają. Ostatni przebieg (2026-12-23): wszystkie części zaliczone, także z ruszającymi się sąsiadami. W 2560×1440 na RTX 3070 mediana klatki to 13,8 ms na spacerze z nimi i 12,6 ms na tej samej ulicy bez nich.
+
 ## Stasiu, brat Krzycha
 
 Stasiu (węzeł "Stasiu" w `main.tscn`, scena `godot/characters/stasiu/stasiu.tscn`, zachowanie w `stasiu.gd`) kręci się po tym samym podwórku przy warsztatach co Krzychu. Gdy Krzychu stanie na którymś ze swoich miejsc, Stasiu po 1,5–4 s idzie do niego po grafie Krzycha (`_route`, `EDGES`) i staje 1,3 m od niego, na odcinku, którym przyszedł, czyli tam, gdzie nie ma ścian ani aut. Gdy Krzychu idzie do Ewonki, Stasiu zostaje na podwórku. Chodzi wolno (0,85 m/s), lekko się kołysze i zbacza z kursu.

@@ -3,6 +3,8 @@
 ## brick house, opens it, leans out and calls Jacek Helikopter over for a chat. Jacek (npc.gd,
 ## visit_window) answers, walks up under the window, they talk (SCENES), say goodbye, Marian shuts the
 ## window and Jacek goes back to his fence. If Jacek is away he grumbles and shuts it again.
+## Every other time he comes out instead, through the brown gate, with a rake for a cane and his dog Granda, and
+## walks to Jacek's fence for the talk: outing.gd (state "out"; it borrows the lines and the subtitles from here).
 ## By day and in fog; not at night, not in --shots runs, and not while the story keeps Jacek hidden.
 ##
 ## The window of street.glb ("SideWin", a pane with a painted room behind it) is replaced after main.gd's
@@ -53,6 +55,8 @@ var atmosphere: Node
 var model: Node3D
 var parts := {}
 var voice: AudioStreamPlayer3D
+var speaker: AudioStreamPlayer3D          # where his lines come from: `voice` at the window or the one outside
+var outing: Node3D
 var latch: AudioStreamPlayer3D
 var hinge: Node3D
 var handle: Node3D
@@ -68,7 +72,7 @@ var lines := {}                          # key -> {who, text}
 
 var built := false
 var frozen := false
-var state := "idle"                      # idle, enter, open, lean, call, answer, wait, chat, bye, unlean, close, leave
+var state := "idle"                      # idle, enter, open, lean, call, answer, wait, chat, bye, unlean, close, leave; out
 var state_time := 0.0
 var idle_left := 0.0
 var pause_left := 0.0
@@ -82,6 +86,7 @@ var elapsed := 0.0
 var hip_x := ROOM_X
 var lean := 0.0
 var wave := 0.0
+var walk_next := false                   # the window and the walk take turns
 
 
 func _ready() -> void:
@@ -107,6 +112,9 @@ func _ready() -> void:
 	_build_man()
 	atmosphere.mode_changed.connect(func(_m): _set_lamp())
 	_set_lamp()
+	outing = preload("res://characters/marian/outing.gd").new()
+	outing.name = "Outing"
+	outing.build(self)
 	built = true
 	set_physics_process(true)
 
@@ -259,12 +267,15 @@ func _build_man() -> void:
 	add_child(model)
 	for n: String in ["Torso", "Head", "Mouth", "shoulder_l", "shoulder_r", "elbow_l", "elbow_r"]:
 		parts[n] = model.find_child(n, true, false)
+	for n: String in ["fist_r", "hip_l", "hip_r", "Rake"]:       # for the walk only
+		model.find_child(n, true, false).visible = false
 	voice = AudioStreamPlayer3D.new()
 	voice.name = "Voice"
 	voice.position = Vector3(-7.15, 2.05, MID_Z)
 	voice.unit_size = 6.0                    # he shouts across the lane
 	voice.max_distance = 40.0
 	add_child(voice)
+	speaker = voice
 	tag = Label3D.new()
 	tag.name = "Nameplate"
 	tag.text = DISPLAY_NAME
@@ -336,6 +347,12 @@ func _physics_process(dt: float) -> void:
 		if idle_left <= 0.0:
 			_try_to_appear(near)
 		return
+	if state == "out":
+		if _jacek_here():
+			outing.run(dt, camera)
+		else:
+			outing.abort()
+		return
 	if not _jacek_here() and not alone:
 		_vanish()                            # the story took Jacek away
 		return
@@ -358,13 +375,32 @@ func _try_to_appear(near: float) -> void:
 	if jacek.is_in_group("gallery_visitor"):
 		appear(true)
 	elif jacek.can_visit():
-		appear(false)
+		if walk_next and outing.can_start(get_viewport().get_camera_3d()):
+			go_out()
+		else:
+			appear(false)
+
+
+## He comes out through the gate and walks to Jacek.
+func go_out() -> void:
+	alone = false
+	walk_next = false
+	_set_state("out")
+	outing.start()
+
+
+## Called by outing.gd when he is back behind the house.
+func came_back() -> void:
+	speaker = voice
+	alone = false
+	_set_state("idle")
 
 
 ## Starts the whole visit; `nobody` = Jacek is away and will not answer.
 func appear(nobody := false) -> void:
 	alone = nobody
 	greeted = false
+	walk_next = true
 	model.visible = true
 	_set_state("enter")
 
@@ -481,8 +517,8 @@ func _script(keys: Array, delay: float) -> void:
 ## Says the lines of script_lines in turn; true when all have been said. "" is a silence of 3 s.
 func _talk(dt: float, near: float) -> bool:
 	if jacek.dialogue or jacek.singing.playing and not alone:
-		if speaking == voice:
-			voice.stop()
+		if speaking == speaker:
+			speaker.stop()
 		pause_left = 0.9                     # let the player finish with him first
 		return false
 	if speaking and speaking.playing:
@@ -500,7 +536,7 @@ func _talk(dt: float, near: float) -> bool:
 		pause_left = 3.0
 		return false
 	var line: Dictionary = lines[key]
-	speaking = voice if line["who"] == "marian" else jacek.voice
+	speaking = speaker if line["who"] == "marian" else jacek.voice
 	speaking.stream = load(DIR + "voice/" + key + ".mp3")
 	speaking.play()
 	if near < SUB_DISTANCE:
@@ -593,9 +629,11 @@ func _pose(dt: float, camera: Camera3D) -> void:
 const HAND := 0.35                           # metres from the elbow to the palm
 
 ## Two-bone reach: puts the palm of arm `side` at `target`, the elbow bent towards `pole`.
-func _reach(side: String, target: Vector3, pole: Vector3, twist: float) -> void:
-	var arm: Node3D = parts["shoulder_" + side]
-	var elbow: Node3D = parts["elbow_" + side]
+func _reach(side: String, target: Vector3, pole: Vector3, twist: float, man: Dictionary = {}) -> void:
+	if man.is_empty():
+		man = parts
+	var arm: Node3D = man["shoulder_" + side]
+	var elbow: Node3D = man["elbow_" + side]
 	var s := arm.global_position
 	var a := elbow.position.length()
 	var d := clampf(s.distance_to(target), 0.12, a + HAND - 0.004)

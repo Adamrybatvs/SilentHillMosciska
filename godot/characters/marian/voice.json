@@ -215,6 +215,206 @@
    "direction": "[hoarse, gravelly rural drinker's voice, friendly goodbye]",
    "generation_id": "UM2qRXxIMHKE3vZsIMhm",
    "seconds": 3.28
+  },
+  {
+   "name": "w_noga",
+   "who": "marian",
+   "text": "Granda, noga! No, dobra sunia.",
+   "direction": "[warm older village man, calling his dog gently]",
+   "generation_id": "kWl6ZZ1iAzv8zZ7PVPLO",
+   "seconds": 3.84
+  },
+  {
+   "name": "w_cicho",
+   "who": "marian",
+   "text": "Granda, cicho! To tylko Jacek.",
+   "direction": "[warm older village man, hushing his dog]",
+   "generation_id": "059qkECFeUGdnn6kve7H",
+   "seconds": 2.8
+  },
+  {
+   "name": "w_kuleje",
+   "who": "marian",
+   "text": "Noga dzisiaj nie ta... ale pomalutku się dojdzie.",
+   "direction": "[warm older village man, muttering to himself while walking]",
+   "generation_id": "W3oM91e3RanJ6cbwZvyS",
+   "seconds": 4.16
+  },
+  {
+   "name": "w_player",
+   "who": "marian",
+   "text": "Dzień dobry! Proszę się nie bać, Granda nie gryzie. Tylko tak gada.",
+   "direction": "[warm older village man, friendly and polite]",
+   "generation_id": "ldc3Arludsk84rdbSoFC",
+   "seconds": 4.88
+  },
+  {
+   "name": "w_hej_1",
+   "who": "marian",
+   "text": "Cześć, Jacek! Sam przyszedłem, bo przez okno to się tak nie pogada.",
+   "direction": "[warm older village man, cheerful greeting]",
+   "generation_id": "POmUujYAzNXR8DKBv0FN",
+   "seconds": 4.88
+  },
+  {
+   "name": "w_hej_2",
+   "who": "marian",
+   "text": "No, jestem, Jacuś! Z Grandą żeśmy przyszli na pogaduchy.",
+   "direction": "[warm older village man, a little out of breath, cheerful]",
+   "generation_id": "kfakazsmOL0KuSc9WCdE",
+   "seconds": 4.32
+  },
+  {
+   "name": "j_hej",
+   "who": "jacek",
+   "text": "O, kurwa, Marian! I Granda przyszła! No chodźcie, chodźcie.",
+   "direction": "[hoarse, gravelly rural drinker's voice, happily surprised]",
+   "generation_id": "u65N3lEFbBCe9scclOxF",
+   "seconds": 4.96
+  },
+  {
+   "name": "d_j1",
+   "who": "jacek",
+   "text": "A ty z grabkami do mnie? Będziesz mi tu, kurwa, grabił?",
+   "direction": "[hoarse, gravelly rural drinker's voice, teasing]",
+   "generation_id": "XLeAO3kouQWyWi6XAdCH",
+   "seconds": 4.16
+  },
+  {
+   "name": "d_m1",
+   "who": "marian",
+   "text": "A gdzie tam. To zamiast laski. Laskę mi Granda pogryzła.",
+   "direction": "[warm older village man, amused]",
+   "generation_id": "kk7zG9QortUqrlCIq8Ky",
+   "seconds": 4.8
+  },
+  {
+   "name": "d_j2",
+   "who": "jacek",
+   "text": "I co, lepiej się chodzi?",
+   "direction": "[hoarse, gravelly rural drinker's voice, curious]",
+   "generation_id": "gBCcUNqypsqpNZRpNPGK",
+   "seconds": 2.24
+  },
+  {
+   "name": "d_m2",
+   "who": "marian",
+   "text": "Pewnie. A jak się zmęczę, to przynajmniej liście zgrabię.",
+   "direction": "[warm older village man, proud of himself]",
+   "generation_id": "i92ruXr0dj3YQUcdLYZo",
+   "seconds": 4.32
+  },
+  {
+   "name": "d_j3",
+   "who": "jacek",
+   "text": "Marian, ty to masz, kurwa, łeb!",
+   "direction": "[hoarse, gravelly rural drinker's voice, laughing with admiration]",
+   "generation_id": "YpNdWlCMellxHszuIBZ9",
+   "seconds": 4.4
+  },
+  {
+   "name": "e_m1",
+   "who": "marian",
+   "text": "Granda dzisiaj od rana szczeka. Na listonosza, na kota, na chmury.",
+   "direction": "[warm older village man, storytelling]",
+   "generation_id": "VKSEUoyds79A0JVDDsaA",
+   "seconds": 5.44
+  },
+  {
+   "name": "e_j1",
+   "who": "jacek",
+   "text": "Na chmury? To ona, kurwa, pogodynka jest!",
+   "direction": "[hoarse, gravelly rural drinker's voice, amused]",
+   "generation_id": "MLQv0Y0e6sd3vsDbuO1x",
+   "seconds": 4.08
+  },
+  {
+   "name": "e_m2",
+   "who": "marian",
+   "text": "A wiesz, że wczoraj naszczekała i od razu padało?",
+   "direction": "[warm older village man, confiding]",
+   "generation_id": "RQJSYJ0xiXvynbVFSxa0",
+   "seconds": 3.52
+  },
+  {
+   "name": "e_j2",
+   "who": "jacek",
+   "text": "To niech na słońce naszczeka, bo mi pranie nie schnie.",
+   "direction": "[hoarse, gravelly rural drinker's voice, casual]",
+   "generation_id": "lpy9UDvhm4pps8UbvMaQ",
+   "seconds": 3.44
+  },
+  {
+   "name": "e_m3",
+   "who": "marian",
+   "text": "Słyszałaś, Granda? Masz robotę.",
+   "direction": "[warm older village man, talking fondly to his dog]",
+   "generation_id": "kZWKSZBM3TxiNsqAaEE5",
+   "seconds": 2.88
+  },
+  {
+   "name": "f_m1",
+   "who": "marian",
+   "text": "Ewonka mówi: idź, przewietrz psa. A ja myślę, że to pies mnie wietrzy.",
+   "direction": "[warm older village man, wry]",
+   "generation_id": "PeVnDghXDLk4K0kEKsdj",
+   "seconds": 5.36
+  },
+  {
+   "name": "f_j1",
+   "who": "jacek",
+   "text": "No bo ona idzie pierwsza, a ty za nią. Widziałem, kurwa, z daleka.",
+   "direction": "[hoarse, gravelly rural drinker's voice, teasing]",
+   "generation_id": "agyTlx6Whhe3T503o96N",
+   "seconds": 5.52
+  },
+  {
+   "name": "f_m2",
+   "who": "marian",
+   "text": "Ona wie, gdzie iść. Zawsze do ciebie.",
+   "direction": "[warm older village man, fond]",
+   "generation_id": "doyAZQ2IJVQVTUTFNh93",
+   "seconds": 3.04
+  },
+  {
+   "name": "f_j2",
+   "who": "jacek",
+   "text": "Bo jej raz kiełbasy dałem.",
+   "direction": "[hoarse, gravelly rural drinker's voice, sheepish]",
+   "generation_id": "JwfiYlKXuVVeGM8qYLjF",
+   "seconds": 3.2
+  },
+  {
+   "name": "f_m3",
+   "who": "marian",
+   "text": "Raz? Ona to liczy inaczej.",
+   "direction": "[warm older village man, chuckling]",
+   "generation_id": "eQXrmKiRATa9b5PBSC6J",
+   "seconds": 3.36
+  },
+  {
+   "name": "w_end_1",
+   "who": "marian",
+   "text": "Dobra, Jacek, idziemy pomalutku. Granda, do domu!",
+   "direction": "[warm older village man, saying goodbye]",
+   "generation_id": "ow5DeTwdPdaqYNGIa3Ph",
+   "seconds": 4
+  },
+  {
+   "name": "w_end_2",
+   "who": "marian",
+   "text": "No, to pogadane. Trzymaj się, Jacuś, bo mi noga zaraz zdrętwieje.",
+   "direction": "[warm older village man, saying goodbye with a sigh]",
+   "generation_id": "suL2mdrvYi8F4SSCpqL5",
+   "seconds": 5.84
+  },
+  {
+   "name": "j_pa",
+   "who": "jacek",
+   "text": "No to nara, Marian! Pa, Granda, piękna jesteś!",
+   "direction": "[hoarse, gravelly rural drinker's voice, fond goodbye]",
+   "generation_id": "wL17tOMZ503d95WqFoIh",
+   "seconds": 4.56
   }
  ]
 }

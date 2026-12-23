@@ -3,7 +3,8 @@
 ## takes a short stroll either up the cobbled lane or east past Ewonka's house and back.
 ## Sings a single verse of "Cicho szumi stara wierzba" only occasionally (never nonstop),
 ## stops when the player approaches, greets him with voice, and opens a voiced dialogue on [E].
-## Marian (characters/marian/marian.gd) calls him under his window now and then: visit_window().
+## Marian (characters/marian/marian.gd) calls him under his window now and then: visit_window(); or comes to his
+## fence himself (outing.gd): host().
 extends Node3D
 
 signal invitation_accepted
@@ -30,6 +31,7 @@ const GREET_DISTANCE := 3.6
 const LEAVE_DISTANCE := 5.5
 const STOP_DISTANCE := 3.0
 const RESUME_DISTANCE := 5.0
+const GUEST_NEAR := 7.0                          # turns to a guest from here on
 
 # Route A: a short walk up the cobbled lane into the back yards and back.
 const LANE_OUT := [Vector3(-11.2, 0.0, 4.4), Vector3(-10.8, 0.0, -5.0), Vector3(-10.5, 0.0, -12.5)]
@@ -63,8 +65,9 @@ var talk_hint: Label
 var dialogue: DialogueBox
 
 var home: Vector3 = HOME_POS
+var guest: Node3D                                # who has come to him (state host)
 var state := "stand"                             # stand, walk_out, pause, walk_back, stopped, home,
-                                                 # to_window, window, from_window (visiting Marian)
+                                                 # to_window, window, from_window (visiting Marian), host
 var resume_state := "walk_out"
 var state_time := 0.0
 var elapsed := 0.0
@@ -206,7 +209,8 @@ func _physics_process(dt: float) -> void:
 	var in_front := eye.z < 0.15                 # model faces -Z
 	var talking := dialogue != null
 	var walking := state in ["walk_out", "walk_back", "to_window", "from_window"]
-	if state == "window" and distance < 6.0:
+	var with_guest := state == "host" and is_instance_valid(guest) and guest.global_position.distance_to(global_position) < GUEST_NEAR
+	if (state == "window" or with_guest) and distance < 6.0:
 		in_front = true                          # he faces the window; talk to him from any side
 
 	_update_state(camera, dt, talking)
@@ -214,7 +218,7 @@ func _physics_process(dt: float) -> void:
 	_update_night(dt, talking)
 
 	var watching := in_front and distance < 6.0 and not walking
-	if state == "stand" and not talking:
+	if (state == "stand" or state == "host" and not with_guest) and not talking:
 		if not nearby and in_front and distance < GREET_DISTANCE:
 			nearby = true
 			if not voice.playing and not singing.playing:
@@ -231,7 +235,9 @@ func _physics_process(dt: float) -> void:
 
 	if state == "window" and not talking:        # looks up at Marian
 		eye = Vector3(0.0, 0.42, -1.3)
-	_animate_idle_and_head(dt, eye, watching or state == "window", walking)
+	elif with_guest and not talking:
+		eye = to_local(guest.global_position)
+	_animate_idle_and_head(dt, eye, watching or state == "window" or with_guest, walking)
 
 
 func _update_state(camera: Camera3D, dt: float, talking: bool) -> void:
@@ -296,6 +302,15 @@ func _update_state(camera: Camera3D, dt: float, talking: bool) -> void:
 			var look := to_player if talking else Vector3(1.0, 0.0, 0.0)
 			rotation.y = lerp_angle(rotation.y, atan2(-look.x, -look.z), clampf(dt * 3.5, 0.0, 1.0))
 			_settle(dt)
+		"host":
+			var turn := HOME_YAW
+			if talking and player_far > 0.1:
+				turn = atan2(-to_player.x, -to_player.z)
+			elif is_instance_valid(guest) and guest.global_position.distance_to(global_position) < GUEST_NEAR:
+				var to_guest := guest.global_position - global_position
+				turn = atan2(-to_guest.x, -to_guest.z)
+			rotation.y = lerp_angle(rotation.y, turn, clampf(dt * 3.0, 0.0, 1.0))
+			_settle(dt)
 		"home":
 			rotation.y = lerp_angle(rotation.y, HOME_YAW, clampf(dt * 3.2, 0.0, 1.0))
 			_settle(dt)
@@ -334,6 +349,22 @@ func leave_window() -> void:
 	_set_state("from_window")
 
 
+## Stays by his fence and turns to `who` when he comes near, until release_guest().
+func host(who: Node3D) -> void:
+	guest = who
+	_set_state("host")
+
+
+func is_hosting() -> bool:
+	return state == "host"
+
+
+func release_guest() -> void:
+	guest = null
+	if state == "host":
+		_set_state("home")
+
+
 func _walk(dt: float) -> bool:
 	if path.is_empty():
 		return true
@@ -369,7 +400,7 @@ func _update_singing(dt: float, talking: bool, distance: float) -> void:
 		was_singing = false
 		sing_left = randf_range(SING_COOLDOWN.x, SING_COOLDOWN.y)
 		return
-	if talking or voice.playing or distance < 3.5 or state in ["stopped", "to_window", "window"]:
+	if talking or voice.playing or distance < 3.5 or state in ["stopped", "to_window", "window", "host"]:
 		return
 	sing_left -= dt
 	if sing_left <= 0.0:

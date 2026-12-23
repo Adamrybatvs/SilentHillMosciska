@@ -1,17 +1,18 @@
 """Build Marian, Ewonka's husband, who leans out of the side window of the brick house, and the small
 kitchen behind that window. Run:
-    blender -b --factory-startup -P build_marian.py [-- --render <dir>]
+    blender -b --factory-startup -P build_marian.py [-- --man-only] [-- --render <dir>]
 
 Writes godot/characters/marian/marian.glb  - the man, on the same pivot empties as Stasiu
-                                             (Torso, Head, shoulder_l/r, elbow_l/r) plus Mouth
+                                             (Torso, Head, shoulder_l/r, elbow_l/r) plus Mouth, legs
+                                             (hip, knee, foot), Rake and two right hands: open_r, fist_r
        godot/characters/marian/kuchnia.glb - the kitchen, in world coordinates of the street
                                              (Blender vertex = (x, -z, y) of Godot)
 godot/characters/marian/marian.gd moves both.
 
 Marian has a two-view portrait texture, short silver hair and a grey moustache.
 He wears a navy, red and white flannel shirt
-open over a green T-shirt, dark trousers and a gold watch. Only what shows in a window is built: he ends
-at mid-thigh. Built facing -Y and turned round at the end, so that in Godot he faces -Z.
+open over a green T-shirt, dark trousers, brown shoes and a gold watch. When he walks out he leans on a
+garden rake instead of a cane: node Rake stands on its origin, the end of the handle. Built facing -Y and turned round at the end, so that in Godot he faces -Z.
 """
 import bpy, math, os, random, sys
 import numpy as np
@@ -633,6 +634,8 @@ def build_man():
                     ("Nails", (.52, .37, .30), .4), ("Dial", (.6, .58, .5), .2)]:
         mat(n, c, r)
     mat("Gold", (.62, .44, .16), .28, 1.0)
+    mat("Leather", (.050, .030, .019), .5); mat("Sole", (.018, .017, .016), .85); mat("Lace", (.03, .02, .014), .8)
+    mat("RakeWood", (.36, .235, .125), .62); mat("RakeSteel", (.13, .115, .10), .5, .75)
     mat("Skin", (1, 1, 1), .78, image=portrait_skin())
     mat("Shirt", (1, 1, 1), .92, image=flannel())
 
@@ -731,22 +734,76 @@ def build_man():
             (-.232, .046), (-.2, .053), (-.16, .057), (-.12, .058), (-.07, .062), (-.03, .062), (.02, .057)]], 24, cloth)
         loft(elbow, "Shirt", [(-.262, 0, 0, .040, .043), (-.228, 0, 0, .042, .045)], 24)
         loft(elbow, "Hand", [(-.30, 0, 0, .028, .035), (-.25, 0, 0, .029, .036)], 18)
-        oval(elbow, "Hand", (0, -.002, -.325), (.027, .043, .058))
+        hand = node("open_r", (0, 0, 0), elbow) if s < 0 else elbow
+        if s < 0:                                                # the hand that closes round the rake
+            fist = node("fist_r", (0, 0, 0), elbow)
+            oval(fist, "Hand", (0, -.001, -.322), (.026, .043, .050))
+            for k in range(4):
+                y = (k - 1.5) * .0195
+                curl = [(-s * (-.030 + .0245 * cos(a)), y + .002 * abs(k - 1.5), -.362 + .0245 * sin(a)) for a in
+                        [math.radians(d) for d in (28, -12, -50, -85, -120, -155, -190, -218)]]
+                cord(fist, "Hand", [(-q[0], q[1], q[2]) for q in curl], [.0122, .0122, .0116, .0108, .0104, .0100, .0094, .0080])
+            cord(fist, "Hand", [(0, -.024, -.305), (-s * .020, -.040, -.330), (-s * .042, -.040, -.345), (-s * .058, -.030, -.356)],
+                 [.0175, .0150, .0118, .0088])
+        oval(hand, "Hand", (0, -.002, -.325), (.027, .043, .058))
         for k in range(4):
             y = (k - 1.5) * .0195
             tip = (-s * .018, y - .004, -.424 + .009 * abs(k - 1.5))
-            cord(elbow, "Hand", [(0, y, -.35), (-s * .003, y, -.392), tip], [.0122, .0104, .0078])
-            cord(elbow, "Nails", [tip, (tip[0] - s * .002, tip[1], tip[2] - .004)], [.0064, .005], 6)
-        cord(elbow, "Hand", [(0, -.026, -.31), (-s * .017, -.05, -.336), (-s * .029, -.054, -.364)], [.0175, .0145, .01])
+            cord(hand, "Hand", [(0, y, -.35), (-s * .003, y, -.392), tip], [.0122, .0104, .0078])
+            cord(hand, "Nails", [tip, (tip[0] - s * .002, tip[1], tip[2] - .004)], [.0064, .005], 6)
+        cord(hand, "Hand", [(0, -.026, -.31), (-s * .017, -.05, -.336), (-s * .029, -.054, -.364)], [.0175, .0145, .01])
         if s > 0:                                                # gold watch on the left wrist
             loft(elbow, "Strap", [(-.286, 0, 0, .031, .038), (-.268, 0, 0, .0315, .0385)], 24)
             cord(elbow, "Gold", [(.029, 0, -.277), (.0365, 0, -.277)], [.0165, .0155], 20)
             cord(elbow, "Dial", [(.0366, 0, -.277), (.0372, 0, -.277)], [.0132, .0132], 20)
 
-    # ---------------------------------------------------------------- trousers to mid-thigh
-    loft(base, "Trousers", [(.68, 0, -.008, .2, .155), (.8, 0, -.012, .205, .165), (.9, 0, -.01, .195, .158)], 40)
+    # ---------------------------------------------------------------- legs
+    def creased(amount, at, reach):
+        """Folds of heavy cotton, deepest at the height `at`."""
+        def warp(v, t, j):
+            k = amount * exp(-((v.z - at) / reach) ** 2) + .0012
+            v.x += k * sin(5 * t + 90 * v.z) * sin(t)
+            v.y -= k * sin(5 * t + 90 * v.z + .7) * cos(t)
+            return v
+        return warp
+    loft(base, "Trousers", [(.775, 0, -.004, .060, .060), (.80, 0, -.006, .125, .110), (.84, 0, -.010, .178, .145),
+                            (.90, 0, -.012, .190, .155), (.96, 0, -.010, .185, .150)], 40)
     for s in (-1, 1):
-        loft(base, "Trousers", [(.42, s * .095, 0, .085, .095), (.6, s * .098, 0, .098, .115), (.76, s * .095, 0, .1, .13)], 24)
+        side = "r" if s < 0 else "l"
+        hip = node("hip_" + side, (s * .094, 0, .885), base)
+        knee = node("knee_" + side, (s * .004, 0, -.415), hip)
+        foot = node("foot_" + side, (0, .006, -.385), knee)
+        loft(hip, "Trousers", [(z, s * x, y, w, d) for z, x, y, w, d in [
+            (-.470, .004, .000, .058, .060), (-.440, .004, .000, .068, .070), (-.415, .004, -.002, .072, .075), (-.36, .004, -.003, .075, .079),
+            (-.27, .003, -.004, .082, .090), (-.16, .001, -.004, .090, .104), (-.06, -.002, -.004, .096, .116), (.0, -.004, -.004, .094, .118),
+            (.04, -.006, -.004, .078, .098), (.065, -.008, -.004, .040, .052)]], 28, creased(.006, -.40, .07))
+        loft(knee, "Trousers", [(z, 0, y, w, d) for z, y, w, d in [
+            (-.368, .010, .066, .078), (-.352, .008, .069, .081), (-.325, .008, .064, .074), (-.26, .010, .065, .075), (-.18, .012, .068, .078),
+            (-.10, .009, .070, .078), (-.03, .002, .070, .073), (.02, .0, .066, .067), (.05, .0, .045, .046)]], 28, creased(.008, -.325, .06))
+        # shoes: laced leather with a rubber sole
+        last = lambda v, t, j: Vector((v.x * (1 + .10 * cos(t) - .16 * max(0, -cos(t))) + s * .006 * cos(t), v.y, v.z))
+        loft(foot, "Sole", [(-.0850, 0, -.052, .046, .138), (-.0830, 0, -.052, .0485, .1405), (-.0640, 0, -.052, .0490, .1410), (-.0620, 0, -.052, .047, .139)], 36, last)
+        loft(foot, "Leather", [(-.0620, 0, -.051, .0455, .1345), (-.050, 0, -.050, .0475, .1350), (-.036, 0, -.044, .0465, .1260), (-.022, 0, -.030, .0435, .1050),
+                               (-.008, 0, -.012, .0405, .0810), (.010, 0, .002, .0385, .0620), (.034, 0, .008, .0375, .0520), (.058, 0, .008, .036, .049)], 36, last)
+        for k in range(4):
+            y = -.108 + .020 * k; z = -.0205 + .0125 * k
+            cord(foot, "Lace", [(-.021, y + .004, z - .006), (-.010, y - .001, z + .0015), (.010, y + .001, z + .0015), (.021, y - .004, z - .006)], [.0021] * 4, 6)
+
+    # ---------------------------------------------------------------- the rake he leans on
+    rake = node("Rake", (0, 0, 0), base)
+    R = 1.40                                                      # length of the handle
+    cord(rake, "RakeWood", [(.0025 * sin(9 * z), .003 * sin(5 * z + 1), z) for z in [R * k / 14 for k in range(15)]],
+         [.0118 + .0022 * sin(pi * k / 14) + (.001 if k in (0, 14) else 0) for k in range(15)], 14)
+    y0 = .003 * sin(5 * R + 1)
+    cord(rake, "RakeSteel", [(0, y0, R - .075), (0, y0, R - .07), (0, y0, R + .004), (0, y0, R + .03), (0, y0, R + .052)], [.0150, .0155, .0145, .0085, .0075], 14)
+    cord(rake, "RakeSteel", [(x, y0 - .002, R + .055) for x in (-.180, -.178, .178, .180)], [.0060, .0078, .0078, .0060], 8)
+    for sx in (-1, 1):                                            # stays from the socket to the bar
+        cord(rake, "RakeSteel", [(sx * .008, y0, R - .01), (sx * .045, y0, R + .022), (sx * .085, y0, R + .052)], [.0042] * 3, 6)
+    for k in range(12):
+        x = -.170 + .340 * k / 11
+        b = .002 * sin(k * 5.1)
+        cord(rake, "RakeSteel", [(x, y0, R + .055), (x, y0 - .018, R + .061), (x + b, y0 - .045, R + .058), (x + 1.5 * b, y0 - .074, R + .044)],
+             [.0046, .0044, .0036, .0016], 6)
 
     for ob in list(scene.objects):
         if ob.type == "EMPTY" and ob is not base:
