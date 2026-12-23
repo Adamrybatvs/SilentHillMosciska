@@ -3,6 +3,7 @@
 ## street.glb get an emissive override; window meshes no bigger than LIGHT_MAX_SIZE also get a dim
 ## warm OmniLight at their centre, which spills light onto the ground in front. Cars are skipped.
 ## Which windows are lit is fixed (a hash of the mesh name), so the street looks the same every night.
+## Panes with a room behind them (window_room.gdshader) are not overridden: their lamp is switched on.
 ## fog_town.gd creates this node and calls set_on() when night starts or ends.
 extends Node3D
 
@@ -18,7 +19,9 @@ const WARM_PALETTE := [
 ]
 const TV := Color(0.55, 0.7, 1.0)
 
-var windows: Array = []          # {mi, surfaces: [idx], before: [Material], mat, light, tv}
+const ROOM_GAIN := 2.4             # lamp in the room against the flat emission of the plain panes
+
+var windows: Array = []          # {mi, rooms, surfaces: [idx], before: [Material], mat, light, tv}
 var on := false
 var warm_mats: Array[StandardMaterial3D] = []
 var curtain_mats: Array[StandardMaterial3D] = []
@@ -51,13 +54,18 @@ func _ready() -> void:
 			continue
 		var surfaces: Array = []
 		var curtains: Array = []
+		var rooms := false
 		for i in mi.mesh.get_surface_count():
 			var m: Material = mi.mesh.surface_get_material(i)
+			var shown: Material = mi.get_surface_override_material(i)
+			if shown and shown.resource_name == "WindowRoom":
+				rooms = true
+				continue
 			if m and m.resource_name in GLASS:
 				surfaces.append(i)
 				curtains.append(m.resource_name == "Firanka")
 		var h := absi(hash(String(mi.name)))
-		if surfaces.is_empty() or h % 100 >= LIT_PERCENT:
+		if (surfaces.is_empty() and not rooms) or h % 100 >= LIT_PERCENT:
 			continue
 		var box: AABB = mi.global_transform * mi.get_aabb()
 		var tv := not tv_done and box.size.length() < 4.0 and box.position.y < 3.0
@@ -79,13 +87,15 @@ func _ready() -> void:
 		var before: Array = []
 		for i in surfaces:
 			before.append(mi.get_surface_override_material(i))
-		windows.append({"mi": mi, "surfaces": surfaces, "curtains": curtains, "before": before,
+		windows.append({"mi": mi, "rooms": rooms, "surfaces": surfaces, "curtains": curtains, "before": before,
 				"light": light, "tv": tv, "pal": pal_idx, "gain": w_gain})
 
 
 func set_on(v: bool) -> void:
 	on = v
 	for w in windows:
+		if w["rooms"]:
+			_lamp(w, (TV if w["tv"] else WARM_PALETTE[w["pal"]]) if v else Color.BLACK, float(w["gain"]))
 		for k in w["surfaces"].size():
 			var i: int = w["surfaces"][k]
 			var m: Material = w["before"][k]
@@ -96,6 +106,11 @@ func set_on(v: bool) -> void:
 		if w["light"]:
 			w["light"].visible = v
 			w["light"].light_energy = (1.45 * float(w["gain"])) if v else 0.0
+
+
+func _lamp(w: Dictionary, c: Color, energy: float) -> void:
+	var l := c.srgb_to_linear() * energy * ROOM_GAIN
+	w["mi"].set_instance_shader_parameter("lamp", Vector4(l.r, l.g, l.b, 1.0))
 
 
 func _process(delta: float) -> void:
@@ -110,6 +125,8 @@ func _process(delta: float) -> void:
 	tv_mat.emission = c
 	tv_mat.emission_energy_multiplier = level
 	for w in windows:
+		if w["tv"] and w["rooms"]:
+			_lamp(w, c, level)
 		if w["tv"] and w["light"]:
 			w["light"].light_color = c
 			w["light"].light_energy = 1.1 * level

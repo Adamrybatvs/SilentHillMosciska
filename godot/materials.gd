@@ -12,6 +12,7 @@ const SH_WIRE := preload("res://shaders/wire_mesh.gdshader")
 const SH_PAINT := preload("res://shaders/paint.gdshader")
 const SH_VERTEX := preload("res://shaders/vertex_surface.gdshader")
 const SH_LEAF := preload("res://shaders/leaf_cards.gdshader")
+const SH_WINDOW := preload("res://shaders/window_room.gdshader")
 const SH_GRASS := preload("res://shaders/grass.gdshader")
 const MASKS := preload("res://textures/surface_masks.png")
 
@@ -277,6 +278,11 @@ func create_street() -> Node3D:
 	build(JSON.parse_string(FileAccess.get_file_as_string("res://scene/materials.json")))
 	var street: Node3D = load("res://scene/street.glb").instantiate()
 	var touched := apply(street)
+	var room := _shader(SH_WINDOW, {})
+	room.resource_name = "WindowRoom"
+	by_name["WindowRoom"] = room                    # set_dampness() reaches it through this list
+	for mi in touched:
+		WindowPanes.furnish(mi, street, room)
 	for mi in touched:
 		var ks: Array = surface_kinds(mi)
 		if "foliage" in ks or CORE_MATERIALS.any(func(n): return _has_material(mi, n)):

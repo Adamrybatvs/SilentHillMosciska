@@ -317,6 +317,8 @@ E to akcja `interact` w `project.godot` (klawisz fizyczny E). Rozmowę obsługuj
 
 - Liście: 2,96 mln jednobarwnych wielokątów zastąpiono 2,2 mln kart z gałązkami z atlasu `godot/textures/foliage_atlas_*.png` (4 × 4 komórki, rysuje go `make_foliage_atlas.py`). Karty większe niż 45 cm (`BIG`) dostają całe konary z drobnymi liśćmi. Normalne idą za kształtem korony i rozchylają się na karcie, a zacienienie zależy od głębokości i garbów korony (`LUMPS`). Karty tui stoją bokiem.
 - Dalekie rośliny: każda roślina powyżej 1200 kart ma kopię `<nazwa>~far` (24 % kart, 1,85 raza większych; razem 0,45 mln). `materials.gd` (`_switch_plants`) przełącza je w odległości 22–45 m, zależnie od wielkości. W Blenderze kopie mają wyłączony render, ale `export_godot.py` je eksportuje.
+- Okna: `godot/window_panes.gd` wyszukuje szyby po wczytaniu `street.glb` i zapisuje w siatce ich wymiary oraz liczby losowe, a `godot/shaders/window_room.gdshader` rysuje za nimi pokój, firanki, zasłony lub roletę i doniczki. Paski „Firanka” z Blendera są w grze pomijane. Bez pokoi zostają okna dachowe, szyby węższe niż 28 cm, auta, drzwi domu i front sklepu.
+- Lampy w pokojach zapala nocą `window_lights.gd` (siła: `ROOM_GAIN`); te same okna co wcześniej.
 - Trawa: cieńsze źdźbła w kępach, ciemniejsze u nasady. Duże trawniki są pocięte na kafle `<nazwa> | <n>`.
 - Jezdnia: 21 łat z poszarpanym brzegiem i spoiną bitumiczną, 258 spoin krawężnika.
 - Samochody: 17 pojazdów z `vehicles.py` (kombi i furgon) zamiast brył z prostopadłościanów.
