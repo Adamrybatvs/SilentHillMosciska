@@ -63,6 +63,16 @@ VOICES = {
         "base_dir": "[impatient, husky shopkeeper",
         "settings": (0.58, 0.8),
     },
+    "marysia": {
+        "voice_id": "n2a9VtkZLl8j1FSXHsL7",
+        "base_dir": "[strong Brazilian Portuguese accent, broken Polish",
+        "settings": (0.55, 0.8),
+    },
+    "marian": {
+        "voice_id": "a0dqNixIRHh8WNiryxzp",
+        "base_dir": "[warm older village man",
+        "settings": (0.55, 0.8),
+    },
 }
 
 MLODY_DIALOGUE_MOODS = {
@@ -172,24 +182,57 @@ MELINA_LINES = [
     ("melina_5a", "player", "whispering, scared", "Co liczyć?"),
 ]
 
+# Friday's errands (godot/story/friday.json). Only the lines whose file starts with "zad_" are generated,
+# one take each; the others reuse older recordings.
 FRIDAY_MOODS = {
-    ("Walker", "start"): "curious, casual",
-    ("Walker", "wrong_stop"): "amused, welcoming",
-    ("Walker", "walk"): "laughing, incredulous",
-    ("Walker", "last_bus"): "helpful, tempting",
-    ("Walker", "later"): "cheerful, relaxed",
-    ("Walker", "party"): "pleased, jovial",
-    ("Ewonka", "start"): "dry, impatient",
-    ("Ewonka", "directions"): "sarcastic, matter-of-fact",
-    ("Ewonka", "jacek"): "dry, wry warning",
-    ("Stasiu", "start"): "curious, slightly tipsy",
-    ("Stasiu", "route"): "helpful, grumpy",
-    ("Krzychu", "start"): "suspicious, annoyed",
-    ("Krzychu", "route"): "blunt, shouting casually",
-    ("Mlody", "start"): "counting mid-rep, hyped",
-    ("Mlody", "route"): "helpful, distracted, forgetting count",
-    ("Halinka", "start"): "flat, curt, bored",
-    ("Halinka", "route"): "brisk, slightly helpful",
+    ("Halinka", "bilet"): "flat, rude, bored",
+    ("Halinka", "robota"): "brisk, annoyed, resigned about the mayonnaise",
+    ("Halinka", "autobus"): "curt, matter-of-fact, snapping at the end",
+    ("Marysia", "start"): "cheerful, proud, Brazilian accent, mixing up two words",
+    ("Mlody", "sklep"): "helpful, distracted, losing count",
+    ("Mlody", "twarog"): "overjoyed, touched, tender",
+    ("Mlody", "policz"): "straining mid-set, chummy",
+    ("Mlody", "dzieciak"): "puzzled, laughing it off",
+    ("Krzychu", "sklep"): "shouting casually, offended about the credit",
+    ("Krzychu", "kontrola"): "shouting, pompous like a border guard",
+    ("Krzychu", "clo"): "triumphant, solemn, self-pitying at the end",
+    ("Krzychu", "klucze"): "wounded dignity, whining, then a loud curse",
+    ("Krzychu", "stasiu"): "dry, tired, exposing his brother",
+    ("Krzychu", "kluczyki"): "ecstatic, sentimental, then sly",
+    ("Krzychu", "galeria"): "boastful, grand",
+    ("Stasiu", "sklep"): "helpful, grumpy, tipsy",
+    ("Ewonka", "sklep"): "dry, sarcastic, conspiratorial at the end",
+    ("Ewonka", "czeka"): "irritated, impatient for a smoke",
+    ("Ewonka", "gmina"): "suspicious, sharp",
+    ("Ewonka", "szlug"): "dry, then suddenly outraged",
+    ("Ewonka", "problem"): "furious, then deadpan",
+    ("Ewonka", "droga"): "matter-of-fact, resigned sigh at the end",
+    ("Ewonka", "kielbasa"): "shouting into the house",
+    ("Marian", "maslo"): "helpless, grumbling, calling out of the window",
+    ("Marian", "jest"): "delighted, then grumbling fondly",
+    ("Walker", "start"): "jovial, dismissive",
+    ("Walker", "echo"): "hushed, indignant, like an artist interrupted",
+    ("Walker", "flaszka"): "shrugging, cheerful",
+    ("Walker", "kultura"): "solemn, lofty",
+    ("Walker", "zbroja"): "quizmaster, sly",
+    ("Walker", "bukiety"): "quizmaster, amused",
+    ("Walker", "anna"): "quizmaster, solemn",
+    ("Walker", "zle"): "outraged, theatrical",
+    ("Walker", "dyplom"): "delighted, then tempting",
+    ("Walker", "party"): "innocent, jovial",
+    ("Ty", "raz"): "bored, counting",
+    ("Ty", "dwa"): "bored, counting",
+    ("Ty", "trzy"): "bored, counting",
+    ("Ty", "cztery"): "bored, counting",
+    ("Ty", "slyszales"): "uneasy, quiet",
+    ("Ty", "kapsel"): "flat, resigned",
+    ("Ty", "lyzka"): "baffled, under his breath",
+    ("Ty", "klucze"): "relieved, disgusted by the smell",
+    ("Ty", "pismo"): "whispering, frozen with dread",
+}
+FRIDAY_ACTORS = {
+    "Walker": "jacek", "Ewonka": "ewonka", "Stasiu": "stasiu", "Krzychu": "krzychu", "Mlody": "mlody",
+    "Halinka": "halinka", "Marysia": "marysia", "Marian": "marian", "Ty": "player",
 }
 
 
@@ -229,20 +272,15 @@ def collect_jobs(takes: int):
     for stem, mood, text in EWONKA_MUTTERS:
         add_takes("ewonka", "ewonka", ewonka_dir, stem, mood, text)
 
-    # 3. Friday prologue override (godot/story/friday.json)
+    # 3. Friday's errands (godot/story/errands.gd)
     friday = json.loads((ROOT / "godot/story/friday.json").read_text(encoding="utf-8"))
-    friday_targets = {
-        "Walker": ("jacek", CHARS / "jacek", True),
-        "Ewonka": ("ewonka", CHARS / "ewonka/voice", False),
-        "Stasiu": ("stasiu", CHARS / "stasiu/voice", False),
-        "Krzychu": ("krzychu", CHARS / "krzychu", False),
-        "Mlody": ("mlody", CHARS / "mlody/voice", False),
-        "Halinka": ("halinka", CHARS / "halinka/voice", False),
-    }
-    for sp, data in friday.items():
-        actor, folder, jacek_naming = friday_targets[sp]
+    for speaker, data in friday.items():
+        folder = ROOT / "godot" / data["folder"].removeprefix("res://")
         for node_id, node in data["nodes"].items():
-            add_takes("friday", actor, folder, f"friday_{node_id}", FRIDAY_MOODS[(sp, node_id)], node["text"], jacek_naming)
+            for name in node["voice"]:
+                if Path(name).name.startswith("zad_"):
+                    actor = "stasiu" if node.get("speaker") == "Stasiu" else FRIDAY_ACTORS[speaker]
+                    jobs.append(make_job("friday", actor, (folder / name).resolve(), FRIDAY_MOODS[(speaker, node_id)], node["text"]))
 
     # 4. Protagonist: arrival.gd + hangover.gd
     player_dir = CHARS / "player/voice"

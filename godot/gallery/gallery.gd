@@ -20,6 +20,8 @@ var red := _finish("792d32", "plaster", 1.5)
 var charcoal := _finish("201d1a")
 var gate: AnimatableBody3D
 var visits: Node
+var book: Interactable                                                        # the guest book by the door
+var entry: Node3D                                                             # what is written in it
 
 
 func start_visits() -> void:
@@ -44,6 +46,7 @@ func build(street: Node3D) -> void:
 	_room()
 	_lamps()
 	_hang_collection()
+	_guest_book()
 
 
 func _entrance(hall: MeshInstance3D, entry: MeshInstance3D) -> void:
@@ -239,12 +242,49 @@ func _hang_collection() -> void:
 	_exhibit(Vector3(6.8, 0, 1.43), -PI / 2, "Museum statuette with a cheerful terracotta portrait",
 		Rect2(0.16, 0.17, 0.641, 0.685), 1.33, "08   /   Święty od jutra",
 		"Patron tych, co od jutra nie piją.\nFigurkę wypalono w piecu.\nModel wypalił się sam.", true)
+	# No number: Krzychu says on Friday that there are eight works.
+	_exhibit(Vector3(-1.48, 0, 0.2), 0, "KSU album cover by the village sign",
+		Rect2(0, 0, 1, 1), 1.40, "Bonus   /   Trzy akordy, cztery zęby",
+		"KSU: Krzychu, Spirytus, Uzębienie.\nDwa pierwsze grają do dziś.\nTrzecie spierdoliło w połowie trasy.", false,
+		"Z lewej basista, co przyszedł tylko oddać wiertarkę. Z prawej ona: obiecali jej Jarocin, "
+		+ "dowieźli pod tablicę. Strona A: trzy akordy i bełt. Strona B: pusta, bo kapela już leżała w rowie.")
+
+
+## On a stand between the title and the door. On Friday errands.gd keeps the page blank until the end.
+func _guest_book() -> void:
+	var stand := _mount(Vector3(0.12, 0, 0.62), 0)
+	stand.name = "GuestBook"
+	_box(stand, Vector3(0, 0.03, 0), Vector3(0.46, 0.06, 0.40), dark)
+	_box(stand, Vector3(0, 0.5, -0.02), Vector3(0.10, 0.92, 0.10), dark)
+	_solid(stand, Vector3(0, 0.55, 0), Vector3(0.60, 1.10, 0.42))
+	var top := _mount(Vector3(0, 1.02, 0), 0, stand)
+	top.rotation.x = 0.40                               # leans towards the reader
+	_box(top, Vector3.ZERO, Vector3(0.66, 0.03, 0.46), oak)
+	_box(top, Vector3(0, 0.025, 0.222), Vector3(0.66, 0.035, 0.016), oak)
+	_box(top, Vector3(0, 0.021, -0.01), Vector3(0.52, 0.012, 0.36), red)
+	for side in [-1, 1]:
+		_box(top, Vector3(0.123 * side, 0.038, -0.01), Vector3(0.242, 0.024, 0.335), paper).rotation.z = -0.05 * side
+	_box(top, Vector3(0.29, 0.024, 0.05), Vector3(0.011, 0.011, 0.15), charcoal)
+	entry = _mount(Vector3(0.123, 0.053, -0.04), 0, top)
+	entry.rotation = Vector3(-PI / 2, 0.05, 0.05)
+	_label(entry, "Byłem\npięć razy.\nSzósty raz\nnie wchodź.", 0, 0.034, Color("1f2f66"), 0.004)
+	var sign := _mount(Vector3(0.12, 1.72, 0.22), 0)
+	_label(sign, "Księga gości", 0.05, 0.13, GOLD)
+	_label(sign, "Wpisywać się kulturalnie", -0.06, 0.055, CREAM)
+	book = Interactable.new()
+	book.name = "Book"
+	book.kind = "read"
+	book.title = "Księga gości"
+	book.text = "„Byłem pięć razy. Szósty raz nie wchodź.”"
+	book.reach = 2.4
+	book.position = Vector3(0, 1.16, 0.02)
+	stand.add_child(book)
 
 
 func _exhibit(at: Vector3, yaw: float, file: String, crop: Rect2, height: float,
-		title: String, caption: String, plinth := false) -> void:
+		title: String, caption: String, plinth := false, more := "") -> void:
 	var stand := _mount(at, yaw)
-	stand.name = title.left(2)
+	stand.name = title.get_slice(" ", 0)                # "01" to "08" or "Bonus", as in visits.gd
 	var print_mat := StandardMaterial3D.new()
 	var photo := load(ART + file + ".png") as Texture2D
 	print_mat.albedo_texture = photo
@@ -282,7 +322,7 @@ func _exhibit(at: Vector3, yaw: float, file: String, crop: Rect2, height: float,
 	var note := Interactable.new()
 	note.kind = "read"
 	note.title = title
-	note.text = caption.replace("\n", " ")
+	note.text = (caption.replace("\n", " ") + " " + more).strip_edges()      # `more` does not fit the plaque
 	note.prompt = "Przeczytaj opis"
 	note.reach = 2.75
 	note.position = Vector3(0, 1.18, plaque.position.z + 0.08)

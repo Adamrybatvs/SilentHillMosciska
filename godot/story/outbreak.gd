@@ -1,5 +1,6 @@
 ## The cycle of a normal game:
-##   Friday  - get off the bus, explore in daylight, accept Jacek's invitation to start the comic.
+##   Friday  - get off the bus and run the errands of story/errands.gd in daylight, from the shop to
+##             the gallery. Jacek's "just one" and the guest book start the comic.
 ##   wake    - find Iwona in fog, listen to the phone and try to leave before night.
 ##             --no-intro starts at the wake-up. Explicit viewpoints and --siren keep the day start.
 ##   day     - after 1 to 4 minutes a distant air-raid siren wails; 3 s after it starts, day turns
@@ -106,31 +107,22 @@ func _friday() -> void:
 	chapter = Chapter.BUS
 	var iwona = main.get_node("Ewonka")
 	iwona.out_left = INF
-	var jacek = main.walker
-	jacek.stand_left = INF
+	var errands := preload("res://story/errands.gd").new()
+	add_child(errands)
 	var arrival := preload("res://story/arrival.gd").new()
 	arrival.name = "Arrival"
 	add_child(arrival)
 	await arrival.finished
 
 	chapter = Chapter.FRIDAY
-	var greetings: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://story/friday.json"))
-	for speaker in greetings:
-		main.get_node(speaker).set_meta(&"dialogue_override", greetings[speaker])
-	objective.text = "PROLOG   /   Nie te Mościska\nRozejrzyj się i zapytaj o autobus do miasta.   [E] Rozmowa"
 	objective.show()
-	# Give the player time to explore and learn the way from a neighbour first.
-	get_tree().create_timer(55.0, false).timeout.connect(func():
-		if chapter == Chapter.FRIDAY:
-			objective.text += "\nPoszukaj Jacka przy brązowym płocie obok domu z czerwonej cegły.")
-	await jacek.invitation_accepted
+	errands.start()
+	await errands.finished
 
 	chapter = Chapter.PARTY
 	objective.hide()
 	note.modulate.a = 0.0
-	for speaker in greetings:
-		main.get_node(speaker).remove_meta(&"dialogue_override")
-	jacek.stand_left = randf_range(16.0, 30.0)
+	errands.queue_free()
 	var intro := preload("res://story/melina.gd").new()
 	get_tree().paused = true
 	add_child(intro)
@@ -177,6 +169,7 @@ func _finish_search() -> void:
 	add_child(phone)
 	phone.used.connect(_picked_up)
 	phone.heard.connect(_heard_tape)
+	main.player.bag.actions[phone.item_name] = phone._listen.bind(main.player)
 
 
 func _picked_up(_player: Node) -> void:

@@ -1,6 +1,6 @@
 ## First-person walker: WASD / arrows, Shift to run, Space to jump, mouse to look,
 ## F to toggle flying (noclip), Esc to free the mouse, E (input action "interact") to use the
-## Interactable in front (pick up, read, ...). Talking to a character on E is handled by that
+## Interactable in front (pick up, read, ...), Tab to look into the bag (ui/bag/bag.gd). Talking to a character on E is handled by that
 ## character's own _input, which runs first. There are no keys that jump to the render
 ## viewpoints; those are reached only by command-line arguments (main.gd) and story scripts.
 extends CharacterBody3D
@@ -21,7 +21,8 @@ var viewpoints: Array = []
 var current_view := -1
 var view_names: Dictionary = {}
 var inspecting := false
-var inventory: Array[String] = []    # names of the things picked up with E
+var inventory: Array[String] = []    # names of the things picked up with E; the bag shows them (ui/bag/bag.gd)
+var bag: CanvasLayer
 var focus: Interactable              # the thing E would use now, or null
 var use_hint: Label
 # knocked down (a spider's attack): the view falls sideways to the ground, stays there, gets up
@@ -74,6 +75,8 @@ func _ready() -> void:
 	use_hint.offset_top = -120
 	use_hint.visible = false
 	hint_layer.add_child(use_hint)
+	bag = preload("res://ui/bag/bag.gd").new()
+	add_child(bag)
 	if not Array(OS.get_cmdline_user_args()).any(func(arg): return arg.begins_with("--shots=")):
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 

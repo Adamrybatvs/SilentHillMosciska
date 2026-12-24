@@ -72,7 +72,7 @@ var lines := {}                          # key -> {who, text}
 
 var built := false
 var frozen := false
-var state := "idle"                      # idle, enter, open, lean, call, answer, wait, chat, bye, unlean, close, leave; out
+var state := "idle"                      # idle, enter, open, lean, call, answer, wait, chat, bye, unlean, close, leave; out, favour
 var state_time := 0.0
 var idle_left := 0.0
 var pause_left := 0.0
@@ -86,6 +86,7 @@ var elapsed := 0.0
 var hip_x := ROOM_X
 var lean := 0.0
 var wave := 0.0
+var favour := false                      # Friday: he has a question for the player (story/errands.gd)
 var walk_next := false                   # the window and the walk take turns
 
 
@@ -405,6 +406,12 @@ func appear(nobody := false) -> void:
 	_set_state("enter")
 
 
+## Comes to the window for errands.gd, which speaks for him in the state "favour" and then clears `favour`.
+func lean_out() -> void:
+	favour = true
+	appear(true)
+
+
 func _set_state(next: String) -> void:
 	state = next
 	state_time = 0.0
@@ -451,7 +458,11 @@ func _run(dt: float, near: float) -> void:
 		"lean":
 			hip_x = lerpf(BACK_X, LEAN_X, smoothstep(0.0, 0.6, f))
 			lean = LEAN * smoothstep(0.35, 1.0, f)
-			_next(f, "call")
+			_next(f, "favour" if favour else "call")
+		"favour":
+			if not favour or state_time > 45.0:
+				favour = false
+				_set_state("unlean")
 		"call":
 			if _talk(dt, near):
 				if alone:
@@ -587,7 +598,7 @@ func _pose(dt: float, camera: Camera3D) -> void:
 	var look := Vector3(-12.0, 1.6, 5.0)
 	if state in ["wait", "chat", "bye", "answer"] and not alone:
 		look = jacek.global_position + Vector3(0, 1.65, 0)
-	if talking and voice.stream.resource_path.ends_with("player.mp3"):
+	if favour or talking and voice.stream.resource_path.ends_with("player.mp3"):
 		look = camera.global_position
 	if lean < 0.3:
 		look = Vector3(-20.0, 2.2, MID_Z)

@@ -30,6 +30,173 @@ func press(key: Key) -> void:
 		await process_frame
 
 
+## Walks up to someone, presses E and then the given number keys. True if a conversation opened.
+func talk(game, npc: Node, eye: Vector3, at: Vector3, keys: Array) -> bool:
+	game.player.place(eye, at - eye)
+	await create_timer(0.4).timeout
+	await press(KEY_E)
+	if npc.dialogue == null:
+		return false
+	for key in keys:
+		await press(key)
+	return true
+
+
+func errands_test(game, story) -> void:
+	var errands = story.get_node("Errands")
+	var S = errands.Stage
+	var player = game.player
+	var hall = game.get_node("Gallery")
+	var jacek = game.walker
+	var iwona = game.get_node("Ewonka")
+	var krzychu = game.get_node("Krzychu")
+	var mlody = game.get_node("Mlody")
+	var marian = game.get_node("Marian")
+	var halinka = game.get_node("Halinka")
+	expect(errands.stage == S.SHOP and story.objective.text.contains("sklepie"), "first errand: the shop")
+	expect(hall.to_local(jacek.global_position).z > 1.0 and not hall.book.enabled, "Jacek is in the gallery")
+	expect(await talk(game, iwona, Vector3(0.25, 2.2, 5.2), Vector3(0.25, 2.2, 3.4), [KEY_2, KEY_1]) \
+			and errands.stage == S.SHOP and iwona.dialogue == null, "Ewonka only points to the shop")
+	player.place(Vector3(286, 1.65, 0), Vector3.RIGHT)
+	await create_timer(3.0).timeout
+	expect(story.crossings == 0 and player.position.x > 240 and story.atmo.mode == "day", "no road loop or night on Friday")
+
+	var counter := Vector3(-175.0, 1.77, 13.7)
+	var clerk: Vector3 = halinka.global_position + Vector3.UP * 1.5
+	await talk(game, halinka, counter, clerk, [KEY_1, KEY_1])
+	await screenshot("zad_1_sklep")
+	await press(KEY_ESCAPE)
+	expect(errands.stage == S.SHOP, "leaving the counter early keeps the errand")
+	expect(await talk(game, halinka, counter, clerk, [KEY_1, KEY_1]) and errands.stage == S.MLODY, "Halinka gives the shopping")
+	expect(player.inventory == [errands.TWAROG, errands.FAJKI], "quark and cigarettes in the bag")
+
+	var texts: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://story/friday.json"))
+	var silent := []
+	for who in texts:
+		for node in texts[who]["nodes"].values():
+			for file in node["voice"]:
+				if not ResourceLoader.exists(texts[who]["folder"].path_join(file)):
+					silent.append(String(file).get_file())
+	expect(silent.is_empty(), "all of Friday's lines are recorded (missing: %s)" % [silent])
+
+	var marysia = game.get_node("Marysia")
+	marysia.start_dialogue()
+	expect(marysia.dialogue.text_label.text.contains("fajki"), "Marianna tells what she bought")
+	marysia.dialogue.close()
+	marysia.frozen = true                         # or she may walk past Krzychu and take the E meant for him
+
+	var lad: Vector3 = mlody.actor.global_position
+	expect(await talk(game, mlody, lad + Vector3(0.6, 1.65, 2.3), lad + Vector3.UP * 1.4, [KEY_1, KEY_1]) \
+			and errands.stage == S.COUNT, "Młody wants his reps counted")
+	for i in 3600:
+		if errands.counted == 4:
+			break
+		lad = mlody.actor.global_position
+		if i % 60 == 0:
+			var eye: Vector3 = lad + Vector3(0.6, 1.65, 2.5)
+			player.place(eye, lad + Vector3.UP * 1.3 - eye)
+		if errands._can_count() and mlody.can_talk:
+			var before: int = errands.counted
+			await press(KEY_E)
+			await press(KEY_E)
+			expect(errands.counted == before + 1, "one count per rep: " + errands.caption.text)
+			if errands.counted == 2:
+				await screenshot("zad_2_mlody")
+		await process_frame
+	await create_timer(2.0).timeout
+	expect(errands.caption.text.ends_with("Pięć."), "someone behind the hedge says five")
+	for i in 48:                                  # as long as the recordings take
+		if mlody.dialogue:
+			break
+		await create_timer(0.25).timeout
+	expect(mlody.dialogue != null and mlody.dialogue.node_id == "dzieciak", "Młody has heard no child")
+	await press(KEY_1)
+	expect(errands.stage == S.KRZYCHU and not player.inventory.has(errands.TWAROG), "on to Ewonka")
+
+	player.place(Vector3(-107.5, 1.65, 11.0), Vector3.RIGHT)
+	await create_timer(1.0).timeout
+	expect(krzychu.dialogue != null and krzychu.dialogue.node_id == "kontrola", "Krzychu stops a passer-by")
+	await screenshot("zad_3_krzychu")
+	for i in 3:
+		await press(KEY_1)
+	expect(krzychu.dialogue != null and krzychu.dialogue.name_label.text == "Stasiu", "Stasiu puts his word in")
+	await press(KEY_1)
+	expect(errands.stage == S.KEYS and player.inventory.is_empty(), "cigarettes seized")
+	for i in 3:
+		var spot = errands.spots[[1, 0, 2][i]]
+		var eye: Vector3 = spot.global_position + Vector3(0.3, 1.55, -1.5)
+		player.place(eye, spot.global_position - eye)
+		await create_timer(0.3).timeout
+		expect(player.focus == spot, "spot in the ditch within reach")
+		if i == 0:
+			await screenshot("zad_4_row")
+		await press(KEY_E)
+		await create_timer(0.8).timeout
+		await screenshot("zad_4_row_%d" % i)
+	expect(errands.stage == S.RETURN and player.inventory == errands.KEPT.values() + [errands.KLUCZE], "keys come last")
+	var k: Vector3 = krzychu.global_position
+	expect(await talk(game, krzychu, k + Vector3(0.3, 1.65, 1.9), k + Vector3.UP * 1.6, [KEY_1, KEY_1]) \
+			and errands.stage == S.EWONKA and player.inventory == errands.KEPT.values() + [errands.FAJKI], "cigarettes back")
+	expect(krzychu.stand_left == INF and game.get_node("Stasiu").visible, "the brothers stay at their drive")
+
+	player.place(Vector3(-10.3, 1.65, 1.6), Vector3.RIGHT)
+	for i in 300:
+		if marian.state == "favour":
+			break
+		await process_frame
+	await create_timer(0.5).timeout
+	expect(marian.state == "favour" and player.focus == errands.butter, "Marian asks for his butter")
+	await screenshot("zad_5_maslo")
+	await press(KEY_E)
+	for i in 48:
+		if errands.caption.text.contains("Zamknij"):
+			break
+		await create_timer(0.25).timeout
+	await create_timer(0.5).timeout
+	expect(errands.caption.text.contains("Zamknij tę lodówkę") and marian.state in ["unlean", "close", "leave"], "butter found")
+
+	expect(await talk(game, iwona, Vector3(0.25, 2.2, 5.2), Vector3(0.25, 2.2, 3.4), [KEY_1, KEY_1, KEY_1]), "Ewonka gets her cigarettes")
+	await screenshot("zad_6_ewonka")
+	await press(KEY_1)
+	expect(errands.stage == S.GALLERY and player.inventory == errands.KEPT.values() + [errands.DROBNE], "change for the ticket")
+	await create_timer(3.0).timeout
+	expect(jacek.singing.playing and jacek.singing.max_distance > 150.0, "his song carries over the village")
+
+	var cues := []
+	errands.lady_cue.connect(func(moment): cues.append(moment))
+	var eye: Vector3 = hall.to_global(Vector3(-1.2, 1.65, 2.6))
+	var face: Vector3 = jacek.global_position + Vector3.UP * 1.65
+	player.place(hall.to_global(Vector3(1.65, 1.65, 0.8)), hall.global_basis * Vector3(-0.35, 0, 1))
+	await create_timer(1.2).timeout
+	await screenshot("zad_7_galeria")
+	expect(await talk(game, jacek, eye, face, [KEY_1, KEY_1, KEY_2]) and jacek.dialogue == null, "look round first")
+	expect(not errands.serenade and jacek.singing.max_distance < 40.0, "his song is back to normal")
+	expect(await talk(game, jacek, eye, face, [KEY_1, KEY_1]) and jacek.dialogue.node_id == "zle:zbroja", "wrong answer")
+	await press(KEY_1)
+	await talk(game, jacek, eye, face, [])
+	expect(jacek.dialogue.node_id == "zbroja", "he repeats the missed question")
+	await press(KEY_2)
+	await press(KEY_3)
+	await press(KEY_1)
+	expect(jacek.dialogue.node_id == "dyplom", "three right answers")
+	await press(KEY_1)
+	await press(KEY_1)
+	expect(errands.stage == S.BOOK and hall.book.enabled and hall.entry.visible, "guest book")
+	var desk: Vector3 = hall.book.global_position
+	eye = desk + hall.global_basis * Vector3(0.1, 0.62, 0.95)
+	player.place(eye, desk - eye)
+	await create_timer(0.4).timeout
+	expect(player.focus == hall.book, "book within reach")
+	await screenshot("zad_8_ksiega")
+	await press(KEY_E)
+	await create_timer(0.3).timeout
+	expect(not get_nodes_in_group("modal").is_empty(), "reading the book")
+	await press(KEY_1)
+	await create_timer(5.5).timeout
+	expect(cues == ["enter", "book"], "places for the guard lady: %s" % [cues])
+	expect(jacek.position.distance_to(jacek.home) < 0.1 and not jacek.is_in_group("gallery_visitor"), "Jacek is back at his fence")
+
+
 func friday(game, story) -> void:
 	var args := OS.get_cmdline_user_args()
 	var jacek = game.walker
@@ -48,40 +215,8 @@ func friday(game, story) -> void:
 	await screenshot("friday")
 	await press(KEY_T)
 	await press(KEY_N)
-	game.player.place(Vector3(0.25, 2.2, 5.2), Vector3.FORWARD)
-	await create_timer(0.4).timeout
-	await press(KEY_E)
-	var iwona = game.get_node("Ewonka")
-	expect(iwona.dialogue != null and iwona.dialogue.data.nodes.has("directions"), "Friday conversation gives directions")
-	await press(KEY_ESCAPE)
-	if "--capture-friday" not in args:
-		await create_timer(56.0).timeout
-		expect(story.objective.text.contains("Jacka") and jacek.state == "stand", "Jacek waits for a late arrival")
-	game.player.place(Vector3(286, 1.65, 0), Vector3.RIGHT)
-	await create_timer(3.0).timeout
-	expect(story.crossings == 0 and game.player.position.x > 240 and story.atmo.mode == "day", "no road loop or night before invitation")
-	game.player.place(Vector3(-12.1, 1.65, 7.25), Vector3.FORWARD)
-	await create_timer(0.6).timeout
-	await press(KEY_E)
-	expect(jacek.dialogue != null, "E talks to Jacek by the fence")
-	if not jacek.dialogue:
-		quit(1)
-		return
-	await press(KEY_1)
-	await press(KEY_1)
-	await create_timer(3.5).timeout
-	await screenshot("invitation")
-	await press(KEY_2)
-	await press(KEY_ESCAPE)
-	await create_timer(1.0).timeout
-	expect(story.chapter == story.Chapter.FRIDAY and not paused, "declining keeps Friday playable")
-	await press(KEY_E)
-	await press(KEY_2)
-	await press(KEY_1)
-	await press(KEY_E)
-	if jacek.dialogue:
-		await press(KEY_E)
-	expect(story.chapter == story.Chapter.PARTY and paused and story.has_node("Melina"), "accepting starts the comic")
+	await errands_test(game, story)
+	expect(story.chapter == story.Chapter.PARTY and paused and story.has_node("Melina"), "signing the book starts the comic")
 	if not story.has_node("Melina"):
 		quit(1)
 		return
@@ -137,7 +272,7 @@ func run() -> void:
 	expect(game.player.focus == story.phone, "phone is reachable from the road")
 	await screenshot("skrzynka")
 	await press(KEY_E)
-	expect(paused and story.phone.audio.playing and game.player.inventory.size() == 1, "phone plays on pickup")
+	expect(paused and story.phone.audio.playing and game.player.inventory.has("Mój telefon"), "phone plays on pickup")
 	await press(KEY_ESCAPE)
 	expect(not paused and story.chapter == story.Chapter.LISTEN, "interrupted playback keeps objective")
 	await press(KEY_R)
@@ -160,6 +295,14 @@ func run() -> void:
 		return
 	await press(KEY_E)
 	expect(not paused and story.chapter == story.Chapter.LEAVE, "escape objective after tape")
+	await press(KEY_TAB)
+	var bag: CanvasLayer = game.player.bag
+	bag.choose(bag.names.find("Mój telefon"))
+	expect(paused and bag.visible, "phone lies in the bag")
+	await press(KEY_E)
+	expect(paused and not bag.visible and story.phone.audio.playing, "phone plays from the bag")
+	await press(KEY_E)
+	expect(not paused and story.chapter == story.Chapter.LEAVE, "and goes back into it")
 	game.player.place(Vector3(286, 1.65, 0), Vector3.RIGHT)   # within 9 m of perimeter.gd's east side
 	await create_timer(2.5).timeout
 	expect(story.crossings == 1 and game.player.position.distance_to(Vector3(-100.5, 0, 12)) < 2, "road loops to bus stop")

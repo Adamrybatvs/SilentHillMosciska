@@ -63,7 +63,8 @@ func run() -> void:
 		await physics_frame
 	check(space.intersect_ray(ray).get("collider") == gallery.gate, "Door closes after leaving")
 	var notes := gallery.find_children("*", "Interactable", true, false)
-	check(notes.size() == 8, "Eight works")
+	notes.erase(gallery.book)
+	check(notes.size() == 9, "Eight works and the bonus")
 	for note in notes:
 		var forward: Vector3 = -note.global_basis.z
 		var eye: Vector3 = note.global_position - forward * 1.4
@@ -78,6 +79,17 @@ func run() -> void:
 		if note.title.begins_with("05"):
 			player.place(eye, note.global_position - eye - Vector3.UP * 0.6)
 			await shot("label")
+		if note.title.begins_with("Bonus"):
+			await shot("bonus")
+			note.interact(player)
+			var box := note.get_child(0) as DialogueBox
+			check(box != null and box.text_label.text.ends_with("leżała w rowie."), "The whole caption")
+			box.text_label.visible_ratio = 1.0
+			box.typing.kill()
+			root.canvas_cull_mask = 0xffffffff
+			await shot("bonus_text")
+			root.canvas_cull_mask = 0
+			box.close()
 		if note.title.begins_with("04"):
 			note.interact(player)
 			var box := note.get_child(0) as DialogueBox
@@ -85,7 +97,7 @@ func run() -> void:
 			box.close()
 	for view in [[189, 23.0, 194, 24.6, "statues"], [188, 24.2, 179, 24.2, "portraits"],
 			[190.9, 22.25, 185, 27.1, "interior"],
-			[187.0, 26.4, 184, 20.6, "exit"]]:
+			[187.0, 26.4, 184, 20.6, "exit"], [186.6, 25.8, 185.9, 20.6, "exit_wall"]]:
 		var pos := at(view[0], 2.037, view[1])
 		player.place(pos, at(view[2], 1.9, view[3]) - pos)
 		await shot(view[4])

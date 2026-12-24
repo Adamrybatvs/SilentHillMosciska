@@ -188,6 +188,8 @@ func _draw_frame() -> void:
 	screen.draw_rect(Rect2(Vector2.ZERO, screen.size), Color.BLACK)
 	var scale_factor := minf(screen.size.x / PAGE.x, screen.size.y / PAGE.y)
 	screen.draw_set_transform((screen.size - PAGE * scale_factor) / 2, 0, Vector2.ONE * scale_factor)
+	if shot == SHOTS.size():                          # the last redraw comes after the last panel
+		return
 	var row: Array = SHOTS[shot]
 	var duration: float = row[1]
 	var band := floori(shot / 2.0)

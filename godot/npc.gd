@@ -7,8 +7,6 @@
 ## fence himself (outing.gd): host().
 extends Node3D
 
-signal invitation_accepted
-
 const DISPLAY_NAME := "Jacek Helikopter"
 const DIALOGUE_FILE := "res://characters/jacek/dialogue.json"
 
@@ -452,13 +450,10 @@ func start_dialogue() -> void:
 
 
 func _on_dialogue_closed() -> void:
-	var invited := dialogue.node_id == "party"
 	if dialogue and dialogue.node_id == "zaspiewaj":
 		sing_after_dialogue = true
 	dialogue = null
 	nearby = true
-	if invited:
-		invitation_accepted.emit()
 
 
 func _animate_walk(dist: float) -> void:

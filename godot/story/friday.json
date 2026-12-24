@@ -1,236 +1,562 @@
 {
-  "Walker": {
-    "speaker": "Jacek",
+  "Halinka": {
+    "speaker": "Halinka",
+    "folder": "res://characters/halinka",
     "nodes": {
       "start": {
-        "text": "Pan z tego autobusu? Bo pan tak od przystanku idzie i co chwilę się za nim ogląda.",
+        "text": "Czego?",
+        "voice": [
+          "voice/czego_1.mp3",
+          "voice/czego_2.mp3"
+        ],
         "choices": [
           {
-            "text": "Miałem dojechać do Mościsk pod Warszawą.",
-            "next": "wrong_stop"
-          },
-          {
-            "text": "Wie pan, kiedy mam powrotny?",
-            "next": "last_bus"
-          },
-          {
-            "text": "Jeszcze się rozejrzę."
+            "text": "Bilet do miasta. Mam tylko stówę.",
+            "next": "bilet"
           }
-        ],
-        "voice": [
-          "friday_start.mp3",
-          "friday_start_b.mp3"
         ]
       },
-      "wrong_stop": {
-        "text": "Pod Warszawą?! Ty, to już drugi w tym miesiącu! Tamten to przynajmniej miał rower. Jacek jestem. A czym ty teraz wrócisz?",
+      "bilet": {
+        "text": "A ja panu na dworzec wyglądam? Bilet u kierowcy, za odliczone. Stówą to se pan może w piecu rozpalić.",
+        "voice": [
+          "voice/zad_bilet.mp3"
+        ],
         "choices": [
           {
-            "text": "Właśnie o to chciałem zapytać.",
-            "next": "last_bus"
-          },
-          {
-            "text": "Może pójdę pieszo?",
-            "next": "walk"
+            "text": "To niech mi pani rozmieni.",
+            "next": "robota"
           }
-        ],
-        "voice": [
-          "friday_wrong_stop.mp3",
-          "friday_wrong_stop_b.mp3"
         ]
       },
-      "walk": {
-        "text": "Pieszo? Do Warszawy? Poczekaj, niech ja chociaż Stasia zawołam. On mi jutro nie uwierzy.",
+      "robota": {
+        "text": "Rozmienię, jak się pan ruszy. Twaróg dla Młodego, bo bez białka ryczy mi pod oknem. I fajki dla Ewonki, bo Brazylijka miała kupić, a wzięła majonez. Piąty słoik w tym tygodniu.",
+        "voice": [
+          "voice/zad_robota.mp3"
+        ],
         "choices": [
           {
-            "text": "Dobra, a autobus?",
-            "next": "last_bus"
+            "text": "A autobus kiedy?",
+            "next": "autobus"
           }
+        ]
+      },
+      "autobus": {
+        "text": "O ósmej, jak mu się zachce. Obcym nie staje. Jackowi Helikopterowi staje. I drzwi zamykać!",
+        "voice": [
+          "voice/zad_autobus.mp3"
         ],
-        "voice": [
-          "friday_walk.mp3",
-          "friday_walk_b.mp3"
-        ]
-      },
-      "last_bus": {
-        "text": "O ósmej wieczorem masz ostatni do miasta. Stamtąd już sobie coś złapiesz. A do ósmej co tak będziesz stał? Chodź do mnie na melinę, po jednym strzelimy.",
-        "choices": [
-          {
-            "text": "Dobra, idę z tobą. Ale tylko jeden!",
-            "next": "party"
-          },
-          {
-            "text": "Jeszcze się przejdę po wsi.",
-            "next": "later"
-          }
-        ],
-        "voice": [
-          "friday_last_bus.mp3",
-          "friday_last_bus_b.mp3"
-        ]
-      },
-      "later": {
-        "text": "Jakby co, będę tu przy płocie. A jak mnie nie będzie widać, to mnie będzie słychać.",
-        "end": true,
-        "voice": [
-          "friday_later.mp3",
-          "friday_later_b.mp3"
-        ]
-      },
-      "party": {
-        "text": "No i elegancko. Łap stół z drugiej strony, wyniesiemy go na podwórko. I nastaw sobie budzik na ten autobus!",
-        "end": true,
-        "voice": [
-          "friday_party.mp3",
-          "friday_party_b.mp3"
-        ]
+        "end": true
       }
     }
   },
-  "Ewonka": {
-    "speaker": "Ewonka",
+  "Marysia": {
+    "speaker": "Marianna",
+    "folder": "res://characters/marysia",
     "nodes": {
       "start": {
-        "text": "Pan do kogo? Jak do mnie, to niech pan poczeka, ja dopiero odpaliłam.",
-        "choices": [
-          {
-            "text": "To nie są Mościska pod Warszawą?",
-            "next": "directions"
-          },
-          {
-            "text": "Kto tu wie, kiedy jedzie autobus?",
-            "next": "jacek"
-          }
+        "text": "Oi, amigo! Ale miła ta pani! Mówię jej: fajki, ona daje majonez. To ja mówię: fajnie! I mam majonez!",
+        "voice": [
+          "voice/zad_fajnie.mp3"
         ],
-        "voice": [
-          "voice/friday_start_1.mp3",
-          "voice/friday_start_2.mp3"
-        ]
-      },
-      "directions": {
-        "text": "Nie, kochany. Tamte są pod Warszawą, a te są pod moim oknem. Jak pan chce wrócić, to Jacka pan spyta.",
-        "choices": [
-          {
-            "text": "Gdzie go znajdę?",
-            "next": "jacek"
-          }
-        ],
-        "voice": [
-          "voice/friday_directions_1.mp3",
-          "voice/friday_directions_2.mp3"
-        ]
-      },
-      "jacek": {
-        "text": "Jacek. Po lewej, za brukowaną uliczką. Przy brązowym płocie. Jak powie „po jednym”, to niech pan od razu spyta, po jednym czego.",
-        "end": true,
-        "voice": [
-          "voice/friday_jacek_1.mp3",
-          "voice/friday_jacek_2.mp3"
-        ]
-      }
-    }
-  },
-  "Stasiu": {
-    "speaker": "Stasiu",
-    "nodes": {
-      "start": {
-        "text": "Pan czegoś szuka?",
-        "choices": [
-          {
-            "text": "Autobusu. Wysiadłem w złych Mościskach.",
-            "next": "route"
-          }
-        ],
-        "voice": [
-          "voice/friday_start_1.mp3",
-          "voice/friday_start_2.mp3"
-        ]
-      },
-      "route": {
-        "text": "Rozkład na wiacie sprzed trzech lat, a w niedzielę jeszcze starszy. Spytaj Jacka. Za brzozą kawałek, przy brązowym płocie.",
-        "end": true,
-        "voice": [
-          "voice/friday_route_1.mp3",
-          "voice/friday_route_2.mp3"
-        ]
-      }
-    }
-  },
-  "Krzychu": {
-    "speaker": "Krzychu",
-    "nodes": {
-      "start": {
-        "text": "A ty co tak z tym telefonem? Zdjęcie mi chcesz zrobić?",
-        "choices": [
-          {
-            "text": "Szukam Mościsk pod Warszawą.",
-            "next": "route"
-          }
-        ],
-        "voice": [
-          "friday_start_1.mp3",
-          "friday_start_2.mp3"
-        ]
-      },
-      "route": {
-        "text": "To do Chin, kurwa, masz teraz bliżej! Idź do Jacka. Jak się spóźnisz na autobus, to ci chociaż zaśpiewa.",
-        "end": true,
-        "voice": [
-          "friday_route_1.mp3",
-          "friday_route_2.mp3"
-        ]
+        "end": true
       }
     }
   },
   "Mlody": {
     "speaker": "Młody",
+    "folder": "res://characters/mlody",
     "nodes": {
       "start": {
         "text": "Dwadzieścia siedem, dwadzieścia osiem… Dawaj, mordo, bo mi seria stygnie.",
+        "voice": [
+          "voice/friday_start_1.mp3",
+          "voice/friday_start_2.mp3"
+        ],
         "choices": [
           {
             "text": "Jak stąd wrócić do miasta?",
-            "next": "route"
+            "next": "sklep"
           }
-        ],
-        "voice": [
-          "voice/friday_start_1.mp3",
-          "voice/friday_start_2.mp3"
         ]
       },
-      "route": {
-        "text": "Ja biegam. Ale jak chcesz jechać, pytaj Jacka. Wracaj w stronę przystanku i dalej prosto, aż dojdziesz do bruku. Dwadzieścia… kurwa, ile było?",
-        "end": true,
+      "sklep": {
+        "text": "Ja biegam. Ale jak chcesz jechać, to pytaj Halinki w sklepie, tu za rogiem. Dwadzieścia… kurwa, ile było?",
         "voice": [
-          "voice/friday_route_1.mp3",
-          "voice/friday_route_2.mp3"
+          "voice/zad_sklep.mp3"
+        ],
+        "end": true
+      },
+      "twarog": {
+        "text": "Twarożek! Mordo, masę mi ratujesz! Od Halinki? I nie napluła? To jest miłość.",
+        "voice": [
+          "voice/zad_twarog.mp3"
+        ],
+        "choices": [
+          {
+            "text": "Smacznego.",
+            "next": "policz"
+          }
         ]
+      },
+      "policz": {
+        "text": "Policz mi piątkę, byku, bo jak sam liczę, to mi krew z mózgu w bicka schodzi.",
+        "voice": [
+          "voice/zad_policz.mp3"
+        ],
+        "choices": [
+          {
+            "text": "Dawaj."
+          }
+        ]
+      },
+      "dzieciak": {
+        "text": "Jakiego dzieciaka? Tu jedyne dziecko to Krzychu, i to, kurwa, Boga.",
+        "voice": [
+          "voice/zad_dzieciak.mp3"
+        ],
+        "end": true
       }
     }
   },
-  "Halinka": {
-    "speaker": "Halinka",
+  "Mikus": {
+    "speaker": "Dziecięcy głos",
+    "folder": "res://story/melina_voice",
+    "nodes": {
+      "piec": {
+        "text": "Pięć.",
+        "voice": [
+          "melina_5b_1.mp3"
+        ],
+        "end": true
+      }
+    }
+  },
+  "Krzychu": {
+    "speaker": "Krzychu",
+    "folder": "res://characters/krzychu",
     "nodes": {
       "start": {
-        "text": "Dzień dobry. Co podać?",
+        "text": "A ty co tak z tym telefonem? Zdjęcie mi chcesz zrobić?",
+        "voice": [
+          "friday_start_1.mp3",
+          "friday_start_2.mp3"
+        ],
         "choices": [
           {
-            "text": "Poproszę bilet powrotny do miasta.",
-            "next": "route"
+            "text": "Szukam Mościsk pod Warszawą.",
+            "next": "sklep"
           }
+        ]
+      },
+      "sklep": {
+        "text": "To do Chin masz teraz bliżej, kurwa! Idź do Halinki, do sklepu. Mnie na zeszyt nie dała, to może tobie da.",
+        "voice": [
+          "zad_sklep.mp3"
         ],
+        "end": true
+      },
+      "kontrola": {
+        "text": "Stój, kurwa! Kontrola! Co tam niesiesz?",
+        "voice": [
+          "zad_kontrola.mp3"
+        ],
+        "choices": [
+          {
+            "text": "Fajki dla Ewonki.",
+            "next": "clo"
+          }
+        ]
+      },
+      "clo": {
+        "text": "Niosłeś! Cło! W Chinach by cię za to zamknęli, a ja tylko fajki biorę. Dziecko Boga ma dobre serce.",
+        "voice": [
+          "zad_clo.mp3"
+        ],
+        "choices": [
+          {
+            "text": "Oddawaj, bo mnie zajebie.",
+            "next": "klucze"
+          }
+        ]
+      },
+      "klucze": {
+        "text": "To mi klucze znajdź! W rowie leżą, za Grzegorzem. Trzeci dzień śpię pod płotem jak krasnal, kurwa mać!",
+        "voice": [
+          "zad_klucze.mp3"
+        ],
+        "choices": [
+          {
+            "text": "Trzeci dzień?",
+            "next": "stasiu"
+          }
+        ]
+      },
+      "stasiu": {
+        "speaker": "Stasiu",
+        "text": "Drugi tydzień. Matka mu smycz do kluczy kupiła. To se na niej kiełbasę nosi.",
+        "voice": [
+          "../stasiu/voice/zad_smycz.mp3"
+        ],
+        "end": true
+      },
+      "kluczyki": {
+        "text": "Moje kluczyki! Chuju złoty, ty do Chin pojedziesz pierwszą klasą! Masz te fajki. Jednego szluga brakuje, bo kontrola kosztuje.",
+        "voice": [
+          "zad_kluczyki.mp3"
+        ],
+        "choices": [
+          {
+            "text": "Dzięki za uczciwość.",
+            "next": "galeria"
+          }
+        ]
+      },
+      "galeria": {
+        "text": "A w galerii byłeś? Osiem sztuk i na każdej ja! Luwr ma jedną babę i kolejka stoi!",
+        "voice": [
+          "zad_galeria.mp3"
+        ],
+        "end": true
+      }
+    }
+  },
+  "Stasiu": {
+    "speaker": "Stasiu",
+    "folder": "res://characters/stasiu",
+    "nodes": {
+      "start": {
+        "text": "Pan czegoś szuka?",
         "voice": [
           "voice/friday_start_1.mp3",
           "voice/friday_start_2.mp3"
+        ],
+        "choices": [
+          {
+            "text": "Autobusu. Wysiadłem w złych Mościskach.",
+            "next": "sklep"
+          }
         ]
       },
-      "route": {
-        "text": "Teraz już tylko u kierowcy. O ósmej podobno jedzie. Niech pan jeszcze spyta Jacka, tego przy brązowym płocie za przystankiem.",
-        "end": true,
+      "sklep": {
+        "text": "Rozkład na wiacie sprzed trzech lat, a w niedzielę jeszcze starszy. Do Halinki idź. Ona wszystko wie, tylko nic za darmo nie powie.",
         "voice": [
-          "voice/friday_route_1.mp3",
-          "voice/friday_route_2.mp3"
+          "voice/zad_sklep.mp3"
+        ],
+        "end": true
+      }
+    }
+  },
+  "Ewonka": {
+    "speaker": "Ewonka",
+    "folder": "res://characters/ewonka",
+    "nodes": {
+      "start": {
+        "text": "Pan do kogo? Jak do mnie, to niech pan poczeka, ja dopiero odpaliłam.",
+        "voice": [
+          "voice/friday_start_1.mp3",
+          "voice/friday_start_2.mp3"
+        ],
+        "choices": [
+          {
+            "text": "To nie są Mościska pod Warszawą?",
+            "next": "sklep"
+          },
+          {
+            "text": "Kto tu wie, kiedy jedzie autobus?",
+            "next": "sklep"
+          }
         ]
+      },
+      "sklep": {
+        "text": "Tamte są pod Warszawą, a te są pod moim oknem. O autobus to do sklepu, do Halinki. Tylko nie mów, że ja cię przysłałam.",
+        "voice": [
+          "voice/zad_sklep.mp3"
+        ],
+        "end": true
+      },
+      "gmina": {
+        "text": "Co się tak skradasz? Z gminy jesteś?",
+        "voice": [
+          "voice/zad_gmina.mp3"
+        ],
+        "choices": [
+          {
+            "text": "Fajki od Halinki. Pani Ewonka?",
+            "next": "szlug"
+          }
+        ]
+      },
+      "szlug": {
+        "text": "Iwona, jak z gminy. Ewonka, jak z fajkami. Dawaj. A czemu otwarte?!",
+        "voice": [
+          "voice/zad_szlug.mp3"
+        ],
+        "choices": [
+          {
+            "text": "Krzychu. Cło.",
+            "next": "problem"
+          }
+        ]
+      },
+      "problem": {
+        "text": "Ja mu dam cło! Tak go opierdolę, że do tych Chin bez biletu doleci. Jeden problem to nie problem. Ale Krzychu i Marian jednego dnia to już, kurwa, jest problem.",
+        "voice": [
+          "voice/zad_problem.mp3"
+        ],
+        "choices": [
+          {
+            "text": "Jacka szukam.",
+            "next": "droga"
+          }
+        ]
+      },
+      "droga": {
+        "text": "Widzisz brązowy płot za uliczką? Tam stoi i zawodzi. A jak cisza, to polazł wyć do galerii. W prawo, do końca wsi, czerwony dach. Raz człowiek ma spokój, a ten idzie go przyprowadzić.",
+        "voice": [
+          "voice/zad_droga.mp3"
+        ],
+        "end": true
+      },
+      "kielbasa": {
+        "text": "Marian! Zamknij tę lodówkę, bo się kiełbasa opali!",
+        "voice": [
+          "voice/zad_kielbasa.mp3"
+        ],
+        "end": true
+      },
+      "czeka": {
+        "text": "Młody ryczy, Krzychu się drze, na pół wsi ich słychać. Idź to załatw, bo mi się ręce bez fajki trzęsą.",
+        "voice": [
+          "voice/zad_czeka.mp3"
+        ],
+        "end": true
+      }
+    }
+  },
+  "Marian": {
+    "speaker": "Marian",
+    "folder": "res://characters/marian",
+    "nodes": {
+      "maslo": {
+        "text": "Panie, pan ma dobre oczy? Gdzie ta cholera masło schowała?",
+        "voice": [
+          "voice/zad_maslo.mp3"
+        ],
+        "end": true
+      },
+      "jest": {
+        "text": "O, jest! Czterdzieści lat po ślubie, a ona mi je dalej specjalnie chowa.",
+        "voice": [
+          "voice/zad_jest.mp3"
+        ],
+        "end": true
+      }
+    }
+  },
+  "Walker": {
+    "speaker": "Jacek",
+    "folder": "res://characters/jacek",
+    "nodes": {
+      "start": {
+        "text": "Autobus? Najpierw załatw, co masz u Halinki, bo mi potem na zeszyt nie da. A ja tu se jeszcze zawyję.",
+        "voice": [
+          "zad_start.mp3"
+        ],
+        "end": true
+      },
+      "echo": {
+        "text": "Cicho, kurwa, bo mi echo spłoszysz! W kościele tak nie niesie, a stamtąd mnie jeszcze wypraszają.",
+        "voice": [
+          "zad_echo.mp3"
+        ],
+        "choices": [
+          {
+            "text": "Podobno tylko tobie autobus staje.",
+            "next": "flaszka"
+          }
+        ]
+      },
+      "flaszka": {
+        "text": "Bo mi kierowca flaszkę wisi. Albo ja jemu. Jeden chuj, grunt, że hamuje.",
+        "voice": [
+          "zad_flaszka.mp3"
+        ],
+        "choices": [
+          {
+            "text": "Zatrzymasz go dla mnie?",
+            "next": "kultura"
+          }
+        ]
+      },
+      "kultura": {
+        "text": "Najpierw kultura! Kto sztuki nie zna, ten ze mną nie pije. Czytaj tabliczki, po to wiszą.",
+        "voice": [
+          "zad_kultura.mp3"
+        ],
+        "choices": [
+          {
+            "text": "Pytaj.",
+            "next": "zbroja"
+          },
+          {
+            "text": "Najpierw się rozejrzę."
+          }
+        ]
+      },
+      "zbroja": {
+        "text": "W czym Krzychu jedyny raz wrócił z imprezy ubrany od góry do dołu?",
+        "voice": [
+          "zad_zbroja.mp3"
+        ],
+        "choices": [
+          {
+            "text": "W samych gaciach.",
+            "next": "zle"
+          },
+          {
+            "text": "W zbroi.",
+            "next": "bukiety"
+          },
+          {
+            "text": "W futrzanej czapce.",
+            "next": "zle"
+          }
+        ]
+      },
+      "bukiety": {
+        "text": "Ile bukietów musi teraz kupić?",
+        "voice": [
+          "zad_bukiety.mp3"
+        ],
+        "choices": [
+          {
+            "text": "Jeden.",
+            "next": "zle"
+          },
+          {
+            "text": "Żadnego, dał jej ogórka.",
+            "next": "zle"
+          },
+          {
+            "text": "Dwa.",
+            "next": "anna"
+          }
+        ]
+      },
+      "anna": {
+        "text": "Co święta Anna podaje Jezusowi?",
+        "voice": [
+          "zad_anna.mp3"
+        ],
+        "choices": [
+          {
+            "text": "Jabłko.",
+            "next": "dyplom"
+          },
+          {
+            "text": "Jabola.",
+            "next": "zle"
+          },
+          {
+            "text": "Majonez.",
+            "next": "zle"
+          }
+        ]
+      },
+      "zle": {
+        "text": "Chuja tam! Idź i patrz jeszcze raz. Oczami, kurwa, nie telefonem!",
+        "voice": [
+          "zad_zle.mp3"
+        ],
+        "end": true
+      },
+      "dyplom": {
+        "text": "Elegancko! Kustosz z dyplomem! Zatrzymam ci ten autobus, słowo Helikoptera. Ale co my tak na sucho będziemy stali?",
+        "voice": [
+          "zad_dyplom.mp3"
+        ],
+        "choices": [
+          {
+            "text": "Jeden. I jadę.",
+            "next": "party"
+          }
+        ]
+      },
+      "party": {
+        "text": "No przecież mówię, że jeden. Tylko się do księgi wpisz, kulturalnie. Przy drzwiach leży.",
+        "voice": [
+          "zad_party.mp3"
+        ],
+        "end": true
+      }
+    }
+  },
+  "Ty": {
+    "speaker": "Ty",
+    "folder": "res://characters/player",
+    "nodes": {
+      "raz": {
+        "text": "Raz.",
+        "voice": [
+          "voice/zad_raz.mp3"
+        ],
+        "end": true
+      },
+      "dwa": {
+        "text": "Dwa.",
+        "voice": [
+          "voice/zad_dwa.mp3"
+        ],
+        "end": true
+      },
+      "trzy": {
+        "text": "Trzy.",
+        "voice": [
+          "voice/zad_trzy.mp3"
+        ],
+        "end": true
+      },
+      "cztery": {
+        "text": "Cztery.",
+        "voice": [
+          "voice/zad_cztery.mp3"
+        ],
+        "end": true
+      },
+      "slyszales": {
+        "text": "Słyszałeś tego dzieciaka?",
+        "voice": [
+          "voice/zad_slyszales.mp3"
+        ],
+        "end": true
+      },
+      "kapsel": {
+        "text": "Kapsel. Drugi kapsel.",
+        "voice": [
+          "voice/zad_kapsel.mp3"
+        ],
+        "end": true
+      },
+      "lyzka": {
+        "text": "Łyżka. Kto, kurwa, je zupę w rowie?",
+        "voice": [
+          "voice/zad_lyzka.mp3"
+        ],
+        "end": true
+      },
+      "klucze": {
+        "text": "Są. Śmierdzą bimbrem, czyli jego.",
+        "voice": [
+          "voice/zad_klucze.mp3"
+        ],
+        "end": true
+      },
+      "pismo": {
+        "text": "To… to jest moje pismo.",
+        "voice": [
+          "voice/zad_pismo.mp3"
+        ],
+        "end": true
       }
     }
   }

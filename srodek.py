@@ -17,7 +17,8 @@ def extent(ob):
 
 
 def place(names, m, box_=None):
-    """Applies a matrix to finished objects, found by the beginning of their names."""
+    """Applies a matrix to finished objects, found by the beginning of their names.
+    A short name also fits objects elsewhere in the village; box_ (x0,x1,y0,y1) keeps those in place."""
     seen, found = set(), 0
     for ob in scene.objects:
         if not ob.name.startswith(tuple(names)):
@@ -138,7 +139,7 @@ for j,(a,b) in enumerate([(39.27,39.99),(38.0,38.46),(40.8,41.75)]):
 # --- left side: long shed, gravel yard, green house, garden
 place(['Składzik | mur','Spadek stropu','Blacha falista','Belki pod okapem','Ubytki tynku','Pęknięcia',
        'Kamienny fundament przy hydrancie','Ślady odsłoniętej cegły'],
-      turn((38,-21.5),(42.3,-19.1),-12.8,(1.193,.936,1.17)))
+      turn((38,-21.5),(42.3,-19.1),-12.8,(1.193,.936,1.17)),(30,60,-40,0))   # not the cracks on the granary
 lobed('Krzew przy składziku',48.7,-19.0,3.0,1.55,5201,(.16,.33,.045),3600,.25,.08,6,(.12,.2))
 place(['Hydrant wschodni'], move(5.25,-.68))
 bm = bmesh.new()

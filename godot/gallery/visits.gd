@@ -17,6 +17,7 @@ const STOPS := {
 	"03": Vector3(-5.32, 0, 5.42), "04": Vector3(-0.49, 0, 5.42),
 	"05": Vector3(3.72, 0, 5.42), "06": Vector3(5.36, 0, 5.33),
 	"07": Vector3(5.36, 0, 3.19), "08": Vector3(5.36, 0, 1.02),
+	"Bonus": Vector3(-1.94, 0, 1.78),
 }
 
 @onready var gallery: Node3D = get_parent()
@@ -73,8 +74,8 @@ func _daytime() -> bool:
 	if weather.mode != "day" or weather.blend_t >= 0.0:
 		return false
 	var story := main.get_node_or_null("Outbreak")
-	return not story or story.chapter == STORY.Chapter.FRIDAY or (
-		story.chapter == STORY.Chapter.FREE and story.phase == "day" and not story.busy)
+	# On Friday everyone is needed where errands.gd put them, and Jacek sings here.
+	return not story or (story.chapter == STORY.Chapter.FREE and story.phase == "day" and not story.busy)
 
 
 func _physics_process(dt: float) -> void:
@@ -102,9 +103,6 @@ func _available(npc: Node3D, camera: Camera3D) -> bool:
 	if not npc.visible or not npc.can_process() or npc.dialogue or npc.can_talk or npc.voice.playing:
 		return false
 	if not _out_of_sight(camera, npc.global_position):
-		return false
-	var story := main.get_node_or_null("Outbreak")
-	if story and story.chapter == STORY.Chapter.FRIDAY and npc.name in [&"Walker", &"Ewonka"]:
 		return false
 	match npc.name:
 		&"Walker":
@@ -140,7 +138,7 @@ func _pick(camera: Camera3D) -> void:
 	var story := main.get_node_or_null("Outbreak")
 	if story and story.chapter == STORY.Chapter.FREE:
 		# Don't send anyone out just before a scheduled siren.
-		if story.left < 147.0 + (224.5 - start.x) / ROAD_SPEED:
+		if story.left < 167.0 + (224.5 - start.x) / ROAD_SPEED:
 			return
 	if queue.is_empty():
 		queue = comments.keys()
@@ -151,7 +149,7 @@ func _pick(camera: Camera3D) -> void:
 			queue.erase(id)
 			_begin(npc, start)
 			return
-	# An unavailable resident (e.g. Jacek during the prologue) mustn't stall the queue.
+	# An unavailable resident mustn't stall the queue.
 	queue.clear()
 
 
@@ -218,7 +216,7 @@ func _stop_at_work() -> void:
 	var story := main.get_node_or_null("Outbreak")
 	if story and story.chapter == STORY.Chapter.FREE:
 		# Reserve walking time between exhibits and out through the gate on shorter days.
-		var budget: float = story.left - 15.0 - works.size() * 3.0
+		var budget: float = story.left - 20.0 - works.size() * 3.0
 		dwell = clampf(budget / (works.size() + 1), 11.5, dwell)
 	remark_left = randf_range(1.2, 2.8)
 	caption_left = 0.0

@@ -1,5 +1,6 @@
 ## Conversation window at the bottom of the screen. It reads a dialogue JSON
 ## ({"speaker", "start", "nodes": {id: {"text", "choices": [{"text", "next"}], "voice": [mp3...], "end"}}}),
+## where a node may name another "speaker",
 ## types each line out, and lists the answers as buttons (click or keys 1-9).
 ## While it is open the player cannot walk or turn and the mouse is free; every key press is
 ## swallowed so the player's own keys do not fire. Esc closes it; E ("interact"), Space or Enter
@@ -26,7 +27,10 @@ var typing: Tween
 ## `voice_player` plays them, `who` is the player node to freeze (may be null).
 func open(dialogue: Dictionary, files_folder: String, voice_player: AudioStreamPlayer3D, who: Node) -> void:
 	# A story scene may temporarily give its speaker a different conversation.
+	# Its "done" is called with the last node shown, after the speaker has heard `closed`.
 	data = get_parent().get_meta(&"dialogue_override", dialogue)
+	if data.has("done"):
+		closed.connect(func(): data["done"].call(node_id))
 	folder = files_folder
 	voice = voice_player
 	player = who
@@ -57,6 +61,7 @@ func show_node(id: String) -> void:
 		return
 	node_id = id
 	var node: Dictionary = nodes[id]
+	name_label.text = node.get("speaker", data.get("speaker", ""))
 	text_label.text = node["text"]
 	text_label.visible_ratio = 0.0
 	if typing:
@@ -148,7 +153,6 @@ func _build() -> void:
 	box.add_theme_constant_override("separation", 8)
 	panel.add_child(box)
 	name_label = Label.new()
-	name_label.text = data.get("speaker", "")
 	name_label.add_theme_font_size_override("font_size", 18)
 	name_label.add_theme_color_override("font_color", Color(0.85, 0.72, 0.42))
 	box.add_child(name_label)

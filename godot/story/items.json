@@ -1,0 +1,36 @@
+{
+  "Twaróg dla Młodego": {
+    "model": "twarog",
+    "text": "Klinek, półtłusty, jeszcze zimny. Młody bez białka ryczy, a Halinka słucha tego od rana.",
+    "use": "Nie, kurwa. Kto zje Młodemu twaróg, ten dostanie szpadlem."
+  },
+  "Fajki dla Ewonki": {
+    "model": "fajki",
+    "text": "Mocne, od Halinki. Na pudełku zdjęcie płuc. Podobno Mariana.",
+    "use": "Nie moje. Ewonka liczy sztuki lepiej niż gmina podatek."
+  },
+  "Klucze Krzycha": {
+    "model": "klucze",
+    "text": "Trzy sztuki. Jeden do domu, dwa chuj wie do czego. Śmierdzą bimbrem, czyli oryginał.",
+    "use": "Na co mi jego chałupa? Niech fajki oddaje."
+  },
+  "Drobne na bilet": {
+    "model": "drobne",
+    "text": "Same dwójki i grosze. Kierowca przy liczeniu osiwieje.",
+    "use": "Zapłacę, jak autobus przyjedzie. Jak przyjedzie. I jak stanie."
+  },
+  "Dwa kapsle": {
+    "model": "kapsel",
+    "text": "Oba z rowu. W podstawówce to był majątek.",
+    "use": "Nie ma z kim zagrać. No, chyba że z tym zza żywopłotu."
+  },
+  "Łyżka z rowu": {
+    "model": "lyzka",
+    "text": "Aluminiowa, ze stołówki. Ktoś nią jadł albo kopał. Wolę nie wiedzieć co.",
+    "use": "Zupy brak. Do kopania za mała, do wydłubania oka w sam raz."
+  },
+  "Mój telefon": {
+    "model": "telefon",
+    "text": "Zasięg zero, bateria na słowo honoru. I nagranie z wtorku, którego nie pamiętam."
+  }
+}

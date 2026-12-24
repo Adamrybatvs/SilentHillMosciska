@@ -198,6 +198,8 @@ def collect_jobs(takes: int):
             raise KeyError(f"Missing moods for gallery actor {actor}")
         folder = GALLERY_VOICE_DIR / actor.lower()
         for work_id, text in works.items():
+            if work_id == "Bonus":                    # one take each, see fetch_friday.py
+                continue
             add_takes("gallery", actor, folder, work_id, GALLERY_MOODS[actor][work_id], text, work=work_id)
 
     for stem, actor, mood, text in MIKUS_LINES:

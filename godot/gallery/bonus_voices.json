@@ -1,0 +1,81 @@
+{
+ "scene": "Visitors about the KSU album cover, texts in comments.json",
+ "provider": "ElevenLabs",
+ "model_id": "eleven_v4",
+ "takes": "one per line",
+ "flow_id": "Vyvm393gvBwufNw5fn28",
+ "voices": {
+  "Halinka": "lqJpYZ185uAhVny7fXot",
+  "Marysia": "n2a9VtkZLl8j1FSXHsL7",
+  "Mlody": "D8ErlhVOf4GjkEycIO7I",
+  "Krzychu": "emx2zGfwHEge0NfDgmgA",
+  "Stasiu": "GYIFzZqrrlcE48raxPZg",
+  "Ewonka": "6qkrzTbAj75WW5U8X5mB",
+  "Walker": "4sTkAZ73VySRfc1SEE97"
+ },
+ "lines": [
+  {
+   "file": "gallery/voice/krzychu/Bonus_1.mp3",
+   "who": "Krzychu",
+   "text": "Platyna, chuju złoty! Cały nakład poszedł w jeden dzień. Jedna sztuka. Matka kupiła.",
+   "direction": "[drunk, slurring, hoarse rural voice, bragging, then deflating at the end]",
+   "generation_id": "roGxM1t2hcUXH3gcdThg",
+   "seconds": 6.96,
+   "cut_start": 0
+  },
+  {
+   "file": "gallery/voice/stasiu/Bonus_1.mp3",
+   "who": "Stasiu",
+   "text": "Z tych trzech akordów jeden był mój. Krzychu mówi, że tylko pożyczył. Kosiarkę też tylko pożyczył.",
+   "direction": "[tipsy, hoarse old village man, dry, resigned, grumbling]",
+   "generation_id": "BP7UTwMjTCsmpFZUHmyl",
+   "seconds": 7.8,
+   "cut_start": 0.2
+  },
+  {
+   "file": "gallery/voice/walker/Bonus_1.mp3",
+   "who": "Walker",
+   "text": "Byłem u nich na przesłuchaniu. Powiedzieli, że za czysto śpiewam i mam za dużo zębów. Za dużo zębów, kurwa!",
+   "direction": "[hoarse, gravelly rural drinker's voice, wounded pride, then outraged]",
+   "generation_id": "p6eC78JgsxMoxXWZtTWS",
+   "seconds": 7.68,
+   "cut_start": 0
+  },
+  {
+   "file": "gallery/voice/ewonka/Bonus_1.mp3",
+   "who": "Ewonka",
+   "text": "Znam tę minę u tej w czapce. Ja mam taką od ślubu. Tylko mi, kurwa, nikt płyty nie wydał.",
+   "direction": "[hoarse smoker's voice, casual, dry, sarcastic]",
+   "generation_id": "4s6EoRsUQF7bldmtRHRX",
+   "seconds": 7.04,
+   "cut_start": 0
+  },
+  {
+   "file": "gallery/voice/halinka/Bonus_1.mp3",
+   "who": "Halinka",
+   "text": "Strunę do sera mi ze sklepu zajebali. Myślałam, że myszy. A to, kurwa, solówka była.",
+   "direction": "[annoyed, then deadpan as it dawns on her, village shop assistant]",
+   "generation_id": "zBdGrvK8tsoi3lyQrnEC",
+   "seconds": 6.08,
+   "cut_start": 0
+  },
+  {
+   "file": "gallery/voice/marysia/Bonus_1.mp3",
+   "who": "Marysia",
+   "text": "KSU… To jest skrót? Kocham Się Upić? Que lindo! Nareszcie ktoś tutaj śpiewa o miłości!",
+   "direction": "[curious, then touched and delighted, strong Brazilian Portuguese accent, broken Polish]",
+   "generation_id": "sUF9QGEudiLX4PJZOSpy",
+   "seconds": 8.08,
+   "cut_start": 0
+  },
+  {
+   "file": "gallery/voice/mlody/Bonus_1.mp3",
+   "who": "Mlody",
+   "text": "Ty, jak on z czterema zębami kurczaka je? Miksuje, mordo! Szejk z piersi! Kurwa, czemu ja na to nie wpadłem?",
+   "direction": "[energetic, confident young Polish village gym bro, puzzled, then amazed]",
+   "generation_id": "GvZn5KOiOUaDUN4oEHQ3",
+   "seconds": 8,
+   "cut_start": 0
+  }
+ ]
+}

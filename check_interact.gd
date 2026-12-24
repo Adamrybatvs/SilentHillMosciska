@@ -1,7 +1,7 @@
 # Checks the E key ("interact") and that the old camera hotkeys are gone:
 # a pickup in front of the player gets the "[E]" hint and goes to player.inventory on E,
 # a readable opens a DialogueBox that E closes, E next to Krzychu opens his conversation,
-# and Home / Tab / 1 / M / G / P / E (nothing in front) no longer move the player.
+# and Home / 1 / M / G / P / E (nothing in front) no longer move the player. Tab: check_bag.gd.
 # Run: Godot_console --path godot --script ../check_interact.gd -- --shots= --no-story
 extends SceneTree
 
@@ -46,7 +46,7 @@ func run():
 	player.place(Vector3(0.0, 1.7, 9.0), Vector3(0, 0, -1))
 	await wait(5)
 	var start := player.global_position
-	for k in [KEY_HOME, KEY_TAB, KEY_1, KEY_0, KEY_M, KEY_G, KEY_P, KEY_U, KEY_K, KEY_E]:
+	for k in [KEY_HOME, KEY_1, KEY_0, KEY_M, KEY_G, KEY_P, KEY_U, KEY_K, KEY_E]:
 		await press(k)
 	expect("old camera keys do not move the player (moved %.2f m)" % player.global_position.distance_to(start),
 		player.global_position.distance_to(start) < 0.3)

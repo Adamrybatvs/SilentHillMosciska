@@ -18,7 +18,7 @@ const SETTINGS := "user://settings.cfg"
 const BASE_SENS := 0.0025
 const KEYS := [
 	["WASD / strzałki", "ruch"], ["Shift", "bieg"], ["Spacja", "skok"], ["F", "latanie"],
-	["E", "akcja: rozmowa, podnieś, przeczytaj"], ["N", "klimat Silent Hill"], ["T", "noc"], ["Q", "latarka"],
+	["E", "akcja: rozmowa, podnieś, przeczytaj"], ["Tab", "reklamówka"], ["N", "klimat Silent Hill"], ["T", "noc"], ["Q", "latarka"],
 	["LPM", "nocą – zamach sztachetą"], ["F11", "pełny ekran"], ["Esc", "to menu"],
 ]
 

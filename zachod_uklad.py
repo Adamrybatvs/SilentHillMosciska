@@ -52,7 +52,8 @@ GREEN = turn((ZE,yf),(-62.2,3.6),-4.2)
 place(['Zachodni szereg','Daszek nad parterem','Ceglaste obramowania','Klimatyzator na piętrze','Siatka zachodnia','Czerwone słupki',
        'Ligustr ','Skrzynki przy płocie','Hydrant w kwietniku','Doniczki i rabaty','Szczyt nad ogrodem','Grafitowe anteny',
        'Antena od podwórza','Girlanda pod okapem','Jasny grys','Powrót siatki','Ogródek | kamienie','Daszek z poliwęglanu','Bukszpan',
-       'Złoty krzew','Zieleń na narożniku','Skrzynki z pelargoniami','Wiatraczek i gąski'],GREEN)
+       'Złoty krzew','Zieleń na narożniku','Skrzynki z pelargoniami','Wiatraczek i gąski'],GREEN,
+      (-120,-50,-60,60))                                         # not the box edging of the stone house or the privet by the tractor
 place(['Srebrne auto na podwórzu','Garaże w głębi','Okienka warsztatu','Drzwi i drewniane podpory','Drewno pod wiatą'], move(8.6,3))
 place(['Kombi przy fladze'], turn((-60.34,-6.72),(-51,-2.7),-112))
 place(['Kombi przy rabacie'], turn((-74.21,-6.72),(-66.4,-2.6),6))
@@ -62,7 +63,7 @@ place(['Kombi przy rabacie'], turn((-74.21,-6.72),(-66.4,-2.6),6))
 drop(['Roadside canopy 00','Roadside canopy 01','Roadside canopy 03','Roadside canopy 04','Zadrzewienie skraju 3',
       'Zadrzewienie skraju 6','Zadrzewienie skraju 8','TreeS6','TreeS7','BgTree0'])
 place(['Brzoza przy trawniku'], move(6.7,.9))
-place(['Szpaler '], move(-1,-1.4))
+place(['Szpaler '], move(-1,-1.4),(-70,-30,-40,0))           # not the row at number 21
 STOP = move(-5.5,-1.4)
 drop(['Dojazd od szarego segmentu','Wjazd do garaży','Przystanek | dojście','Pobielone kamienie i przepust'])
 place(['Przystanek | ','Podszyt przy wiacie','Krzewy przy rowie'], STOP)

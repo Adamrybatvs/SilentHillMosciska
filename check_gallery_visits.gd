@@ -66,12 +66,12 @@ func run() -> void:
 				seen[visits.caption.text] = true
 				works[work] = true
 		print(id, " seconds inside=", snapped(inside, 0.1), " comments=", works.size())
-		check(inside >= 120.0 and inside < 190.0 and works.size() == 8, id + " duration or captions")
+		check(inside >= 135.0 and inside < 215.0 and works.size() == 9, id + " duration or captions")
 		check(not visits.resident and body.global_transform.is_equal_approx(before), id + " return")
 		check(npc.is_processing() == process and npc.is_physics_processing() == physics, id + " routine")
 		check(npc.tag.visible == tag_visible, id + " nameplate")
 		check(not visits.caption.visible and visits.cooldown > 0, "Rest between visitors")
-	check(seen.size() == 56, "Unique comments")
+	check(seen.size() == 63, "Unique comments")
 	# Watch someone walk in without a player opening the door.
 	visits._pick(camera)
 	check(visits.resident != null, "Random selection")

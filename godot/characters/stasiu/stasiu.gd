@@ -94,6 +94,7 @@ var atmosphere: Node
 var dialogue: DialogueBox
 var can_talk := false
 var talk_hint: Label
+var stays := false                       # Friday: no trips to Grabowno (story/errands.gd)
 var sub_box: PanelContainer
 var sub_label: Label
 var sub_who: Label
@@ -476,7 +477,7 @@ func _greet_and_bark(dt: float, mode: String, near: float, to_player: Vector3) -
 # ---------------------------------------------------------------- talks with Krzychu
 func _start_scene() -> void:
 	if scene_order.is_empty():
-		scene_order = SCENES.keys()
+		scene_order = SCENES.keys().filter(func(k): return not (stays and k in TRIP_SCENES))
 		scene_order.shuffle()
 	scene_key = scene_order.pop_front()
 	scene_step = 0
@@ -566,7 +567,7 @@ func _talk_check(camera: Camera3D, near: float) -> void:
 		and state in ["stand", "stopped", "scene"]
 	if can_talk and krzychu and krzychu.get("dialogue") != null:
 		can_talk = false
-	if can_talk and krzychu and camera.global_position.distance_to(krzychu.global_position) < near:
+	if can_talk and krzychu and camera_distance_to(krzychu) < camera_distance_to(self):
 		can_talk = false                          # Krzychu is the closer one: E is his
 	talk_hint.visible = can_talk
 	tag.visible = visible and near < 4.5 and in_front

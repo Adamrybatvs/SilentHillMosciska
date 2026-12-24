@@ -276,15 +276,19 @@ Błąd nawigacji pająków „Invalid navigation index or connection pointers”
 
 Salę oświetlają trzy lampy sufitowe (`LAMPS` i `_lamps()` w `godot/gallery/gallery.gd`): reflektor w dół z cieniem, słabsze światło na sufit i ściany oraz sonda z jednolitym światłem otoczenia. Wcześniej świeciły tylko reflektory przy obrazach, a resztę dawało niestabilne światło odbite SDFGI. W sali klatka trwa w 2560×1440 do 15,3 ms (95. percentyl, 2026-12-23).
 
+## Kolekcja w galerii
+
+Osiem numerowanych dzieł (`_hang_collection` w `gallery.gd`, obrazy w `godot/gallery/art/`) wisi na trzech ścianach. Na ścianie przy wyjściu, obok księgi gości, wisi okładka płyty KSU od użytkownika. Ma podpis „Bonus” zamiast numeru, bo Krzychu w piątek mówi w nagraniu o ośmiu sztukach. Jej pełny opis widać dopiero po wciśnięciu E, bo na tabliczkę wchodzą tylko trzy wiersze (parametr `more` w `_exhibit`). Goście galerii zatrzymują się i przy niej: teksty są w `comments.json` pod kluczem `Bonus`, a nagrania (po jednym na osobę, 2026-12-24) w `godot/gallery/voice/<postać>/Bonus_1.mp3`. Pobiera je `sound_design/fetch_friday.py`, spis jest w `godot/gallery/bonus_voices.json`.
+
 ## Goście w galerii przy boisku
 
 W dzień galerię odwiedzają pojedynczo Krzychu, Stasiu, Jacek, Ewonka, Marianna, Halinka i Młody. Po pierwszych 18–42 sekundach gra wybiera dostępną osobę z losowo ułożonej kolejki. Po powrocie gościa do zwykłych zajęć następuje 75–155 sekund przerwy. W krótkie dni, gdy do syreny zostaje za mało czasu na zwiedzanie, nikt nie rusza w drogę. Zmiana na mgłę lub noc przerywa wizytę.
 
-W prologu Jacek i Ewonka zostają na swoich miejscach. Gra nie przerywa rozmów ani sceny braci. Halinka wychodzi dopiero po obsłużeniu Marianny, a Marianna czeka z kolejnym wyjściem z domu do powrotu ekspedientki.
+W prologu (piątek) wizyt nie ma. Poza nim gra nie przerywa rozmów ani sceny braci. Halinka wychodzi dopiero po obsłużeniu Marianny, a Marianna czeka z kolejnym wyjściem z domu do powrotu ekspedientki.
 
-`godot/gallery/visits.gd` przejmuje na czas wizyty tę samą postać wraz z kolizją. Gra skraca daleką część drogi poza bezpośrednim otoczeniem gracza. Gość idzie poboczem, wchodzi po schodach przez automatycznie otwieraną kratę, przez około 2–3 minuty ogląda osiem prac w jednej z dwóch kolejności i wychodzi. `visitor_motion.gd` korzysta z animacji postaci. Model Halinki ma w tym celu osobne przeguby pod fartuchem.
+`godot/gallery/visits.gd` przejmuje na czas wizyty tę samą postać wraz z kolizją. Gra skraca daleką część drogi poza bezpośrednim otoczeniem gracza. Gość idzie poboczem, wchodzi po schodach przez automatycznie otwieraną kratę, przez około 3 minuty ogląda osiem prac i okładkę KSU w jednej z dwóch kolejności i wychodzi. `visitor_motion.gd` korzysta z animacji postaci. Model Halinki ma w tym celu osobne przeguby pod fartuchem.
 
-W `godot/gallery/comments.json` każdemu mieszkańcowi przypisano po jednej kwestii do każdej pracy (01–08). Wszystkie 56 kwestii ma dwa nagrania MP3 (razem 112 plików, 5,56–9,64 s) w `godot/gallery/voice/<postać>/<01..08>_<1|2>.mp3` (`voice.json`), odtwarzane z odtwarzacza 3D postaci (`resident.voice`) i generowane skryptem `sound_design/generate_gallery_and_missing_voices.py`. Napisy pojawiają się w sali do 9 m od gościa i trwają co najmniej do końca nagrania. Czytanie tabliczki wstrzymuje komentarz i zatrzymuje głos. Testy można uruchomić przez `Godot_console --headless --path godot --script ../check_gallery_visits.gd -- --no-story` oraz `Godot_console --headless --path godot --script ../check_gallery.gd -- --no-story`.
+W `godot/gallery/comments.json` każdemu mieszkańcowi przypisano po jednej kwestii do każdej pracy (01–08). Te 56 kwestii ma po dwa nagrania MP3 (razem 112 plików, 5,56–9,64 s) w `godot/gallery/voice/<postać>/<01..08>_<1|2>.mp3` (`voice.json`), odtwarzane z odtwarzacza 3D postaci (`resident.voice`) i generowane skryptem `sound_design/generate_gallery_and_missing_voices.py`. Napisy pojawiają się w sali do 9 m od gościa i trwają co najmniej do końca nagrania. Czytanie tabliczki wstrzymuje komentarz i zatrzymuje głos. Testy można uruchomić przez `Godot_console --headless --path godot --script ../check_gallery_visits.gd -- --no-story` oraz `Godot_console --headless --path godot --script ../check_gallery.gd -- --no-story`.
 
 ## Rewir Krzycha
 
@@ -377,6 +381,39 @@ Zrzuty zapisują się w `out/godot/stasiu_*.png`. Ostatni przebieg: test zaliczo
 
 Gra startuje od `godot/ui/title/title.tscn`. Tłem jest malowany ekran tytułowy (`textures/title_source.webp`). Skrypt `title_screen.py` (Python Blendera) zamalowuje w nim wtopione menu i napis „PRESS ANY KEY”, zapisuje `godot/ui/title/title_bg.png` i maluje czerwoną smugę pędzla `title_stroke.png` pod wybraną pozycją. Najpierw pulsuje „Naciśnij dowolny klawisz”, a w tle wątek wczytuje `main.tscn`. Dowolny klawisz albo klik pokazuje menu po prawej: Nowa gra, Wczytaj grę (wyszarzone, bo gra nie ma jeszcze zapisów), Ustawienia (ten sam panel co Esc w grze, `controls_menu.gd` z `standalone = true`), Autorzy (tekst z `godot/ui/title/credits.txt`) i Wyjście. Nowa gra pokazuje „Wczytywanie…” na tym samym obrazie, zanim `main.gd` zbuduje ulicę (około 6 s). W grze menu Esc ma przycisk „Menu główne”, który wraca od razu do menu, bez „Naciśnij dowolny klawisz”. Uruchomienia z `--shots` pomijają ekran tytułowy.
 
+## Piątek: drobne na bilet
+
+Przed imprezą u Jacka gracz ma kilka drobnych zadań (`godot/story/errands.gd`, dodane 2026-12-23). Etapy idą po kolei, a zegar w napisie zadania przeskakuje od 18:35 do 19:40:
+
+1. Sklep. Halinka rozmieni stówę za dostarczenie twarogu i fajek. Autobus staje tylko Jackowi.
+2. Młody dostaje twaróg i każe liczyć powtórzenia. E działa tylko wtedy, gdy szpadel jest u góry. Po „Cztery” ktoś zza żywopłotu mówi „Pięć”.
+3. Krzychu zatrzymuje gracza przy podjeździe i zabiera fajki na cło. Oddaje je za klucze z rowu za pomnikiem Grzegorza. W trawie są trzy miejsca. Zawsze trafia się najpierw kapsel, potem łyżka, na końcu klucze.
+4. Ewonka odbiera fajki, płaci drobnymi i wysyła do galerii. Po drodze Marian pyta przez okno kuchni o masło (nieobowiązkowe, czeka 45 s).
+5. Galeria. Jacek śpiewa tam od początku piątku. Po rozmowie z Ewonką jego śpiew niesie się na 260 m. Zadaje trzy pytania z tabliczek 03, 04 i 05. Zła odpowiedź kończy rozmowę i to samo pytanie wraca.
+6. Księga gości przy drzwiach (`_guest_book()` w `gallery.gd`). Jej zamknięcie uruchamia komiks (`melina.gd`).
+
+Teksty i nazwy nagrań są w `godot/story/friday.json`. Kwestia bez nagrania pokazuje się jako sam napis. Nowe nagrania mają przedrostek `zad_`: 44 kwestie z ElevenLabs, każda w jednym podejściu (2026-12-23 i 24). Głosy, wskazówki i numery nagrań zapisuje `godot/story/friday_voices.json`, a pliki pobiera `sound_design/fetch_friday.py`. Model czasem czyta na głos kawałek wskazówki reżyserskiej, dlatego w ośmiu plikach skrypt odcina początek. Nietknięte kopie są w `out/friday_raw/`.
+
+Pierwszą wersję kwestii Stasia, o kiełbasie powieszonej na sznurku, zablokował filtr treści ElevenLabs. W grze jest wersja ze smyczą (`zad_smycz.mp3`). `check_opening.gd` sprawdza, czy każda kwestia piątku ma nagranie.
+
+W piątek Krzychu i Stasiu stoją przy podjeździe (bez spacerów do Ewonki i do Grabowna), Ewonka nie wchodzi do domu, a do galerii nikt nie przychodzi. Rozmowę podmienia meta `dialogue_override` na węźle postaci. Jej klucz `done` to funkcja wołana z ostatnim węzłem rozmowy. Sygnał `lady_cue` („enter” przy wejściu do galerii, „book” po księdze) czeka na panią z dozoru i na razie nic go nie słucha.
+
+Test: `Godot_console --headless --path godot --fixed-fps 30 --script ../check_opening.gd -- --skip-bus --skip-comic --fog-time=1 --night-time=10`. Z `--capture-friday` i bez `--headless` zapisuje zrzuty `out/zad_*.png`.
+
+## Reklamówka
+
+Tab wysypuje reklamówkę na ceratę i zatrzymuje grę (`godot/ui/bag/bag.gd`, węzeł `Bag` pod graczem, dodane 2026-12-24). Strzałki, WASD albo kółko myszy wybierają rzecz, E albo klik jej używa, Tab albo Esc chowa wszystko. Reklamówka nie otwiera się w autobusie, w czasie rozmowy i gdy gracz leży. Zanim Halinka spakuje do niej twaróg i fajki, Tab pokazuje puste kieszenie.
+
+- Zawartość to nadal lista nazw `player.inventory`. Skrypty dodają i usuwają nazwy jak dotąd, a każdą zmianę widać przez 5 s po prawej stronie ekranu („+ Łyżka z rowu”).
+- Ta sama nazwa dodana kilka razy leży raz, z liczbą („×2”). Na ceracie mieści się 8 rzeczy, reszta jest na następnej. Limitu nie ma.
+- Nowa rzecz potrzebuje wpisu w `godot/story/items.json` (`text` to opis, `use` to odpowiedź bohatera na E) i modelu w `godot/story/items.gd`. Bez nich jest paczką obwiązaną sznurkiem.
+- Rzecz, która naprawdę coś robi, dostaje funkcję: `player.bag.actions["Nazwa"] = funkcja`. Reklamówka najpierw się zamyka. Na razie ma ją telefon: odtwarza nagranie, także po zakończeniu śledztwa, kiedy R już nie działa.
+- Kapsle i łyżka z rowu zostają teraz w reklamówce. Zastosowania jeszcze nie mają.
+
+Nadruk, zagniecenia, ceratę i szelest robi `py make_bag.py` (Pillow i numpy). Stół ma własny świat 3D, więc mgła i noc go nie dotyczą. Rzeczy rysują się raz przy starcie gry, bo inaczej pierwsze otwarcie trwało 111 ms. Obraz zamkniętej reklamówki ma 64×64 piksele, bo pełny trzymał w 1440p 380 MB pamięci karty.
+
+Test: `Godot_console --path godot --script ../check_bag.gd -- --shots= --no-story`. W oknie mierzy też czas otwarcia i zapisuje `out/godot/bag_*.png`, z `--headless` sprawdza samą logikę.
+
 ## Cykl gry: dzień, mgła, noc przetrwania
 
 Normalna gra (`godot/story/outbreak.gd`) zaczyna się w zwykły dzień: gracz leży na ziemi przy sklepie (ujęcie `CamSklep01`), ekran otwiera się z czerni dwoma mrugnięciami i gracz powoli wstaje. Potem cykl:
@@ -406,7 +443,7 @@ Nowe miejsce dla łowców gra szuka najwyżej dla dwóch na klatkę, żeby nigdy
 
 Skróty klawiszowe do kamer usunięto (Home, Tab, 1–0, K oraz litery M, E, G, H, J, L, B, Z, P, R, Y, U). Ujęcia z Blendera są dostępne tylko przez parametry uruchomienia (`-- --route`, `--east`, `--shop` itd., lista w `godot/main.gd`) i skrypty fabuły.
 
-E to akcja `interact` w `project.godot` (klawisz fizyczny E). Rozmowę obsługuje postać (`can_talk`), która ma pierwszeństwo. Inne rzeczy to węzły `Interactable` (`godot/interactable.gd`): `kind` = `pickup` (dodaje `item_name` do `player.inventory` i ukrywa węzeł), `read` (okno z `title` i `text`) albo `use` (tylko sygnał `used`). Gracz pokazuje „[E] …”, gdy rzecz jest w zasięgu `reach`, blisko środka widoku i nie za ścianą. Test: `check_interact.gd`.
+E to akcja `interact` w `project.godot` (klawisz fizyczny E). Rozmowę obsługuje postać (`can_talk`), która ma pierwszeństwo. Inne rzeczy to węzły `Interactable` (`godot/interactable.gd`): `kind` = `pickup` (dodaje `item_name` do `player.inventory`, czyli do reklamówki, i ukrywa węzeł), `read` (okno z `title` i `text`) albo `use` (tylko sygnał `used`). Gracz pokazuje „[E] …”, gdy rzecz jest w zasięgu `reach`, blisko środka widoku i nie za ścianą. Test: `check_interact.gd`.
 
 ## Przebieg realizmu (2026-12-21)
 
