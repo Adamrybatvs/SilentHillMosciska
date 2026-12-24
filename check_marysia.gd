@@ -124,6 +124,7 @@ func run():
 			print("  door test: ", m.state, " at ", m.global_position.snapped(Vector3.ONE * 0.01), " door=%.2f" % game.get_node("FrontDoor").angle)
 		if m.state == "home":
 			m.wait = 0.0
+			m.dog_walk.walk_next = false      # to the shop; the walk with Pingo is check_pingo.gd's
 		if m.state == "leave" and not seen.has("shot_door"):
 			seen["shot_door"] = true
 			look(Vector3(2.6, 2.2, 9.0), Vector3(-0.2, 1.1, 3.7), 50.0)

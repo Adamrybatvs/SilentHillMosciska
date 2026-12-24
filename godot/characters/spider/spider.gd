@@ -1,6 +1,7 @@
-## One spider with a human head. Articulated meshes from nocturne.glb form a black spider about
-## 1.5 m across the legs, with a life-size, sickly human head where the jaws should be; eye whites
-## that catch the torch, a mouth that opens far too wide.
+## One spider with a human head: a hairy spider about 1.6 m across the legs (spider_model.gd, built by build_spider.py)
+## with a life-size dead human head where the jaws should be, one of three (`variant`). Its eyes follow the player and
+## throw the torch back, the mouth opens far too wide and two fangs unfold out of it, starved human arms
+## stand in for the palps, and somebody's face and hands press out of the abdomen from inside.
 ## spiders.gd creates ten of them and calls setup() with a surface point, its normal and a forward hint.
 ## Model frame: +Y is the surface normal, the head points to -Z.
 ##
@@ -26,6 +27,10 @@
 ## claim_chase); the others that see them keep roaming. Out of sight for 4 s it loses the player,
 ## runs to where they were last seen, looks round there and goes back to roaming. After an attack it is gone for 20 s and comes
 ## back somewhere out of sight at least 35 m away.
+##
+## No spider enters the light of a grave candle or attacks a player standing in it (story/candle.gd): hunters
+## stop at its edge and stare, the ones on the walls give up and flee. A hunter that smells a broken
+## jar of mayonnaise goes and eats (state "feast", story/bait.gd).
 extends Node3D
 
 const NOTICE_DIST := 14.0
@@ -64,7 +69,7 @@ var atmo: Node
 var spot := Transform3D.IDENTITY
 var normal := Vector3.UP
 var state := "off"              # off, lurk, rear, flee, windup, leap, latch, gone
-								# hunters also: wander, spot, chase, search
+								# hunters also: wander, spot, chase, search, feast
 var role := "lurker"            # lurker (waits on its spot) or hunter (roams, spiders.gd)
 var rear_time := 1.7
 var path := PackedVector3Array()
@@ -84,8 +89,13 @@ var flee_dir := Vector3.ZERO
 var twitch_left := 1.0
 var twitch_leg := -1
 var twitch_time := 0.0
-const Model = preload("res://characters/nocturne.gd")
+const Model = preload("res://characters/spider/spider_model.gd")
+const LEG_SIZE := [1.16, 1.02, 0.90, 1.12]      # front to back; the front pair is the longest
+var variant := -1               # which head (0-2); -1 = drawn when the spider is made
 var gape := 0.0
+var fangs: Array[Node3D] = []
+var arms: Array = []            # {shoulder, elbow, side}: the human arms beside the face
+var arms_out := 0.0             # 0 folded under the face, 1 reaching for the player
 var parts := {}
 var legs: Array = []            # {hip, femur, knee, yaw, lift, tilt, group}
 var whisper: AudioStreamPlayer3D
@@ -213,9 +223,9 @@ func _pivot(parent: Node3D, n: String, pos: Vector3) -> Node3D:
 
 func _build() -> void:
 	var body := _pivot(self, "body", Vector3.ZERO)
-	Model.part(body,"Carapace").position = Vector3(0,HIP_Y,-0.02)
+	Model.part(body, "Carapace").position = Vector3(0, HIP_Y, -0.02)
 	var abdomen := _pivot(body, "abdomen", Vector3(0, 0.26, 0.38))
-	Model.part(abdomen,"Sac")
+	Model.part(abdomen, "Sac").set_instance_shader_parameter("beat", randf() * TAU)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 41
 	# legs: four a side, splayed from front to back; each hip turns about the normal,
@@ -224,27 +234,29 @@ func _build() -> void:
 	for side: int in [1, -1]:
 		for i in 4:
 			var a := deg_to_rad(angles[i] + rng.randf_range(-4, 4))
+			var size: float = LEG_SIZE[i]
 			var hip := Node3D.new()
 			hip.position = Vector3(0.1 * side, HIP_Y, -0.11 + 0.065 * i)
 			var yaw := a if side > 0 else PI - a
 			hip.rotation.y = yaw
+			hip.scale = Vector3.ONE * size
 			body.add_child(hip)
 			var lift := deg_to_rad(rng.randf_range(42, 50))
 			var femur := Node3D.new()
 			femur.rotation.z = lift
 			hip.add_child(femur)
-			Model.part(femur,"Femur")
+			Model.part(femur, "Femur")
 			var knee := Node3D.new()
 			knee.position = Vector3(FEMUR, 0, 0)
-			var drop := asin(clampf((HIP_Y + FEMUR * sin(lift)) / TIBIA, -1.0, 1.0))
+			var drop := asin(clampf((HIP_Y / size + FEMUR * sin(lift)) / TIBIA, -1.0, 1.0))
 			knee.rotation.z = -(lift + drop)
 			femur.add_child(knee)
-			Model.part(knee,"Tibia")
+			Model.part(knee, "Tibia")
 			legs.append({"hip": hip, "femur": femur, "knee": knee, "yaw": yaw, "lift": lift,
 				"tilt": -(lift + drop), "group": (i + (1 if side > 0 else 0)) % 2, "front": i < 2})
 	# the human head, life size, on a short neck where the jaws should be
 	var neck := _pivot(body, "neck", Vector3(0, 0.22, -0.17))
-	Model.span(Model.part(neck,"Gullet"),Vector3.ZERO,Vector3(0,0,-0.13))
+	Model.part(neck, "Neck")
 	var head := _pivot(neck, "head", Vector3(0, 0.0, -0.13))
 	# lights the face from below while it clings to the player's face (the torch is at the chest)
 	var glow := OmniLight3D.new()
@@ -256,11 +268,43 @@ func _build() -> void:
 	glow.omni_attenuation = 1.6
 	head.add_child(glow)
 	parts["glow"] = glow
-	parts["face"] = Model.part(head,"Widow")
+	for side: int in [-1, 1]:
+		var fang := Node3D.new()
+		fang.position = Vector3(0.0135 * side, -0.036, -0.056)
+		head.add_child(fang)
+		Model.part(fang, "Fang")
+		fangs.append(fang)
+		var shoulder := Node3D.new()
+		shoulder.position = Vector3(0.078 * side, 0.165, -0.165)
+		body.add_child(shoulder)
+		Model.part(shoulder, "Arm")
+		var elbow := Node3D.new()
+		elbow.position = Vector3(0, 0, -0.17)
+		shoulder.add_child(elbow)
+		Model.part(elbow, "HandL" if side < 0 else "HandR")
+		arms.append({"shoulder": shoulder, "elbow": elbow, "side": float(side)})
+	dress(variant if variant >= 0 else randi() % Model.HEADS)
 	head.rotation.z = 0.5                                              # held at a wrong angle
-	for mi in find_children("*", "MeshInstance3D", true, false):
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		mi.visibility_range_end = 45.0                                  # lost in the night fog anyway
+	palps(0.0)
+
+
+## Puts on head `which` (0-2).
+func dress(which: int) -> void:
+	variant = which
+	if parts.has("face"):
+		parts["face"].free()
+	parts["face"] = Model.part(parts["head"], "Head", str(which))
+	_jaw(gape)
+
+
+## The human arms: `out` 0 = folded under the face, fingers feeling the ground; 1 = reaching out past it.
+func palps(out: float) -> void:
+	arms_out = out
+	for a in arms:
+		var side: float = a["side"]
+		var feel := sin(t * 2.6 + side * 1.4) * 0.09 + 0.12 * maxf(0.0, sin(t * 0.9 + side * 2.0)) * sin(t * 13.0)
+		a["shoulder"].rotation = Vector3(lerpf(0.10, 0.34, out) + feel * 0.5, -side * lerpf(0.80, 0.86, out), 0.0)
+		a["elbow"].rotation = Vector3(lerpf(-0.72, 0.10, out) + feel, side * lerpf(1.00, 1.12, out), side * 0.25)
 
 
 # ---------------------------------------------------------------- behaviour
@@ -279,7 +323,7 @@ func _process(dt: float) -> void:
 	var d := cam.global_position.distance_to(centre)
 	step_speed = 0.0
 	match state:
-		"wander", "spot", "chase", "search":
+		"wander", "spot", "chase", "search", "feast":
 			_hunt(dt, cam, d)
 		"lurk":
 			if d > 60.0:
@@ -469,6 +513,12 @@ func _flicker(d: float) -> void:
 		atmo.flicker(1.1)
 
 
+func flee() -> void:
+	whisper.stop()
+	scratcher.stop()
+	_flee(_cam())
+
+
 func _flee(cam: Camera3D) -> void:
 	state = "flee"
 	timer = 1.4
@@ -512,8 +562,15 @@ func _look(dt: float, rate: float) -> void:
 
 
 func _jaw(amount: float) -> void:
-	gape = clampf(amount,0,1)
+	gape = clampf(amount, 0, 1)
 	parts["face"].set_instance_shader_parameter("gape", gape)
+	# the fangs lie folded back in the mouth and swing out as it opens
+	var out := smoothstep(0.12, 0.95, gape)
+	for i in fangs.size():
+		var side := -1.0 if i == 0 else 1.0
+		var chew := 0.07 * sin(t * 9.0 + i * 1.9) * out
+		fangs[i].rotation = Vector3(lerpf(-1.35, 0.42, out) + chew, 0.0, side * (0.05 + 0.20 * out))
+		fangs[i].scale = Vector3.ONE * lerpf(0.45, 1.0, out)
 
 
 func _pose_lurk(dt: float, d: float) -> void:
@@ -522,7 +579,8 @@ func _pose_lurk(dt: float, d: float) -> void:
 	if d < 18.0:
 		_look(dt, 1.1 if not noticed else 2.5)                               # slowly turns to you
 		parts["head"].rotation.z = lerpf(parts["head"].rotation.z, 0.5 + 0.08 * sin(t * 0.7), k)
-	_jaw(lerpf(gape, (0.19 if noticed else 0.04) + 0.035*sin(t*3.1), k))
+	_jaw(lerpf(gape, (0.24 if noticed else 0.06) + 0.05 * sin(t * 3.1) + 0.10 * maxf(0.0, sin(t * 0.8)) * sin(t * 21.0), k))
+	palps(lerpf(arms_out, 0.25 if noticed else 0.0, k))
 	# one leg at a time lifts and taps
 	twitch_left -= dt
 	if twitch_left <= 0.0:
@@ -545,6 +603,7 @@ func _pose_rear(dt: float) -> void:
 	_look(dt, 22.0)
 	parts["head"].rotation.z = lerpf(0.53,-0.19,rear) + rear*0.06*sin(age*58.0)
 	_jaw(smoothstep(0.10,0.29,age))
+	palps(rear)
 
 
 func _pose_grab(dt: float) -> void:
@@ -553,6 +612,7 @@ func _pose_grab(dt: float) -> void:
 		_leg(l, 0.36, (PI/2-l.yaw)*0.46, k)
 	_look(dt, 18.0)
 	_jaw(1.0)
+	palps(1.0)
 
 
 ## A hard impact, a held stare, then a second snap at the lens.
@@ -574,6 +634,7 @@ func _pose_latch(dt: float) -> void:
 	_look(dt, 26.0)
 	parts["head"].rotation.z = -0.18 + 0.49*smoothstep(0.57,0.66,age) - 0.38*smoothstep(1.0,1.09,age) + strike*0.09*sin(age*48)
 	_jaw(1.0-0.78*smoothstep(0.21,0.55,age)+0.78*smoothstep(0.92,1.07,age))
+	palps(1.0 + 0.16 * sin(age * 23.0))
 	parts["abdomen"].scale = Vector3.ONE * (1.0 + 0.08*sin(t*30.0))
 	parts["glow"].light_energy = 0.15 + 0.075*strike
 	var cam := _cam()
@@ -591,6 +652,7 @@ func _gait(dt: float, speed: float) -> void:
 		_leg(l, 0.45 * maxf(0.0, sin(p)), 0.28 * cos(p), k)
 	parts["body"].position.y = 0.025 * absf(sin(t * freq * TAU))
 	_jaw(lerpf(gape,0.45,k))
+	palps(lerpf(arms_out, 0.55 if speed > WANDER_SPEED else 0.15, k))
 
 
 # ---------------------------------------------------------------- hunters
@@ -626,6 +688,10 @@ func _search() -> void:
 
 
 func _hunt(dt: float, cam: Camera3D, d: float) -> void:
+	var bait: Node3D = get_parent().bait_for(self)
+	if bait or state == "feast":
+		_feast(bait, dt, d)
+		return
 	var pl := cam.get_parent() as Node3D
 	var feet := pl.global_position if pl else cam.global_position - Vector3(0, 1.65, 0)
 	var flat := Vector2(feet.x - global_position.x, feet.z - global_position.z).length()
@@ -689,6 +755,30 @@ func _hunt(dt: float, cam: Camera3D, d: float) -> void:
 					pause_left = 0.5
 
 
+func _feast(bait: Node3D, dt: float, d: float) -> void:
+	if bait == null:
+		state = "wander"
+		pause_left = 1.0
+		parts["body"].rotation = Vector3.ZERO
+		return
+	if state != "feast":
+		state = "feast"
+		target = bait.global_position
+		repath_left = 0.0
+		parts["body"].rotation = Vector3.ZERO
+	if Vector2(bait.global_position.x - global_position.x, bait.global_position.z - global_position.z).length() > 0.75:
+		_walk(dt, CHASE_SPEED)
+		return
+	bait.eaten = true
+	_face(bait.global_position, dt)
+	_pose_lurk(dt, d)
+	var gulp := absf(sin(t * 5.3 + get_index()))
+	parts["body"].rotation.x = -0.24 - 0.10 * gulp            # face down in it
+	parts["head"].rotation.y = 0.35 * sin(t * 2.1)
+	parts["head"].rotation.x = -0.45 - 0.25 * gulp
+	_jaw(0.25 + 0.75 * gulp)
+
+
 func _spotted(d: float) -> void:
 	state = "spot"
 	timer = SPOT_TIME
@@ -740,6 +830,11 @@ func _walk(dt: float, speed: float) -> bool:
 	var dir := step / dist
 	heading = heading.lerp(dir, clampf(dt * 7.0, 0.0, 1.0)).normalized()
 	var pos := global_position + dir * minf(speed * dt, dist)
+	var flame: Node3D = get_parent().lit(pos)
+	if flame and pos.distance_to(flame.global_position) < global_position.distance_to(flame.global_position):
+		_face(flame.global_position, dt)                   # no further than the edge of the light
+		_pose_lurk(dt, _cam().global_position.distance_to(global_position))
+		return true
 	var q := PhysicsRayQueryParameters3D.create(pos + Vector3.UP * 1.2, pos + Vector3.DOWN * 2.0, 1)
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
 	var n := Vector3.UP

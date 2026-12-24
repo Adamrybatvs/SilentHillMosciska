@@ -55,6 +55,13 @@ func _ready() -> void:
 		push_warning("FrontDoor: no niche face found in Walls")
 
 
+## Height of the hall floor under p (global), -INF outside the hall. The floor is only drawn: a ray down
+## goes through it and hits the plinth of the house 14 cm lower.
+func hall_floor(p: Vector3) -> float:
+	var at := to_local(p)
+	return to_global(Vector3(0, FLOOR_Y, 0)).y if ready_done and HALL.has_point(Vector2(at.x, at.z)) else -INF
+
+
 func is_open() -> bool:
 	return angle < -0.3
 

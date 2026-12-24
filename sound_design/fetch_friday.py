@@ -1,6 +1,9 @@
-"""Download the takes of Friday's errands (godot/story/friday.json) and of the gallery visitors' remarks on the KSU cover
-("Bonus" in godot/gallery/comments.json) from saved ElevenLabs run-status JSON files into the game. The takes, one per
-line, are listed in godot/story/friday_voices.json and godot/gallery/bonus_voices.json.
+"""Download the takes of Friday's errands (godot/story/friday.json), of the gallery visitors' remarks on the KSU cover
+("Bonus" in godot/gallery/comments.json) and of the night kit: Halinka's trade (SHOP, texts in
+godot/characters/halinka/dialogue.json) and what the hero says when he uses the things ("said" in
+godot/story/items.json), and of what he mutters about the village (godot/story/thoughts.json). They come from saved
+ElevenLabs run-status JSON files. The takes, one per line, are listed in godot/story/friday_voices.json,
+godot/gallery/bonus_voices.json, godot/story/gear_voices.json and godot/story/thoughts_voices.json.
     python sound_design/fetch_friday.py <status.json> [...]
 A take is matched to its line by the voice and the text after the [direction]. If the model speaks part of the direction
 or waits before the first word, the MP3 frames before that word are cut (ElevenLabs' word timestamps: 0.12 s before the
@@ -18,7 +21,8 @@ VOICES = {
 }
 # Here the timestamps come a little late and would clip the first sound: cut in the silence before it, by the level of the take.
 CUTS = {"Ty_zad_dwa": 1.24, "Ty_zad_cztery": 1.36, "Ty_zad_pismo": .72, "Krzychu_zad_clo": 1.9, "Stasiu_zad_smycz": .46,
-        "Stasiu_Bonus_1": .2}
+        "Stasiu_Bonus_1": .2, "Ty_noc_ogorki": 4.15, "Ty_noc_znicz": 3.17}
+SHOP = ["kaucja", "bez_butelek", "kup_ogorki", "kup_znicz", "kup_majonez"]
 BITRATES = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320]
 RATES = [44100, 48000, 32000]
 
@@ -47,11 +51,16 @@ def cut_start(data, seconds):
     return bytes(out)
 
 
+def bare(line):
+    """The model gets the names of the wines without the quotation marks that the caption shows."""
+    return line.replace("„", "").replace("”", "")
+
+
 found = {}
 for f in sys.argv[1:]:
     text = Path(f).read_text(encoding="utf8")
     for m in json.loads(text[text.index("{"):]).get("media", []):
-        found[m["voice"]["voice_id"], m["prompt"].split("] ", 1)[-1]] = m
+        found[m["voice"]["voice_id"], bare(m["prompt"].split("] ", 1)[-1])] = m
 
 RAW.mkdir(parents=True, exist_ok=True)
 
@@ -62,7 +71,7 @@ def save(lines, listing, scene):
     entries, missing = [], []
     for who, line, target in lines:
         file = target.relative_to(ROOT / "godot").as_posix()
-        m = found.get((VOICES[who], line))
+        m = found.get((VOICES[who], bare(line)))
         if m is None:
             if file in old and old[file]["text"] == line and target.exists():
                 entries.append(old[file])
@@ -101,3 +110,14 @@ save(friday, ROOT / "godot/story/friday_voices.json", "Friday's errands, texts i
 comments = json.loads((ROOT / "godot/gallery/comments.json").read_text(encoding="utf8"))
 save([(who, works["Bonus"], ROOT / f"godot/gallery/voice/{who.lower()}/Bonus_1.mp3") for who, works in comments.items()],
      ROOT / "godot/gallery/bonus_voices.json", "Visitors about the KSU album cover, texts in comments.json")
+
+shop = json.loads((ROOT / "godot/characters/halinka/dialogue.json").read_text(encoding="utf8"))["nodes"]
+things = json.loads((ROOT / "godot/story/items.json").read_text(encoding="utf8"))
+save([("Halinka", shop[name]["text"], ROOT / f"godot/characters/halinka/voice/{name}.mp3") for name in SHOP] +
+     [("Ty", thing["said"], ROOT / f"godot/characters/player/voice/{thing['voice']}.mp3") for thing in things.values() if "voice" in thing],
+     ROOT / "godot/story/gear_voices.json",
+     "The night kit: Halinka's trade, texts in characters/halinka/dialogue.json; the hero using the things, texts in story/items.json")
+
+thoughts = json.loads((ROOT / "godot/story/thoughts.json").read_text(encoding="utf8"))
+save([("Ty", line, ROOT / f"godot/characters/player/voice/wies_{name}.mp3") for name, line in thoughts.items()],
+     ROOT / "godot/story/thoughts_voices.json", "What the hero mutters about the village, texts in story/thoughts.json")

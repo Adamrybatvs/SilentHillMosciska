@@ -1,6 +1,7 @@
 ## Conversation window at the bottom of the screen. It reads a dialogue JSON
 ## ({"speaker", "start", "nodes": {id: {"text", "choices": [{"text", "next"}], "voice": [mp3...], "end"}}}),
-## where a node may name another "speaker",
+## where a node may name another "speaker", and an answer may have "do" instead of "next": the function
+## of that name in the dialogue's "deeds" does something and returns the next node (story/gear.gd),
 ## types each line out, and lists the answers as buttons (click or keys 1-9).
 ## While it is open the player cannot walk or turn and the mouse is free; every key press is
 ## swallowed so the player's own keys do not fire. Esc closes it; E ("interact"), Space or Enter
@@ -96,7 +97,8 @@ func choose(index: int) -> void:
 	var choices: Array = node.get("choices", [])
 	if index >= choices.size():
 		return
-	var next = choices[index].get("next")
+	var answer: Dictionary = choices[index]
+	var next = data["deeds"][answer["do"]].call(answer) if answer.has("do") else answer.get("next")
 	if next == null:
 		close()
 	else:

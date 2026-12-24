@@ -219,6 +219,11 @@ func set_mode(m: String) -> void:
 	mode_changed.emit(m)
 
 
+## Night on, or back to the look before it (T and the debug switch in the Esc menu).
+func toggle_night() -> void:
+	set_mode(before_night if mode == "night" else "night")
+
+
 ## Saves main.gd's day values for every key a look changes (read them all before setting any,
 ## see the fog_mode note above). The blend also moves the depth-fog range and sky contribution.
 func _save_day() -> void:
@@ -345,7 +350,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			KEY_N:
 				set_mode("day" if mode == "fog" else "fog")
 			KEY_T:
-				set_mode(before_night if mode == "night" else "night")
+				toggle_night()
 			KEY_Q:
 				set_flashlight(not torch_on)
 

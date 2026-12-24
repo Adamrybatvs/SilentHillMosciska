@@ -4,6 +4,8 @@
 ## F11 also toggles full screen at any time. The saved full-screen choice is applied at start (not in
 ## `--shots` runs, which need the window size they were given).
 ## "Jakość obrazu" sets the edge smoothing and the size the 3D picture is drawn at (QUALITY).
+## "Noc (debug)" switches night on and off, also in the story chapters, where T is blocked. Debug builds
+## only (the editor and the Godot exe), so a release export does not have it.
 ## The game is paused while it is open. Settings are kept in user://settings.cfg.
 ## Mouse look: this node takes mouse motion in _input (before the player's _unhandled_input)
 ## and turns the player itself, so invert and sensitivity work without changing player.gd.
@@ -43,6 +45,7 @@ var menu: Control
 var invert_box: CheckBox
 var sens_slider: HSlider
 var sens_label: Label
+var night_box: CheckButton                   # null on the title screen and in a release export
 
 
 func _ready() -> void:
@@ -67,6 +70,7 @@ func open() -> void:
 	menu.visible = true
 	if standalone:
 		return
+	_refresh_night()
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -159,6 +163,19 @@ func set_fullscreen(on: bool) -> void:
 	_save()
 
 
+func _refresh_night() -> void:
+	if night_box == null:
+		return
+	var story := main.get_node_or_null("Outbreak")
+	night_box.set_pressed_no_signal(main.get_node("Atmosphere").mode == "night")
+	night_box.disabled = story != null and not story.can_switch_night()
+
+
+func _on_night(_on: bool) -> void:
+	main.get_node("Atmosphere").toggle_night()
+	_refresh_night()
+
+
 func _on_sens(v: float) -> void:
 	sensitivity = v
 	sens_label.text = "%.2f×" % v
@@ -209,7 +226,17 @@ func _build() -> void:
 	title.text = "Ustawienia" if standalone else "Sterowanie"
 	title.add_theme_font_size_override("font_size", 28)
 	title.add_theme_color_override("font_color", Color(0.85, 0.72, 0.42))
-	box.add_child(title)
+	var head := HBoxContainer.new()
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(title)
+	box.add_child(head)
+	if not standalone and OS.is_debug_build():       # beside the title: a row of its own is too much at 720 lines
+		night_box = CheckButton.new()
+		night_box.name = "DebugNight"
+		night_box.text = "Noc (debug)"
+		night_box.add_theme_font_size_override("font_size", 20)
+		night_box.toggled.connect(_on_night)
+		head.add_child(night_box)
 
 	invert_box = CheckBox.new()
 	invert_box.name = "InvertY"

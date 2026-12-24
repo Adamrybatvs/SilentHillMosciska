@@ -136,6 +136,7 @@ func _friday() -> void:
 
 func _begin_search() -> void:
 	chapter = Chapter.IWONA
+	main.gear.refill()                    # five days of drinking later
 	var iwona = main.get_node("Ewonka")
 	iwona.out_left = INF
 	iwona.opening_dialogue = true
@@ -230,7 +231,13 @@ func _finish_escape() -> void:
 	objective.queue_free()
 	main.get_node("Hud/Controls").show()
 	_show_note("Ten sam przystanek. Tak jak na nagraniu.\nZ Mościsk nie da się wyjechać.", 4.0, "note_escape")
-	_start("fog")
+	_start("night" if atmo.mode == "night" else "fog")      # night: switched on in the Esc menu
+
+
+## The debug night switch in the Esc menu (ui/controls_menu.gd) works in every chapter except on the
+## bus, and not while the story itself is changing the light.
+func can_switch_night() -> bool:
+	return chapter != Chapter.BUS and not busy and not returning
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -321,7 +328,7 @@ func _start(p: String, wait := -1.0) -> void:
 			left = wait if wait >= 0.0 else (fog_time if fog_time >= 0.0 else randf_range(FOG_WAIT.x, FOG_WAIT.y))
 		"night":
 			left = night_time
-	clock.visible = p == "night"
+	clock.visible = p == "night" and chapter == Chapter.FREE   # a debug night in a chapter has no dawn
 	_tick_clock()
 	print("Story: %s, %.0f s" % [p, left])
 

@@ -32,5 +32,36 @@
   "Mój telefon": {
     "model": "telefon",
     "text": "Zasięg zero, bateria na słowo honoru. I nagranie z wtorku, którego nie pamiętam."
+  },
+  "Butelka zwrotna": {
+    "model": "butelka",
+    "text": "Bączek po piwie, etykieta zdrapana paznokciem. Ktoś miał ciężki wieczór, a ja mam złotówkę kaucji.",
+    "use": "Pusta, kurwa, sprawdzałem. Halinka weźmie, byle nie w piątek, bo w piątek skrzynek nie ma."
+  },
+  "Złotówka": {
+    "model": "zlotowka",
+    "text": "Z kaucji. Uczciwie wyzbierana z rowu, jak wszystko tutaj.",
+    "use": "To do sklepu. Nigdzie indziej we wsi tego nie wydam."
+  },
+  "Woda po ogórkach": {
+    "model": "ogorki",
+    "text": "Litr, mętna, pływa w tym koper i pół ząbka czosnku. Stawia na nogi szybciej niż ksiądz z kropidłem.",
+    "use": "Łeb mam jeszcze na miejscu. Szkoda marnować.",
+    "said": "O kurwa, jakie kwaśne. Ale już mnie nic po imieniu nie woła.",
+    "voice": "noc_ogorki"
+  },
+  "Znicz": {
+    "model": "znicz",
+    "text": "Czerwony, z dekielkiem. Napisane, że pali się dobę, czyli minutę. Do światła te kurwy nie podejdą.",
+    "use": "Znicz po widoku? Jeszcze mi ktoś zdrowaśkę zmówi.",
+    "said": "Wieczny odpoczynek. Byle nie mój.",
+    "voice": "noc_znicz"
+  },
+  "Słoik majonezu": {
+    "model": "majonez",
+    "text": "Duży, czyli mały. Marianna by za to zabiła, a pająki to już w ogóle.",
+    "use": "Rzucać żarciem, przy ludziach? Halinka by mnie zajebała.",
+    "said": "Masz, kurwa! Smacznego!",
+    "voice": "noc_majonez"
   }
 }

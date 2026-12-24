@@ -1,0 +1,85 @@
+{
+ "scene": "The night kit: Halinka's trade, texts in characters/halinka/dialogue.json; the hero using the things, texts in story/items.json",
+ "provider": "ElevenLabs",
+ "model_id": "eleven_v4",
+ "takes": "one per line",
+ "flow_id": "Vyvm393gvBwufNw5fn28",
+ "voices": {
+  "Halinka": "lqJpYZ185uAhVny7fXot",
+  "Ty": "fLZhk4WU3IP6iEe0HEPQ"
+ },
+ "lines": [
+  {
+   "file": "characters/halinka/voice/kaucja.mp3",
+   "who": "Halinka",
+   "text": "Krzychowe, poznaję po śladach zębów. Po złotówce. I nie mówić po wsi, że skupuję, bo mi tu Jacek z całą piwnicą przyjedzie.",
+   "direction": "[grumbling, matter-of-fact, then lowering her voice, village shop assistant]",
+   "generation_id": "VPctvPe4qGhJBpF0bTJ2",
+   "seconds": 7.6,
+   "cut_start": 0
+  },
+  {
+   "file": "characters/halinka/voice/bez_butelek.mp3",
+   "who": "Halinka",
+   "text": "Jakie butelki? Pan mi tu powietrze na ladę stawia. Powietrza nie skupuję.",
+   "direction": "[annoyed, deadpan, village shop assistant]",
+   "generation_id": "r41vDOeAPvrnkRjZ44C7",
+   "seconds": 4.88,
+   "cut_start": 0
+  },
+  {
+   "file": "characters/halinka/voice/kup_ogorki.mp3",
+   "who": "Halinka",
+   "text": "Ogórków nie ma, Marian zeżarł. Została woda. Jak we łbie zaczną gadać, to na raz, duszkiem. Mojemu staremu pomagało, dopóki żył.",
+   "direction": "[bored, resigned, dry at the end, village shop assistant]",
+   "generation_id": "r3ihiz7HFNz6jVsvPZEm",
+   "seconds": 10.32,
+   "cut_start": 0
+  },
+  {
+   "file": "characters/halinka/voice/kup_znicz.mp3",
+   "who": "Halinka",
+   "text": "Dla kogo, to ja nie pytam. Postawić na ziemi i nie odchodzić. Jak się pali, to to spod okna nie podchodzi.",
+   "direction": "[flat, low, serious, village shop assistant]",
+   "generation_id": "KMSOTBGOUdvHHcPFhwIf",
+   "seconds": 7.68,
+   "cut_start": 0
+  },
+  {
+   "file": "characters/halinka/voice/kup_majonez.mp3",
+   "who": "Halinka",
+   "text": "Następny majonezowy! Tylko na dworze po ciemku nie otwierać, bo się złazi takie, że miotłą nie odgonisz. Żre, aż mlaska.",
+   "direction": "[exasperated, then disgusted, village shop assistant]",
+   "generation_id": "r2A5LV00meR3GSmnBPaW",
+   "seconds": 7.6,
+   "cut_start": 0
+  },
+  {
+   "file": "characters/player/voice/noc_ogorki.mp3",
+   "who": "Ty",
+   "text": "O kurwa, jakie kwaśne. Ale już mnie nic po imieniu nie woła.",
+   "direction": "[natural everyday Polish guy in his late 20s, grimacing at the sour taste, then relieved, quiet]",
+   "generation_id": "lbO74dqjcBtToFQAgVtA",
+   "seconds": 5.37,
+   "cut_start": 4.15
+  },
+  {
+   "file": "characters/player/voice/noc_znicz.mp3",
+   "who": "Ty",
+   "text": "Wieczny odpoczynek. Byle nie mój.",
+   "direction": "[natural everyday Polish guy in his late 20s, scared, muttering grimly under his breath]",
+   "generation_id": "XIsRbradGFIYRJFCgrds",
+   "seconds": 2.75,
+   "cut_start": 3.17
+  },
+  {
+   "file": "characters/player/voice/noc_majonez.mp3",
+   "who": "Ty",
+   "text": "Masz, kurwa! Smacznego!",
+   "direction": "[natural everyday Polish guy in his late 20s, panicked, shouting while throwing something]",
+   "generation_id": "QhWS0Czkq14TTzQt6zq8",
+   "seconds": 2.64,
+   "cut_start": 0
+  }
+ ]
+}

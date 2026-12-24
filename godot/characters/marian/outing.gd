@@ -370,7 +370,8 @@ func _guide_dog(dt: float, eye: Vector3) -> void:
 			var crowd := false
 			for n: String in ["Marysia", "Stasiu", "Krzychu"]:
 				var other := m.main.get_node_or_null(n) as Node3D
-				if other and other.visible and other.global_position.distance_to(at + left * 0.6) < 2.2:
+				var room := 6.0 if n == "Marysia" else 2.2      # she comes towards them with Pingo: in good time
+				if other and other.visible and other.global_position.distance_to(at + left * 0.6) < room:
 					crowd = true
 			if granda.queue.is_empty():          # he is round the corner and she is not yet
 				var she := granda.global_position

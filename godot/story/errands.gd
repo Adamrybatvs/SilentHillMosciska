@@ -372,7 +372,7 @@ func _fill_ditch() -> void:
 		var hit := main.get_world_3d().direct_space_state.intersect_ray(
 				PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 3.0, 1)) as Dictionary
 		spot.position = Vector3(p.x, (hit["position"].y if hit else 0.0) + 0.1, p.y)
-		spot.add_child(_glint())
+		spot.add_child(Things.glint())
 		spot.used.connect(_dig.bind(spot))
 		spots.append(spot)
 
@@ -404,34 +404,6 @@ func _hold_up(thing: Node3D, seconds: float) -> void:
 	tw.parallel().tween_property(thing, "rotation:y", -0.35, 0.45 + seconds)
 	tw.tween_property(thing, "position:y", -0.36, 0.3).set_ease(Tween.EASE_IN)
 	tw.tween_callback(thing.queue_free)
-
-
-## A small star of light in the grass.
-func _glint() -> MeshInstance3D:
-	var star := MeshInstance3D.new()
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.22, 0.22)
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	var glow := GradientTexture2D.new()
-	glow.fill = GradientTexture2D.FILL_RADIAL
-	glow.fill_from = Vector2(0.5, 0.5)
-	glow.fill_to = Vector2(1.0, 0.5)
-	glow.gradient = Gradient.new()
-	glow.gradient.offsets = [0.0, 0.18, 1.0]
-	glow.gradient.colors = [Color(1, 0.97, 0.85), Color(0.55, 0.5, 0.36), Color.BLACK]
-	mat.albedo_texture = glow
-	quad.material = mat
-	star.mesh = quad
-	star.position.y = 0.16
-	var tw := star.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
-	tw.tween_property(star, "scale", Vector3.ONE * 0.35, 0.8)
-	tw.tween_property(star, "scale", Vector3.ONE, 0.5)
-	tw.tween_interval(randf_range(0.3, 0.7))
-	return star
 
 
 # ---------------------------------------------------------------- Marian's butter

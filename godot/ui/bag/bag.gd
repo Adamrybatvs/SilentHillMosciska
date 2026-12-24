@@ -4,7 +4,8 @@
 ## there, and every change is announced on the right-hand side of the screen. The same name twice lies on the
 ## cloth once, with its number.
 ## Models and words: story/items.gd and items.json. A thing that does something has a Callable in `actions`
-## under its name (the bag closes first); the others only make him talk to himself.
+## under its name (the bag closes first), and if it does not always work, one in `conditions` that says whether
+## it does now. The others only make him talk to himself.
 ## The cloth lies in a world of its own, so fog, night and the lamps of the village do not reach it.
 ## Pictures and the rustle are made by make_bag.py.
 extends CanvasLayer
@@ -23,6 +24,7 @@ const EMPTY := "Pusto. Został paragon i zapach kiełbasy."
 
 var player: Node
 var actions := {}                                     # name of a thing -> Callable
+var conditions := {}                                  # name of a thing -> Callable that returns a bool
 var selected := 0
 var names: Array[String] = []                         # different things, in the order they came
 var holders: Array[Node3D] = []                       # those on the cloth now, from `first` on
@@ -104,7 +106,7 @@ func use() -> void:
 	if names.is_empty():
 		return
 	var thing := names[selected]
-	if actions.has(thing):
+	if actions.has(thing) and (not conditions.has(thing) or conditions[thing].call()):
 		close()
 		actions[thing].call()
 	else:
@@ -186,10 +188,12 @@ func _announce() -> void:
 	seen = player.inventory.duplicate()
 	owned = owned or not seen.is_empty()
 	var lines := PackedStringArray()
-	for thing in come:
-		lines.append("+  " + thing)
-	for thing in gone:
-		lines.append("–  " + thing)
+	for change: Array in [["+  ", come], ["–  ", gone]]:
+		var told: Array[String] = []
+		for thing: String in change[1]:
+			if thing not in told:
+				told.append(thing)
+				lines.append(change[0] + _counted(thing, change[1].count(thing)))
 	lines.append("[Tab]  Reklamówka")
 	toast.text = "\n".join(lines)
 	toast_left = TOAST
@@ -247,10 +251,13 @@ func _describe() -> void:
 		hint_label.text = "[Tab]  Schowaj"
 		return
 	var thing := names[selected]
-	var count: int = player.inventory.count(thing)
-	name_label.text = thing + ("   ×%d" % count if count > 1 else "")
+	name_label.text = _counted(thing, player.inventory.count(thing))
 	text_label.text = Things.texts.get(thing, {}).get("text", "Nie wiem, co to, ale szkoda wyrzucić.")
 	hint_label.text = "[E]  Użyj      [←] [→]  Wybierz      [Tab]  Schowaj"
+
+
+func _counted(thing: String, count: int) -> String:
+	return thing + ("   ×%d" % count if count > 1 else "")
 
 
 func _rustle(pitch: float) -> void:

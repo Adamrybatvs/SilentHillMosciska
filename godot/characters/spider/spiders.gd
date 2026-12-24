@@ -64,6 +64,8 @@ const SPOTS := [
 	["sufit wiaty", Vector3(185.5, 4.02, 24.3), Vector3(0, -1, 0), Vector3(0, 0, -1)],
 ]
 
+signal was_reset                                  # reset_all(): a restart after GAME OVER
+
 var main: Node
 var atmo: Node
 var spiders: Array = []
@@ -323,6 +325,36 @@ func claim_chase(s: Node) -> bool:
 	return true
 
 
+## The burning candle (story/candle.gd) whose light covers `p`, or null.
+func lit(p: Vector3) -> Node3D:
+	for candle in get_tree().get_nodes_in_group("candles"):
+		if candle.covers(p):
+			return candle
+	return null
+
+
+## Whoever is within the circle of a candle just lit runs from it, even from the middle of a chase.
+func drive_off(candle: Node3D) -> void:
+	for s in spiders + hunters:
+		if not s.visible or s.state in ["off", "gone", "crushed", "leap", "latch", "flee"] or not candle.covers(s.global_position):
+			continue
+		if s == attacker:
+			release_attack(s, false)
+		if s == chaser:
+			chaser = null
+		s.flee()
+
+
+## The broken jar (story/bait.gd) that hunter `h` smells, unless enough of them are at it already.
+func bait_for(h: Node3D) -> Node3D:
+	for bait in get_tree().get_nodes_in_group("baits"):
+		if not bait.smells() or bait.global_position.distance_to(h.global_position) > bait.SMELL or lit(bait.global_position):
+			continue
+		if h.state == "feast" or hunters.filter(func(o: Node3D) -> bool: return o.state == "feast").size() < bait.EATERS:
+			return bait
+	return null
+
+
 func strike(cam: Camera3D) -> bool:
 	if atmo == null or atmo.mode != "night" or main.player.stunned > 0.0:
 		return false
@@ -352,7 +384,22 @@ func strike(cam: Camera3D) -> bool:
 	return true
 
 
+## A blow of Pan Awokado's stick (characters/awokado/patrol.gd): crushed as by the player's plank, but
+## the player's score stays.
+func club(s: Node) -> bool:
+	if not s.visible or s.state in ["off", "gone", "crushed", "latch"]:
+		return false
+	if s == attacker:
+		release_attack(s, false)
+	if s == chaser:
+		chaser = null
+	s.crush()
+	return true
+
+
 func claim_attack(s: Node) -> bool:
+	if lit(_player_pos()):
+		return false
 	if grace > 0.0:
 		return false
 	if attacker != null and attacker != s:
@@ -390,6 +437,7 @@ func reset_all() -> void:
 	scatter()
 	for s in spiders + hunters:
 		s.set_active(atmo.mode == "night")
+	was_reset.emit()
 
 
 func hit(amount: float) -> void:

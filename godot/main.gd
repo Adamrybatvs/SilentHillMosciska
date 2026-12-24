@@ -10,6 +10,7 @@ var sun: DirectionalLight3D
 var weather_sun_basis: Basis
 var env: Environment
 var walker: Node3D
+var gear: Node                         # bottles, the shop's trade and what helps at night (story/gear.gd)
 # pedestrian loop in Blender ground coordinates: east along our pavement, across the road,
 # back west along the far verge (under the willow), across again at the lane mouth
 const WALK_LOOP := [Vector2(-8.0, -7.0), Vector2(40.0, -7.0), Vector2(42.0, -10.0), Vector2(44.0, -15.3),
@@ -66,6 +67,11 @@ func _ready() -> void:
 	wind.play()
 	_make_hud()
 	_load_voices()
+	gear = preload("res://story/gear.gd").new()
+	add_child(gear)
+	add_child(preload("res://characters/lemiesz/lemiesz.gd").new())
+	add_child(preload("res://characters/awokado/patrol.gd").new())
+	add_child(preload("res://story/thoughts.gd").new())
 	if preload("res://story/outbreak.gd").wanted():
 		var story: Node = preload("res://story/outbreak.gd").new()
 		story.name = "Outbreak"

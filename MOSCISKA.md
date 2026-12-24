@@ -306,6 +306,21 @@ Model buduje `build_marysia.py` (Blender, `blender -b --factory-startup -P build
 
 Głos: ElevenLabs „Sofia – Natural & Expressiva” (pt-BR), model `eleven_v4`, polsko-portugalskie zdania z kierunkiem „strong Brazilian Portuguese accent, broken Polish”. Ustawienia i teksty są w `voice.json`. Pierwotne surowe nagrania leżą w `out/marysia_raw/` (`py sound_design/marysia_voice.py` kopiuje je do gry i ucina ramki MP3 przed pierwszym słowem), a 52 nagrania (19 kwestii dialogowych i 7 ulicznych po dwa ujęcia) w `godot/characters/marysia/voice/` można odtworzyć skryptem `py sound_design/generate_marysia_voices.py` (bez `language_code`, żeby `eleven_v4` płynnie mieszał polski i portugalski). Test trasy, drzwi, sklepu i zdjęcia kontrolne: `Godot_console --path godot --script ../check_marysia.gd -- --shots=` (zrzuty w `out/godot/marysia_*.png`).
 
+### Marianna z Pingiem na boisku
+
+Co drugie wyjście Marianny to spacer z psem zamiast zakupów (`walk_next`), a pierwsze wyjście każdego ranka jest zawsze z Pingiem. Zachowanie jest w `godot/characters/marysia/dog_walk.gd` (stan `dog_walk` w `marysia.gd`). Wychodzą drzwiami Ewonki, idą chodnikiem na wschód (z ≈ 7,55, Pingo od strony domów) i wchodzą na boisko przejściem między barierkami przy x ≈ 226. Pingo niesie w pysku żółtą piłkę.
+
+- **Kiedy:** tylko w dzień. W fabule poza piątkowymi rozdziałami i tylko wtedy, gdy zostało co najmniej 100 s dnia (`DAY_NEEDED`). Między wyjściami Marianna siedzi w domu 35–70 s. Cały spacer z graczem u boku trwa około 7 minut. Odcinek ulicy, którego nikt nie widzi, jest pomijany. W dniu bez końca (`--no-story`) wychodzi z tego spacer mniej więcej co 10–15 minut, a pierwszy po około 6 minutach (wyliczone z prędkości i czasów postoju, nie zmierzone).
+- **Na boisku:** Pingo wypuszcza piłkę, węszy i odwiedza trzy kretowiska z dziesięciu (`HILLS_PER_WALK`, `PLACES` w `molehills.gd`). Kopie, wsadza nos do dziury i nasłuchuje. W trakcie spaceru kret wypycha jeden nowy kopiec i pies biegnie do niego. Na koniec siada przy Mariannie, przynosi piłkę i wracają.
+- **Przerwania:** gracza Marianna wita raz i zatrzymuje się, rozmowa [E] działa, a Pingo wtedy siada. We mgle i nocą oboje biegną do domu. Zakupów, wizyty w galerii i spaceru nie da się zacząć naraz, bo spacer jest jednym ze stanów Marianny.
+- **Mijanie Mariana i Grandy:** idą tym samym chodnikiem. Marianna i Pingo patrzą 2,4 s naprzód (`FORESIGHT`) i czekają, gdy dalszy marsz skończyłby się zderzeniem, a postój nie. Granda chowa się za Mariana już 6 m przed Marianną. Część `meet` sprawdza pięć takich spotkań, najmniejszy odstęp to 0,17 m.
+
+**Kretowiska** (`godot/characters/pingo/molehills.gd`, `molehill.gdshader`): wcześniej na boisku ich nie było. Kopiec przechodzi w dziurę w shaderze, a grudki ziemi lecą spod łap i zostają na trawie. Dziury zostają. Gdy całych kopców jest mniej niż sześć, stare dziury zmieniają się z powrotem w kopce, ale tylko poza wzrokiem gracza.
+
+**Pingo** (`godot/characters/pingo/pingo.gd`): trójkolorowy, gładkowłosy, wymodelowany według dwóch zdjęć użytkownika. Chodzi, kłusuje, galopuje, siada, węszy, kopie na zmianę przednimi łapami, merda i szczeka. Szczekanie i dyszenie to nagrania Grandy, nowych dźwięków ani kwestii nie ma. Model buduje `build_pingo.py` (Blender, `blender -b --factory-startup -P build_pingo.py`): skóra z pola odległości, łaty na pysku przeniesione ze zdjęcia jako obrysy, 317 tys. trójkątów sierści. Porównanie ze zdjęciami jest w `out/pingo/`.
+
+Podgląd: `Godot --path godot -- --no-story --pingo` zaczyna grę od tego spaceru. Test: `check_pingo.gd`, części `leave`, `street`, `pitch`, `home`, `rules`, `meet`, `story` (polecenia w nagłówku pliku), zrzuty w `out/godot/pingo_*.png`. Ostatni przebieg (2026-12-24): wszystkie części zaliczone. Łapy na płaskim nie przesuwają się o więcej niż 10 cm od miejsca postawienia, na schodkach o najwyżej 29 cm. W 2560×1440 na RTX 3070 Pingo kosztuje 0,8 ms z 2,6 m i 1,5 ms z 1,2 m, a mediana klatki przy nim to 14,3 ms.
+
 ## Marian w oknie
 
 Marian, mąż Ewonki (węzeł "Marian" w `main.tscn`, zachowanie w `godot/characters/marian/marian.gd`), co jakiś czas podchodzi do okna kuchni w bocznej ścianie domu z czerwonej cegły, otwiera je do środka, wychyla się i woła Jacka Helikoptera na pogaduchy. Pierwszy raz po 25–45 s, potem co 75–140 s, ale tylko gdy gracz jest bliżej niż 45 m, a Jacek stoi pod płotem i nie śpiewa ani nie rozmawia.
@@ -407,12 +422,74 @@ Tab wysypuje reklamówkę na ceratę i zatrzymuje grę (`godot/ui/bag/bag.gd`, w
 - Zawartość to nadal lista nazw `player.inventory`. Skrypty dodają i usuwają nazwy jak dotąd, a każdą zmianę widać przez 5 s po prawej stronie ekranu („+ Łyżka z rowu”).
 - Ta sama nazwa dodana kilka razy leży raz, z liczbą („×2”). Na ceracie mieści się 8 rzeczy, reszta jest na następnej. Limitu nie ma.
 - Nowa rzecz potrzebuje wpisu w `godot/story/items.json` (`text` to opis, `use` to odpowiedź bohatera na E) i modelu w `godot/story/items.gd`. Bez nich jest paczką obwiązaną sznurkiem.
-- Rzecz, która naprawdę coś robi, dostaje funkcję: `player.bag.actions["Nazwa"] = funkcja`. Reklamówka najpierw się zamyka. Na razie ma ją telefon: odtwarza nagranie, także po zakończeniu śledztwa, kiedy R już nie działa.
+- Rzecz, która naprawdę coś robi, dostaje funkcję: `player.bag.actions["Nazwa"] = funkcja`. Reklamówka najpierw się zamyka. Jeśli rzecz nie działa zawsze, `player.bag.conditions["Nazwa"]` mówi, czy działa teraz; gdy nie, bohater odpowiada tekstem z `use`. Funkcje mają telefon (odtwarza nagranie, także po zakończeniu śledztwa, kiedy R już nie działa) i ekwipunek na noc (niżej).
 - Kapsle i łyżka z rowu zostają teraz w reklamówce. Zastosowania jeszcze nie mają.
 
 Nadruk, zagniecenia, ceratę i szelest robi `py make_bag.py` (Pillow i numpy). Stół ma własny świat 3D, więc mgła i noc go nie dotyczą. Rzeczy rysują się raz przy starcie gry, bo inaczej pierwsze otwarcie trwało 111 ms. Obraz zamkniętej reklamówki ma 64×64 piksele, bo pełny trzymał w 1440p 380 MB pamięci karty.
 
 Test: `Godot_console --path godot --script ../check_bag.gd -- --shots= --no-story`. W oknie mierzy też czas otwarcia i zapisuje `out/godot/bag_*.png`, z `--headless` sprawdza samą logikę.
+
+### Ekwipunek na noc
+
+W dzień zbiera się butelki, w sklepie zamienia je na zakupy, a w nocy zakupy pomagają przeżyć (`godot/story/gear.gd`, węzeł `Gear`, dodane 2026-12-24).
+
+| Rzecz | Skąd | Co robi |
+|---|---|---|
+| Butelka zwrotna | 10 naraz, losowo w 17 miejscach od garaży i sklepu po galerię | 1 zł kaucji w sklepie |
+| Woda po ogórkach | schody pod nr 21 (Ewonka) albo sklep, 3 zł | zdejmuje 25 % obłąkania; przy zerowym pasku szkoda jej marnować |
+| Znicz | sklep, 4 zł | 60 s światła o promieniu 4,5 m, w ostatnich 10 s przygasa |
+| Słoik majonezu | schody pod nr 21 (Marianna) albo sklep, 5 zł | rzut przed siebie, około 9 m; do 3 łowców z promienia 22 m je przez 12 s |
+
+- Butelki i oba słoiki ze schodów wracają o świcie, po przebudzeniu w środę i po GAME OVER. Nowa butelka nie pojawia się bliżej niż 12 m od gracza.
+- Handel: odpowiedzi „Butelki przyniosłem.” i „Kupię coś na noc.” w `halinka/dialogue.json`. Kiedy Halinki nie ma za ladą (śledztwo, pierwsza mgła), leży tam jej kartka z tym samym handlem (`godot/story/kartka.json`), więc zakupy da się zrobić przed pierwszą nocą. W piątek Halinka ma rozmowę fabularną i butelek nie bierze.
+- Odpowiedź w rozmowie może mieć `do` zamiast `next`: funkcja o tej nazwie z `data["deeds"]` coś robi i zwraca następny węzeł (`dialogue_box.gd`).
+- Znicz (`candle.gd`): żaden pająk nie wchodzi w światło ani nie atakuje gracza, który w nim stoi. Kto był w środku przy zapalaniu, ucieka, a łowcy stają na skraju i patrzą. Zaczętego skoku znicz nie przerywa. Nie działa na stonogę (`centipede.gd`), która tylko straszy.
+- Majonez (`bait.gd`): łowcy zostawiają pościg i jedzą (stan `feast` w `spider.gd`), a przez 12 s od rzutu nikt nowy nie zaczyna pościgu. Jedzącego można zdzielić sztachetą. Pająki w kryjówkach nie reagują.
+- GAME OVER oddaje to, co gracz miał o zmroku.
+- Halinka mówi nowe kwestie (`kaucja`, `bez_butelek`, `kup_*`) głosem „Pola” z ElevenLabs, po jednym ujęciu (2026-12-24, spis w `godot/story/gear_voices.json`, pobiera je `sound_design/fetch_friday.py`). Kiedy bohater używa ogórków, znicza albo majonezu, mówi `said` z `items.json` swoim głosem (`voice` to nazwa pliku w `characters/player/voice`). Brzęk szkła (`brzek.wav`) robi `make_bag.py`.
+
+Test: `Godot_console --path godot --script ../check_gear.gd -- --shots= --no-story`, połówki `--half=day` i `--half=night` mogą iść równolegle. W oknie zapisuje `out/godot/gear_*.png`.
+
+## Lemiesz Mościska na boisku
+
+Drużyna, która wygrała jeden mecz w karierze, pozuje do zdjęcia przy bramce na wschodnim końcu boiska (`godot/characters/lemiesz/lemiesz.gd`, węzeł `Lemiesz`, dodane 2026-12-24). Z naszymi sąsiadami klub nie ma nic wspólnego i żaden z nich o nim nie mówi.
+
+- **Ekipa:** sześciu stoi w objęciach, dwóch leży z przodu przy piłce. Mrugają i oddychają, a głowy odwracają do gracza bliżej niż 7,5 m (`NOTICE`), z daleka patrzą w telefon przyklejony taśmą do kija.
+- **Dwie wersje:** pierwsza (2026-12-24, 11:54) miała ośmiu wymyślonych, dorosłych facetów w zielono-żółtych strojach z numerami i ksywkami. Leży w `out/lemiesz/` (`build_before.py`, `before.glb`, `before.png`), a ten folder jest poza gitem. W grze jest druga (12:37): stroje według klubowego zdjęcia i twarze rzutowane na modele z `textures/lemiesz_team.png` (`PORTRAITS`, `portrait()` w `build_lemiesz.py`), czyli prawdziwi ludzie.
+- **Pan Awokado** (trzeci od lewej, `godot/characters/awokado/awokado.gd`) ma twarz z `portret.png`, podpis i rozmowę pod [E], bez nagrań. Po nocy zaczyna od „Nic nie pamiętam, ale mam zakwasy…”. Reszta nic nie mówi. We mgle i w nocy chodzi po wsi, patrz niżej.
+- **Kiedy:** tylko w dzień. We mgle i nocą nikogo tam nie ma, razem z kolizją. Baner, tablica i siatka zostają.
+- **Baner** wisi na siatce od strony drogi (x 236,9–243,1), **tablica wyników** na dotąd pustej tablicy przy wejściu, niebieska siatka na bramce przy x = 254. Liczby na tablicy i hasła są wymyślone, poza jednym wygranym meczem.
+- **Grafiki** robi `make_lemiesz.py` (PIL, numpy): `baner.png`, `tablica.png`, `stroje.png` (przody i tyły ośmiu koszulek), `siatka.png`, `pilka.png`, `ziarno.png`. Herb od użytkownika leży w `textures/lemiesz_herb.webp`.
+- **Model** robi `build_lemiesz.py` (Blender, `blender -b --factory-startup -P build_lemiesz.py`, około minuty; `-- 0,3` buduje tylko tych graczy do `out/lemiesz/`). Lista `TEAM` opisuje wzrost, brzuch, włosy i minę każdego. Kolor, błoto, szorstkość i lamówki są w wierzchołkach, a `ekipa.gdshader` je czyta (opis na górze obu plików). `ekipa.glb` ma w imporcie włączone LOD-y i wyłączone styczne.
+- Kolor z wierzchołka trzeba w shaderze obciąć do zera przed `pow()`: przy MSAA na krawędzi trójkąta wychodzi ujemny, daje NaN, a poświata robi z niego białą kulę.
+
+Testy: `check_lemiesz.gd` (bez okna) i `check_lemiesz_perf.gd` (czas klatki z ekipą i bez niej). Mediana klatki w 2560×1440 na RTX 3070 (2026-12-24): z 3 m 10,1 ms z ekipą i 9,7 ms bez niej, z 9 m 9,2 ms z ekipą i 8,9 ms bez niej, od wejścia na boisko 9,7 ms z ekipą i 9,6 ms bez niej.
+
+### Pan Awokado we mgle i w nocy
+
+Dodane 2026-12-24. Osobna postać (`godot/characters/awokado/patrol.gd`, węzeł `AwokadoPatrol`, model `patrol.glb` z `build_awokado.py`): bluza z kapturem po wuju Młodym, dres i kij od telefonu drużyny. Twarz jest wymyślona, nie pochodzi ze zdjęcia. Na razie same napisy: nagrania wystarczy włożyć do `godot/characters/awokado/voice/` pod nazwami kluczy z `fog.json`, `lines.json` i rozmowy w `awokado.gd` (wybrany głos: ElevenLabs „Thomas Martin”). Młody mówi o nim nowe `awokado` w rozmowie o sąsiadach; brakuje `mlody/voice/day_awokado_1.mp3`.
+
+- W dzień go nie ma. W śledztwie (rozdziały przed `FREE`) też nie, bo wieś ma być wtedy pusta.
+- Pojawia się poza wzrokiem gracza, 18–40 m od niego. Chodzi po siatce nawigacji pająków.
+- Mgła: spaceruje 6–22 m od gracza i rozmawia pod [E] (`fog.json`). Zapadnięcie nocy zamyka rozmowę.
+- Noc: 8 s po zmroku zaczyna bić łowców (`spiders.club`), po jednym, z 14 s przerwy po każdym trafieniu. Najpierw bierze tego, który goni gracza (do 30 m od siebie), potem innych do 14 m. Jego trafienia nie wchodzą na licznik gracza, a pająki go nie zaczepiają.
+- Krzyki (`lines.json`): „Plecy!”, gdy łowca zachodzi gracza od tyłu, ostrzeżenie po 4,5 s stania, po ugryzieniu, po trafieniu i w ostatniej minucie nocy.
+- Zmierzone bez okna, 4 minuty nocy z graczem idącym przed siebie i wyzerowanym obłąkaniem: 11 zabitych pająków i 10 ugryzień gracza. Cztery ugryzienia to GAME OVER, więc noc dalej jest groźna.
+- Klatka w 2560×1440 (mediana z nim / bez niego): mgła 11,2 / 10,8 ms, noc 12,6 / 12,5 ms.
+
+Testy: `check_patrol.gd` (`-- --shots= --no-story`, cała noc z `--part=night4`), `check_patrol_story.gd` (prawdziwy cykl, `-- --siren=1 --fog-time=8 --night-time=75`), `check_patrol_perf.gd` (w oknie), rozmowy w `check_lemiesz.gd`.
+
+## Co bohater mruczy o wsi
+
+Dwadzieścia uwag gracza do samego siebie (`godot/story/thoughts.gd`, węzeł `Thoughts`, teksty w `thoughts.json`, dodane 2026-12-24). Każda pada raz na grę, gdy gracz podejdzie i patrzy na rzecz przez chwilę.
+
+- **Miejsca** (`PLACES`): pomnik, papuzi bliźniak, rura, skrzynki, tablica Lemiesza, murawa, galeria, a w sklepie kartka, wina i kalendarz. Do tego trzeci miniony hydrant i trzy dzieła z tą samą gębą w galerii.
+- **Ludzie:** po tym, jak Krzychu wyśle go do Chin albo Stasiu zapyta, czyj jest, przy śpiewającym Jacku, Marianie z grabiami, Młodym ze szpadlem i za trzecim razem, gdy Marianna mija go ze słoikiem.
+- **Noc:** pierwszy pająk i ptak na dachu. Reszta tylko w dzień.
+- Milczy, gdy ktoś mówi bliżej niż 14 m, gdy otwarte jest okno albo rozmowa, gdy fabuła coś z nim robi i przez 18 s po poprzedniej uwadze (`GAP`). Rozmowa rozpoczęta w trakcie uwagi ją ucina.
+- Nagrania to `godot/characters/player/voice/wies_<nazwa>.mp3`, po jednym ujęciu, ściągane przez `sound_design/fetch_friday.py`.
+
+Test: `check_thoughts.gd`, części `--part=places`, `people` i `night` mogą iść równolegle.
 
 ## Cykl gry: dzień, mgła, noc przetrwania
 
@@ -424,6 +501,22 @@ Normalna gra (`godot/story/outbreak.gd`) zaczyna się w zwykły dzień: gracz le
 4. Świt: ekran gaśnie, wraca dzień, pasek obłąkania się czyści, „Świt. Noc minęła.” i cykl biegnie od początku.
 
 Czas liczy się tylko wtedy, gdy gra nie stoi. N i T dalej przełączają wygląd ręcznie, a cykl idzie dalej od tego wyglądu z nowym czasem. Uruchomienia z `--shots`, `--dark`, `--night` albo `--no-story` pomijają cykl (`--night` daje noc z pająkami bez zegara). Do testów: `-- --siren=5` (pierwsza syrena po 5 s), `--fog-time=10` (długość mgły), `--night-time=30` (długość nocy).
+
+## Model pająków
+
+Pająki buduje `build_spider.py` (od 2026-12-24, wcześniej były to części z `nocturne.glb`, z których dalej korzystają stonoga i bocian). Każdą część buduje się osobno, mogą iść równolegle, każda trwa kilka sekund:
+
+`blender -b --factory-startup -P build_spider.py -- --part=body` (oraz `head0`, `head1`, `head2`, `textures`), potem `Godot --headless --path godot --import`.
+
+- Są trzy głowy, losowane dla każdego pająka przy starcie (`variant` w `spider.gd`): 0 wdowa z mokrymi włosami i rozdartymi policzkami, 1 bez nosa, z gronami pajęczych oczu i żuchwą otwieraną na boki, 2 uśmiechnięta, bez powiek, z kilkoma źrenicami w oku.
+- Głowy wyrzeźbione są z otwartymi ustami, a zamyka je `skin.gdshader`. Liczby `JAW` w `build_spider.py` i `spider_model.gd` muszą być takie same.
+- Przy otwieraniu ust wysuwają się kły (`_jaw`). Zamiast nogogłaszczek są ludzkie ręce (`palps`). Na odwłoku odciska się od środka twarz i dłonie.
+- Oczy (`eye.gdshader`) śledzą kamerę i odbijają światło latarki, więc z daleka widać najpierw świecące punkty.
+- Włosy to paski z `hairs.png` (`hair.gdshader`). Bliżej niż 6 m rysowana jest pełna sierść, dalej rzadka (`HAIR_NEAR` w `spider_model.gd`).
+- Projekt domyślnie wyłącza poziomy szczegółów przy imporcie. Pliki `body.glb` i `head_*.glb` mają w `.import` włączone `meshes/generate_lods`; bez tego jeden pająk to około 2,3 mln trójkątów na klatkę zamiast 0,4 mln.
+- Koszt w 2560×1440 (`check_spider.gd --where=cost`, 2026-12-24): jeden pająk z 2,2 m 0,7 ms GPU, cztery 2 ms (95. percentyl klatki 16,0 ms).
+
+Test: `Godot_console --path godot --script ../check_spider.gd -- --no-story --where=studio` (także `game` i `cost`; `cost` puszczać osobno). Zdjęcia trafiają do `out/spider`.
 
 ## Pająki-łowcy
 
@@ -474,6 +567,7 @@ W Godocie:
 - W trakcie gry nie wolno wołać `surface_get_arrays()` ani `get_faces()`: pobierają siatkę z karty graficznej i zatrzymują grę na 12–29 ms. Nagrania głosów wczytuje z wyprzedzeniem `main.gd` (`_load_voices`).
 - Blisko gracza cień korony rzuca rzadka kopia `~far` (`_switch_plants`). Trawniki też mają kopie `~far` (1/3 źdźbeł, 2,2 raza szersze) od 27 m.
 - LOD-y ma lista ciężkich siatek, którą `export_godot.py` wpisuje do `street.glb.import`, oraz modele postaci.
+- Menu Esc, „Noc (debug)”: przełącznik nocy do testów. Działa też w rozdziałach fabuły, gdzie T jest zablokowane (poza autobusem i chwilą, gdy fabuła sama zmienia porę). W rozdziałach noc trwa bez zegara, aż się ją wyłączy. Widać go tylko w wersji debug (edytor, exe Godota), nie w eksporcie release. Test: `check_night_switch.gd`.
 - Menu Esc, „Jakość obrazu”: Najwyższa (MSAA 4x), Zrównoważona (MSAA 2x, domyślna), Wydajna (MSAA 2x i FSR 77 %).
 - `daylight.gd` włącza SDFGI. `sdfgi_probe_bias = 3.0` usuwa czarny pas na krawężniku.
 - We mgle i w nocy cienie sięgają 60 m, a kamera 170 m (`FOG_FAR` w `fog_town.gd`).

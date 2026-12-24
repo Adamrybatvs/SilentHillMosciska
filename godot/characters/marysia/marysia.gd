@@ -8,6 +8,8 @@
 ## and opens a voiced [E] conversation (day / day with jar / fog / night). In fog or at night she
 ## hurries home and stays inside until day, though the player can still catch her and press [E].
 ## Uses Ewonka's door (sibling node "FrontDoor") only when Ewonka is not passing through it.
+## Every second time she goes out with the dog Pingo to the pitch instead (state "dog_walk", dog_walk.gd);
+## --pingo starts the game with that walk.
 ## Stays put in --shots runs.
 extends Node3D
 
@@ -40,7 +42,7 @@ const RESUME_DISTANCE := 4.2
 const TALK_DISTANCE := 3.2
 const SUB_DISTANCE := 14.5
 const HURRY_GAP := Vector2(9.0, 15.0)
-const TALK_STATES := ["to_shop", "to_home", "stopped", "at_shop", "leave", "shop_in", "shop_out"]
+const TALK_STATES := ["to_shop", "to_home", "stopped", "at_shop", "leave", "shop_in", "shop_out", "dog_walk"]
 
 const DIALOGUE_FILES := {
 	"day": "res://characters/marysia/dialogue.json",
@@ -117,6 +119,8 @@ var sub_box: PanelContainer
 var sub_label: Label
 var sub_tween: Tween
 var last_mutter_key := ""
+var dog_walk: Node3D              # characters/marysia/dog_walk.gd, with Pingo
+var skip: Array[RID] = []        # what her feet do not stand on
 
 
 func _ready() -> void:
@@ -173,6 +177,11 @@ func _ready() -> void:
 	door = get_parent().get_node_or_null("FrontDoor")
 	ewonka = get_parent().get_node_or_null("Ewonka")
 	atmosphere = get_parent().get_node_or_null("Atmosphere")
+	dog_walk = preload("res://characters/marysia/dog_walk.gd").new()
+	dog_walk.name = "DogWalk"
+	dog_walk.build(self)
+	skip = [body_col.get_rid(), dog_walk.pingo.body.get_rid()]
+	feet.exclude = skip
 
 	# start somewhere along the street, already on her way to the shop
 	var x := randf_range(-60.0, -14.0)
@@ -183,6 +192,11 @@ func _ready() -> void:
 			path.append(p)
 	path.append(SHOP_DOOR)
 	_set_state("to_shop")
+	if "--pingo" in OS.get_cmdline_user_args():
+		visible = false
+		body_col.process_mode = Node.PROCESS_MODE_DISABLED
+		wait = 2.0
+		_set_state("home")
 	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--shots=")):
 		frozen = true
 		global_position = Vector3(-2.0, 0.0, 7.0)
@@ -195,10 +209,10 @@ func _ground_y(p: Vector3) -> float:
 		return p.y
 	var top := maxf(p.y, global_position.y) + 1.1
 	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, top, p.z), Vector3(p.x, top - 3.0, p.z), 1)
-	if body_col:
-		q.exclude = [body_col.get_rid()]
+	q.exclude = skip
 	var hit := get_world_3d().direct_space_state.intersect_ray(q)
-	return hit.position.y if hit else p.y
+	var y: float = hit.position.y if hit else p.y
+	return maxf(y, door.hall_floor(p)) if door else y
 
 
 func _set_state(next: String) -> void:
@@ -315,6 +329,8 @@ func _physics_process(dt: float) -> void:
 	match state:
 		"talk":
 			_settle(dt)
+			if resume == "dog_walk":
+				dog_walk.tend(dt, camera)
 			rotation.y = lerp_angle(rotation.y, atan2(-to_player.x, -to_player.z), clampf(dt * 4.5, 0.0, 1.0))
 			var talk_eye := to_local(camera.global_position) - Vector3.UP * 1.5
 			can_talk = false
@@ -325,6 +341,10 @@ func _physics_process(dt: float) -> void:
 			return
 		"home":
 			visible = false
+			if state_time > wait and _door_free() and dog_walk.due():
+				dog_walk.start()
+				_set_state("dog_walk")
+				return
 			var clerk := get_parent().get_node_or_null("Halinka")
 			if clerk and clerk.is_in_group("gallery_visitor"):
 				return
@@ -335,6 +355,8 @@ func _physics_process(dt: float) -> void:
 				body_col.process_mode = Node.PROCESS_MODE_INHERIT
 				door.swing(1.0, 1.3)
 				_set_state("open_out")
+		"dog_walk":
+			dog_walk.run(dt, camera, near, to_player)
 		"open_out":
 			_settle(dt)
 			if state_time > 1.4:
@@ -429,20 +451,25 @@ func _physics_process(dt: float) -> void:
 				body_col.process_mode = Node.PROCESS_MODE_DISABLED
 				jar.visible = false
 				hurry = false
+				dog_walk.walk_next = true
 				wait = randf_range(HOME_TIME.x, HOME_TIME.y)
 				_set_state("home")
 
 	var talking := look_target != Vector3.INF
 	var eye := to_local(look_target if talking else camera.global_position) - Vector3.UP * 1.5
 	var walking := state in ["to_shop", "to_home", "leave", "enter", "shop_in", "shop_out"]
+	var with_dog: bool = state == "dog_walk" and (near > 3.0 or not dog_walk.greeted)
+	if with_dog:
+		eye = to_local(dog_walk.her_eyes()) - Vector3.UP * 1.5
 	can_talk = visible and not talking and not modal_open and dialogue == null \
-		and state in TALK_STATES and near < TALK_DISTANCE and absf(eye.y) < 2.2
+		and state in TALK_STATES and near < TALK_DISTANCE and absf(to_local(camera.global_position).y - 1.5) < 2.2 \
+		and (state != "dog_walk" or dog_walk.outdoors())
 	if talk_hint:
 		talk_hint.visible = can_talk
 	if talking or modal_open or not visible:
 		_hide_sub()
 	tag.visible = visible and outside and near < 4.5 and dialogue == null and (eye.z < 0.2 or talking)
-	_head(dt, eye, talking or (near < 6.0 and eye.z < 0.1 and not hurry), walking)
+	_head(dt, eye, talking or with_dog and eye.z < 0.1 or (near < 6.0 and eye.z < 0.1 and not hurry), walking)
 
 
 func _input(e: InputEvent) -> void:
@@ -460,6 +487,8 @@ func start_dialogue() -> void:
 		return
 	if mode_now == "day" and jar and jar.visible and data.get("nodes", {}).has("start_jar"):
 		data["start"] = "start_jar"
+	elif mode_now == "day" and state == "dog_walk":      # "start" is about the shop
+		data["start"] = "menu"
 	var camera := get_viewport().get_camera_3d()
 	var who: Node = camera.get_parent() if camera and camera.get_parent() is CharacterBody3D else null
 	voice.stop()

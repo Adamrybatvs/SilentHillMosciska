@@ -1,0 +1,59 @@
+{
+  "speaker": "Kartka na ladzie",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "text": "„Zaraz wracam. Butelki do skrzynki, kaucja w puszce, brać za odliczone. Kto zajebie choć gumę do żucia, tego poznam po butach. H.”",
+      "choices": [
+        {"text": "Wstaw butelki do skrzynki.", "do": "kaucja"},
+        {"text": "Weź coś z półki.", "do": "towar"},
+        {"text": "Odłóż kartkę.", "next": null}
+      ]
+    },
+    "kaucja": {
+      "text": "Butelki brzęczą w skrzynce, złotówki czekają w puszce. Na denku drugi napis: „Liczyłam. H.”",
+      "choices": [
+        {"text": "Weź coś z półki.", "do": "towar"},
+        {"text": "Odłóż kartkę.", "next": null}
+      ]
+    },
+    "bez_butelek": {
+      "text": "Skrzynka pusta, ręce też. Na dnie leży druga kartka: „Powietrza nie skupuję.”",
+      "choices": [
+        {"text": "Weź coś z półki.", "do": "towar"},
+        {"text": "Odłóż kartkę.", "next": null}
+      ]
+    },
+    "towar": {
+      "text": "Trzy rzeczy stoją osobno, z karteczkami. „Reszty nie ma i nie będzie.”"
+    },
+    "na_zeszyt": {
+      "text": "Za mało. Na puszce stoi jak wół: „Na zeszyt nie daję, nawet jak mnie nie ma.”",
+      "choices": [
+        {"text": "Weź coś innego.", "do": "towar"},
+        {"text": "Odłóż kartkę.", "next": null}
+      ]
+    },
+    "kup_ogorki": {
+      "text": "Karteczka na słoiku: „Ogórki zeżarł Marian. Woda na łeb, duszkiem, jak zaczną wołać po imieniu.”",
+      "choices": [
+        {"text": "Weź coś jeszcze.", "do": "towar"},
+        {"text": "Odłóż kartkę.", "next": null}
+      ]
+    },
+    "kup_znicz": {
+      "text": "Karteczka na zniczu: „Postawić na ziemi i nie odchodzić. Do światła to nie podejdzie.”",
+      "choices": [
+        {"text": "Weź coś jeszcze.", "do": "towar"},
+        {"text": "Odłóż kartkę.", "next": null}
+      ]
+    },
+    "kup_majonez": {
+      "text": "Karteczka na majonezie: „Nie otwierać na dworze po ciemku. Złazi się.”",
+      "choices": [
+        {"text": "Weź coś jeszcze.", "do": "towar"},
+        {"text": "Odłóż kartkę.", "next": null}
+      ]
+    }
+  }
+}

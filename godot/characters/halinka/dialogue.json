@@ -11,6 +11,8 @@
         {"text": "Co słychać we wsi?", "next": "wies"},
         {"text": "Co to za dziewczyna, co tu chodzi po majonez?", "next": "brazylijka"},
         {"text": "Ma pani drobne do stówy?", "next": "bank"},
+        {"text": "Butelki przyniosłem.", "do": "kaucja"},
+        {"text": "Kupię coś na noc.", "do": "towar"},
         {"text": "Nic, tylko patrzę.", "next": "nastepny"}
       ]
     },
@@ -23,6 +25,8 @@
         {"text": "Co słychać we wsi?", "next": "wies"},
         {"text": "Co to za dziewczyna, co tu chodzi po majonez?", "next": "brazylijka"},
         {"text": "Ma pani drobne do stówy?", "next": "bank"},
+        {"text": "Butelki przyniosłem.", "do": "kaucja"},
+        {"text": "Kupię coś na noc.", "do": "towar"},
         {"text": "Nic, tylko patrzę.", "next": "nastepny"}
       ]
     },
@@ -35,6 +39,8 @@
         {"text": "Co słychać we wsi?", "next": "wies"},
         {"text": "Co to za dziewczyna, co tu chodzi po majonez?", "next": "brazylijka"},
         {"text": "Ma pani drobne do stówy?", "next": "bank"},
+        {"text": "Butelki przyniosłem.", "do": "kaucja"},
+        {"text": "Kupię coś na noc.", "do": "towar"},
         {"text": "Nic, tylko patrzę.", "next": "nastepny"}
       ]
     },
@@ -47,6 +53,8 @@
         {"text": "Co słychać we wsi?", "next": "wies"},
         {"text": "Co to za dziewczyna, co tu chodzi po majonez?", "next": "brazylijka"},
         {"text": "Ma pani drobne do stówy?", "next": "bank"},
+        {"text": "Butelki przyniosłem.", "do": "kaucja"},
+        {"text": "Kupię coś na noc.", "do": "towar"},
         {"text": "Nic, tylko patrzę.", "next": "nastepny"}
       ]
     },
@@ -87,6 +95,58 @@
       "voice": ["voice/bank_1.mp3", "voice/bank_2.mp3"],
       "choices": [
         {"text": "Jeszcze jedno...", "next": "menu"},
+        {"text": "Dziękuję, do widzenia.", "next": null}
+      ]
+    },
+    "kaucja": {
+      "text": "Krzychowe, poznaję po śladach zębów. Po złotówce. I nie mówić po wsi, że skupuję, bo mi tu Jacek z całą piwnicą przyjedzie.",
+      "voice": ["voice/kaucja.mp3"],
+      "choices": [
+        {"text": "Kupię coś na noc.", "do": "towar"},
+        {"text": "Dziękuję, do widzenia.", "next": null}
+      ]
+    },
+    "bez_butelek": {
+      "text": "Jakie butelki? Pan mi tu powietrze na ladę stawia. Powietrza nie skupuję.",
+      "voice": ["voice/bez_butelek.mp3"],
+      "choices": [
+        {"text": "Jeszcze jedno...", "next": "menu"},
+        {"text": "Dziękuję, do widzenia.", "next": null}
+      ]
+    },
+    "towar": {
+      "text": "Drobne proszę. Reszty nie mam.",
+      "voice": ["voice/drobne_1.mp3", "voice/drobne_2.mp3"]
+    },
+    "na_zeszyt": {
+      "text": "Na zeszyt nie daję!",
+      "voice": ["voice/zeszyt_1.mp3", "voice/zeszyt_2.mp3"],
+      "choices": [
+        {"text": "To coś tańszego.", "do": "towar"},
+        {"text": "Dziękuję, do widzenia.", "next": null}
+      ]
+    },
+    "kup_ogorki": {
+      "text": "Ogórków nie ma, Marian zeżarł. Została woda. Jak we łbie zaczną gadać, to na raz, duszkiem. Mojemu staremu pomagało, dopóki żył.",
+      "voice": ["voice/kup_ogorki.mp3"],
+      "choices": [
+        {"text": "Coś jeszcze.", "do": "towar"},
+        {"text": "Dziękuję, do widzenia.", "next": null}
+      ]
+    },
+    "kup_znicz": {
+      "text": "Dla kogo, to ja nie pytam. Postawić na ziemi i nie odchodzić. Jak się pali, to to spod okna nie podchodzi.",
+      "voice": ["voice/kup_znicz.mp3"],
+      "choices": [
+        {"text": "Coś jeszcze.", "do": "towar"},
+        {"text": "Dziękuję, do widzenia.", "next": null}
+      ]
+    },
+    "kup_majonez": {
+      "text": "Następny majonezowy! Tylko na dworze po ciemku nie otwierać, bo się złazi takie, że miotłą nie odgonisz. Żre, aż mlaska.",
+      "voice": ["voice/kup_majonez.mp3"],
+      "choices": [
+        {"text": "Coś jeszcze.", "do": "towar"},
         {"text": "Dziękuję, do widzenia.", "next": null}
       ]
     },

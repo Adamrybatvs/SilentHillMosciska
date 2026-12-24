@@ -1,6 +1,6 @@
 ## Madness bar ("obłąkanie"), shown only at night (fog_town.gd mode "night"), bottom left.
 ## It fills from 0 % (green) to 100 % (red); each spider attack adds ATTACK_COST (spiders.gd calls
-## hurt()) and it never goes down by itself. At 100 % the screen goes black, GAME OVER, the game pauses;
+## hurt()) and it never goes down by itself; pickle water helps (soothe(), story/gear.gd). At 100 % the screen goes black, GAME OVER, the game pauses;
 ## Enter restarts: empty bar, player back at the place they started from, every spider back on its
 ## spot, still night (story/outbreak.gd starts the night clock again). From 75 % on the bar trembles
 ## and pulses. Dawn clears it (clear()).
@@ -147,6 +147,11 @@ func hurt(amount: float) -> bool:
 	return false
 
 
+## Takes `amount` off the bar (story/gear.gd).
+func soothe(amount: float) -> void:
+	madness = maxf(0.0, madness - amount)
+
+
 func _game_over() -> void:
 	over = true
 	sub.text = "Obłęd cię pochłonął.   •   Zabite pająki: %d" % main.get_node("Spiders").score
@@ -188,6 +193,9 @@ func restart() -> void:
 	var story := main.get_node_or_null("Outbreak")
 	if story:
 		story.restart_night()
+	var gear := main.get_node_or_null("Gear")
+	if gear:
+		gear.restart_night()
 	_refresh()
 
 
@@ -206,7 +214,7 @@ func _input(e: InputEvent) -> void:
 
 func _process(dt: float) -> void:
 	t += dt
-	shown = move_toward(shown, madness, dt * (12.0 if shown < madness else 200.0))
+	shown = move_toward(shown, madness, dt * (12.0 if shown < madness else 40.0))
 	lag.size.x = BAR_W * madness / MAX
 	fill.size.x = BAR_W * shown / MAX
 	percent.text = "%d %%" % roundi(shown)

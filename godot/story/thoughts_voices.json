@@ -1,0 +1,192 @@
+{
+ "scene": "What the hero mutters about the village, texts in story/thoughts.json",
+ "provider": "ElevenLabs",
+ "model_id": "eleven_v4",
+ "takes": "one per line",
+ "flow_id": "Vyvm393gvBwufNw5fn28",
+ "voices": {
+  "Ty": "fLZhk4WU3IP6iEe0HEPQ"
+ },
+ "lines": [
+  {
+   "file": "characters/player/voice/wies_pomnik.mp3",
+   "who": "Ty",
+   "text": "Inni królowie mają berło, a ten flaszkę. I więcej zniczy niż mój dziadek.",
+   "direction": "[muttering to himself, amused]",
+   "generation_id": "Ewj4ZxD6VpvEL3EwNoo2",
+   "seconds": 5.84,
+   "cut_start": 0
+  },
+  {
+   "file": "characters/player/voice/wies_blizniak.mp3",
+   "who": "Ty",
+   "text": "Połowa domu jak papuga, połowa jak pogrzeb. Ci to się, kurwa, na pewno nie odzywają.",
+   "direction": "[muttering to himself, amused]",
+   "generation_id": "FxlEXkYWSrDwfwnPFUCS",
+   "seconds": 6.08,
+   "cut_start": 0
+  },
+  {
+   "file": "characters/player/voice/wies_rura.mp3",
+   "who": "Ty",
+   "text": "Rura po całej ścianie, antena na antenie. Ten dom wygląda jak podpięty pod kroplówkę.",
+   "direction": "[muttering to himself, deadpan]",
+   "generation_id": "HhKOBEzM7WZ8MpetNtTR",
+   "seconds": 6.32,
+   "cut_start": 0
+  },
+  {
+   "file": "characters/player/voice/wies_hydrant.mp3",
+   "who": "Ty",
+   "text": "Trzeci hydrant na jednej ulicy. Ile razy im ten bimber wyjebał?",
+   "direction": "[muttering to himself, puzzled]",
+   "generation_id": "Lna0DVNCedwxRo8mtdj7",
+   "seconds": 4.88,
+   "cut_start": 0
+  },
+  {
+   "file": "characters/player/voice/wies_skrzynki.mp3",
+   "who": "Ty",
+   "text": "Więcej skrzynek niż ludzi w całej gminie. A jabłka i tak poszły na wino.",
+   "direction": "[muttering to himself, deadpan]",
+   "generation_id": "Su4LR9zgoCpcajKe0Brz",
+   "seconds": 4.96,
+   "cut_start": 0
+  },
+  {
+   "file": "characters/player/voice/wies_lemiesz.mp3",
+   "who": "Ty",
+   "text": "Lemiesz Mościska. Jeden wygrany mecz w całej historii. Rywal pewnie pojechał do tych drugich Mościsk.",
+   "direction": "[reading a sign, then amused]",
+   "generation_id": "JLavQOwT2zQzdHnclKUI",
+   "seconds": 7.04,
+   "cut_start": 0
+  },
+  {
+   "file": "characters/player/voice/wies_murawa.mp3",
+   "who": "Ty",
+   "text": "Lemiesz, bo orzą murawę. Głównie ryjem.",
+   "direction": "[muttering to himself, dry]",
+   "generation_id": "IBvTqeFzoZteFmtHIkUe",
+   "seconds": 3.6,
+   "cut_start": 0
+  },
+  {
+   "file": "characters/player/voice/wies_galeria.mp3",
+   "who": "Ty",
+   "text": "Galeria sztuki, a w oknach kraty. Tu prędzej zajebią rynnę niż obraz.",
+   "direction": "[muttering to himself, amused]",
+   "generation_id": "77k38eOCWh5FN78NdPYB",
+   "seconds": 5.6,
+   "cut_start": 0
+  },
+  {
+   "file": "characters/player/voice/wies_ryj.mp3",
+   "who": "Ty",
+   "text": "W futrze, w zbroi, u świętej Anny. Wszędzie ten sam ryj. Boję się iść do kibla.",
+   "direction": "[muttering to himself, uneasy]",
+   "generation_id": "ItjzkTApsAeOwaXpzs2l",
+   "seconds": 7.04,
+   "cut_start": 0
+  },
+  {
+   "file": "characters/player/voice/wies_kartka.mp3",
+   "who": "Ty",
+   "text": "Nietrzeźwym nie sprzedają. To kto tu, kurwa, robi zakupy?",
+   "direction": "[whispering to himself, amused]",
+   "generation_id": "pkRkZsgaSbwEJDmc80yz",
+   "seconds": 4.32,
+   "cut_start": 0
+  },
+  {
+   "file": "characters/player/voice/wies_wina.mp3",
+   "who": "Ty",
+   "text": "„Sołtys”, „Mocny Rów”, „Mgła z Mościsk”. To nie są wina, to jest plan wieczoru.",
+   "direction": "[reading labels slowly, then amused]",
+   "generation_id": "263bbnLK0QoZK0iiAJe1",
+   "seconds": 7.36,
+   "cut_start": 0
+  },
+  {
+   "file": "characters/player/voice/wies_kalendarz.mp3",
+   "who": "Ty",
+   "text": "Na dworze zielono, a w sklepie grudzień. Po babie za ladą widać, że już od dawna.",
+   "direction": "[whispering to himself, deadpan]",
+   "generation_id": "pLaOmQMv4HEsnZe86YKP",
+   "seconds": 6,
+   "cut_start": 0
+  },
+  {
+   "file": "characters/player/voice/wies_chiny.mp3",
+   "who": "Ty",
+   "text": "Obcy chłop wysyła mnie do Chin. A ja do Warszawy nie mam czym wrócić.",
+   "direction": "[muttering to himself, resigned]",
+   "generation_id": "Y8Qg4h2EYp4i3jXFsNqy",
+   "seconds": 4.72,
+   "cut_start": 0
+  },
+  {
+   "file": "characters/player/voice/wies_spiew.mp3",
+   "who": "Ty",
+   "text": "Myślałem, że pies się złapał we wnyki. A to chłop śpiewa.",
+   "direction": "[muttering to himself, relieved]",
+   "generation_id": "Jn8qzR1mtRvQJ3Rb2Dqx",
+   "seconds": 4,
+   "cut_start": 0
+  },
+  {
+   "file": "characters/player/voice/wies_majonez.mp3",
+   "who": "Ty",
+   "text": "Trzeci raz mija mnie z majonezem. Albo ona je to wiadrami, albo ja, kurwa, chodzę w kółko.",
+   "direction": "[muttering to himself, uneasy]",
+   "generation_id": "u7sXBWmOZY4lsJlbsNRI",
+   "seconds": 6.72,
+   "cut_start": 0
+  },
+  {
+   "file": "characters/player/voice/wies_grabie.mp3",
+   "who": "Ty",
+   "text": "Chłop o grabiach zamiast laski. Na NFZ by czekał do wiosny.",
+   "direction": "[muttering to himself, deadpan]",
+   "generation_id": "w04qu9sTZA8n59C8nzBp",
+   "seconds": 4.64,
+   "cut_start": 0
+  },
+  {
+   "file": "characters/player/voice/wies_szpadel.mp3",
+   "who": "Ty",
+   "text": "Typ robi biceps szpadlem. Grządka przekopana, nogi zapomniane.",
+   "direction": "[muttering to himself, amused]",
+   "generation_id": "0DUw6S0PGo9rS3VYEptS",
+   "seconds": 5.28,
+   "cut_start": 0
+  },
+  {
+   "file": "characters/player/voice/wies_czyj.mp3",
+   "who": "Ty",
+   "text": "Prawie trzydzieści lat na karku, a ten pyta, czyj ja jestem.",
+   "direction": "[muttering to himself, offended]",
+   "generation_id": "e8f8zxgm0NQVEDDfdUke",
+   "seconds": 3.76,
+   "cut_start": 0
+  },
+  {
+   "file": "characters/player/voice/wies_pajak.mp3",
+   "who": "Ty",
+   "text": "Pająk z ludzką mordą. Najgorsze, że skądś ją znam.",
+   "direction": "[whispering, terrified]",
+   "generation_id": "gg4DnMnUm4J40Jr95nwv",
+   "seconds": 4.88,
+   "cut_start": 0
+  },
+  {
+   "file": "characters/player/voice/wies_bocian.mp3",
+   "who": "Ty",
+   "text": "Bocian. Tylko że bocian, kurwa, nie ma takiej szyi.",
+   "direction": "[whispering, scared]",
+   "generation_id": "o4POSvdZUvKc9cmvbnIV",
+   "seconds": 4.4,
+   "cut_start": 0
+  }
+ ]
+}

@@ -224,6 +224,10 @@
           "next": "stasiu"
         },
         {
+          "text": "A Pan Awokado?",
+          "next": "awokado"
+        },
+        {
           "text": "Zapytam o coś innego...",
           "next": "menu"
         },
@@ -252,6 +256,22 @@
       "voice": [
         "voice/day_stasiu_1.mp3",
         "voice/day_stasiu_2.mp3"
+      ]
+    },
+    "awokado": {
+      "text": "Awokado? Rodzina, byku. Klata jest, plecy są. Nogi po mnie.",
+      "choices": [
+        {
+          "text": "Zapytam o coś innego...",
+          "next": "menu"
+        },
+        {
+          "text": "Trzymaj się, lecę dalej.",
+          "next": "bye"
+        }
+      ],
+      "voice": [
+        "voice/day_awokado_1.mp3"
       ]
     },
     "noc": {

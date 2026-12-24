@@ -5,8 +5,9 @@
 ## dwa problemy to jest problem."), and opens a voiced dialogue on [E] (day / fog / night).
 ## The arm poses are quaternions solved offline (numerical IK) for the pivots of build_ewonka.py.
 ## Every 40-75 s she goes into the house: turns to the door, reaches for the handle, the door opens
-## (Luna is in the hall behind it), she walks in and the door shuts. 14-28 s later the door opens
-## from inside, she walks out with a fresh cigarette and the door shuts behind her. The door, the
+## Luna, who is out with her by day, comes running and goes in first, she walks in and the door shuts.
+## 14-28 s later the door opens from inside, Luna shoots out (luna.gd), she walks out with a fresh
+## cigarette and the door shuts behind her. The door, the
 ## hall and Luna belong to the sibling node "FrontDoor" (front_door.gd). Not in --shots runs.
 extends StaticBody3D
 
@@ -61,6 +62,7 @@ const IN_TIME := Vector2(14.0, 28.0)        # seconds in the house
 const WALK_SPEED := 0.65
 const DOOR_STOP := Vector3(0.05, 0.69, 3.3)   # in front of the closed leaf (parent coordinates)
 const INSIDE := Vector3(0.08, 0.69, 0.85)     # far end of the hall, in the dark
+const DOG_PATIENCE := 9.0                      # seconds she holds the door for Luna
 const REACH_L_SHOULDER := Quaternion(Vector3.RIGHT, -1.05)
 const REACH_L_ELBOW := Quaternion(Vector3.RIGHT, -0.45)
 
@@ -399,7 +401,7 @@ func _pick_mutter() -> String:
 		return PROBLEM_LINE
 	var pool: Array[String] = []
 	for line: String in MUTTER_LINES:
-		if line != last_mutter:
+		if line != last_mutter and (_luna_in() or not line.contains("drapać")):      # nobody scratches at the door while she is out
 			pool.append(line)
 	var chosen: String = pool.pick_random() if not pool.is_empty() else PROBLEM_LINE
 	last_mutter = chosen
@@ -541,7 +543,7 @@ func _trip(delta: float) -> void:
 			if state_time >= 0.5 and not door.is_open() and door.angle > -0.05:
 				door.swing(1.0, 1.3)
 				cigarette.visible = false          # put out on the step before going in
-			if state_time >= 2.1:
+			if state_time >= 2.1 and (_luna_in() or state_time > DOG_PATIENCE):
 				_enter("walk_in")
 		"walk_in":
 			var done := _walk(delta)
@@ -552,7 +554,7 @@ func _trip(delta: float) -> void:
 		"inside":
 			if state_time >= in_time:
 				_enter("open_out")
-		"open_out":                               # the door opens from inside: Luna in the doorway
+		"open_out":                               # the door opens from inside: Luna shoots out
 			if state_time >= 1.6:
 				_enter("walk_out")
 		"walk_out":
@@ -565,6 +567,10 @@ func _trip(delta: float) -> void:
 				_enter("out")
 	_reach_pose()
 	ember_mat.emission_energy_multiplier = 1.2
+
+
+func _luna_in() -> bool:
+	return door == null or door.luna == null or door.luna.is_home()
 
 
 ## Walks along `path` (parent coordinates), turning to face the way she goes. True when there.

@@ -6,6 +6,7 @@ contents are spilled on, and the rustle. Run: py make_bag.py   (Pillow and numpy
   reklamowka_n.png  normals from the same height (OpenGL, green up)
   cerata.png        checked oilcloth, 1.7 x 1.13 m, with glass rings and a cigarette burn
   szelest.wav       half a second of crackling plastic, synthesised
+  brzek.wav         a bottle knocked against another, synthesised
 """
 import wave
 from pathlib import Path
@@ -132,15 +133,31 @@ def rustle():
         out[at:at + length] += snap * RNG.lognormal(-1.2, 0.8)
     out = out[:n] + RNG.normal(size=n) * envelope * 0.02
     out = np.diff(out, prepend=0) * 0.6 + out * 0.4                                # thin, no lows
-    out *= 0.35 / np.abs(out).max()
-    with wave.open(str(OUT / "szelest.wav"), "wb") as f:
+    save("szelest.wav", out, 0.35)
+
+
+def clink():
+    rate, seconds = 44100, 0.7
+    t = np.arange(int(rate * seconds)) / rate
+    out = np.zeros(t.size)
+    for start, loud, pitch in [(0.0, 1.0, 1.0), (0.085, 0.45, 1.06)]:              # knocks once and again
+        s = np.clip(t - start, 0, None)
+        for tone, level, fall in [(1870, 0.5, 9), (2960, 1.0, 13), (4730, 0.7, 19), (7120, 0.4, 30), (9800, 0.2, 45)]:
+            out += (t >= start) * loud * level * np.sin(2 * np.pi * tone * pitch * s) * np.exp(-fall * s)
+        out += (t >= start) * loud * RNG.normal(size=t.size) * np.exp(-900 * s) * 0.8
+    save("brzek.wav", out * np.clip((seconds - t) / 0.05, 0, 1), 0.3)
+
+
+def save(name, out, peak, rate=44100):
+    with wave.open(str(OUT / name), "wb") as f:
         f.setnchannels(1)
         f.setsampwidth(2)
         f.setframerate(rate)
-        f.writeframes((out * 32767).astype("<i2").tobytes())
+        f.writeframes((out * peak / np.abs(out).max() * 32767).astype("<i2").tobytes())
 
 
 bag()
 oilcloth()
 rustle()
+clink()
 print("saved to", OUT)

@@ -1,7 +1,8 @@
 ## The things that fit in the player's bag, as models: held up before his eyes when found
 ## (story/errands.gd) and laid out on the oilcloth (ui/bag/bag.gd). All are in their real size and lie
 ## face up. Names, descriptions and what he says when he tries to use them are in items.json, keyed by
-## the name used in player.inventory. A new thing needs an entry there and a model here; without them
+## the name used in player.inventory. "said" is what he says when he does use one of the things that work
+## (story/gear.gd), "voice" its recording in characters/player/voice; "use" is then his excuse for not using it now. A new thing needs an entry there and a model here; without them
 ## it shows as a parcel in newspaper.
 extends RefCounted
 
@@ -65,6 +66,63 @@ static func model(what: String) -> Node3D:
 				var coin := _part(thing, _disc(0.0085 + 0.0014 * (i % 3), 0.0021), at, gold if i % 3 else steel)
 				coin.rotation = Vector3(0.10 * sin(i * 1.7), 0, 0.10 * cos(i * 2.9))
 				_print(coin, ["2", "5", "10"][i % 3], Vector3(0, 0.0013, 0), 0.009, Color(0.16, 0.12, 0.06)).rotation.y = i * 1.3
+		"zlotowka":
+			for at in [Vector3(-0.019, 0, 0.004), Vector3(0.016, 0, -0.012), Vector3(0.012, 0.0024, 0.014)]:
+				var coin := _part(thing, _disc(0.0118, 0.0022), at, steel)
+				_print(coin, "1 ZŁ", Vector3(0, 0.0014, 0), 0.0075, Color(0.13, 0.13, 0.14)).rotation.y = at.x * 22.0
+		"butelka":                                    # a stubby third of a litre, on its side
+			var bottle := Node3D.new()
+			bottle.rotation = Vector3(PI / 2, 0, 0)
+			thing.add_child(bottle)
+			var brown := _mat("4a2508", 0.07)
+			_part(bottle, _lathe([Vector2(0, -0.088), Vector2(0.027, -0.088), Vector2(0.0305, -0.083), Vector2(0.0305, 0.018),
+				Vector2(0.027, 0.034), Vector2(0.0165, 0.054), Vector2(0.0130, 0.066), Vector2(0.0126, 0.080),
+				Vector2(0.0143, 0.081), Vector2(0.0143, 0.087), Vector2(0.0105, 0.088), Vector2(0.0100, 0.070)]), Vector3.ZERO, brown)
+			_part(bottle, _lathe([Vector2(0.0308, -0.062), Vector2(0.0308, -0.006)]), Vector3.ZERO, _mat("d9cda8", 0.8))
+			_part(bottle, _lathe([Vector2(0.0310, -0.052), Vector2(0.0310, -0.038)]), Vector3.ZERO, _mat("8f1d1a", 0.8))
+		"ogorki":
+			var brine := _mat("8f9440", 0.35)
+			var dill := _mat("3c5520", 0.9)
+			for i in 7:
+				var sprig := _part(thing, _box(0.0022, 0.075 - 0.006 * (i % 3), 0.0022), Vector3(0.0417 * cos(i * 2.1), -0.014 + 0.004 * (i % 4), 0.0417 * sin(i * 2.1)), dill)   # it is cloudy, only what touches the glass shows
+				sprig.rotation = Vector3(0.12 * sin(i * 1.9), -i * 2.1, 0.0)
+				sprig.rotate_object_local(Vector3.RIGHT, 0.2 * cos(i * 2.7))
+			var clove := SphereMesh.new()
+			clove.radius = 0.010
+			clove.height = 0.017
+			_part(thing, clove, Vector3(0.016, -0.050, 0.035), _mat("ece5cf", 0.5))
+			_part(thing, _lathe([Vector2(0, -0.066), Vector2(0.040, -0.066), Vector2(0.0425, -0.060), Vector2(0.0425, 0.026), Vector2(0, 0.027)]), Vector3.ZERO, brine)
+			_part(thing, _lathe([Vector2(0, -0.069), Vector2(0.041, -0.069), Vector2(0.0445, -0.063), Vector2(0.0445, 0.034),
+				Vector2(0.0385, 0.052), Vector2(0.0385, 0.058)]), Vector3.ZERO, _glass("dfe9d8", 0.16))
+			_part(thing, _lathe([Vector2(0.0405, 0.052), Vector2(0.0405, 0.067), Vector2(0.039, 0.069), Vector2(0, 0.069)]), Vector3.ZERO, gold)
+			_print(thing, "OGÓRKI\n(sama woda)", Vector3(0, 0.0698, 0), 0.0105, Color("3a2408"))
+		"majonez":
+			var cream := _mat("f1e4b4", 0.3)
+			_part(thing, _lathe([Vector2(0, -0.055), Vector2(0.034, -0.055), Vector2(0.0385, -0.050), Vector2(0.0385, 0.022),
+				Vector2(0.034, 0.036), Vector2(0.034, 0.042)]), Vector3.ZERO, cream)
+			_part(thing, _lathe([Vector2(0.0388, -0.040), Vector2(0.0388, 0.014)]), Vector3.ZERO, _mat("f6c21c", 0.45))
+			_part(thing, _lathe([Vector2(0.0390, -0.030), Vector2(0.0390, -0.022)]), Vector3.ZERO, _mat("1f7a35", 0.45))
+			_part(thing, _lathe([Vector2(0.0362, 0.036), Vector2(0.0362, 0.050), Vector2(0.0350, 0.052), Vector2(0, 0.052)]), Vector3.ZERO, _mat("1f7a35", 0.3, 0.2))
+			_print(thing, "MAJONEZ\nduży", Vector3(0, 0.0528, 0), 0.0125, Color.WHITE)
+		"znicz":
+			_part(thing, _lathe([Vector2(0, -0.075), Vector2(0.026, -0.075), Vector2(0.0285, -0.071), Vector2(0.036, 0.012),
+				Vector2(0.036, 0.030), Vector2(0.033, 0.034)]), Vector3.ZERO, _mat("8e0b0c", 0.08))
+			_part(thing, _lathe([Vector2(0.0385, 0.030), Vector2(0.0385, 0.037), Vector2(0.030, 0.050), Vector2(0.0225, 0.055),
+				Vector2(0.0225, 0.060), Vector2(0.012, 0.070), Vector2(0, 0.073)]), Vector3.ZERO, gold)
+			for i in 6:
+				_part(thing, _box(0.004, 0.010, 0.004), Vector3(0.0315 * cos(i * TAU / 6), 0.0445, 0.0315 * sin(i * TAU / 6)), _mat("1b1206", 0.9))
+		"plama":                                      # what is left of a thrown jar
+			var edge := PackedVector2Array()
+			for i in 40:
+				var a := TAU * i / 40.0
+				edge.append(Vector2.from_angle(a) * (0.27 + 0.07 * sin(a * 3.0 + 1.0) + 0.045 * sin(a * 7.0) + 0.02 * sin(a * 11.0 + 2.0)))
+			_part(thing, _slab(edge, 0.014, 0.0, 0.006), Vector3(0, 0.006, 0), _mat("f1e4b4", 0.22))
+			for i in 9:
+				var shard := _part(thing, _slab(PackedVector2Array([Vector2(-0.02, -0.012), Vector2(0.024, -0.004), Vector2(-0.004, 0.022)]), 0.003),
+					Vector3(0.24 * cos(i * 2.3) * sqrt(i / 9.0), 0.018, 0.24 * sin(i * 2.3) * sqrt(i / 9.0)), _glass("e8efe6", 0.45))
+				shard.rotation = Vector3(0.5 * sin(i * 1.3), i * 1.1, 0.5 * cos(i * 2.2))
+			_part(thing, _lathe([Vector2(0.0362, -0.008), Vector2(0.0362, 0.006), Vector2(0.0350, 0.008), Vector2(0, 0.008)]),
+				Vector3(0.20, 0.022, -0.12), _mat("1f7a35", 0.3, 0.2)).rotation.x = 0.25
 		"telefon":
 			var dark := _mat("17181b", 0.25)
 			_part(thing, _slab(_rect(0.076, 0.156), 0.009, 0.011, 0.002), Vector3.ZERO, dark)
@@ -80,11 +138,48 @@ static func model(what: String) -> Node3D:
 	return thing
 
 
+## A small star of light that shows a small thing lying in the grass.
+static func glint() -> MeshInstance3D:
+	var star := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.22, 0.22)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	var glow := GradientTexture2D.new()
+	glow.fill = GradientTexture2D.FILL_RADIAL
+	glow.fill_from = Vector2(0.5, 0.5)
+	glow.fill_to = Vector2(1.0, 0.5)
+	glow.gradient = Gradient.new()
+	glow.gradient.offsets = [0.0, 0.18, 1.0]
+	glow.gradient.colors = [Color(1, 0.97, 0.85), Color(0.55, 0.5, 0.36), Color.BLACK]
+	mat.albedo_texture = glow
+	quad.material = mat
+	star.mesh = quad
+	star.position.y = 0.16
+	star.visibility_range_end = 45.0
+	var tw := star.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	tw.tween_property(star, "scale", Vector3.ONE * 0.35, 0.8)
+	tw.tween_property(star, "scale", Vector3.ONE, 0.5)
+	tw.tween_interval(randf_range(0.3, 0.7))
+	return star
+
+
 static func _mat(color: String, roughness: float, metallic := 0.0) -> StandardMaterial3D:
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(color)
 	mat.roughness = roughness
 	mat.metallic = metallic
+	return mat
+
+
+static func _glass(color: String, alpha: float) -> StandardMaterial3D:
+	var mat := _mat(color, 0.05)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color.a = alpha
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	return mat
 
 
@@ -105,6 +200,28 @@ static func _disc(radius: float, height: float) -> CylinderMesh:
 
 static func _rect(x: float, y: float) -> PackedVector2Array:
 	return PackedVector2Array([Vector2(-x, -y) / 2, Vector2(x, -y) / 2, Vector2(x, y) / 2, Vector2(-x, y) / 2])
+
+
+## A round thing turned from `profile`: (radius, height) from the bottom up along the outside.
+static func _lathe(profile: PackedVector2Array) -> ArrayMesh:
+	const AROUND := 28
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var group := 0
+	for k in profile.size() - 1:
+		var along := (profile[k + 1] - profile[k]).normalized()
+		if k > 0 and along.dot((profile[k] - profile[k - 1]).normalized()) < 0.75:
+			group += 1                                # a real edge, not a curve
+		tool.set_smooth_group(group)
+		for i in AROUND:
+			var ring: Array[Vector3] = []
+			for at: Array in [[k, i], [k, i + 1], [k + 1, i + 1], [k + 1, i]]:
+				var a: float = TAU * (at[1] % AROUND) / AROUND
+				ring.append(Vector3(profile[at[0]].x * cos(a), profile[at[0]].y, profile[at[0]].x * sin(a)))
+			for v in [0, 1, 2, 0, 2, 3]:
+				tool.add_vertex(ring[v])
+	tool.generate_normals()
+	return tool.commit()
 
 
 ## A flat piece `height` thick cut along `outline` (seen from above), its corners rounded by about `corner`

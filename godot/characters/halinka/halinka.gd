@@ -9,6 +9,7 @@
 ## Polish, and finally finds exact change. Then `served` lets her go home. While the scene runs
 ## the player's barks and E are held back; an open dialogue pauses it.
 ## E at the counter opens dialogue.json, starting at start / start_fog / start_night by the hour.
+## Buying and returning bottles is story/gear.gd's business.
 extends StaticBody3D
 
 const DISPLAY_NAME := "Pani Halinka"
@@ -419,6 +420,7 @@ func start_dialogue() -> void:
 		push_error("Cannot read " + DIALOGUE_FILE)
 		return
 	data["start"] = STARTS.get(_current_mode(), "start")
+	get_parent().get_node("Gear").serve(data)
 	var camera := get_viewport().get_camera_3d()
 	var who: Node = camera.get_parent() if camera and camera.get_parent() is CharacterBody3D else null
 	voice.stop()

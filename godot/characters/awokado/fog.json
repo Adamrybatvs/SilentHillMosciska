@@ -1,0 +1,172 @@
+{
+  "speaker": "Pan Awokado",
+  "start": "wejscie",
+  "nodes": {
+    "wejscie": {
+      "text": "Stój! A, to ty. Już ci miałem zajebać.",
+      "choices": [
+        {
+          "text": "Gdzie reszta drużyny?",
+          "next": "druzyna"
+        },
+        {
+          "text": "Po co ci kij?",
+          "next": "kij"
+        },
+        {
+          "text": "Skąd ta bluza?",
+          "next": "bluza"
+        },
+        {
+          "text": "Nie boisz się?",
+          "next": "strach"
+        },
+        {
+          "text": "Co robimy w nocy?",
+          "next": "noc"
+        },
+        {
+          "text": "Dobra, trzymaj się."
+        }
+      ],
+      "voice": [
+        "voice/wejscie.mp3"
+      ]
+    },
+    "druzyna": {
+      "text": "Jak zawyła syrena, to spierdolili szybciej niż z boiska. Ktoś musi zostać na obronie.",
+      "choices": [
+        {
+          "text": "Po co ci kij?",
+          "next": "kij"
+        },
+        {
+          "text": "Skąd ta bluza?",
+          "next": "bluza"
+        },
+        {
+          "text": "Nie boisz się?",
+          "next": "strach"
+        },
+        {
+          "text": "Co robimy w nocy?",
+          "next": "noc"
+        },
+        {
+          "text": "Dobra, trzymaj się."
+        }
+      ],
+      "voice": [
+        "voice/druzyna.mp3"
+      ]
+    },
+    "kij": {
+      "text": "To ten od telefonu. Zdjęcie i tak wyszło poruszone.",
+      "choices": [
+        {
+          "text": "Gdzie reszta drużyny?",
+          "next": "druzyna"
+        },
+        {
+          "text": "Skąd ta bluza?",
+          "next": "bluza"
+        },
+        {
+          "text": "Nie boisz się?",
+          "next": "strach"
+        },
+        {
+          "text": "Co robimy w nocy?",
+          "next": "noc"
+        },
+        {
+          "text": "Dobra, trzymaj się."
+        }
+      ],
+      "voice": [
+        "voice/kij.mp3"
+      ]
+    },
+    "bluza": {
+      "text": "Po wuju Młodym. Pasuje tylko w plecach.",
+      "choices": [
+        {
+          "text": "Gdzie reszta drużyny?",
+          "next": "druzyna"
+        },
+        {
+          "text": "Po co ci kij?",
+          "next": "kij"
+        },
+        {
+          "text": "Nie boisz się?",
+          "next": "strach"
+        },
+        {
+          "text": "Co robimy w nocy?",
+          "next": "noc"
+        },
+        {
+          "text": "Dobra, trzymaj się."
+        }
+      ],
+      "voice": [
+        "voice/bluza.mp3"
+      ]
+    },
+    "strach": {
+      "text": "Wuj mówi, że jak coś nie ma czterdziestu dwóch w łapie, to niech nie podchodzi. Pająk ma osiem łap i w żadnej nie ma nawet dwudziestu.",
+      "choices": [
+        {
+          "text": "Gdzie reszta drużyny?",
+          "next": "druzyna"
+        },
+        {
+          "text": "Po co ci kij?",
+          "next": "kij"
+        },
+        {
+          "text": "Skąd ta bluza?",
+          "next": "bluza"
+        },
+        {
+          "text": "Co robimy w nocy?",
+          "next": "noc"
+        },
+        {
+          "text": "Dobra, trzymaj się."
+        }
+      ],
+      "voice": [
+        "voice/strach.mp3"
+      ]
+    },
+    "noc": {
+      "text": "Jak krzyknę »plecy!«, to nie znaczy, że masz robić wiosłowanie. Masz spierdalać, a ja biorę go na kij.",
+      "choices": [
+        {
+          "text": "Gdzie reszta drużyny?",
+          "next": "druzyna"
+        },
+        {
+          "text": "Po co ci kij?",
+          "next": "kij"
+        },
+        {
+          "text": "Skąd ta bluza?",
+          "next": "bluza"
+        },
+        {
+          "text": "Nie boisz się?",
+          "next": "strach"
+        },
+        {
+          "text": "Dobra, trzymaj się."
+        }
+      ],
+      "voice": [
+        "voice/noc.mp3"
+      ]
+    }
+  }
+}

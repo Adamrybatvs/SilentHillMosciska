@@ -99,7 +99,7 @@ func run():
 	await shot("nowe")
 	await time_opening("with things")
 	await press(KEY_TAB)
-	expect("same thing twice lies there once", bag.names.size() == Things.texts.size() and bag.holders.size() == bag.names.size())
+	expect("same thing twice lies there once", bag.names.size() == Things.texts.size() and bag.holders.size() == mini(8, bag.names.size()))
 	await shot("rzeczy")
 	for i in bag.names.size():
 		expect("chosen: " + bag.name_label.text, bag.selected == i and bag.name_label.text.begins_with(bag.names[i]) \
@@ -127,7 +127,8 @@ func run():
 		player.inventory.append("grzyb %d" % i)
 	await press(KEY_TAB)
 	await press(KEY_LEFT)
-	expect("the second cloth, %d things" % bag.holders.size(), bag.first == 8 and bag.holders.size() == bag.names.size() - 8)
+	var last: int = (bag.names.size() - 1) / 8 * 8
+	expect("the last cloth, %d things" % bag.holders.size(), bag.first == last and bag.holders.size() == bag.names.size() - last)
 	await shot("nieznane")
 	await press(KEY_ESCAPE)
 	expect("Esc closes the bag, not opens the menu", not bag.visible and not paused and not game.get_node("ControlsMenu").is_open())
