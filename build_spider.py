@@ -1008,7 +1008,7 @@ def skin_detail():
 
 # ==================================================================== export
 def export(path):
-    mats = {m: bpy.data.materials.new(m) for m in ("Skin", "Eye", "Hair")}
+    mats = {m: bpy.data.materials.new(m) for m in dict.fromkeys(q[0] for parts in objects.values() for q in parts)}
     for name, parts in objects.items():
         names = list(dict.fromkeys(p[0] for p in parts))
         off = np.cumsum([0] + [len(p[1]) for p in parts])
@@ -1039,11 +1039,12 @@ def export(path):
     print("Exported", os.path.basename(path), round(os.path.getsize(path) / 1e6, 1), "MB")
 
 
-if PART == "textures":
-    hairs(); skin_detail()
-elif PART == "body":
-    femur(); tibia(); carapace(); sac(); neck(); fang(); arms()
-    export(os.path.join(OUT, "body.glb"))
-else:
-    head(int(PART[-1]))
-    export(os.path.join(OUT, "head_%s.glb" % PART[-1]))
+if __name__ == "__main__":                                 # build_centipede.py borrows the tools above
+    if PART == "textures":
+        hairs(); skin_detail()
+    elif PART == "body":
+        femur(); tibia(); carapace(); sac(); neck(); fang(); arms()
+        export(os.path.join(OUT, "body.glb"))
+    else:
+        head(int(PART[-1]))
+        export(os.path.join(OUT, "head_%s.glb" % PART[-1]))

@@ -443,7 +443,7 @@ W dzień zbiera się butelki, w sklepie zamienia je na zakupy, a w nocy zakupy p
 - Butelki i oba słoiki ze schodów wracają o świcie, po przebudzeniu w środę i po GAME OVER. Nowa butelka nie pojawia się bliżej niż 12 m od gracza.
 - Handel: odpowiedzi „Butelki przyniosłem.” i „Kupię coś na noc.” w `halinka/dialogue.json`. Kiedy Halinki nie ma za ladą (śledztwo, pierwsza mgła), leży tam jej kartka z tym samym handlem (`godot/story/kartka.json`), więc zakupy da się zrobić przed pierwszą nocą. W piątek Halinka ma rozmowę fabularną i butelek nie bierze.
 - Odpowiedź w rozmowie może mieć `do` zamiast `next`: funkcja o tej nazwie z `data["deeds"]` coś robi i zwraca następny węzeł (`dialogue_box.gd`).
-- Znicz (`candle.gd`): żaden pająk nie wchodzi w światło ani nie atakuje gracza, który w nim stoi. Kto był w środku przy zapalaniu, ucieka, a łowcy stają na skraju i patrzą. Zaczętego skoku znicz nie przerywa. Nie działa na stonogę (`centipede.gd`), która tylko straszy.
+- Znicz (`candle.gd`): żaden pająk nie wchodzi w światło ani nie atakuje gracza, który w nim stoi. Kto był w środku przy zapalaniu, ucieka, a łowcy stają na skraju i patrzą. Zaczętego skoku znicz nie przerywa. Stonoga (`centipede.gd`) też nie zaatakuje nikogo, kto stoi w świetle, ale samo światło jej nie odgania.
 - Majonez (`bait.gd`): łowcy zostawiają pościg i jedzą (stan `feast` w `spider.gd`), a przez 12 s od rzutu nikt nowy nie zaczyna pościgu. Jedzącego można zdzielić sztachetą. Pająki w kryjówkach nie reagują.
 - GAME OVER oddaje to, co gracz miał o zmroku.
 - Halinka mówi nowe kwestie (`kaucja`, `bez_butelek`, `kup_*`) głosem „Pola” z ElevenLabs, po jednym ujęciu (2026-12-24, spis w `godot/story/gear_voices.json`, pobiera je `sound_design/fetch_friday.py`). Kiedy bohater używa ogórków, znicza albo majonezu, mówi `said` z `items.json` swoim głosem (`voice` to nazwa pliku w `characters/player/voice`). Brzęk szkła (`brzek.wav`) robi `make_bag.py`.
@@ -504,7 +504,7 @@ Czas liczy się tylko wtedy, gdy gra nie stoi. N i T dalej przełączają wyglą
 
 ## Model pająków
 
-Pająki buduje `build_spider.py` (od 2026-12-24, wcześniej były to części z `nocturne.glb`, z których dalej korzystają stonoga i bocian). Każdą część buduje się osobno, mogą iść równolegle, każda trwa kilka sekund:
+Pająki buduje `build_spider.py` (od 2026-12-24, wcześniej były to części z `nocturne.glb`, z których dalej korzysta bocian). Każdą część buduje się osobno, mogą iść równolegle, każda trwa kilka sekund:
 
 `blender -b --factory-startup -P build_spider.py -- --part=body` (oraz `head0`, `head1`, `head2`, `textures`), potem `Godot --headless --path godot --import`.
 
@@ -517,6 +517,25 @@ Pająki buduje `build_spider.py` (od 2026-12-24, wcześniej były to części z 
 - Koszt w 2560×1440 (`check_spider.gd --where=cost`, 2026-12-24): jeden pająk z 2,2 m 0,7 ms GPU, cztery 2 ms (95. percentyl klatki 16,0 ms).
 
 Test: `Godot_console --path godot --script ../check_spider.gd -- --no-story --where=studio` (także `game` i `cost`; `cost` puszczać osobno). Zdjęcia trafiają do `out/spider`.
+
+## Stonoga
+
+Od 2026-12-24 nowa: zawsze gdzieś jest, chodzi powoli, atakuje szybko i da się ją zabić. Model buduje `build_centipede.py` narzędziami z `build_spider.py`, części mogą iść równolegle:
+
+`blender -b --factory-startup -P build_centipede.py -- --part=body` (oraz `limbs`, `head`), potem `Godot --headless --path godot --import`.
+
+- Około 3,2 m długości z rękami z tyłu (`SIZE` 1,4 względem modelu): 17 segmentów i 34 nogi, które są palcami z paznokciami. Z oczodołów wyrastają czułki, z ust wyłażą cudze palce. Segmenty są trzech rodzajów (`KINDS` w `godot/characters/centipede.gd`): zwykły z kręgami, gniazdo oczu i larw, grzbiet rozcięty w usta z zębami.
+- Chodzi nocą w kółko po swoim rewirze (`ROUND`): uliczka przy płocie Jacka, droga, wjazd naprzeciwko. Kółko ma 97 m, przy 0,55 m/s trwa około 3 minut. O zmroku i po GAME OVER zaczyna w najdalszym od gracza punkcie kółka.
+- **Ostrzeżenie:** gdy ktoś podejdzie na 4,2 m do głowy albo 1,2 m do ciała, staje dęba (twarz około 1,2 m nad ziemią) i grzechocze przez 1,3 s (`WARN`). Kto w tym czasie odejdzie na 6,5 m, ma spokój.
+- **Atak:** szarża 4,9 m/s (gracz biega 4,5), najwyżej 6 s i 12 m od rewiru. Wbiega po graczu spiralą, zatrzymuje twarz przed jego oczami, cofa się i gryzie: 25 % obłąkania, gracz leży, latarka gaśnie. Potem spada na ziemię wokół niego, wraca na rewir i przez 14 s nikogo nie zaczepia.
+- Atak idzie przez `spiders.gd` tak jak ataki pająków: naraz atakuje jeden potwór, nie w świetle znicza i nie zaraz po innym ataku. Gdy nie może zaatakować, tylko stoi i grzechocze.
+- **Śmierć:** pięć ciosów sztachetą (`HITS`). Każdy odrywa dwie lub trzy nogi, a co najmniej co 2 s cios zatrzymuje ją na 0,85 s. Owiniętej wokół gracza nie da się uderzyć. Zabita miota się, zwija na boku i leży do końca nocy; nad licznikiem pająków pojawia się „STONOGA ZABITA”. Następnej nocy i po GAME OVER jest znowu cała. Pan Awokado jej nie bije.
+- Na rewirze ciało leży na linii `loop`, a poza nim na linii `route`, którą układa sobie sama i której punkty wiedzą, gdzie jest góra (dzięki temu się wspina). Stopa stojąca na ziemi się nie ślizga. Za stonogą zostaje mokry ślad, który schnie 42 s.
+- Liczby `MAW` i `JAW3` w `build_centipede.py` muszą być takie same jak `OPENS` w `godot/characters/centipede/centipede_model.gd`. Pliki `.glb` mają w `.import` włączone `meshes/generate_lods`.
+- Chód i grzechotanie robi `sound_design/centipede_sounds.py`; krzyki to obniżone krzyki pająków.
+- Koszt w 2560×1440 (2026-12-24): z 2 m 0,7–1,3 ms GPU, skrypt 0,3 ms; w czasie ataku mediana klatki 8–9 ms.
+
+Test: `Godot_console --path godot --script ../check_centipede.gd -- --no-story --shots= --where=studio` (także `game`, `cost`, `death`, `attack` z `--from=eyes` lub `--from=side`; `round`, `meet`, `flee` i `fight` mogą iść z `--headless --fixed-fps 60`, wszystkie naraz). Zdjęcia trafiają do `out/centipede`.
 
 ## Pająki-łowcy
 

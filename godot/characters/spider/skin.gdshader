@@ -8,6 +8,7 @@ uniform float grain = 26.0;                                                     
 uniform vec3 hinge = vec3(0.058, -0.018, 0.012);
 uniform float pitch = 0.0;
 uniform float yaw = 0.0;                                                          // the halves of a split jaw swing apart
+uniform float roll = 0.0;                                                         // the halves of a back that opens lengthways (the centipede)
 uniform vec3 shift = vec3(0.0);
 uniform float push = 0.0;                                                         // metres the face in the abdomen heaves
 instance uniform float gape = 0.0;
@@ -32,6 +33,10 @@ void vertex() {
 		r = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a)));                    // (y, z)
 		p.yz = r * p.yz;
 		NORMAL.yz = r * NORMAL.yz;
+		a = roll * side * w;
+		r = mat2(vec2(cos(a), sin(a)), vec2(-sin(a), cos(a)));                    // (x, y)
+		p.xy = r * p.xy;
+		NORMAL.xy = r * NORMAL.xy;
 		VERTEX = p + at;
 	}
 	float heave = 0.6 * sin(TIME * 1.7 + beat) + 0.4 * sin(TIME * 4.3 + beat * 2.0 + VERTEX.x * 20.0);
