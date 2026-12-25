@@ -1,7 +1,7 @@
 ## What the hero mutters to himself about the village: each text once in a game, when he comes up to the
 ## thing and looks at it. Texts in thoughts.json, his takes in characters/player/voice/wies_<name>.mp3.
 ##   Places  - PLACES, plus the third hydrant he passes and three of the gallery's works seen.
-##   People  - after Krzychu has sent him to China or Stasiu has asked whose he is; Jacek singing, Marianna
+##   People  - after Krzychu has sent him to China or Stasiu has asked whose he is; Jacek singing, Marysia
 ##             coming past with her jar for the third time, Marian with his rake, Młody lifting the shovel.
 ##   Night   - the first spider and the bird on the roof. The rest is for the day only.
 ## He keeps quiet while somebody speaks nearby, while a window is open and for GAP seconds after a remark.
@@ -190,11 +190,11 @@ func _people() -> void:
 			and _sees(mlody.actor.global_position + Vector3.UP * 1.3, 9.0, 0.88):
 		_say("szpadel")
 	if "majonez" not in said:
-		_count_marianna(main.get_node("Marysia"))
+		_count_marysia(main.get_node("Marysia"))
 
 
 ## A pass: she comes within five metres where he can see her, after having been well away.
-func _count_marianna(marysia: Node3D) -> void:
+func _count_marysia(marysia: Node3D) -> void:
 	var gap := marysia.global_position.distance_to(player.global_position)
 	if gap > 12.0 or not marysia.visible:
 		passing = false

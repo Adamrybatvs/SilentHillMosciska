@@ -1,4 +1,4 @@
-## Marianna (node "Marysia", characters/marysia, built by build_marysia.py; hair and clothes from the
+## Marysia (characters/marysia, built by build_marysia.py; hair and clothes from the
 ## user's photos, the face modelled).
 ## A Brazilian girl who lives at Ewonka's. By day she goes from Ewonka's front door out through the
 ## garden gate and west along the main street (about 146 m) to the shop, muttering "jeden majonez...
@@ -14,7 +14,7 @@
 extends Node3D
 
 const LookedAt = preload("res://characters/looked_at.gd")
-const DISPLAY_NAME := "Marianna"
+const DISPLAY_NAME := "Marysia"
 
 const SPEED := 1.08                              # m/s, a steady errand pace
 const SHOP_SPEED := 1.60
@@ -78,6 +78,10 @@ const EXTRA_GREETS := [
 	["greet_polski", "Oi! Ty mówisz po polsku? Super, ja… pół na pół! Chcesz pogadać?"],
 	["greet_port", "Przepraszam, nie masz trochę portugalski? Nie? Tá bom, próbujemy polski!"],
 ]
+## To Pingo on the pitch; he throws himself at a molehill (dog_walk.gd).
+const SEEK := [
+	["pingo_szukaj", "Pingo! Szukaj kreta!"],
+]
 const HURRY_FOG := [
 	["hurry_fog", "Do domu, szybko!"],
 ]
@@ -112,6 +116,7 @@ var frozen := false
 var paying := false
 var served := false              # set by the shop assistant after the last line
 var look_target := Vector3.INF   # set by the shop assistant while they talk
+var points := false              # her right arm stretched out: over there!
 var flap := 0.0                  # seconds left of flapping her elbows like a hen ("ko-ko-ko")
 var can_talk := false
 var offers := false                      # could talk, but perhaps the player looks at somebody else (looked_at.gd)
@@ -232,7 +237,7 @@ func _make_ui() -> void:
 	ui_layer.layer = 5
 	add_child(ui_layer)
 	talk_hint = Label.new()
-	talk_hint.text = "[E]  Pogadaj z Marianną"
+	talk_hint.text = "[E]  Pogadaj z Marysią"
 	talk_hint.add_theme_font_size_override("font_size", 22)
 	talk_hint.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
 	talk_hint.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
@@ -269,7 +274,7 @@ func _make_ui() -> void:
 	row.add_theme_constant_override("separation", 8)
 	sub_box.add_child(row)
 	var who := Label.new()
-	who.text = "Marianna:"
+	who.text = "Marysia:"
 	who.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	who.add_theme_font_size_override("font_size", 19)
 	who.add_theme_color_override("font_color", Color(0.55, 0.82, 0.62))
@@ -684,11 +689,14 @@ func _settle(dt: float) -> void:
 		parts["hip_" + side].rotation.x = lerpf(parts["hip_" + side].rotation.x, 0.0, k)
 		parts["knee_" + side].rotation.x = lerpf(parts["knee_" + side].rotation.x, 0.0, k)
 		var reach := paying and side == "l"
-		parts["shoulder_" + side].rotation.x = lerpf(parts["shoulder_" + side].rotation.x, 0.72 if reach else 0.0, k)
+		var there := points and side == "r"
+		parts["shoulder_" + side].rotation.x = lerpf(parts["shoulder_" + side].rotation.x, 0.72 if reach else 1.38 if there else 0.0, k)
 		parts["shoulder_" + side].rotation.z = lerpf(parts["shoulder_" + side].rotation.z, 0.04 * (-1.0 if side == "l" else 1.0), k)
 		var bend := 0.5 if (side == "r" and jar and jar.visible) else 0.12
 		if reach:
 			bend = 0.59
+		if there:
+			bend = 0.05
 		if flap > 0.0:                          # hands in the armpits, elbows flapping
 			var sgn := -1.0 if side == "l" else 1.0
 			parts["shoulder_" + side].rotation.z = sgn * (0.45 + 0.35 * sin(elapsed * 16.0))

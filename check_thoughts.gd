@@ -219,7 +219,7 @@ func people() -> void:
 		marysia.global_position = spot
 		if i < 3:
 			await wait(0.8)
-			expect("Marianna's pass %d" % (i + 1), "majonez" not in he.said)
+			expect("Marysia's pass %d" % (i + 1), "majonez" not in he.said)
 	expect("her third pass with the jar", await said("majonez"))
 
 

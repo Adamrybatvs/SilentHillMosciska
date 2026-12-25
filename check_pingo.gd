@@ -1,4 +1,4 @@
-# Checks Marianna's walk with Pingo to the pitch (characters/marysia/dog_walk.gd): they leave by the front door, walk
+# Checks Marysia's walk with Pingo to the pitch (characters/marysia/dog_walk.gd): they leave by the front door, walk
 # the street, he digs in the molehills, they come home; neither goes through anything solid, his paws stay where they
 # were put; the unseen part of the street is skipped; fog, the siren, the player in the way, a talk, the story's days.
 # Takes pictures into out/godot/pingo_*.png when it is not headless.
@@ -25,6 +25,10 @@ var luna_gap := INF
 var follow := Callable()
 var acts := {}
 var barks := {}
+var orders := 0                                  # how often she has sent him
+var was_called := false
+var fastest := 0.0
+var highest := 0.0
 
 
 func _initialize():
@@ -78,6 +82,12 @@ func _probe() -> void:
 		barks[p.bark_name] = true
 	if w.act != "":
 		acts[w.act] = true
+	if w.called > 0.0 and not was_called:
+		orders += 1
+	was_called = w.called > 0.0
+	fastest = maxf(fastest, p.speed)
+	if not p.leap.is_empty():
+		highest = maxf(highest, p.global_position.y - p.leap["to"].y)
 	if not probing or w.state == "off":
 		before = Vector3.INF
 		return
@@ -90,7 +100,7 @@ func _probe() -> void:
 	var body := CapsuleShape3D.new()
 	body.radius = 0.22
 	body.height = 1.2
-	_solid(body, Transform3D(Basis(), m.global_position + Vector3(0, 0.95, 0)), "Marianna")
+	_solid(body, Transform3D(Basis(), m.global_position + Vector3(0, 0.95, 0)), "Marysia")
 	if m.global_position.z < 2.9 and absf(m.global_position.x) < 0.85:
 		_worst("hall", absf(m.global_position.y - 0.69))
 	var luna: Node3D = m.door.luna
@@ -262,13 +272,31 @@ func _pitch() -> void:
 	var at: Vector3 = w.hills.hills[whole[0]]["at"]
 	follow = func():
 		var d: Vector3 = (p.global_position - at) * Vector3(1, 0, 1)
-		var side := d.normalized().rotated(Vector3.UP, 1.15)
+		var hers: Vector3 = (m.global_position - at) * Vector3(1, 0, 1)
+		var side := d.normalized().rotated(Vector3.UP, 1.15 if d.cross(hers).y < 0.0 else -1.15)      # not where she stands
 		look(at + side * 1.9 + Vector3(0, 0.95, 0), at + Vector3(0, 0.12, 0) + d * 0.5, 50)
-	await until(func(): return w.act == "nose" and w.act_time > 1.2, 25)
-	await shot("7_nose")
-	check("he digs", await until(func(): return w.act == "dig" and w.hills.hills[whole[0]]["dug"] > 0.3, 25))
+	check("he waits for her word", w.act == "order" and w.hills.hills[whole[0]]["dug"] == 0.0)
+	var before_her := func(): look(m.global_position + Vector3(2.6, 1.5, -3.4), (m.global_position + p.global_position) / 2.0 + Vector3(0, 0.75, 0), 55)
+	var beside := follow
+	follow = before_her
+	check("she sends him: %s" % m.sub_label.text, await until(func(): return w.called > 0.0, 9) and m.last_mutter_key == "pingo_szukaj" and m.sub_label.text.contains("Szukaj kreta"))
+	await until(func(): return w.called < 1.0, 3)
+	check("her arm points (%.2f)" % m.parts["shoulder_r"].rotation.x, m.points and m.parts["shoulder_r"].rotation.x > 1.0)
+	await shot("7_order")
+	check("off he goes", await until(func(): return w.act == "run", 4) and p.mad)
+	follow = func():
+		var way: Vector3 = _flat(at - p.global_position).normalized()
+		look(at + way.rotated(Vector3.UP, 1.9) * 2.6 + Vector3(0, 0.9, 0), at - way * 0.6 + Vector3(0, 0.3, 0), 55)
+	check("he throws himself at it", await until(func(): return w.act == "pounce", 5) and fastest > 3.5)
+	follow = Callable()
+	await until(func(): return p.leap.get("t", 1.0) > 0.02, 1)
+	await shot("7b_leap")
+	check("he digs at once", await until(func(): return w.act == "dig" and p.dig > 0.9, 1.2))
+	print("top speed %.2f m/s, leap %.2f m high" % [fastest, highest])
+	follow = beside
+	await until(func(): return w.hills.hills[whole[0]]["dug"] > 0.25, 9)
 	await shot("8_digs")
-	await until(func(): return w.act == "peek" and w.act_time > 1.2, 25)
+	await until(func(): return w.act == "peek" and w.act_time > 0.8, 25)
 	await shot("9_peeks")
 	await until(func(): return w.act == "dig" and w.hills.hills[whole[0]]["dug"] > 0.85, 25)
 	await shot("10_digs")
@@ -295,6 +323,7 @@ func _pitch() -> void:
 	await wait(1.0)
 	await shot("14_sits")
 	check("holes dug: %d" % w.done, w.done == 3)
+	check("she sent him to each of them: %d" % orders, orders == 3)
 	check("he fetches the ball and they go", await until(func(): return w.state == "back", 25) and p.carries and not w.dropped.visible)
 	print("acts: ", acts.keys(), " barks: ", barks.keys())
 	await until(func(): return m.global_position.x < 219.0, 25)
@@ -462,7 +491,7 @@ func _meet() -> void:
 		await wait(0.5)
 
 
-# how much is left between Marianna or Pingo and Marian or Granda; the dogs are long
+# how much is left between Marysia or Pingo and Marian or Granda; the dogs are long
 func _room(man: Node3D, g: Node3D) -> float:
 	var her := Vector2(m.global_position.x, m.global_position.z)
 	var him := Vector2(man.global_position.x, man.global_position.z)

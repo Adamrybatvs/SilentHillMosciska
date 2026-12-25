@@ -1,5 +1,5 @@
 {
-  "character": "Marianna (node Marysia)",
+  "character": "Marysia",
   "provider": "ElevenLabs",
   "voice_id": "n2a9VtkZLl8j1FSXHsL7",
   "voice_name": "Sofia - Natural & Expressiva (pt-BR, young female)",
@@ -36,6 +36,9 @@
     {"text": "Oi! Przepraszam... ja idę kupić majonez. Jeden majonez!", "mood": "surprised, friendly",
      "files": ["oi_1.mp3", "oi_2.mp3"], "trigger": "player within 2.4 m in front of her on the way to the shop"},
     {"text": "Mam majonez! Jeden majonez... Tá bom, tá bom.", "mood": "happy, relieved",
-     "files": ["mam_1.mp3", "mam_2.mp3"], "trigger": "coming out of the shop, stopped by the player on the way back, now and then on the way back"}
+     "files": ["mam_1.mp3", "mam_2.mp3"], "trigger": "coming out of the shop, stopped by the player on the way back, now and then on the way back"},
+    {"text": "Pingo! Szukaj kreta!", "mood": "excited, shouting a command to her dog outdoors",
+     "files": ["voice/pingo_szukaj_1.mp3"], "trigger": "on the pitch before every molehill (SEEK in marysia.gd, act \"order\" in dog_walk.gd)",
+     "note": "2026-12-25, one take, node o1oSWWy37gYsWjV9E2IV of the flow, uncut"}
   ]
 }

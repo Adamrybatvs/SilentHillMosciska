@@ -31,7 +31,7 @@ func run() -> void:
 	visits.set_physics_process(false)
 	var seen := {}
 	var camera := root.get_camera_3d()
-	# All can leave in this fixture. Marianna is tested on her outward trip, then sent home.
+	# All can leave in this fixture. Marysia is tested on her outward trip, then sent home.
 	var marysia = game.get_node("Marysia")
 	var subjects := ["Marysia", "Halinka", "Walker", "Krzychu", "Stasiu", "Ewonka", "Mlody"]
 	for id in subjects:

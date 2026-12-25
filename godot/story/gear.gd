@@ -1,7 +1,7 @@
 ## The village kit: what lies about by day, what Halinka gives for it, and what it does at night.
 ##   Bottles - BOTTLES of them lie at random SPOTS; new ones appear at every dawn and on Wednesday. Halinka
 ##             pays a zloty each, though not on Friday.
-##   Finds   - FINDS: one jar from Marianna's store and one of Ewonka's pickle water on the steps of no. 21,
+##   Finds   - FINDS: one jar from Marysia's store and one of Ewonka's pickle water on the steps of no. 21,
 ##             put out again together with the bottles.
 ##   Shop    - her conversation (characters/halinka/dialogue.json) and, while she is away, the note on her counter
 ##             (kartka.json) have answers with a "do"; serve() says what they do. Both use the same nodes.
@@ -44,7 +44,7 @@ const SPOTS := [                                      # x, z: found by rays, all
 	Vector2(219.3, 18.5),                             # gallery steps
 ]
 const FINDS := {                                      # on the steps of no. 21: x, z, half its height, the prompt
-	"Słoik majonezu": [Vector2(-1.0, 3.9), 0.055, "Podpierdol Mariannie majonez"],
+	"Słoik majonezu": [Vector2(-1.0, 3.9), 0.055, "Podpierdol Marysi majonez"],
 	"Woda po ogórkach": [Vector2(0.9, 3.5), 0.069, "Weź wodę po ogórkach od Ewonki"],
 }
 const NOTE_AT := Vector3(-176.45, 0.985, 13.0)

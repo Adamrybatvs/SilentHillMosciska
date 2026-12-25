@@ -7,7 +7,7 @@ const PLACES := [Vector2(229.6, -0.9), Vector2(231.9, -2.9), Vector2(222.4, -1.4
 	Vector2(231.2, -5.4), Vector2(237.4, -4.6), Vector2(241.3, -3.9), Vector2(239.4, -7.6), Vector2(218.6, -7.4)]
 const FRESH := [4, 6, 9]                         # not there yet: the mole throws them up while Pingo digs elsewhere
 const FOOT := 70                                 # clods lying round a heap from the beginning
-const CLODS := 460
+const CLODS := 800
 
 var hills: Array[Dictionary] = []                # at, node, clods, dug, risen, used, flying
 var shader := ShaderMaterial.new()
@@ -154,20 +154,20 @@ func face(i: int, dog: Vector3) -> void:
 		hills[i]["node"].rotation.y = atan2(to.x, to.z)
 
 
-## One stroke of a paw: the hole deepens and soil flies back between the dog's legs.
-func tear(i: int, side: int, strength: float, dog: Vector3) -> void:
+## One stroke of a paw: the hole deepens and soil flies back between the dog's legs, `wild` times as fast and as much.
+func tear(i: int, side: int, strength: float, dog: Vector3, wild := 1.0) -> void:
 	var hill := hills[i]
 	_dig(hill, minf(1.0, hill["dug"] + 0.0145 * strength))
 	var node: Node3D = hill["node"]
 	var back: Vector3 = node.global_basis.inverse() * (dog - hill["at"])
 	var way := Vector2(back.x, back.z).normalized()
-	for n in int(round(6.0 * strength)):
+	for n in int(round(6.0 * strength * wild)):
 		if hill["used"] >= CLODS:
 			return
-		var turn := way.rotated(randfn(0.0, 0.30))
-		var fast := randf_range(1.1, 3.0)
-		hill["flying"].append({"k": hill["used"], "at": Vector3(way.x * 0.05 + 0.05 * side, 0.03, way.y * 0.05), "size": _size(),
-				"v": Vector3(turn.x * fast, randf_range(0.7, 2.1), turn.y * fast)})
+		var turn := way.rotated(randfn(0.0, 0.30 * wild))
+		var fast := randf_range(1.1, 3.0) * wild
+		hill["flying"].append({"k": hill["used"], "at": Vector3(way.x * 0.05 + 0.05 * side, 0.03, way.y * 0.05), "size": _size().scaled(Vector3.ONE * lerpf(1.0, 1.5, clampf(wild - 1.0, 0.0, 1.0))),
+				"v": Vector3(turn.x * fast, randf_range(0.7, 2.1) * wild, turn.y * fast)})
 		hill["used"] += 1
 	hill["clods"].visible_instance_count = hill["used"]
 	for f: Dictionary in hill["flying"]:

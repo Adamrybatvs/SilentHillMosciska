@@ -1,4 +1,4 @@
-"""Generate Marianna's (node "Marysia") ElevenLabs voice clips via the Python SDK.
+"""Generate Marysia's ElevenLabs voice clips via the Python SDK.
 
 Usage:
     python sound_design/generate_marysia_voices.py --check
@@ -6,7 +6,7 @@ Usage:
 
 Reads ELEVENLABS_API_KEY from the environment or .env (via python-dotenv). Never prints the key.
 Existing MP3 files are skipped unless --overwrite is passed.
-Uses Marianna's approved voice from godot/characters/marysia/voice.json.
+Uses Marysia's approved voice from godot/characters/marysia/voice.json.
 """
 import argparse
 import json
@@ -69,6 +69,8 @@ BARKS = [
      "Do domu, szybko!"),
     ("hurry_night", "scared, hurrying in the dark, breathless",
      "Nie dziś, obrigada!"),
+    ("pingo_szukaj", "excited, shouting a command to her dog outdoors",
+     "Pingo! Szukaj kreta!"),
 ]
 
 

@@ -4,7 +4,7 @@
 #   strip  her movements one by one from the side, eight moments in a row
 #   trip   the real game: out with Ewonka, playing, in with her again; nobody goes through anything
 #   rules  fog and night (she is at home), the player in her way, left outside, the first minute of the game
-#   pingo  (without --shots=) Marianna and Pingo on the same steps: five times out and in, each time she is somewhere else
+#   pingo  (without --shots=) Marysia and Pingo on the same steps: five times out and in, each time she is somewhere else
 #   meet   (windowed, without --shots=) pictures of such a meeting
 #   perf   (windowed, without --fixed-fps) what she costs out there at 2560x1440 and whether a trip through the door stutters
 #   film   pictures of the way out and of her games in front of the house
@@ -464,10 +464,10 @@ func perf() -> void:
 	check(was_in and luna.state == "out", "the trip was complete")
 
 
-# ------------------------------------------------------------------ Marianna and Pingo on the same steps
+# ------------------------------------------------------------------ Marysia and Pingo on the same steps
 var marysia: Node3D
 var walk: Node
-var gap := {"Pingo": INF, "Marianna": INF}
+var gap := {"Pingo": INF, "Marysia": INF}
 var gap_when := {}
 
 
@@ -478,7 +478,7 @@ func watch_them() -> void:
 	var here := [luna.global_transform * Vector3(0, 0, 0.16), luna.global_transform * Vector3(0, 0, -0.14)]
 	var pingo: Node3D = walk.pingo
 	for at: Vector3 in here:
-		for q: Array in [["Pingo", pingo.global_transform * Vector3(0, 0, 0.16)], ["Pingo", pingo.global_transform * Vector3(0, 0, -0.16)], ["Marianna", marysia.global_position]]:
+		for q: Array in [["Pingo", pingo.global_transform * Vector3(0, 0, 0.16)], ["Pingo", pingo.global_transform * Vector3(0, 0, -0.16)], ["Marysia", marysia.global_position]]:
 			var d := Vector2(at.x - q[1].x, at.z - q[1].z).length()      # seen from above: not over him either
 			if arg("trace", "") != "" and d < 0.34 and fmod(clock, 0.1) < 0.017:
 				print("TRACE %.2f %s d %.2f luna %s v %.2f dodge %.2f crowd %s jump %s plan %s; %s at %s v %s" % [clock, luna.state, d, luna.global_position.snappedf(0.01), luna.speed, luna.dodge, luna.crowded,
@@ -573,6 +573,6 @@ func meet() -> void:
 	await until2(func(): return walk.state == "open_out", 9.0)
 	for i in 8:
 		await until2(func(): return false, 0.35 if i in [1, 2, 3] else 1.1)
-		print("MEET %d Luna %s, Marianna %s %s" % [i, luna.global_position.snappedf(0.01), walk.state, marysia.global_position.snappedf(0.01)])
+		print("MEET %d Luna %s, Marysia %s %s" % [i, luna.global_position.snappedf(0.01), walk.state, marysia.global_position.snappedf(0.01)])
 		await snap()
 	sheet.save_png(out.path_join("meet.png"))

@@ -119,7 +119,7 @@ func _available(npc: Node3D, camera: Camera3D) -> bool:
 		&"Marysia":
 			return npc.state == "to_shop" and not npc.frozen and npc.global_position.x > -158
 		&"Halinka":
-			# Only take a break once Marianna has finished at the counter.
+			# Only take a break once Marysia has finished at the counter.
 			return npc.scene_step < 0 and npc.marysia.state in ["to_home", "open_in", "enter", "home"]
 		&"Mlody":
 			return not npc.frozen and npc.state != "talk"

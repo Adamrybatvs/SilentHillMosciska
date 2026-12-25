@@ -677,7 +677,7 @@ for li, y in enumerate(SHELF_Y):
         za, zb_ = POSTS[bi + 1] - .015, POSTS[bi] + .015          # products run towards -z (the viewer's right)
         strip = Frame((RX1 + .004, y - .045, za), (0, 0, -1), (0, 1, 0), (1, 0, 0))
         tags = (deco, strip) if li < 5 else None
-        if li == 2 and bi in (3, 4):                              # mayonnaise at eye level, Marianna's errand
+        if li == 2 and bi in (3, 4):                              # mayonnaise at eye level, Marysia's errand
             shelf_run(goods, Frame((RX1 - .03, y, za), (0, 0, -1), (0, 1, 0), (1, 0, 0)), za - zb_, .42, avail,
                       ["majonez"] if bi == 3 else ["majonez", "ogorki", "dzem"], rng, tags, rows=2, empty=.03)
             continue

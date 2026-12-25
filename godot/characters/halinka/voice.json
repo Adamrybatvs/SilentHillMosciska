@@ -106,9 +106,9 @@
     }
   ],
   "scene": {
-    "title": "Majonez przy ladzie (halinka.gd SCENE, played when Marianna reaches the counter)",
+    "title": "Majonez przy ladzie (halinka.gd SCENE, played when Marysia reaches the counter)",
     "flow_id": "fLQWOQ79V5IkulPzE00z",
-    "files": "lada/<key>_1.mp3 and _2.mp3, copied untrimmed from out/lada_raw; m_* in Marianna's voice (characters/marysia/voice.json), h_* in this voice",
+    "files": "lada/<key>_1.mp3 and _2.mp3, copied untrimmed from out/lada_raw; m_* in Marysia's voice (characters/marysia/voice.json), h_* in this voice",
     "lines": [
       {
         "key": "m_masz",

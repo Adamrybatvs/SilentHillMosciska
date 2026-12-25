@@ -1,4 +1,4 @@
-## Pingo, Marianna's dog (model from build_pingo.py; his voice is Granda's, higher). characters/marysia/dog_walk.gd
+## Pingo, Marysia's dog (model from build_pingo.py; his voice is Granda's, higher). characters/marysia/dog_walk.gd
 ## tells him where to be (follow, queue) and what to do (sniff, dig, sit); how he gets there is his own business:
 ## he walks, trots or gallops with paws that stay where they were put, wags the curled tail, pricks his ears.
 ## The skeleton rests upright without rotations, so every joint is posed in the plane of his body
@@ -15,6 +15,9 @@ const RUN_STRIDE := 1.30
 const TROT_FROM := 0.85                          # m/s
 const RUN_FROM := 2.05
 const TOP_SPEED := 3.0
+const MAD_SPEED := 4.4                          # after the mole
+const APEX := 0.34                               # of the leap onto a molehill, metres
+const G := 9.8
 const TURN := 3.0
 const RADIUS := 0.18
 const FORE_Z := 0.1815                           # neutral places of the paws
@@ -57,6 +60,8 @@ var look_at_point := Vector3.INF
 var blocked := false                             # somebody stands in his way
 var on_steps := false                            # on a flight of steps he takes them with the forepaws and the hind paws together
 var carries := false                             # the yellow ball in his mouth
+var mad := false                                 # after the mole: faster, digs like a madman
+var leap := {}                                   # from, to, T, t, yaw0, yaw1 while he flies at a molehill
 
 var speed := 0.0
 var phase := 0.0
@@ -233,6 +238,8 @@ func place(at: Vector3, yaw: float) -> void:
 	face_to = Vector3.INF
 	look_at_point = Vector3.INF
 	queue.clear()
+	mad = false
+	leap = {}
 	stay()
 	for p in paws.values():
 		p.put(global_transform)
@@ -251,6 +258,16 @@ func follow(point: Vector3, velocity: Vector3) -> void:
 
 func arrived() -> bool:
 	return queue.is_empty() and not moving and _flat(goal - global_position).length() < 0.40
+
+
+## Throws himself at `hill` from the run and lands at `to`, forepaws first.
+func pounce(to: Vector3, hill: Vector3) -> void:
+	var way := _flat(hill - global_position)
+	var there := Vector3(to.x, _ground(to), to.z)
+	leap = {"from": global_position, "to": there, "T": 2.0 * sqrt(2.0 * APEX / G), "t": 0.0, "yaw0": rotation.y,
+			"yaw1": rotation.y + wrapf(atan2(way.x, way.z) - rotation.y, -PI, PI)}
+	queue.clear()
+	follow(there, Vector3.ZERO)
 
 
 func start_sniffing(seconds: float) -> void:
@@ -285,8 +302,11 @@ static func _flat(v: Vector3) -> Vector3:
 
 func update(dt: float, camera: Camera3D) -> void:
 	elapsed += dt
-	_travel(dt)
-	_step(dt)
+	if leap.is_empty():
+		_travel(dt)
+		_step(dt)
+	else:
+		_fly(dt)
 	_mood(dt, camera)
 	_pose(dt)
 	tag.visible = camera.global_position.distance_to(global_position) < 4.5
@@ -310,19 +330,19 @@ func _travel(dt: float) -> void:
 	else:
 		moving = false
 	sit = move_toward(sit, 1.0 if want_sit and not moving else 0.0, dt / (0.8 if want_sit else 0.55))
-	dig = move_toward(dig, 1.0 if want_dig and not moving and sit == 0.0 and speed < 0.05 else 0.0, dt / 0.45)
+	dig = move_toward(dig, 1.0 if want_dig and not moving and sit == 0.0 and speed < 0.05 else 0.0, dt / (0.15 if mad else 0.45))
 	var want := 0.0
 	var yaw := rotation.y
 	if moving and sit < 0.25 and dig < 0.2:
 		var aim := to + velocity * 0.9
 		yaw = atan2(aim.x, aim.z)
 		if not queue.is_empty():
-			want = pace if queue.size() > 1 else minf(pace, 0.5 + 1.6 * (dist + _flat(goal - target).length()))
+			want = pace if queue.size() > 1 or mad else minf(pace, 0.5 + 1.6 * (dist + _flat(goal - target).length()))
 		else:
-			want = velocity.length() + 1.5 * (to.dot(velocity.normalized()) if going else dist)
+			want = velocity.length() + (3.0 if mad else 1.5) * (to.dot(velocity.normalized()) if going else dist)
 			if not going:
 				want = minf(want, maxf(pace, 0.8))
-		want = clampf(want, 0.0, TOP_SPEED)
+		want = clampf(want, 0.0, MAD_SPEED if mad else TOP_SPEED)
 		if going and want < 0.12:                    # he is ahead: waits for her with his nose down
 			yaw = rotation.y
 			want = 0.0
@@ -335,7 +355,8 @@ func _travel(dt: float) -> void:
 	if blocked or sniff_left > 0.0 and queue.is_empty():
 		want = 0.0
 	var diff := wrapf(yaw - rotation.y, -PI, PI)
-	var rate := clampf(diff * 5.5, -TURN, TURN) * (1.0 if want > 0.0 or absf(diff) > 0.06 else 0.0) * (1.0 - sit) * (1.0 - dig)
+	var most := TURN * (1.6 if mad else 1.0)
+	var rate := clampf(diff * 5.5, -most, most) * (1.0 if want > 0.0 or absf(diff) > 0.06 else 0.0) * (1.0 - sit) * (1.0 - dig)
 	if speed < 0.1:                              # on the spot he turns only as fast as his paws can follow
 		var behind := 0.0
 		for p in paws.values():
@@ -344,15 +365,55 @@ func _travel(dt: float) -> void:
 	turning = lerpf(turning, rate, clampf(dt * 8.0, 0.0, 1.0))
 	rotation.y += turning * dt
 	want *= clampf(cos(diff) * 1.2, 0.18, 1.0)
-	speed = move_toward(speed, want, (2.2 if want > speed else 3.6) * dt)
+	speed = move_toward(speed, want, (7.0 if mad else 2.2 if want > speed else 3.6) * dt)
 	global_position += fwd * speed * dt
+
+
+## In the air: nose up at first, then down at the heap, the forepaws stretched out for it.
+func _fly(dt: float) -> void:
+	leap["t"] += dt
+	var T: float = leap["T"]
+	var u := minf(leap["t"] / T, 1.0)
+	var a: Vector3 = leap["from"]
+	var b: Vector3 = leap["to"]
+	global_position = a.lerp(b, u) + Vector3.UP * 4.0 * APEX * u * (1.0 - u)
+	rotation.y = lerpf(leap["yaw0"], leap["yaw1"], smoothstep(0.0, 0.7, u))
+	speed = _flat(b - a).length() / T
+	turning = 0.0
+	slope = lerpf(slope, 0.55 * cos(PI * u) * (1.0 - smoothstep(0.85, 1.0, u)), 1.0 - exp(-22.0 * dt))
+	fore_lift = tan(slope) * (FORE_Z - HIND_Z) / 2.0
+	var tilt := Transform3D(Basis(Vector3.RIGHT, -slope), Vector3(0, 0.33, 0))
+	var land := smoothstep(0.75, 1.0, u)
+	dig = 0.6 * smoothstep(0.70, 1.0, u)              # he comes down digging
+	for k: String in paws:
+		var neutral: Vector3 = paws[k].side
+		var p := neutral - Vector3(0, 0.33, 0)
+		if k[0] == "F":                              # tucked in, then out in front
+			p += Vector3(0, 0.12, 0.04) * sin(PI * minf(u * 1.3, 1.0)) + Vector3(0, 0.06, 0.09) * smoothstep(0.35, 0.8, u)
+		else:                                        # pushed off backwards, then drawn up under the belly
+			var kick := 1.0 - smoothstep(0.15, 0.55, u)
+			p += Vector3(0, 0.03 + 0.07 * (1.0 - kick), -0.10 * kick + 0.06 * (1.0 - kick))
+		var touch := Vector3(neutral.x, b.y - global_position.y, neutral.z)
+		paws[k].place = global_transform * (tilt * p).lerp(touch, land)
+		paws[k].plant = paws[k].place
+		paws[k].swing = clampf(u, 0.05, 0.999)
+	if u >= 1.0:
+		leap = {}
+		speed = 0.0
+		moving = false
+		slope = 0.0
+		fore_lift = 0.0
+		for p in paws.values():
+			p.put(global_transform)
+		feet.global_position = b
+		feet.step()
 
 
 func _step(dt: float) -> void:
 	trot = move_toward(trot, 1.0 if speed > TROT_FROM + (0.0 if trot > 0.5 else 0.12) else 0.0, dt / 0.45)
 	run = move_toward(run, 1.0 if speed > RUN_FROM + (0.0 if run > 0.5 else 0.15) else 0.0, dt / 0.40)
 	var stride := lerpf(WALK_STRIDE, TROT_STRIDE, trot) * lerpf(0.75, 1.08, clampf(speed / lerpf(0.8, 1.8, trot), 0.0, 1.0))
-	stride = lerpf(stride, RUN_STRIDE * lerpf(0.85, 1.05, clampf((speed - 1.8) / 1.2, 0.0, 1.0)), run)
+	stride = lerpf(stride, RUN_STRIDE * lerpf(0.85, 1.05, clampf((speed - 1.8) / 1.2, 0.0, 1.0)) * lerpf(1.0, 1.14, clampf((speed - TOP_SPEED) / 1.4, 0.0, 1.0)), run)
 	paws["FL"].start = lerpf(lerpf(0.25, 0.5, trot), 0.46, run)      # trot: diagonal pairs; gallop: hind paws, then fore paws
 	paws["FR"].start = lerpf(lerpf(0.75, 1.0, trot), 0.60, run)
 	paws["HR"].start = lerpf(0.5, 0.13, run)
@@ -399,8 +460,10 @@ func _step(dt: float) -> void:
 	# digging: the forepaws tear by turns, now and then he stops for a breath with his nose in the hole
 	if dig > 0.5:
 		var rhythm := smoothstep(-0.55, -0.25, sin(elapsed * 1.15) + 0.35 * sin(elapsed * 2.7))
+		if mad:                                  # no breath
+			rhythm = maxf(rhythm, 0.8)
 		var before := dig_phase
-		dig_phase += dt * 3.3 * rhythm
+		dig_phase += dt * (5.6 if mad else 3.3) * rhythm
 		for side in 2:
 			if floorf(before + side * 0.5) != floorf(dig_phase + side * 0.5):
 				stroke.emit(1 if side == 0 else -1, rhythm)
@@ -496,7 +559,7 @@ func _pose(dt: float) -> void:
 	var kick := jaw if voice.playing else 0.0
 	var low := smoothstep(0.0, 1.0, sniff)
 	var d := smoothstep(0.0, 1.0, dig)
-	var hard := digging_hard * d
+	var hard := digging_hard * d * (1.7 if mad else 1.0)
 	var tear := dig_phase * TAU
 
 	# the trunk; in the gallop it folds and stretches
@@ -568,7 +631,9 @@ func _pose(dt: float) -> void:
 	var head_level := lerpf(lerpf(pitch, 1.02, low), 0.92 - 0.10 * dig_depth, d) + 0.035 * sin(2.0 * beat + 1.0) * go - 0.20 * kick
 	var neck_level := lerpf(0.10 * go + 0.4 * pitch - 0.06 * s + 0.12 * run, 1.62, low) + (0.07 * sin(elapsed * 5.0) * low) - 0.10 * kick
 	neck_level = lerpf(neck_level, 0.92 + 0.20 * dig_depth, d) + 0.05 * hard * sin(tear * 2.0)
-	var smooth_k := 1.0 - exp(-7.0 * dt)
+	if mad:                                      # he tears at it with his teeth too
+		yaw += 0.38 * d * sin(elapsed * 21.0) * smoothstep(-0.2, 0.4, sin(elapsed * 3.1))
+	var smooth_k := 1.0 - exp(-(20.0 if mad and d > 0.0 else 7.0) * dt)
 	head_yaw = lerp_angle(head_yaw, yaw, smooth_k)
 	head_pitch = lerpf(head_pitch, head_level, 1.0 - exp(-(30.0 if voice.playing else 8.0) * dt))
 	neck_pitch = lerpf(neck_pitch, neck_level, 1.0 - exp(-(30.0 if voice.playing else 7.0) * dt))

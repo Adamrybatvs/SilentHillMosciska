@@ -85,7 +85,7 @@ func errands_test(game, story) -> void:
 
 	var marysia = game.get_node("Marysia")
 	marysia.start_dialogue()
-	expect(marysia.dialogue.text_label.text.contains("fajki"), "Marianna tells what she bought")
+	expect(marysia.dialogue.text_label.text.contains("fajki"), "Marysia tells what she bought")
 	marysia.dialogue.close()
 	marysia.frozen = true                         # or she may walk past Krzychu and take the E meant for him
 
@@ -208,12 +208,18 @@ func friday(game, story) -> void:
 	if "--skip-bus" in args:
 		await press(KEY_SPACE)
 	else:
-		for shot in [[2.3, "passenger"], [5.9, "window"], [8.35, "door"], [11.4, "coach"], [14.2, "message"]]:
+		var arrival = story.get_node("Arrival")
+		expect(arrival.eyes(1.6) == 0.0 and arrival.eyes(2.45) > 0.3 and arrival.eyes(3.2) == 0.0 and arrival.eyes(4.0) == 1.0, "he sleeps until the driver calls")
+		while arrival.elapsed < 4.3:
+			await process_frame
+		expect(arrival.line.text.begins_with("Mościska?!") and arrival.voice.playing and arrival.voice.stream.resource_path.contains("arrival_1_"), "and only then hears where he is")
+		for shot in [[4.6, "passenger"], [5.9, "window"], [8.35, "door"], [11.4, "coach"], [14.2, "message"]]:
 			while story.get_node("Arrival").elapsed < shot[0]:
 				await process_frame
 			await screenshot(shot[1])
 		await story.get_node("Arrival").finished
 	await create_timer(0.5).timeout
+	expect(not story.atmo.hangover_active, "wide awake")
 	expect(story.chapter == story.Chapter.FRIDAY and not paused and game.player.is_physics_processing(), "free to walk from shelter")
 	expect(game.player.cam.current and not story.siren.playing and story.sheltered.is_empty(), "ordinary village")
 	await screenshot("friday")

@@ -5,7 +5,7 @@
   "voice_name": "Jakub - Laid-back and Charismatic (pl, young adult male, natural standard accent)",
   "model_id": "eleven_v4",
   "direction": "[natural everyday Polish guy in his late 20s, <mood>]",
-  "files": "voice/<name>_1.mp3 and _2.mp3; two takes per line",
+  "files": "voice/<name>_1.mp3 and _2.mp3; two takes per line, but arrival_1 has one take (2026-12-25, ywyNJqXi64tPaq5AEM4O) under both names",
   "sources": [
     "story/arrival.gd (protagonist lines; bus driver is already in story/autobus.wav)",
     "story/hangover.gd (THOUGHTS)",

@@ -1,6 +1,7 @@
-## Marianna takes Pingo to the pitch by the gallery, run by marysia.gd in its state "dog_walk". They leave by Ewonka's
-## door and walk east along the street, he with his yellow ball; on the pitch he drops it, noses about, digs in the
-## molehills (characters/pingo/molehills.gd) and listens for the mole while she stands by and watches; then home.
+## Marysia takes Pingo to the pitch by the gallery, run by marysia.gd in its state "dog_walk". They leave by Ewonka's
+## door and walk east along the street, he with his yellow ball; on the pitch he drops it and waits for her
+## "Pingo! Szukaj kreta!": then he tears across the grass, throws himself at a molehill (characters/pingo/molehills.gd),
+## digs like a madman and listens for the mole while she comes after him and watches; at the next one again; then home.
 ## Every second time she goes out it is with him (walk_next), and always first thing in the morning. Only by day, in the
 ## story only when enough of the day is left and never on Friday. When the fog or the night comes they hurry home.
 ## The street is 220 m long: the part of the way nobody sees is skipped, as in gallery/visits.gd.
@@ -17,6 +18,8 @@ const HALL_DOG := Vector3(0.32, 0.69, 0.75)
 const HALL_HER := Vector3(-0.28, 0.69, 0.62)
 const DAY_NEEDED := 100.0                        # seconds of day that must be left in the story
 const HILLS_PER_WALK := 3
+const RUN_UP := 5.5                              # metres to the first molehill, so that he can show what he can do
+const LEAP_FROM := 2.1
 const PLAYER_ROOM := 0.85
 const OTHERS := ["Marian/Outing/Man", "Marian/Outing/Granda"]      # they walk to Jacek past Ewonka's gate
 const FORESIGHT := 2.4                           # seconds
@@ -31,13 +34,16 @@ var ball_speed := Vector3.ZERO
 var walk_next := true
 var state := "off"                               # off, open_out, leave, out, pitch, back, open_in, enter
 var state_time := 0.0
-var act := ""                                    # what Pingo does on the pitch: run, nose, set, dig, peek, listen, come, sit, fetch, grab
+var act := ""                                    # on the pitch: order (she sends him), run, pounce, set, dig, peek, listen, come, sit, fetch, grab
 var act_time := 0.0
 var waited := 0.0                                # how long the player has been in his way
 var todo: Array[int] = []                        # molehills to visit, the first is the one at hand
 var fresh := -1                                  # the one that rises meanwhile
 var spot := Vector3.ZERO                         # where he stands to dig
 var bout := 0.0                                  # how far this bout of digging goes
+var called := 0.0                                # seconds left of her command, 0: not given yet
+var stand_by := Vector3.INF                      # where she is going to watch, once she has let her arm down
+var bark_again := 0.0
 var done := 0                                    # holes dug on this walk
 var halt := 0.0                                  # she has stopped for the player
 var greeted := false
@@ -64,7 +70,7 @@ func build(owner_node: Node3D) -> void:
 	pingo.floors = func(p: Vector3): return 0.69 if absf(p.x) < 0.9 and p.z > 0.0 and p.z < 3.0 else NAN      # the hall
 	pingo.stroke.connect(func(side: int, strength: float):
 		if act == "dig" and not todo.is_empty():
-			hills.tear(todo[0], side, strength, pingo.global_position))
+			hills.tear(todo[0], side, strength, pingo.global_position, 1.6))
 	hills = preload("res://characters/pingo/molehills.gd").new()
 	hills.name = "Molehills"
 	main.add_child.call_deferred(hills)
@@ -112,6 +118,7 @@ func start() -> void:
 	act = ""
 	todo.clear()
 	aside = 1.0
+	stand_by = Vector3.INF
 	unseen = 0.0
 	gave_way = 0.0
 	others.clear()
@@ -192,12 +199,12 @@ func run(dt: float, camera: Camera3D, near: float, to_player: Vector3) -> void:
 		"pitch":
 			if halt > 0.0:
 				_stop_for_player(dt, near, to_player)
-			elif m.path.is_empty() or m._walk(dt, STROLL) or near < PLAYER_ROOM and ahead:
+			elif m.path.is_empty() or m._walk(dt, SPEED if _flat(m.path[-1] - m.global_position).length() > 1.5 else STROLL) or near < PLAYER_ROOM and ahead:
 				m._settle(dt)
-				var to := pingo.global_position - m.global_position
+				var to: Vector3 = (hills.hills[todo[0]]["at"] if act == "order" else pingo.global_position) - m.global_position
 				if near > 3.0 or not ahead:
-					m.rotation.y = lerp_angle(m.rotation.y, atan2(-to.x, -to.z), clampf(dt * 2.5, 0.0, 1.0))
-			if near < m.STOP_DISTANCE and ahead and not greeted:
+					m.rotation.y = lerp_angle(m.rotation.y, atan2(-to.x, -to.z), clampf(dt * 4.0, 0.0, 1.0))
+			if near < m.STOP_DISTANCE and ahead and not greeted and act != "order":
 				_greet()
 		"back":
 			_shut_the_door()
@@ -247,7 +254,8 @@ func tend(dt: float, camera: Camera3D) -> void:
 		_play(dt)
 	else:
 		_heel(dt)
-	if d.length() < 3.0 and pingo.speed < 0.3 and act not in ["dig", "peek", "nose", "listen"] and fmod(elapsed, 9.0) < 5.0:
+	m.points = state == "pitch" and m.state != "talk" and halt <= 0.0 and (act == "order" and called > 0.0 or act == "run" and act_time < 0.5)
+	if d.length() < 3.0 and pingo.speed < 0.3 and act not in ["order", "run", "pounce", "dig", "peek", "listen"] and fmod(elapsed, 9.0) < 5.0:
 		pingo.look_at_point = eye
 	if dropped.visible and ball_speed != Vector3.ZERO:
 		_roll(dt)
@@ -384,6 +392,8 @@ func _hurry_home() -> void:
 func _leave_the_hills() -> void:
 	act = ""
 	todo.clear()
+	stand_by = Vector3.INF
+	pingo.mad = false
 	pingo.want_dig = false
 	pingo.want_sit = false
 	pingo.perk = 0.0
@@ -538,7 +548,10 @@ func _arrive() -> void:
 	var at: Vector3 = m.global_position
 	while todo.size() < HILLS_PER_WALK and not left.is_empty():      # each time the nearest, but not always the same
 		left.sort_custom(func(a, b): return hills.hills[a]["at"].distance_to(at) < hills.hills[b]["at"].distance_to(at))
-		var i: int = left[randi_range(0, mini(1, left.size() - 1))]
+		var near_ones := left.filter(func(a): return not todo.is_empty() or _flat(hills.hills[a]["at"] - at).length() > RUN_UP)
+		if near_ones.is_empty():
+			near_ones = left
+		var i: int = near_ones[randi_range(0, mini(1, near_ones.size() - 1))]
 		todo.append(i)
 		left.erase(i)
 		at = hills.hills[i]["at"]
@@ -551,6 +564,11 @@ func _arrive() -> void:
 			break
 	_drop_ball()
 	_next_hill()
+	if act == "order":                           # he comes round her and stands before her, on the side of the molehill
+		var way := _flat(hills.hills[todo[0]]["at"] - m.global_position).normalized()
+		pingo.pace = 1.7
+		pingo.queue.assign([m.global_position + Vector3(0.75 * signf(way.x), 0, 0.1)])
+		pingo.follow(m.global_position + way * 1.25, Vector3.ZERO)
 
 
 func _drop_ball() -> void:
@@ -587,16 +605,30 @@ func _next_hill() -> void:
 	pingo.face_to = Vector3.INF
 	pingo.sniff_left = 0.0
 	pingo.queue.clear()
+	pingo.mad = false
+	stand_by = Vector3.INF
 	if todo.is_empty():
 		_set_act("come")
 		return
+	pingo.follow(pingo.global_position, Vector3.ZERO)
+	m.path.clear()
+	called = 0.0
+	_set_act("order")
+
+
+## She has said it: off he goes.
+func _charge() -> void:
 	var hill: Vector3 = hills.hills[todo[0]]["at"]
 	var from := _flat(pingo.global_position - hill)
 	from = from.normalized() if from.length() > 0.3 else Vector3.BACK
 	spot = hill + from * pingo.DIG_AT
-	pingo.pace = 2.7
-	pingo.queue.assign([hill + from * 1.55])
-	pingo.follow(hill + from * 1.45, Vector3.ZERO)
+	pingo.mad = true
+	pingo.perk = 0.0
+	pingo.pace = pingo.MAD_SPEED
+	pingo.face_to = Vector3.INF
+	pingo.queue.clear()
+	pingo.follow(spot, Vector3.ZERO)
+	pingo.bark("bark_1")
 	_set_act("run")
 	# she comes nearer, to one side of him
 	var best := Vector3.INF
@@ -604,7 +636,7 @@ func _next_hill() -> void:
 		var p := hill + from.rotated(Vector3.UP, side * 1.25) * 2.1
 		if best == Vector3.INF or p.distance_to(m.global_position) < best.distance_to(m.global_position):
 			best = p
-	m.path.assign([_round(best, hill)])
+	stand_by = _round(best, hill)
 
 
 ## Not on top of a heap or a hole.
@@ -620,33 +652,57 @@ func _play(dt: float) -> void:
 	act_time += dt
 	if pingo.blocked:
 		waited += dt
-		if waited > 5.0 and act in ["run", "nose", "set"]:      # the player will not let him through: somewhere else
+		if waited > 5.0 and act in ["run", "set"]:      # the player will not let him through: somewhere else
 			todo.pop_front()
 			_next_hill()
 			return
+	if stand_by != Vector3.INF and (act != "run" or act_time > 1.1) and act_time > 0.3 and act != "order":
+		m.path.assign([stand_by])
+		stand_by = Vector3.INF
 	var hill := Vector3.ZERO if todo.is_empty() else hills.hills[todo[0]]["at"] as Vector3
 	match act:
-		"run":
-			pingo.happy = 0.95
+		"order":                                 # all ears, until she says the word
+			pingo.happy = 1.0
+			pingo.perk = 1.0
+			if not pingo.moving:
+				pingo.face_to = m.global_position
+			pingo.look_at_point = m.global_position + Vector3.UP * 1.45
+			if m.state == "talk" or halt > 0.0:      # the player first, then from the beginning
+				called = 0.0
+				act_time = 0.0
+				return
 			if todo[0] == fresh and hills.hills[fresh]["risen"] < 1.0:
-				hills.rise(fresh, dt * 2.0)
-			if pingo.queue.is_empty() and _flat(pingo.global_position - hill).length() < 1.75 or act_time > 22.0:
-				var from := _flat(pingo.global_position - hill).normalized()
-				pingo.pace = 0.60
-				pingo.queue.assign([hill + from.rotated(Vector3.UP, 0.9) * 0.95, hill + from.rotated(Vector3.UP, 1.9) * 0.85])
-				spot = hill + from.rotated(Vector3.UP, 2.3) * pingo.DIG_AT
-				pingo.follow(spot, Vector3.ZERO)
-				_set_act("nose")
-		"nose":                                  # round it with his nose down
-			pingo.happy = 0.6
-			if not pingo.queue.is_empty():
-				pingo.sniff_left = 0.3
-			if pingo.queue.is_empty() or act_time > 9.0:
-				pingo.queue.clear()
-				pingo.sniff_left = 0.0
-				spot = hill + _flat(pingo.global_position - hill).normalized() * pingo.DIG_AT
+				hills.rise(fresh, dt * 3.0)
+				pingo.look_at_point = hill + Vector3.UP * 0.1
+				act_time = minf(act_time, 0.6)
+			elif called > 0.0:
+				called -= dt
+				if called <= 0.0:
+					_charge()
+			elif act_time > 0.9 and not pingo.moving and not m.voice.playing or act_time > 6.0:
+				called = m.voice.stream.get_length() if m._say_pool(m.SEEK) else 0.8
+		"run":
+			pingo.happy = 1.0
+			pingo.look_at_point = hill
+			var to := _flat(hill - pingo.global_position)
+			var far := to.length()
+			if far < LEAP_FROM and far > 0.9 and pingo.speed > 2.0 and not pingo.blocked and to.normalized().dot(pingo.global_basis.z) > 0.96:
+				pingo.pounce(hill - to.normalized() * pingo.DIG_AT, hill)
+				_set_act("pounce")
+			elif far < 0.75 and not pingo.moving or act_time > 12.0:      # no room for a leap
+				spot = hill - to.normalized() * pingo.DIG_AT
 				pingo.follow(spot, Vector3.ZERO)
 				_set_act("set")
+		"pounce":
+			pingo.look_at_point = hill
+			pingo.want_dig = true
+			if pingo.leap.is_empty():
+				hills.face(todo[0], pingo.global_position)
+				for side: int in [-1, 1]:                # he comes down on it with both forepaws
+					hills.tear(todo[0], side, 2.0, pingo.global_position, 1.3)
+				bout = 0.5
+				bark_again = 0.5
+				_set_act("dig")
 		"set":
 			pingo.face_to = hill
 			var to := _flat(hill - pingo.global_position)
@@ -654,11 +710,16 @@ func _play(dt: float) -> void:
 			if not pingo.moving and pingo.speed < 0.05 and (off < 0.08 or act_time > 5.0) or act_time > 9.0:
 				hills.face(todo[0], pingo.global_position)
 				bout = 0.5
+				bark_again = 0.5
 				_set_act("dig")
 		"dig":
 			pingo.follow(pingo.global_position, Vector3.ZERO)
 			pingo.happy = 1.0
 			pingo.want_dig = true
+			bark_again -= dt
+			if bark_again < 0.0:
+				bark_again = randf_range(0.9, 1.8)
+				pingo.bark(["bark_1", "bark_2", "bark_3", "woof"].pick_random())
 			var dug: float = hills.hills[todo[0]]["dug"]
 			pingo.dig_depth = dug
 			if dug >= bout or act_time > 24.0:
@@ -666,16 +727,17 @@ func _play(dt: float) -> void:
 				if bout >= 1.0:
 					done += 1
 				_set_act("peek")
-				pingo.start_sniffing(2.4)
+				pingo.start_sniffing(2.4 if bout >= 1.0 else 0.9)
 		"peek":                                  # is it there? nose in the hole
 			pingo.happy = 0.55
-			if act_time > 2.7:
+			if act_time > (2.7 if bout >= 1.0 else 1.2):
 				if bout < 1.0:
 					bout = 1.0
 					_set_act("dig")
 				else:
 					_set_act("listen")
 		"listen":
+			pingo.mad = false
 			pingo.perk = 1.0
 			var other := hill + Vector3(1.5, 0.1, -1.0)
 			if todo.size() > 1:

@@ -217,14 +217,14 @@ Tekstury powierzchni robi `shop_textures.py` (numpy w Blenderze, nic nie jest po
 Węzeł `Shop` w `main.tscn` uruchamia `godot/shop/shop_interior.gd`. Po `_ready` w `main.gd` skrypt:
 - wycina z siatek ulicy przednią płaszczyznę bryły „Sklep” (powierzchnie „Tynk sklepu” i „Front sklepu” przy x > −169,70), stare skrzydło drzwi z „Wejście sklepu” i nieprzezroczyste szyby „Odbicie nieba” z „Witryna i gablotka”, a potem odbudowuje ich kolizje;
 - wstawia model, w którym zewnętrzna strona nowej ściany frontowej dostaje materiał „Front sklepu” z ulicy;
-- obsługuje drzwi na zawiasie przy z = 10,27. Otwierają się do środka (−1,45 rad), gdy gracz albo Marianna są bliżej niż 2,4 m od środka drzwi, a zamykają 1,2 s po odejściu. Przy otwieraniu dzwoni mosiężny dzwonek, generowany w kodzie z kilku tonów;
+- obsługuje drzwi na zawiasie przy z = 10,27. Otwierają się do środka (−1,45 rad), gdy gracz albo Marysia są bliżej niż 2,4 m od środka drzwi, a zamykają 1,2 s po odejściu. Przy otwieraniu dzwoni mosiężny dzwonek, generowany w kodzie z kilku tonów;
 - daje materiałom tekstury według nazwy (`TEXTURED`, powtórzenie `uv1_scale = 1 / rozmiar`), etykietom atlas, a szkłu butelek ostre odbicia;
 - dodaje sześć reflektorów pod świetlówkami z miękkimi cieniami (`light_size` 0,45), przy każdym słabe światło na sufit, światło w lodówce, sondę odbić z własnym kolorem otoczenia (`ReflectionProbe`, żeby niebo nie rozjaśniało wnętrza), `VoxelGI` na całą salę wypiekany przy starcie (około 1,4 s na RTX 3070) i ujemny `FogVolume`, który nie wpuszcza mgły wolumetrycznej. Nocą jedna świetlówka z tyłu migocze;
 - kładzie kalkomanie brudu: ścieżkę od drzwi do lady, brud pod ladą i w kątach, zacieki na suficie, otarcia przy drzwiach.
 
 Jeśli w `sklep.py` przesunie się drzwi albo okna, trzeba zmienić stałe w obu skryptach.
 
-Marianna wchodzi teraz do sklepu: czeka przed drzwiami, aż się otworzą, idzie do punktu przy wadze (`COUNTER`), kupuje majonez u ekspedientki (scena niżej) i wychodzi drzwiami ze słoikiem. Bez ekspedientki stoi przy wadze 18–35 s. Gdy węzła `Shop` brak, znika przy drzwiach jak dawniej. Sprawdzenie: `Godot_console --path godot --script ../check_shop.gd -- --shots=`. Test sprawdza zamknięte drzwi, ścianę, podłogę, otwieranie z dzwonkiem, zamykanie i wejście Marianny, a zrzuty zapisuje w `out/godot/shop_*.png`. Ostatni przebieg: zaliczony, `check_marysia.gd` też.
+Marysia wchodzi teraz do sklepu: czeka przed drzwiami, aż się otworzą, idzie do punktu przy wadze (`COUNTER`), kupuje majonez u ekspedientki (scena niżej) i wychodzi drzwiami ze słoikiem. Bez ekspedientki stoi przy wadze 18–35 s. Gdy węzła `Shop` brak, znika przy drzwiach jak dawniej. Sprawdzenie: `Godot_console --path godot --script ../check_shop.gd -- --shots=`. Test sprawdza zamknięte drzwi, ścianę, podłogę, otwieranie z dzwonkiem, zamykanie i wejście Marysi, a zrzuty zapisuje w `out/godot/shop_*.png`. Ostatni przebieg: zaliczony, `check_marysia.gd` też.
 
 ### Ekspedientka, pani Halinka
 
@@ -235,7 +235,7 @@ Marianna wchodzi teraz do sklepu: czeka przed drzwiami, aż się otworzą, idzie
 Ręce są założone, a poza siedzi w spoczynkowej rotacji pivotów, więc Godot dodaje do niej tylko drobne ruchy. Węzeł `Halinka` w `main.tscn` stoi za ladą w (−154,3; 0,12; 10,7), twarzą do drzwi.
 
 `halinka.gd`:
-- obraca głowę za klientem albo za Marianną, oddycha i lekko się kołysze;
+- obraca głowę za klientem albo za Marysią, oddycha i lekko się kołysze;
 - nikogo nie ma, to patrzy w ladę i czasem rozgląda się po sklepie.
 
 Mówi głosem z ElevenLabs („Pola”, `voice.json`), z napisem na dole ekranu:
@@ -245,26 +245,26 @@ Mówi głosem z ElevenLabs („Pola”, `voice.json`), z napisem na dole ekranu:
 
 #### Majonez przy ladzie
 
-Napisy Marianny i Halinki oraz opis płatności widać tylko wewnątrz sklepu, do 5 m od miejsca Marianny przy wadze (`SCENE_SUB_DISTANCE`). Gdy gracz odejdzie, napisy znikają, a zakupy trwają dalej. Po powrocie gracz widzi bieżącą kwestię.
+Napisy Marysi i Halinki oraz opis płatności widać tylko wewnątrz sklepu, do 5 m od miejsca Marysi przy wadze (`SCENE_SUB_DISTANCE`). Gdy gracz odejdzie, napisy znikają, a zakupy trwają dalej. Po powrocie gracz widzi bieżącą kwestię.
 
-Gdy Marianna stanie przy wadze, po 0,9 s obie odgrywają scenę `SCENE` z `halinka.gd`. Kwestie są w `godot/characters/halinka/lada/`, po dwa nagrania (`m_*` głosem Marianny z jej odtwarzacza, `h_*` głosem Halinki). Każdy podpis ma imię mówiącej:
+Gdy Marysia stanie przy wadze, po 0,9 s obie odgrywają scenę `SCENE` z `halinka.gd`. Kwestie są w `godot/characters/halinka/lada/`, po dwa nagrania (`m_*` głosem Marysi z jej odtwarzacza, `h_*` głosem Halinki). Każdy podpis ma imię mówiącej:
 
-1. Marianna: „Masz majonez?”
+1. Marysia: „Masz majonez?”
 2. Halinka: „Znowu ty? Nie »masz«, tylko »ma pani«. Duży czy mały?”
-3. Marianna: „Ma pani… majonez? Duży… mały… Średni!”
+3. Marysia: „Ma pani… majonez? Duży… mały… Średni!”
 4. Halinka: „Średniego nie ma. Jest duży i jest mały.”
-5. Marianna: „To ten… z jajko! Jajko! Kura robi… ko-ko-ko!” (macha łokciami jak kura)
+5. Marysia: „To ten… z jajko! Jajko! Kura robi… ko-ko-ko!” (macha łokciami jak kura)
 6. Halinka: „Niech mi pani tu nie kokocze! Wszystkie są z jajka! Duży czy mały?!”
-7. Marianna: „Jeden! Jeden majonez. Duży… jak mały.”
+7. Marysia: „Jeden! Jeden majonez. Duży… jak mały.”
 8. Halinka: „Matko Boska… Duży. Cztery dziewięćdziesiąt.”
-9. Marianna: „Cztery… dziewięć… dziesiąt? Ja mam sto złotych!”
+9. Marysia: „Cztery… dziewięć… dziesiąt? Ja mam sto złotych!”
 10. Halinka: „Sto?! Za majonez? A drobnych to nie ma?”
-11. Marianna: „Drobne? Co to jest drobne? Ja nie rozumiem… Tá bom, tá bom.”
-12. Halinka: „Dobra, bierz. Jutro oddasz. Ale nikomu ani słowa, że na zeszyt dałam.” (słoik pojawia się w ręce Marianny)
-13. Marianna: „Obrigada! Dziękuję! Jutro… jeden majonez!”
+11. Marysia: „Drobne? Co to jest drobne? Ja nie rozumiem… Tá bom, tá bom.”
+12. Halinka: „Dobra, bierz. Jutro oddasz. Ale nikomu ani słowa, że na zeszyt dałam.” (słoik pojawia się w ręce Marysi)
+13. Marysia: „Obrigada! Dziękuję! Jutro… jeden majonez!”
 14. Halinka: „Jezus Maria…”
 
-Kolejna kwestia rusza 0,35 s po końcu poprzedniej, więc scena trwa około minuty. Na koniec Halinka ustawia `served` w `marysia.gd` i Marianna wychodzi. Bez sceny wyszłaby po 240 s. W czasie sceny obie patrzą na siebie, Halinka nie rzuca uwag do gracza, a E nie działa. Rozmowa gracza otwarta wcześniej wstrzymuje scenę. Gdy Marianna wyjdzie przed końcem (noc), scena przerywa się i zaczyna od nowa przy następnej wizycie. Stara pojedyncza kwestia „Znowu majonez?” jest usunięta.
+Kolejna kwestia rusza 0,35 s po końcu poprzedniej, więc scena trwa około minuty. Na koniec Halinka ustawia `served` w `marysia.gd` i Marysia wychodzi. Bez sceny wyszłaby po 240 s. W czasie sceny obie patrzą na siebie, Halinka nie rzuca uwag do gracza, a E nie działa. Rozmowa gracza otwarta wcześniej wstrzymuje scenę. Gdy Marysia wyjdzie przed końcem (noc), scena przerywa się i zaczyna od nowa przy następnej wizycie. Stara pojedyncza kwestia „Znowu majonez?” jest usunięta.
 
 E przy ladzie otwiera `dialogue.json`. Rozmowa zaczyna się od `start`, `start_fog` albo `start_night`, zależnie od pory.
 
@@ -282,9 +282,9 @@ Osiem numerowanych dzieł (`_hang_collection` w `gallery.gd`, obrazy w `godot/ga
 
 ## Goście w galerii przy boisku
 
-W dzień galerię odwiedzają pojedynczo Krzychu, Stasiu, Jacek, Ewonka, Marianna, Halinka i Młody. Po pierwszych 18–42 sekundach gra wybiera dostępną osobę z losowo ułożonej kolejki. Po powrocie gościa do zwykłych zajęć następuje 75–155 sekund przerwy. W krótkie dni, gdy do syreny zostaje za mało czasu na zwiedzanie, nikt nie rusza w drogę. Zmiana na mgłę lub noc przerywa wizytę.
+W dzień galerię odwiedzają pojedynczo Krzychu, Stasiu, Jacek, Ewonka, Marysia, Halinka i Młody. Po pierwszych 18–42 sekundach gra wybiera dostępną osobę z losowo ułożonej kolejki. Po powrocie gościa do zwykłych zajęć następuje 75–155 sekund przerwy. W krótkie dni, gdy do syreny zostaje za mało czasu na zwiedzanie, nikt nie rusza w drogę. Zmiana na mgłę lub noc przerywa wizytę.
 
-W prologu (piątek) wizyt nie ma. Poza nim gra nie przerywa rozmów ani sceny braci. Halinka wychodzi dopiero po obsłużeniu Marianny, a Marianna czeka z kolejnym wyjściem z domu do powrotu ekspedientki.
+W prologu (piątek) wizyt nie ma. Poza nim gra nie przerywa rozmów ani sceny braci. Halinka wychodzi dopiero po obsłużeniu Marysi, a Marysia czeka z kolejnym wyjściem z domu do powrotu ekspedientki.
 
 `godot/gallery/visits.gd` przejmuje na czas wizyty tę samą postać wraz z kolizją. Gra skraca daleką część drogi poza bezpośrednim otoczeniem gracza. Gość idzie poboczem, wchodzi po schodach przez automatycznie otwieraną kratę, przez około 3 minuty ogląda osiem prac i okładkę KSU w jednej z dwóch kolejności i wychodzi. `visitor_motion.gd` korzysta z animacji postaci. Model Halinki ma w tym celu osobne przeguby pod fartuchem.
 
@@ -296,30 +296,30 @@ Krzychu mieszka teraz na podwórku przy warsztatach (`godot/characters/krzychu/k
 
 Sprawdzenie: `Godot_console --path godot --script ../check_krzychu_yard.gd -- --shots=`. Test sprawdza raycastami każdy odcinek grafu w trzech pasach, bo Krzychu zatacza się do 0,28 m na boki. Sprawdza też, czy z każdego miejsca da się dojść do każdego. Potem Krzychu idzie do wrót, do Ewonki i z powrotem przy `time_scale` 6, a na koniec sprawdzamy, czy gracz go zatrzymuje. Zrzuty zapisują się w `out/godot/krzychu_yard/corner/gates/ewonka.png`. Ostatni przebieg: 0 problemów na trasie, test zaliczony. W `check_krzychu.gd` usunięty jest warunek, że Jacek śpiewa, bo Jacek śpiewa teraz tylko co jakiś czas.
 
-## Marianna idzie po majonez
+## Marysia idzie po majonez
 
-Marianna to Brazylijka mieszkająca u Ewonki (węzeł "Marysia" w `main.tscn`, zachowanie w `godot/characters/marysia/marysia.gd`). W dzień wychodzi drzwiami Ewonki, schodzi po schodkach, przechodzi przez furtkę i idzie poboczem na zachód do sklepu, około 175 m. Od x = −141 przechodzi na skos przez łuk do drzwi sklepu. Po drodze co 5–10 s mamrocze „Jeden majonez… kupować… kupić majonez”. Przy drzwiach sklepu czeka, aż się otworzą, kupuje majonez przy ladzie (scena „Majonez przy ladzie”), wychodzi ze słoikiem majonezu w prawej ręce („Mam majonez! … Tá bom”) i wraca do domu. W domu zostaje 35–70 s i idzie znowu. Na początku gry jest już w drodze, w losowym miejscu między x −60 a −14.
+Marysia to Brazylijka mieszkająca u Ewonki (węzeł "Marysia" w `main.tscn`, zachowanie w `godot/characters/marysia/marysia.gd`). W dzień wychodzi drzwiami Ewonki, schodzi po schodkach, przechodzi przez furtkę i idzie poboczem na zachód do sklepu, około 175 m. Od x = −141 przechodzi na skos przez łuk do drzwi sklepu. Po drodze co 5–10 s mamrocze „Jeden majonez… kupować… kupić majonez”. Przy drzwiach sklepu czeka, aż się otworzą, kupuje majonez przy ladzie (scena „Majonez przy ladzie”), wychodzi ze słoikiem majonezu w prawej ręce („Mam majonez! … Tá bom”) i wraca do domu. W domu zostaje 35–70 s i idzie znowu. Na początku gry jest już w drodze, w losowym miejscu między x −60 a −14.
 
-Gdy gracz stanie przed nią bliżej niż 2,4 m, zatrzymuje się, odwraca do niego i mówi „Oi! Przepraszam… ja idę kupić majonez”, „Oi! Ty mówisz po polsku? Super, ja… pół na pół!” albo „Przepraszam, nie masz trochę portugalski?” (w drodze powrotnej ze słoikiem „Mam majonez!”). Rusza dalej, gdy gracz odejdzie na 4,2 m. W pobliżu (do 14,5 m) kwestie uliczne dostają napisy „Marianna:”. Klawisz E (do 3,2 m, poza progiem domu Ewonki i ladą w sklepie, żeby nie przerywać sceny z Halinką) otwiera pełną rozmowę w `DialogueBox`: `dialogue.json` w dzień (inne otwarcie `start_jar`, gdy niesie słoik), `dialogue_fog.json` we mgle i `dialogue_night.json` nocą. Marianna miesza polski z brazylijskim portugalskim. Rozmawia o majonezie i nauce języka, a o zakupach u Halinki opowiada dopiero ze słoikiem w ręce. We mgle martwi się o loki, nocą żartuje ze stanu konta. Pytania gracza, odpowiedzi i kwestie uliczne nie zapowiadają wydarzeń fabularnych. We mgle i nocą szybkim krokiem wraca do domu i zostaje w środku do dnia (po drodze rzuca krótkie kwestie paniki, ale nadal można ją zagadać klawiszem E). Drzwi Ewonki (`FrontDoor`) otwiera tylko wtedy, gdy Ewonka stoi na schodach albo jest w środku. Przechodzi lewą połową drzwi, obok Ewonki. W uruchomieniach z `--shots` stoi w miejscu przy furtce.
+Gdy gracz stanie przed nią bliżej niż 2,4 m, zatrzymuje się, odwraca do niego i mówi „Oi! Przepraszam… ja idę kupić majonez”, „Oi! Ty mówisz po polsku? Super, ja… pół na pół!” albo „Przepraszam, nie masz trochę portugalski?” (w drodze powrotnej ze słoikiem „Mam majonez!”). Rusza dalej, gdy gracz odejdzie na 4,2 m. W pobliżu (do 14,5 m) kwestie uliczne dostają napisy „Marysia:”. Klawisz E (do 3,2 m, poza progiem domu Ewonki i ladą w sklepie, żeby nie przerywać sceny z Halinką) otwiera pełną rozmowę w `DialogueBox`: `dialogue.json` w dzień (inne otwarcie `start_jar`, gdy niesie słoik), `dialogue_fog.json` we mgle i `dialogue_night.json` nocą. Marysia miesza polski z brazylijskim portugalskim. Rozmawia o majonezie i nauce języka, a o zakupach u Halinki opowiada dopiero ze słoikiem w ręce. We mgle martwi się o loki, nocą żartuje ze stanu konta. Pytania gracza, odpowiedzi i kwestie uliczne nie zapowiadają wydarzeń fabularnych. We mgle i nocą szybkim krokiem wraca do domu i zostaje w środku do dnia (po drodze rzuca krótkie kwestie paniki, ale nadal można ją zagadać klawiszem E). Drzwi Ewonki (`FrontDoor`) otwiera tylko wtedy, gdy Ewonka stoi na schodach albo jest w środku. Przechodzi lewą połową drzwi, obok Ewonki. W uruchomieniach z `--shots` stoi w miejscu przy furtce.
 
 Model buduje `build_marysia.py` (Blender, `blender -b --factory-startup -P build_marysia.py [-- --render out/marysia]`) na podstawie zdjęć użytkownika `010622_0028/0029.NEF` (włosy i ubranie): czarna bluza z kapturem, szare sznurki z metalowymi końcówkami, kieszeń kangurka, długie spiralne loki z przedziałkiem pośrodku (kilkaset skręconych pasm na ciemnej, matowej bryle), wzrost około 1,63 m z włosami. Dżinsy i białe trampki to domysł, bo na zdjęciach ich nie widać. Twarz jest modelowana, bez zdjęcia (tekstura ze zdjęcia została usunięta na prośbę użytkownika): relief z kośćmi policzkowymi, nosem i brodą, węższa żuchwa, gałki oczne z brązowymi tęczówkami, powieki, rzęsy, łuki brwi, nozdrza i pełne usta z lekko uniesionymi kącikami, jednolita ciepła brązowa skóra. Model ma około 190 tys. wierzchołków, z czego większość to loki.
 
 Głos: ElevenLabs „Sofia – Natural & Expressiva” (pt-BR), model `eleven_v4`, polsko-portugalskie zdania z kierunkiem „strong Brazilian Portuguese accent, broken Polish”. Ustawienia i teksty są w `voice.json`. Pierwotne surowe nagrania leżą w `out/marysia_raw/` (`py sound_design/marysia_voice.py` kopiuje je do gry i ucina ramki MP3 przed pierwszym słowem), a 52 nagrania (19 kwestii dialogowych i 7 ulicznych po dwa ujęcia) w `godot/characters/marysia/voice/` można odtworzyć skryptem `py sound_design/generate_marysia_voices.py` (bez `language_code`, żeby `eleven_v4` płynnie mieszał polski i portugalski). Test trasy, drzwi, sklepu i zdjęcia kontrolne: `Godot_console --path godot --script ../check_marysia.gd -- --shots=` (zrzuty w `out/godot/marysia_*.png`).
 
-### Marianna z Pingiem na boisku
+### Marysia z Pingiem na boisku
 
-Co drugie wyjście Marianny to spacer z psem zamiast zakupów (`walk_next`), a pierwsze wyjście każdego ranka jest zawsze z Pingiem. Zachowanie jest w `godot/characters/marysia/dog_walk.gd` (stan `dog_walk` w `marysia.gd`). Wychodzą drzwiami Ewonki, idą chodnikiem na wschód (z ≈ 7,55, Pingo od strony domów) i wchodzą na boisko przejściem między barierkami przy x ≈ 226. Pingo niesie w pysku żółtą piłkę.
+Co drugie wyjście Marysi to spacer z psem zamiast zakupów (`walk_next`), a pierwsze wyjście każdego ranka jest zawsze z Pingiem. Zachowanie jest w `godot/characters/marysia/dog_walk.gd` (stan `dog_walk` w `marysia.gd`). Wychodzą drzwiami Ewonki, idą chodnikiem na wschód (z ≈ 7,55, Pingo od strony domów) i wchodzą na boisko przejściem między barierkami przy x ≈ 226. Pingo niesie w pysku żółtą piłkę.
 
-- **Kiedy:** tylko w dzień. W fabule poza piątkowymi rozdziałami i tylko wtedy, gdy zostało co najmniej 100 s dnia (`DAY_NEEDED`). Między wyjściami Marianna siedzi w domu 35–70 s. Cały spacer z graczem u boku trwa około 7 minut. Odcinek ulicy, którego nikt nie widzi, jest pomijany. W dniu bez końca (`--no-story`) wychodzi z tego spacer mniej więcej co 10–15 minut, a pierwszy po około 6 minutach (wyliczone z prędkości i czasów postoju, nie zmierzone).
-- **Na boisku:** Pingo wypuszcza piłkę, węszy i odwiedza trzy kretowiska z dziesięciu (`HILLS_PER_WALK`, `PLACES` w `molehills.gd`). Kopie, wsadza nos do dziury i nasłuchuje. W trakcie spaceru kret wypycha jeden nowy kopiec i pies biegnie do niego. Na koniec siada przy Mariannie, przynosi piłkę i wracają.
-- **Przerwania:** gracza Marianna wita raz i zatrzymuje się, rozmowa [E] działa, a Pingo wtedy siada. We mgle i nocą oboje biegną do domu. Zakupów, wizyty w galerii i spaceru nie da się zacząć naraz, bo spacer jest jednym ze stanów Marianny.
-- **Mijanie Mariana i Grandy:** idą tym samym chodnikiem. Marianna i Pingo patrzą 2,4 s naprzód (`FORESIGHT`) i czekają, gdy dalszy marsz skończyłby się zderzeniem, a postój nie. Granda chowa się za Mariana już 6 m przed Marianną. Część `meet` sprawdza pięć takich spotkań, najmniejszy odstęp to 0,17 m.
+- **Kiedy:** tylko w dzień. W fabule poza piątkowymi rozdziałami i tylko wtedy, gdy zostało co najmniej 100 s dnia (`DAY_NEEDED`). Między wyjściami Marysia siedzi w domu 35–70 s. Cały spacer z graczem u boku trwa około 7 minut. Odcinek ulicy, którego nikt nie widzi, jest pomijany. W dniu bez końca (`--no-story`) wychodzi z tego spacer mniej więcej co 10–15 minut, a pierwszy po około 6 minutach (wyliczone z prędkości i czasów postoju, nie zmierzone).
+- **Na boisku:** Pingo wypuszcza piłkę, staje przed Marysią i czeka. Ona wyciąga rękę w stronę kretowiska i woła „Pingo! Szukaj kreta!” (`SEEK` w `marysia.gd`, `voice/pingo_szukaj_1.mp3`, jedno ujęcie z 2026-12-25). Pingo rusza z 4,4 m/s (`MAD_SPEED`), z 2,1 m rzuca się na kopiec (`pounce()` w `pingo.gd`), kopie jak szalony i poszczekuje, a ziemia leci spod łap. Potem wsadza nos do dziury i nasłuchuje. Tak samo jest przy każdym z trzech kretowisk z dziesięciu (`HILLS_PER_WALK`, `PLACES` w `molehills.gd`). Pierwsze leży co najmniej 5,5 m od Marysi (`RUN_UP`), żeby był rozbieg. Gdy gracz zagada ją w trakcie komendy, po rozmowie powtarza ją od nowa. W trakcie spaceru kret wypycha jeden nowy kopiec i pies biegnie do niego. Na koniec siada przy Marysi, przynosi piłkę i wracają.
+- **Przerwania:** gracza Marysia wita raz i zatrzymuje się, rozmowa [E] działa, a Pingo wtedy siada. We mgle i nocą oboje biegną do domu. Zakupów, wizyty w galerii i spaceru nie da się zacząć naraz, bo spacer jest jednym ze stanów Marysi.
+- **Mijanie Mariana i Grandy:** idą tym samym chodnikiem. Marysia i Pingo patrzą 2,4 s naprzód (`FORESIGHT`) i czekają, gdy dalszy marsz skończyłby się zderzeniem, a postój nie. Granda chowa się za Mariana już 6 m przed Marysią. Część `meet` sprawdza pięć takich spotkań, najmniejszy odstęp to 0,17 m.
 
 **Kretowiska** (`godot/characters/pingo/molehills.gd`, `molehill.gdshader`): wcześniej na boisku ich nie było. Kopiec przechodzi w dziurę w shaderze, a grudki ziemi lecą spod łap i zostają na trawie. Dziury zostają. Gdy całych kopców jest mniej niż sześć, stare dziury zmieniają się z powrotem w kopce, ale tylko poza wzrokiem gracza.
 
-**Pingo** (`godot/characters/pingo/pingo.gd`): trójkolorowy, gładkowłosy, wymodelowany według dwóch zdjęć użytkownika. Chodzi, kłusuje, galopuje, siada, węszy, kopie na zmianę przednimi łapami, merda i szczeka. Szczekanie i dyszenie to nagrania Grandy, nowych dźwięków ani kwestii nie ma. Model buduje `build_pingo.py` (Blender, `blender -b --factory-startup -P build_pingo.py`): skóra z pola odległości, łaty na pysku przeniesione ze zdjęcia jako obrysy, 317 tys. trójkątów sierści. Porównanie ze zdjęciami jest w `out/pingo/`.
+**Pingo** (`godot/characters/pingo/pingo.gd`): trójkolorowy, gładkowłosy, wymodelowany według dwóch zdjęć użytkownika. Chodzi, kłusuje, galopuje, siada, węszy, kopie na zmianę przednimi łapami, merda i szczeka. Szczekanie i dyszenie to nagrania Grandy. Model buduje `build_pingo.py` (Blender, `blender -b --factory-startup -P build_pingo.py`): skóra z pola odległości, łaty na pysku przeniesione ze zdjęcia jako obrysy, 317 tys. trójkątów sierści. Porównanie ze zdjęciami jest w `out/pingo/`.
 
-Podgląd: `Godot --path godot -- --no-story --pingo` zaczyna grę od tego spaceru. Test: `check_pingo.gd`, części `leave`, `street`, `pitch`, `home`, `rules`, `meet`, `story` (polecenia w nagłówku pliku), zrzuty w `out/godot/pingo_*.png`. Ostatni przebieg (2026-12-24): wszystkie części zaliczone. Łapy na płaskim nie przesuwają się o więcej niż 10 cm od miejsca postawienia, na schodkach o najwyżej 29 cm. W 2560×1440 na RTX 3070 Pingo kosztuje 0,8 ms z 2,6 m i 1,5 ms z 1,2 m, a mediana klatki przy nim to 14,3 ms.
+Podgląd: `Godot --path godot -- --no-story --pingo` zaczyna grę od tego spaceru. Test: `check_pingo.gd`, części `leave`, `street`, `pitch`, `home`, `rules`, `meet`, `story` (polecenia w nagłówku pliku), zrzuty w `out/godot/pingo_*.png`. Ostatni przebieg (2026-12-25): wszystkie części zaliczone. Łapy na płaskim nie przesuwają się o więcej niż 10 cm od miejsca postawienia, na schodkach o najwyżej 29 cm. Pomiar z 2026-12-24, sprzed komendy: w 2560×1440 na RTX 3070 Pingo kosztuje 0,8 ms z 2,6 m i 1,5 ms z 1,2 m, a mediana klatki przy nim to 14,3 ms.
 
 ## Marian w oknie
 
@@ -377,7 +377,7 @@ We mgle i nocą nie ma scen ani wypraw. Jeśli Stasiu jest w drodze, zawraca, a 
 
 Gracz, który podejdzie do niego z przodu na 3,5 m, słyszy w dzień „A ty czyj jesteś? Nie znam cię.”, a we mgle jedną z kwestii o mgle. Stasiu w drodze zatrzymuje się przed graczem (2,2 m) i rusza, gdy ten odejdzie na 4 m. Klawisz E otwiera `dialogue.json`, a we mgle i nocą `dialogue_fog.json` (klątwa, którą rzuciła „jedna baba”, popiół z nieba). Gdy bracia stoją razem, E trafia do tego, który jest bliżej kamery: Krzychu oddaje E Stasiowi, gdy Stasiu jest bliżej, i na odwrót. W uruchomieniach z `--shots` Stasiu stoi przy Krzychu na rogu bloku.
 
-Model buduje `build_stasiu.py` (Blender, `blender -b --factory-startup -P build_stasiu.py [-- --render <bezwzględna ścieżka>]`), tak samo jak Mariannę: bryły na osiach `hip_*`, `knee_*`, `shoulder_*`, `elbow_*`, `Head`. Wysokość to około 1,73 m, a model ma około 24 tys. wierzchołków. Stasiu ma łysinę z siwym wiankiem włosów, krzaczaste siwe brwi, gęste siwe wąsy i zmarszczki. Nosi brązowy rozpinany sweter z guzikami na jasnej koszuli, ciemnoszare spodnie z kantem, pasek i czarne buty, a z prawej kieszeni swetra wystaje szyjka zielonej butelki. Zdjęcie od użytkownika posłużyło tylko za ogólny typ (starszy, łysy, siwe wąsy). Twarz jest modelowana, bez tekstury ze zdjęcia, bez nazwiska i bez stroju sportowego.
+Model buduje `build_stasiu.py` (Blender, `blender -b --factory-startup -P build_stasiu.py [-- --render <bezwzględna ścieżka>]`), tak samo jak Marysię: bryły na osiach `hip_*`, `knee_*`, `shoulder_*`, `elbow_*`, `Head`. Wysokość to około 1,73 m, a model ma około 24 tys. wierzchołków. Stasiu ma łysinę z siwym wiankiem włosów, krzaczaste siwe brwi, gęste siwe wąsy i zmarszczki. Nosi brązowy rozpinany sweter z guzikami na jasnej koszuli, ciemnoszare spodnie z kantem, pasek i czarne buty, a z prawej kieszeni swetra wystaje szyjka zielonej butelki. Zdjęcie od użytkownika posłużyło tylko za ogólny typ (starszy, łysy, siwe wąsy). Twarz jest modelowana, bez tekstury ze zdjęcia, bez nazwiska i bez stroju sportowego.
 
 Głos: ElevenLabs „Dziadek Wiktor – spokojny i przyjazny” (pl), model `eleven_v4`, kierunek „[tipsy, hoarse old village man, <nastrój>]”. Kwestie Krzycha w scenach są nagrane jego zatwierdzonym głosem. Wszystkie 38 kwestii, po dwa ujęcia, leży w `godot/characters/stasiu/voice/`, a teksty i identyfikatory generacji są w `voice.json`. Siedem kwestii z nazwą Grabówno nagrano od nowa 2026-12-24 po jednym ujęciu, więc ich pliki `_1` i `_2` są takie same. Tak samo jest z komentarzami Stasia 02 i 08 w galerii i z kwestią Młodego `day_stasiu`. Lektor dostaje tę nazwę zapisaną „Grabuwno”, żeby na pewno powiedział „u”. Surowe nagrania są w `out/stasiu_raw/`. Użytkownik nie zatwierdził jeszcze głosu Stasia.
 
@@ -417,6 +417,8 @@ Test: `check_henas.gd`, części `concert`, `concert2`, `talk`, `siren`, `hunter
 Gra startuje od `godot/ui/title/title.tscn`. Tłem jest malowany ekran tytułowy (`textures/title_source.webp`). Skrypt `title_screen.py` (Python Blendera) zamalowuje w nim wtopione menu i napis „PRESS ANY KEY”, zapisuje `godot/ui/title/title_bg.png` i maluje czerwoną smugę pędzla `title_stroke.png` pod wybraną pozycją. Najpierw pulsuje „Naciśnij dowolny klawisz”, a w tle wątek wczytuje `main.tscn`. Dowolny klawisz albo klik pokazuje menu po prawej: Nowa gra, Wczytaj grę (ostatni zapis, z dniem i godziną pod spodem; wyszarzone, gdy nie ma zapisu), Ustawienia (ten sam panel co Esc w grze, `controls_menu.gd` z `standalone = true`), Autorzy (tekst z `godot/ui/title/credits.txt`) i Wyjście. Nowa gra i Wczytaj grę pokazują „Wczytywanie…” na tym samym obrazie, zanim `main.gd` zbuduje ulicę (około 6 s). W grze menu Esc ma przycisk „Menu główne”, który wraca od razu do menu, bez „Naciśnij dowolny klawisz”. Uruchomienia z `--shots` pomijają ekran tytułowy.
 
 ## Piątek: drobne na bilet
+
+Gra zaczyna się w autobusie (`godot/story/arrival.gd`). Bohater śpi z głową przy szybie i nie zna tej wsi. Budzi go kierowca („Mościska! Wysiada ktoś?”): „Mościska?! O kurwa, tak szybko? Muszę wysiadać!”. Dopiero na poboczu czyta w telefonie, że miał jechać do Mościsk pod Warszawą. Głos kierowcy jest wmiksowany w `autobus.wav` (od 1,6 do 3,75 s), dlatego chwile w `LINES` i w `eyes()` trzymają się tego pliku. Powieki to ten sam efekt co przy środowym kacu (`set_hangover()`). Kwestia bohatera została zmieniona i nagrana na nowo 2026-12-25, jedno ujęcie pod obiema nazwami `arrival_1_1` i `arrival_1_2`.
 
 Przed imprezą u Jacka gracz ma kilka drobnych zadań (`godot/story/errands.gd`, dodane 2026-12-23). Etapy idą po kolei, a zegar w napisie zadania przeskakuje od 18:35 do 19:40:
 
@@ -535,7 +537,7 @@ W dzień zbiera się butelki, w sklepie zamienia je na zakupy, a w nocy zakupy p
 | Butelka zwrotna | 10 naraz, losowo w 17 miejscach od garaży i sklepu po galerię | 1 zł kaucji w sklepie |
 | Woda po ogórkach | schody pod nr 21 (Ewonka) albo sklep, 3 zł | zdejmuje 25 % obłąkania; przy zerowym pasku szkoda jej marnować |
 | Znicz | sklep, 4 zł | 60 s światła o promieniu 4,5 m, w ostatnich 10 s przygasa |
-| Słoik majonezu | schody pod nr 21 (Marianna) albo sklep, 5 zł | rzut przed siebie, około 9 m; do 3 łowców z promienia 22 m je przez 12 s |
+| Słoik majonezu | schody pod nr 21 (Marysia) albo sklep, 5 zł | rzut przed siebie, około 9 m; do 3 łowców z promienia 22 m je przez 12 s |
 
 - Butelki i oba słoiki ze schodów wracają o świcie, po przebudzeniu w środę i po GAME OVER. Nowa butelka nie pojawia się bliżej niż 12 m od gracza.
 - Handel: odpowiedzi „Butelki przyniosłem.” i „Kupię coś na noc.” w `halinka/dialogue.json`. Kiedy Halinki nie ma za ladą (środa), leży tam jej kartka z tym samym handlem (`godot/story/kartka.json`), więc zakupy da się zrobić przed pierwszą nocą. W piątek Halinka ma rozmowę fabularną i butelek nie bierze.
@@ -581,7 +583,7 @@ Testy: `check_patrol.gd` (`-- --shots= --no-story`, cała noc z `--part=night4`)
 Dwadzieścia uwag gracza do samego siebie (`godot/story/thoughts.gd`, węzeł `Thoughts`, teksty w `thoughts.json`, dodane 2026-12-24). Każda pada raz na grę, gdy gracz podejdzie i patrzy na rzecz przez chwilę.
 
 - **Miejsca** (`PLACES`): pomnik, papuzi bliźniak, rura, skrzynki, tablica Lemiesza, murawa, galeria, a w sklepie kartka, wina i kalendarz. Do tego trzeci miniony hydrant i trzy dzieła z tą samą gębą w galerii.
-- **Ludzie:** po tym, jak Krzychu wyśle go do Chin albo Stasiu zapyta, czyj jest, przy śpiewającym Jacku, Marianie z grabiami, Młodym ze szpadlem i za trzecim razem, gdy Marianna mija go ze słoikiem.
+- **Ludzie:** po tym, jak Krzychu wyśle go do Chin albo Stasiu zapyta, czyj jest, przy śpiewającym Jacku, Marianie z grabiami, Młodym ze szpadlem i za trzecim razem, gdy Marysia mija go ze słoikiem.
 - **Noc:** pierwszy pająk i ptak na dachu. Reszta tylko w dzień.
 - Milczy, gdy ktoś mówi bliżej niż 14 m, gdy otwarte jest okno albo rozmowa, gdy fabuła coś z nim robi i przez 18 s po poprzedniej uwadze (`GAP`). Rozmowa rozpoczęta w trakcie uwagi ją ucina.
 - Nagrania to `godot/characters/player/voice/wies_<nazwa>.mp3`, po jednym ujęciu, ściągane przez `sound_design/fetch_friday.py`.

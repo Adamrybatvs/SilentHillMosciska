@@ -1,4 +1,4 @@
-"""Build Pingo, Marianna's dog: a slender tricolour collie mongrel with a sleek coat, after two photographs.
+"""Build Pingo, Marysia's dog: a slender tricolour collie mongrel with a sleek coat, after two photographs.
 Run:
     blender -b --factory-startup -P build_pingo.py
 

@@ -152,7 +152,7 @@ EWONKA_MUTTERS = [
 ]
 
 ARRIVAL_LINES = [
-    ("arrival_1", "surprised, relieved, speaking up", "O kurwa, to tu! Wysiadam!"),
+    ("arrival_1", "jolted out of sleep, groggy, then panicking, speaking up", "Mościska?! O kurwa, tak szybko? Muszę wysiadać!"),
     ("arrival_2", "confused, muttering to himself", "Czekaj… Co mi przysłali?"),
     ("arrival_3", "dismayed, sighing, realizing his mistake", "Mościska pod Warszawą… Ja pierdolę. To nie te Mościska."),
 ]

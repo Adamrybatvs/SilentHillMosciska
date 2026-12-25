@@ -4,8 +4,8 @@
 ##   - "Drzwi zamykać!" now and then when the player walks in,
 ##   - "Czego?" when he comes up to the counter,
 ##   - every 14-26 s while he hangs about inside ("Nie macać towaru!" only when he is at the shelves),
-## When Marianna (node "Marysia") reaches the counter the two of them play the scene in SCENE
-## (lada/*.mp3, Marianna's lines from her own voice player): she asks for mayonnaise, gets lost in
+## When Marysia reaches the counter the two of them play the scene in SCENE
+## (lada/*.mp3, Marysia's lines from her own voice player): she asks for mayonnaise, gets lost in
 ## Polish, and finally finds exact change. Then `served` lets her go home. While the scene runs
 ## the player's barks and E are held back; an open dialogue pauses it.
 ## E at the counter opens dialogue.json, starting at start / start_fog / start_night by the hour.
@@ -19,7 +19,7 @@ const STARTS := {"day": "start", "fog": "start_fog", "night": "start_night"}
 const ROOM := AABB(Vector3(-178.96, 0.12, 9.35), Vector3(9.0, 2.83, 10.0))   # shop_interior.gd: ROOM + MOVED
 const COUNTER_X := -176.4                # customer side of the counter
 const MARYSIA_SPOT := Vector2(-175.85, 13.75)
-const SCENE_SUB_DISTANCE := 5.0         # metres from Marianna at the counter, inside the shop
+const SCENE_SUB_DISTANCE := 5.0         # metres from Marysia at the counter, inside the shop
 const TALK_DISTANCE := 2.7               # from her, in xz, on the customer side
 const HEAD_HEIGHT := 1.5
 const BARKS := {
@@ -32,7 +32,7 @@ const BARKS := {
 	"nie_ma": "Nie ma.",
 }
 const SCENE_DIR := "res://characters/halinka/lada/"
-## [who, file key, subtitle]; "m" = Marianna, "h" = Halinka. The jar goes into Marianna's hand
+## [who, file key, subtitle]; "m" = Marysia, "h" = Halinka. The jar goes into Marysia's hand
 ## after the coins land, and she flaps her elbows like a hen on FLAP_KEY.
 const SCENE := [
 	["m", "m_masz", "Masz majonez?"],
@@ -56,7 +56,7 @@ const CHANGE := [200, 200, 50, 20, 20] # grosze
 const COIN_SOUND := preload("res://characters/halinka/lada/drobne.wav")
 const FLAP_KEY := "m_jajko"
 const SCENE_GAP := 0.35                  # pause between two lines
-const NAMES := {"h": "Ekspedientka:", "m": "Marianna:"}
+const NAMES := {"h": "Ekspedientka:", "m": "Marysia:"}
 const NAME_COLORS := {"h": Color(0.85, 0.72, 0.42), "m": Color(0.55, 0.82, 0.62)}
 const IDLE_BARKS := ["zeszyt", "drobne", "zamykam", "nie_ma"]
 const IDLE_INTERVAL := Vector2(14.0, 26.0)
@@ -80,7 +80,7 @@ var greeted := false
 var idle_left := 0.0
 var last_bark := ""
 var marysia: Node3D
-var scene_step := -1             # next SCENE line; -1 = Marianna not at the counter, SCENE.size() = last line playing
+var scene_step := -1             # next SCENE line; -1 = Marysia not at the counter, SCENE.size() = last line playing
 var scene_wait := 0.0
 var coins: Array[MeshInstance3D] = []
 var paid := 0
@@ -173,7 +173,7 @@ func _process(delta: float) -> void:
 	var camera := get_viewport().get_camera_3d()
 	var talking := dialogue != null
 	var modal_open := not get_tree().get_nodes_in_group("modal").is_empty()
-	var busy := _serving()     # serving Marianna
+	var busy := _serving()     # serving Marysia
 	var look_at := Vector3.INF
 	can_talk = false
 	if camera:
@@ -220,7 +220,7 @@ func _process(delta: float) -> void:
 	_animate(delta, look_at)
 
 
-## Marianna at the counter: runs SCENE once per visit, returns her head position to look at.
+## Marysia at the counter: runs SCENE once per visit, returns her head position to look at.
 func _marysia(delta: float) -> Vector3:
 	if marysia == null:
 		return Vector3.INF

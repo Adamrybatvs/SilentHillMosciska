@@ -1,7 +1,7 @@
 ## Luna, Ewonka's terrier mix. By day she is out whenever Ewonka is: she shoots through the opening door before her,
 ## jumps off the steps, tears round the front garden and the pavement, bounces on the spot like a terrier, bows,
 ## sniffs, says hello to the player and sits down for a while. When Ewonka goes in she comes running and goes in first
-## (ewonka.gd waits for her with the door). Marianna and Pingo use the same steps: she jumps only when the whole way is
+## (ewonka.gd waits for her with the door). Marysia and Pingo use the same steps: she jumps only when the whole way is
 ## free, on the side that is, and gets off the landing when they come (dog_walk.gd waits for her as well). In fog and at night she stays in the hall, as Ewonka says in her talks.
 ## `excited` (set by the front door when it opens) makes the tail go fast and the head bob. Not in --shots runs.
 ## The model comes from build_luna.py: a skinned mesh under a coat of hair cards. body, rump, neck, head, tail and ears
@@ -279,7 +279,7 @@ func _decide(dt: float) -> void:
 		"alone":
 			if _day():
 				_set_state("out")
-			elif _doorway_busy(4.6 if _on_top() else 5.3) and global_position.z > 2.95:      # Marianna and Pingo first
+			elif _doorway_busy(4.6 if _on_top() else 5.3) and global_position.z > 2.95:      # Marysia and Pingo first
 				if plan.is_empty() and jump.is_empty():
 					if _on_top():
 						plan = [{"do": "go", "to": ASIDE, "pace": 1.2}, {"do": "stand", "time": 0.4, "face": Vector3(-0.64, 0, 9.0)}]

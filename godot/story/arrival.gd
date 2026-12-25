@@ -1,4 +1,6 @@
 ## Friday, before the party. The same roadside shelter is used on Wednesday.
+## He sleeps through the ride and does not know the place: the driver's call wakes him (the driver is in autobus.wav, 1.6 to
+## 3.75 s), and only on the verge does he find out that these are the wrong Mościska.
 extends Node3D
 
 signal finished
@@ -7,8 +9,8 @@ const STOP := Vector3(-91.85, -0.035, 13.04)
 const VERGE := Vector3(-87.9, 1.7, 19.85)
 const ROAD := Vector3(1, -0.046, -0.58)
 const LINES := [
-	[1.45, 4.12, "Kierowca: Mościska! Wysiada ktoś?"],
-	[4.2, 6.95, "O kurwa, to tu! Wysiadam!"],
+	[1.45, 3.75, "Kierowca: Mościska! Wysiada ktoś?"],
+	[3.75, 7.5, "Mościska?! O kurwa, tak szybko? Muszę wysiadać!"],
 	[9.85, 12.35, "Czekaj… Co mi przysłali?"],
 	[12.45, 18.2, "Mościska pod Warszawą…\nJa pierdolę. To nie te Mościska."]
 ]
@@ -25,6 +27,7 @@ var sound := AudioStreamPlayer.new()
 var voice := AudioStreamPlayer.new()
 var played_cues := {}
 var player: CharacterBody3D
+@onready var atmo: Node = get_parent().atmo
 
 
 func _ready() -> void:
@@ -90,6 +93,11 @@ func _input(event: InputEvent) -> void:
 		_finish()
 
 
+## How far his eyes are open: a flicker at "Mościska!", then wide at "Wysiada ktoś?".
+static func eyes(t: float) -> float:
+	return 0.32 * smoothstep(1.95, 2.3, t) * (1.0 - smoothstep(2.6, 2.95, t)) + smoothstep(3.55, 4.0, t)
+
+
 func _process(delta: float) -> void:
 	# Let the street and navigation finish their first frame before the sound starts.
 	if warmup_frames > 0:
@@ -107,19 +115,22 @@ func _process(delta: float) -> void:
 	var distance := -0.835 * braking * braking + 0.97 * leaving * leaving
 	bus.position = STOP + Vector3.RIGHT * distance
 	bus.animate(distance, smoothstep(5.52, 6.17, t) - smoothstep(8.43, 9.08, t))
-	# A glance through the right window, then a short cut as we step off.
+	# Asleep, his head against the right window. He starts up, glances through it, then a short cut as we step off.
+	atmo.set_hangover(Vector3(0.5 * (1.0 - smoothstep(4.2, 5.6, t)), t, eyes(t)))
 	if t < 7.6:
-		var turn := smoothstep(2.6, 6.4, t)
+		var asleep := 1.0 - smoothstep(3.55, 4.25, t)
+		var turn := smoothstep(4.7, 6.5, t)
 		camera.fov = 72.0
-		camera.position = bus.position + Vector3(0.58, 2.07 + 0.005 * sin(16.0 * t) + 0.23 * smoothstep(6.2, 7.45, t), 0.67)
-		var heading := lerpf(0.27, 1.19, turn)
-		camera.look_at(camera.position + Vector3(cos(heading), -0.07 - 0.08 * turn, sin(heading)))
+		camera.position = bus.position + Vector3(0.58, 2.07 + 0.005 * sin(16.0 * t) + 0.23 * smoothstep(6.2, 7.45, t) - 0.13 * asleep, 0.67 + 0.2 * asleep)
+		var heading := lerpf(lerpf(0.27, 0.72, asleep), 1.19, turn)
+		camera.look_at(camera.position + Vector3(cos(heading), -0.07 - 0.08 * turn - 0.2 * asleep, sin(heading)))
+		camera.rotate_object_local(Vector3.BACK, -0.3 * asleep)
 	else:
 		camera.fov = 70.0
 		camera.position = VERGE
 		var follow := smoothstep(8.7, 13.9, t)
 		camera.look_at(camera.position + Vector3(0, -0.016, -1).slerp(ROAD.normalized(), follow))
-	shade.color.a = 1.0 - smoothstep(0.2, 1.4, t) + smoothstep(7.05, 7.52, t) - smoothstep(7.7, 8.15, t)
+	shade.color.a = 1.0 - smoothstep(1.4, 1.8, t) + smoothstep(7.05, 7.52, t) - smoothstep(7.7, 8.15, t)
 	message.visible = t > 11.6
 	message.modulate.a = smoothstep(11.6, 12.1, t) * (1.0 - smoothstep(16.3, 16.9, t))
 	line.hide()
@@ -144,6 +155,7 @@ func _finish() -> void:
 		return
 	sound.stop()
 	voice.stop()
+	atmo.set_hangover(Vector3.ZERO)
 	if elapsed >= 18.4:
 		# Let the coach keep driving down the straight while the player explores.
 		bus.reparent(get_parent())

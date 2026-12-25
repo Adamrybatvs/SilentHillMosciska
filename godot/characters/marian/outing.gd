@@ -366,7 +366,7 @@ func _guide_dog(dt: float, eye: Vector3) -> void:
 			granda.follow(Vector3(9.1, 0, 0.9), Vector3.ZERO)
 			granda.face_to = gate.HINGE + Vector3(0.5, 0, 0)
 		"walk", "back":
-			# Marianna and the others walk here too: then Granda keeps behind him
+			# Marysia and the others walk here too: then Granda keeps behind him
 			var crowd := false
 			for n: String in ["Marysia", "Stasiu", "Krzychu"]:
 				var other := m.main.get_node_or_null(n) as Node3D

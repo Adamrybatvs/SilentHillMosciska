@@ -1,5 +1,5 @@
 # Checks Pani Halinka behind the counter: every voice file of her dialogue exists, she barks when the
-# player comes in / up to the counter / hangs about, plays the mayonnaise scene with Marianna (she asks
+# player comes in / up to the counter / hangs about, plays the mayonnaise scene with Marysia (she asks
 # first, gets the jar after paying, leaves once served), opens the right dialogue start by the
 # hour, and takes pictures of her.
 # Run: Godot_console --path godot --script ../check_halinka.gd -- --shots=
@@ -110,7 +110,7 @@ func run():
 	await wait(0.4)
 	print("idle bark at the shelves: '%s'" % h.last_bark)
 	ok = ok and h.last_bark in h.IDLE_BARKS + ["macac"] and h.voice.playing
-	# Marianna at the counter: the whole scene, she speaks first and leaves with the jar
+	# Marysia at the counter: the whole scene, she speaks first and leaves with the jar
 	h.voice.stop()
 	h.idle_left = 999.0
 	var nearby := Vector3(-172.4, 1.6, 15.9)
@@ -125,7 +125,7 @@ func run():
 	m.state_time = 0.0
 	m.frozen = false
 	await wait(1.4)
-	print("Marianna at the counter: first line '%s', her voice playing %s" % [h.last_bark, m.voice.playing])
+	print("Marysia at the counter: first line '%s', her voice playing %s" % [h.last_bark, m.voice.playing])
 	ok = ok and h.last_bark == "m_masz" and m.voice.playing and not h.voice.playing
 	var subtitles_ok: bool = not h.sub_box.visible
 	for eye in [nearby, Vector3(-171.0, 1.65, 11.2), Vector3(-175.85, 1.65, 9.1), nearby]:
