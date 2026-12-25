@@ -3,7 +3,7 @@
 ## spots, Stasiu shuffles over (along Krzychu's own path graph) and stands 1.3 m from him.
 ## By day, every 40-80 s while they stand together, the brothers talk it over (SCENES, Krzychu's
 ## lines from Krzychu's own voice player, subtitled when the player is near): what they drink
-## today and who goes to Grabowno for supplies. After scene "a" or "b" Stasiu loses and goes:
+## today and who goes to Grabówno for supplies. After scene "a" or "b" Stasiu loses and goes:
 ## out of the drive and east along the main road, muttering, out of the player's sight for
 ## 2-3 minutes, then back with "Jest towar!".
 ## In fog and at night there are no trips (he turns back if he is on the way) and every 15-45 s
@@ -12,6 +12,7 @@
 ## or at night. Stays where main.tscn puts him in --shots runs.
 extends StaticBody3D
 
+const LookedAt = preload("res://characters/looked_at.gd")
 const DISPLAY_NAME := "Stasiu"
 const VOICE_DIR := "res://characters/stasiu/voice/"
 const DIALOGUE_FILES := {
@@ -27,13 +28,13 @@ const SCENES := {
 		["s", "a_s2", "Jabola to wczoraj było. Dzisiaj się należy wódeczka."],
 		["k", "a_k2", "A za co, kurwa, wódeczka? Ty masz pieniądze?"],
 		["s", "a_s3", "Ja nie mam. Ale ty od wczoraj masz rentę."],
-		["k", "a_k3", "Dobra, kurwa... Ale do Grabowna ty idziesz!"],
+		["k", "a_k3", "Dobra, kurwa... Ale do Grabówna ty idziesz!"],
 		["s", "a_s4", "No dobra, dobra, pójdę. Ale pierwszy łyk mój."],
 	],
 	"b": [
 		["k", "b_k1", "Stasiu, skończyło się."],
 		["s", "b_s1", "Jak to się skończyło? Przecież była cała flaszka!"],
-		["k", "b_k2", "Była. Teraz jej nie ma. Ktoś musi iść do Grabowna."],
+		["k", "b_k2", "Była. Teraz jej nie ma. Ktoś musi iść do Grabówna."],
 		["s", "b_s2", "Ja wczoraj szedłem. Teraz twoja kolej."],
 		["k", "b_k3", "Ja nie mogę, kurwa! Dziecko Boga po sklepach nie lata!"],
 		["s", "b_s3", "Dziecko Boga... A kto cię wczoraj z rowu wyciągał?"],
@@ -43,16 +44,16 @@ const SCENES := {
 	"c": [
 		["s", "c_s1", "Krzychu, która to godzina?"],
 		["k", "c_k1", "Pora na piwo, kurwa."],
-		["s", "c_s2", "W Grabownie zamykają o szóstej. Zdążysz?"],
+		["s", "c_s2", "W Grabównie zamykają o szóstej. Zdążysz?"],
 		["k", "c_k2", "Ja zdążę wszędzie! Dawaj kasę, lecę!"],
 		["s", "c_s3", "Kasy nie mam. Weź na zeszyt."],
-		["k", "c_k3", "W Grabownie na zeszyt nie dają, kurwa! Dobra... jutro pójdziemy."],
+		["k", "c_k3", "W Grabównie na zeszyt nie dają, kurwa! Dobra... jutro pójdziemy."],
 	],
 }
-const TRIP_SCENES := ["a", "b"]          # these end with Stasiu walking to Grabowno
+const TRIP_SCENES := ["a", "b"]          # these end with Stasiu walking to Grabówno
 const BARKS := {
 	"greet": "A ty czyj jesteś? Nie znam cię.",
-	"mutter": "Zawsze ja... Zawsze Stasiu musi do Grabowna zapierdalać.",
+	"mutter": "Zawsze ja... Zawsze Stasiu musi do Grabówna zapierdalać.",
 	"back": "Jest towar! Krzychu, otwieraj, bo się zagrzeje!",
 	"fog_1": "To nie jest zwykła mgła... Mówiłem, że to się źle skończy.",
 	"fog_2": "Czary jakieś... Ktoś rzucił klątwę na Mościska, jak Boga kocham.",
@@ -65,6 +66,8 @@ const NAMES := {"s": "Stasiu:", "k": "Krzychu:"}
 const NAME_COLORS := {"s": Color(0.78, 0.70, 0.52), "k": Color(0.86, 0.55, 0.45)}
 
 const BESIDE := 1.3                      # metres from Krzychu's spot, along the path he came by
+const ABREAST := Vector2(-108.3, 5.3)    # of Krzychu at "mouth"
+const SEAT := -0.42                      # how much lower he is on a crate
 const SPEED := 0.85
 const STRIDE := 1.1
 const TURN := 3.2
@@ -72,14 +75,14 @@ const FOLLOW_DELAY := Vector2(1.5, 4.0)  # seconds before he shuffles after Krzy
 const SCENE_EVERY := Vector2(40.0, 80.0)
 const FIRST_SCENE := Vector2(15.0, 30.0)
 const SCENE_GAP := 0.45
-const AWAY_TIME := Vector2(120.0, 180.0) # seconds "in Grabowno"
+const AWAY_TIME := Vector2(120.0, 180.0) # seconds "in Grabówno"
 const FOG_TIME := Vector2(15.0, 30.0)
 const NIGHT_TIME := Vector2(25.0, 45.0)
 const SUB_DISTANCE := 15.0               # subtitles only when the player is this near
 const TALK_DISTANCE := 2.5
 const STOP_DISTANCE := 2.2
 const RESUME_DISTANCE := 4.0
-# east along the main road after Krzychu's road nodes r1..r7 (Godot x, z): out towards Grabowno
+# east along the main road after Krzychu's road nodes r1..r7 (Godot x, z): out towards Grabówno
 const ROAD_EAST := [Vector3(12.0, 0.0, 7.9), Vector3(30.0, 0.0, 8.0)]
 const HIDE_FROM_X := -79.0               # past this x he may vanish once the camera does not see him
 
@@ -93,14 +96,19 @@ var k_edges: Array = []                  # Krzychu's path graph (krzychu.gd EDGE
 var atmosphere: Node
 var dialogue: DialogueBox
 var can_talk := false
+var offers := false                      # could talk, but perhaps the player looks at somebody else (looked_at.gd)
 var talk_hint: Label
-var stays := false                       # Friday: no trips to Grabowno (story/errands.gd)
+var stays := false                       # no trips to Grabówno while the story needs him (keep_beside)
 var sub_box: PanelContainer
 var sub_label: Label
 var sub_who: Label
 var sub_tween: Tween
 
-var state := "stand"                     # stand, walk, scene, trip_out, away, trip_back, stopped
+var state := "stand"                     # stand, walk, scene, trip_out, away, trip_back, stopped,
+										 # to_post, post (where the story put him, post())
+var post_yaw := 0.0
+var sits := false                        # on a crate, at his post
+var waves := false                       # beckons to the player from his post
 var resume := "walk"
 var state_time := 0.0
 var frozen := false
@@ -109,7 +117,7 @@ var beside := ""                         # Krzychu's spot he stands next to, "" 
 var target := ""                         # Krzychu's spot he is walking to
 var follow_left := 0.0
 var path: Array[Vector3] = []
-var trip: Array[Vector3] = []            # the way to Grabowno, for the way back
+var trip: Array[Vector3] = []            # the way to Grabówno, for the way back
 var trip_done := 0                       # points of `trip` walked before he vanished
 var trip_start := ""
 var back_home := false                   # say "Jest towar!" on arrival next to Krzychu
@@ -188,6 +196,7 @@ func _make_ui() -> void:
 	wrap.offset_bottom = -156
 	ui_layer.add_child(wrap)
 	sub_box = PanelContainer.new()
+	sub_box.add_to_group("remark")                    # ui/caption.gd keeps clear of it
 	sub_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.02, 0.02, 0.02, 0.72)
@@ -283,6 +292,53 @@ func _place_beside() -> void:
 	node_at = spot
 	beside = spot
 	_face(_v3(krzychu.call("_point", spot)), 1.0)
+
+
+## Stands abreast of Krzychu, who is kept at the end of his drive (krzychu.gd keep_at) and turns to him while they talk;
+## until `stays` is false again he does not go to Grabówno.
+func keep_beside() -> void:
+	stays = true
+	_place_beside()
+	global_position = Vector3(ABREAST.x, _ground_y(_v3(ABREAST)), ABREAST.y)
+	_face(krzychu.global_position, 1.0)
+	_set_state("stand")
+
+
+## Stands (or sits) at `at` (x, z) turned to `look` until leave_post(); with `walks` he goes there on foot first.
+func post(at: Vector2, look: Vector2, sit := false, walks := false) -> void:
+	_end_scene()
+	stays = true
+	visible = true
+	collision_layer = 1
+	back_home = false
+	beside = ""
+	sits = sit
+	waves = false
+	post_yaw = atan2(at.x - look.x, at.y - look.y)
+	if walks and krzychu:
+		path.clear()
+		for p in krzychu.call("_route", node_at, "r6") if node_at != "" else []:
+			path.append(_v3(p))
+		path.append(_v3(at))
+		_set_state("to_post")
+		return
+	node_at = ""
+	path.clear()
+	var p := _v3(at)
+	global_position = Vector3(p.x, _ground_y(p), p.z)
+	rotation.y = post_yaw
+	_set_state("post")
+
+
+## From the bus stop back over the road to Krzychu's drive.
+func leave_post() -> void:
+	waves = false
+	sits = false
+	if krzychu == null:
+		return
+	node_at = "r1"
+	_go_to("mouth")
+	path.push_front(_v3(krzychu.call("_point", "r1")))
 
 
 ## Walk path to the place beside Krzychu's `spot` over his graph.
@@ -426,6 +482,18 @@ func _physics_process(dt: float) -> void:
 					beside = node_at
 					back_home = false
 					_say("back", "s", BARKS["back"], voice, near)
+		"to_post":
+			if _stopped_by_player(near, to_player):
+				return
+			if _walk(dt, SPEED):
+				node_at = ""
+				_set_state("post")
+		"post":
+			_settle(dt)
+			if not sits and (dialogue != null or near < 6.0):
+				_face(global_position + to_player, dt * 3.5)
+			else:
+				rotation.y = lerp_angle(rotation.y, post_yaw, clampf(dt * 3.0, 0.0, 1.0))
 		"stopped":
 			_settle(dt)
 			_face(global_position + to_player, dt * 3.5)
@@ -449,7 +517,7 @@ func _stopped_by_player(near: float, to_player: Vector3) -> bool:
 
 
 func _greet_and_bark(dt: float, mode: String, near: float, to_player: Vector3) -> void:
-	if state in ["away", "scene"] or dialogue != null:
+	if state in ["away", "scene", "post", "to_post"] or dialogue != null:
 		return
 	var fwd := -global_basis.z
 	var in_front := Vector2(fwd.x, fwd.z).normalized().dot(Vector2(to_player.x, to_player.z).normalized()) > 0.3
@@ -525,7 +593,7 @@ func _end_scene() -> void:
 		_set_state("stand")
 
 
-# ---------------------------------------------------------------- to Grabowno and back
+# ---------------------------------------------------------------- to Grabówno and back
 func _start_trip() -> void:
 	trip.clear()
 	for p in krzychu.call("_route", node_at, "r7"):
@@ -563,14 +631,13 @@ func _talk_check(camera: Camera3D, near: float) -> void:
 	var eye := to_local(camera.global_position)
 	var in_front := eye.z < 0.0
 	var reach := TALK_DISTANCE + 0.6 if state == "stopped" else TALK_DISTANCE
-	can_talk = visible and dialogue == null and in_front and near < reach \
-		and state in ["stand", "stopped", "scene"]
-	if can_talk and krzychu and krzychu.get("dialogue") != null:
-		can_talk = false
-	if can_talk and krzychu and camera_distance_to(krzychu) < camera_distance_to(self):
-		can_talk = false                          # Krzychu is the closer one: E is his
+	offers = visible and dialogue == null and in_front and near < reach \
+		and state in ["stand", "stopped", "scene", "post"] and not has_meta(&"no_talk")
+	if offers and krzychu and krzychu.get("dialogue") != null:
+		offers = false
+	can_talk = offers and LookedAt.most(self, camera)
 	talk_hint.visible = can_talk
-	tag.visible = visible and near < 4.5 and in_front
+	tag.visible = visible and near < 4.5 and in_front and not has_meta(&"no_talk")
 
 
 func _input(e: InputEvent) -> void:
@@ -650,10 +717,11 @@ func _animate_walk(dist: float) -> void:
 func _settle(dt: float) -> void:
 	var k := clampf(dt * 6.0, 0.0, 1.0)
 	var talking := voice.playing and state == "scene"
+	var down := sits and state == "post"
 	for side: String in ["l", "r"]:
 		var sgn := -1.0 if side == "l" else 1.0
-		parts["hip_" + side].rotation.x = lerpf(parts["hip_" + side].rotation.x, 0.0, k)
-		parts["knee_" + side].rotation.x = lerpf(parts["knee_" + side].rotation.x, 0.0, k)
+		parts["hip_" + side].rotation.x = lerpf(parts["hip_" + side].rotation.x, 1.42 if down else 0.0, k)
+		parts["knee_" + side].rotation.x = lerpf(parts["knee_" + side].rotation.x, -1.42 if down else 0.0, k)
 		var sx := 0.0
 		var sz := 0.05 * sgn
 		var bend := 0.14
@@ -664,11 +732,18 @@ func _settle(dt: float) -> void:
 		elif side == "r" and talking:           # waves his hand about as he argues
 			sx = -0.35 - 0.12 * sin(elapsed * 4.1)
 			bend = 0.9 + 0.25 * sin(elapsed * 5.3)
+		elif side == "r" and waves and state == "post" and dialogue == null:
+			sx = 2.5
+			sz = 0.25 + 0.3 * sin(elapsed * 5.5)
+			bend = 0.35
+		elif down:                              # elbows towards the table
+			sx = 0.5
+			bend = 0.85
 		parts["shoulder_" + side].rotation.x = lerpf(parts["shoulder_" + side].rotation.x, sx, k)
 		parts["shoulder_" + side].rotation.z = lerpf(parts["shoulder_" + side].rotation.z, sz, k)
 		parts["elbow_" + side].rotation.x = lerpf(parts["elbow_" + side].rotation.x, bend, k)
 	var body: Node3D = parts["body"]
-	body.position.y = lerpf(body.position.y, 0.0, k)
+	body.position.y = lerpf(body.position.y, SEAT if down else 0.0, k)
 	body.rotation.z = lerpf(body.rotation.z, 0.012 * sin(elapsed * 0.9), k)   # sways on his feet
 	body.rotation.y = lerpf(body.rotation.y, 0.0, k)
 

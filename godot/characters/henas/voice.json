@@ -1,0 +1,172 @@
+{
+ "character": "Henas",
+ "provider": "ElevenLabs",
+ "voice_id": "xsSg7GkDPDhaGZpbKOLn",
+ "voice_name": "Tomasz Z The Fairyland Storyteller (pl)",
+ "model_id": "eleven_v4",
+ "takes": "one per line",
+ "flow_id": "VMZIXuUW9UtLaiynbYKu",
+ "lines": [
+  {
+   "file": "voice/d_start.mp3",
+   "text": "Henas jestem, panie. Dwa metry wzrostu, czterdzieści lat żem na scenie i jeden fałsz. W Grabównie, w osiemdziesiątym szóstym. Do dzisiaj mi to wypominają.",
+   "spoken": "[proud old Polish village musician, strong rural country accent] [warmly] [stuttering] He— He— Henas jestem, panie. Dwa me— metry wzrostu, czter— czter— czterdzieści lat żem na scenie i je— jeden fałsz. W… w Grabuwnie, w osiem— osiemdziesiątym szóstym. Do dzisiaj mi to wy— wy— wypominają.",
+   "generation_id": "RmlMLFHktdNdtlVcvyCp",
+   "seconds": 15.04
+  },
+  {
+   "file": "voice/d_again.mp3",
+   "text": "No i jak, podobało się? Bo Henas gra dalej.",
+   "spoken": "[proud old Polish village musician, strong rural country accent] [curious] [stuttering] No i ja— jak, po— po— podobało się? Bo He— He— Henas gra dalej.",
+   "generation_id": "Wfm9pAxpu1odQG8MFGT5",
+   "seconds": 6.08
+  },
+  {
+   "file": "voice/d_instrumenty.mp3",
+   "text": "Na wszystkich, panie. Akordeon, gitara, skrzypce, trąbka, organy, grzebień, piła. Raz żem oberka na hydrancie zagrał i ludzie tańczyli.",
+   "spoken": "[proud old Polish village musician, strong rural country accent] [boasting happily] [stuttering] Na wszyst— wszystkich, panie. A— a— akordeon, gitara, skrzy— skrzypce, trąbka, o— o— organy, grzebień, pi— piła. Raz żem oberka na hy— hy— hydrancie zagrał i ludzie tań— tańczyli.",
+   "generation_id": "Q23vRxI24wQAsRHEBmj9",
+   "seconds": 14.96
+  },
+  {
+   "file": "voice/d_najlepiej.mp3",
+   "text": "Ewonka gada, że na nerwach. A ja mówię, że na akordeonie. To jest cała orkiestra, ino że się ją na brzuchu nosi.",
+   "spoken": "[proud old Polish village musician, strong rural country accent] [joking] [stuttering] E— Ewonka gada, że na ner— ner— nerwach. A ja mó— mówię, że na a— a— akordeonie. To jest cała or— orkiestra, ino że się ją na brzu— brzuchu nosi.",
+   "generation_id": "NnkbehMr5Fbg1sEqUNLV",
+   "seconds": 11.76
+  },
+  {
+   "file": "voice/d_jacek.mp3",
+   "text": "Jacek zna jedną zwrotkę. Ale śpiewa ją z sercem. Chciałem go wziąć do zespołu, ino próby żeśmy mieli rano.",
+   "spoken": "[proud old Polish village musician, strong rural country accent] [fondly] [stuttering] Ja— Ja— Jacek zna jedną zwro— zwrotkę. Ale śpiewa ją z ser— ser— sercem. Chciałem go wziąć do ze— zespołu, ino pró— pró— próby żeśmy mieli rano.",
+   "generation_id": "EwyuYLitd17E2uwcESPr",
+   "seconds": 12.4
+  },
+  {
+   "file": "voice/d_czar.mp3",
+   "text": "Zespół, panie. Zespół! Trzysta wesel, dożynki powiatowe i dwa razy remiza w Grabównie. Kto przy Czarze PRL tańczył, ten potem nowe buty kupował.",
+   "spoken": "[proud old Polish village musician, strong rural country accent] [very proud] [stuttering] Ze— ze— zespół, panie. Zespół! Trzy— trzysta wesel, do— do— dożynki powiatowe i dwa razy re— remiza w Grabuwnie. Kto przy Cza— Cza— Czarze PRL tańczył, ten po— potem nowe buty kupował.",
+   "generation_id": "UF5awLhwoW1d7Xt6QbTW",
+   "seconds": 14.24
+  },
+  {
+   "file": "voice/d_reszta.mp3",
+   "text": "Perkusista siedzi w Anglii, basista na rencie, a wokalistka za pana młodego wyszła. Z innego wesela, spokojnie. Ale zespół to repertuar, a repertuar, panie, tu stoi.",
+   "spoken": "[proud old Polish village musician, strong rural country accent] [matter of fact] [stuttering] Per— per— perkusista siedzi w Anglii, ba— basista na rencie, a wo— wo— wokalistka za pana młodego wyszła. Z in— innego wesela, spokojnie. Ale zespół to re— re— repertuar, a re— repertuar, panie, tu stoi.",
+   "generation_id": "3100G8KxJdHrbCuNeA6i",
+   "seconds": 15.28
+  },
+  {
+   "file": "voice/d_nazwa.mp3",
+   "text": "Bo PRL minął, a czar został. Kolejek nikt pamiętać nie chce, a melodię pamięta każdy. Ustrój się zmienił, a walc dalej ma trzy czwarte.",
+   "spoken": "[proud old Polish village musician, strong rural country accent] [nostalgic] [stuttering] Bo PRL mi— mi— minął, a cza— czar został. Ko— ko— kolejek nikt pamiętać nie chce, a me— melodię pamięta każdy. U— ustrój się zmienił, a wa— wa— walc dalej ma trzy czwarte.",
+   "generation_id": "HQwyVt1dIR0fnthIZ93L",
+   "seconds": 15.44
+  },
+  {
+   "file": "voice/d_wzrost.mp3",
+   "text": "Dwa metry równo. W remizie żarówkę wykręcali, zanim żem na scenę wszedł. Za to z ostatniego rzędu zawsze mnie widać.",
+   "spoken": "[proud old Polish village musician, strong rural country accent] [amused] [stuttering] Dwa— dwa me— metry równo. W re— remizie ża— ża— żarówkę wykręcali, zanim żem na sce— scenę wszedł. Za to z o— o— ostatniego rzędu zawsze mnie wi— widać.",
+   "generation_id": "2cmSEbnnKwgIOL2tRbNs",
+   "seconds": 13.76
+  },
+  {
+   "file": "voice/d_pomnik.mp3",
+   "text": "Król Grzegorz? Najlepszy słuchacz we wsi. Stoi od pierwszej do ostatniej piosenki i nigdy mi przed bisem nie wyszedł.",
+   "spoken": "[proud old Polish village musician, strong rural country accent] [respectful] [stuttering] Kró— Kró— Król Grzegorz? Naj— najlepszy słuchacz we wsi. Stoi od pier— pier— pierwszej do ostatniej pio— piosenki i nigdy mi przed bi— bi— bisem nie wyszedł.",
+   "generation_id": "YP8aV69RZHQCuIBZtgCe",
+   "seconds": 10.96
+  },
+  {
+   "file": "voice/d_zagraj.mp3",
+   "text": "Koncert życzeń! To ja lubię. Co ma być?",
+   "spoken": "[proud old Polish village musician, strong rural country accent] [delighted] [stuttering] Kon— kon— koncert życzeń! To ja lu— lubię. Co— co ma być?",
+   "generation_id": "68m22wB07ZjmOijlJhGp",
+   "seconds": 5.76
+  },
+  {
+   "file": "voice/d_akordeon.mp3",
+   "text": "No to oberek. Odsuń się pan, bo miech szeroki.",
+   "spoken": "[proud old Polish village musician, strong rural country accent] [energetic] [stuttering] No to o— o— oberek. Od— odsuń się pan, bo mie— mie— miech szeroki.",
+   "generation_id": "ZddcuzAn9soKdS17mo24",
+   "seconds": 5.2
+  },
+  {
+   "file": "voice/d_gitara.mp3",
+   "text": "Ballada o Mościskach. Słowa moje, muzyka moja, a struny jeszcze z Pewexu.",
+   "spoken": "[proud old Polish village musician, strong rural country accent] [announcing] [stuttering] Ba— ba— ballada o Mościskach. Sło— słowa moje, mu— muzyka moja, a stru— stru— struny jeszcze z Pe— Pewexu.",
+   "generation_id": "4oCrThRYvCbEXzdMLvPC",
+   "seconds": 9.28
+  },
+  {
+   "file": "voice/d_skrzypce.mp3",
+   "text": "Skrzypce. Starsze ode mnie i tak samo skrzypią, jak się na deszcz zbiera.",
+   "spoken": "[proud old Polish village musician, strong rural country accent] [tenderly] [stuttering] Skrzy— skrzy— skrzypce. Star— starsze ode mnie i tak samo skrzy— skrzypią, jak się na de— de— deszcz zbiera.",
+   "generation_id": "oNkDwdKOAKTERXVkRWem",
+   "seconds": 9.04
+  },
+  {
+   "file": "voice/d_trabka.mp3",
+   "text": "Trąbka! Od niej się wszystkie psy we wsi budzą. I sołtys.",
+   "spoken": "[proud old Polish village musician, strong rural country accent] [excited] [stuttering] Trą— trą— trąbka! Od niej się wszystkie psy we wsi bu— budzą. I so— so— sołtys.",
+   "generation_id": "317GKLZEHpO5qvMFTSwa",
+   "seconds": 6.8
+  },
+  {
+   "file": "voice/d_bye.mp3",
+   "text": "To do usłyszenia. A jakby jakie wesele było, to Henas ma wolne soboty. Wszystkie.",
+   "spoken": "[proud old Polish village musician, strong rural country accent] [friendly] [stuttering] To do u— u— usłyszenia. A jakby ja— jakie wesele było, to He— Henas ma wolne so— so— soboty. Wszyst— wszystkie.",
+   "generation_id": "icC4CPqTsPPVTE8aMcl9",
+   "seconds": 9.44
+  },
+  {
+   "file": "voice/greet_1.mp3",
+   "text": "O, publiczność! Bliżej, bliżej. Wstęp wolny, wyjście po bisie.",
+   "spoken": "[proud old Polish village musician, strong rural country accent] [calling out cheerfully] [stuttering] O, pu— pu— publiczność! Bli— bliżej, bliżej. Wstę— wstęp wolny, wyjście po bi— bi— bisie.",
+   "generation_id": "WDQ3VEmMv6H9Naeml7Xh",
+   "seconds": 8
+  },
+  {
+   "file": "voice/greet_2.mp3",
+   "text": "Dzień dobry, dzień dobry! Henas kłania się nisko. A ma skąd.",
+   "spoken": "[proud old Polish village musician, strong rural country accent] [cheerfully] [stuttering] Dzie— dzie— dzień dobry, dzień dobry! He— Henas kła— kła— kłania się nisko. A ma skąd.",
+   "generation_id": "yuiUaI0sVgf7NkNRsmEC",
+   "seconds": 7.44
+  },
+  {
+   "file": "voice/after_1.mp3",
+   "text": "Dziękuję, dziękuję! Zespół Czar PRL pozdrawia Mościska!",
+   "spoken": "[proud old Polish village musician, strong rural country accent] [thanking a crowd loudly] [stuttering] Dzię— dzię— dziękuję, dziękuję! Ze— zespół Czar PRL po— po— pozdrawia Mościska!",
+   "generation_id": "WsDPxZcsn18fC7AXCjL5",
+   "seconds": 7.44
+  },
+  {
+   "file": "voice/after_2.mp3",
+   "text": "A tera coś dla zakochanych. I dla tych, co na autobus czekają.",
+   "spoken": "[proud old Polish village musician, strong rural country accent] [announcing cheerfully] [stuttering] A tera co— coś dla za— za— zakochanych. I dla tych, co na au— au— autobus czekają.",
+   "generation_id": "HScrzVVgO2xNSIkvmkF8",
+   "seconds": 7.12
+  },
+  {
+   "file": "voice/after_3.mp3",
+   "text": "Kiedyś to się grało do białego rana. A potem jeszcze poprawiny.",
+   "spoken": "[proud old Polish village musician, strong rural country accent] [nostalgic] [stuttering] Kie— kie— kiedyś to się grało do bia— białego rana. A potem jeszcze po— po— poprawiny.",
+   "generation_id": "zGvK4j5ewYqILW25DHGP",
+   "seconds": 6.56
+  },
+  {
+   "file": "voice/after_4.mp3",
+   "text": "Zmieniamy instrument. Nie zmieniamy repertuaru.",
+   "spoken": "[proud old Polish village musician, strong rural country accent] [announcing] [stuttering] Zmie— zmieniamy in— in— instrument. Nie zmieniamy re— re— repertuaru.",
+   "generation_id": "xnG9925zyTlTcILuC0jW",
+   "seconds": 6
+  },
+  {
+   "file": "voice/siren.mp3",
+   "text": "Oho. Takiej trąby to żem w orkiestrze nie miał. Koniec koncertu, do domu!",
+   "spoken": "[proud old Polish village musician, strong rural country accent] [startled] [stuttering] O— oho. Ta— takiej trąby to żem w or— or— orkiestrze nie miał. Ko— ko— koniec koncertu, do do— domu!",
+   "generation_id": "sFvHCnkyza8wRxxoyZhD",
+   "seconds": 8.8
+  }
+ ]
+}

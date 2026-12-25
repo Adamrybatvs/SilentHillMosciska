@@ -1,6 +1,7 @@
 ## Conversation window at the bottom of the screen. It reads a dialogue JSON
 ## ({"speaker", "start", "nodes": {id: {"text", "choices": [{"text", "next"}], "voice": [mp3...], "end"}}}),
-## where a node may name another "speaker", and an answer may have "do" instead of "next": the function
+## where a node may name another "speaker" (who speaks through his own player if the dialogue has "mouths": {name:
+## player}), and an answer may have "do" instead of "next": the function
 ## of that name in the dialogue's "deeds" does something and returns the next node (story/gear.gd),
 ## types each line out, and lists the answers as buttons (click or keys 1-9).
 ## While it is open the player cannot walk or turn and the mouse is free; every key press is
@@ -22,6 +23,8 @@ var name_label: Label
 var text_label: Label
 var choice_list: VBoxContainer
 var typing: Tween
+var mouth: Node                                       # the player that has the present line
+var spoken := 0.0                                     # seconds of its recording still to come
 
 
 ## Opens the conversation. `folder` is where the node's "voice" files live,
@@ -69,15 +72,20 @@ func show_node(id: String) -> void:
 		typing.kill()
 	typing = create_tween()
 	typing.tween_property(text_label, "visible_ratio", 1.0, text_label.text.length() / CHARS_PER_SECOND)
-	if voice:
-		voice.stop()
+	spoken = 0.0
+	if mouth:
+		mouth.stop()
+	mouth = data.get("mouths", {}).get(name_label.text, voice)
+	if mouth:
+		mouth.stop()
 		var files: Array = node.get("voice", [])
 		if not files.is_empty():
 			var path := folder.path_join(files.pick_random())
 			if ResourceLoader.exists(path):
-				voice.stream = load(path) as AudioStream
-				if voice.stream:
-					voice.play()
+				mouth.stream = load(path) as AudioStream
+				if mouth.stream:
+					mouth.play()
+					spoken = mouth.stream.get_length()
 	for child in choice_list.get_children():
 		child.queue_free()
 	if node.get("end", false) or not node.has("choices"):
@@ -86,6 +94,15 @@ func show_node(id: String) -> void:
 		var choices: Array = node["choices"]
 		for i in choices.size():
 			_add_choice(choices[i]["text"], i)
+
+
+func _process(dt: float) -> void:
+	spoken -= dt
+
+
+## Has the present line been typed out and said to the end?
+func finished() -> bool:
+	return text_label.visible_ratio >= 1.0 and spoken <= 0.0
 
 
 ## Picks answer `index` of the current node (-1 ends the conversation).

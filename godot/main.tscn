@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://monument/grzes.gd" id="17_grzes"]
 
 [ext_resource type="Script" path="res://characters/marian/marian.gd" id="18_marian"]
+[ext_resource type="Script" path="res://characters/henas/henas.gd" id="19_henas"]
 
 [node name="Main" type="Node3D" unique_id=85092073]
 script = ExtResource("1")
@@ -91,3 +92,7 @@ script = ExtResource("16_brutus")
 
 [node name="Marian" type="Node3D" parent="."]
 script = ExtResource("18_marian")
+
+[node name="Henas" type="Node3D" parent="."]
+transform = Transform3D(0.7961, 0, 0.6052, 0, 1, 0, -0.6052, 0, 0.7961, -73, 0, 19.2)
+script = ExtResource("19_henas")

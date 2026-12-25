@@ -142,6 +142,14 @@
         {"text": "Dziękuję, do widzenia.", "next": null}
       ]
     },
+    "kup_mgla": {
+      "text": "Ostatnia. Krzychu we wtorek trzy wziął na zeszyt i sam pan widzi, jaka jest pogoda. Zwrotów nie przyjmuję.",
+      "voice": ["voice/kup_mgla.mp3"],
+      "choices": [
+        {"text": "Coś jeszcze.", "do": "towar"},
+        {"text": "Dziękuję, do widzenia.", "next": null}
+      ]
+    },
     "kup_majonez": {
       "text": "Następny majonezowy! Tylko na dworze po ciemku nie otwierać, bo się złazi takie, że miotłą nie odgonisz. Żre, aż mlaska.",
       "voice": ["voice/kup_majonez.mp3"],

@@ -80,6 +80,23 @@ static func model(what: String) -> Node3D:
 				Vector2(0.0143, 0.081), Vector2(0.0143, 0.087), Vector2(0.0105, 0.088), Vector2(0.0100, 0.070)]), Vector3.ZERO, brown)
 			_part(bottle, _lathe([Vector2(0.0308, -0.062), Vector2(0.0308, -0.006)]), Vector3.ZERO, _mat("d9cda8", 0.8))
 			_part(bottle, _lathe([Vector2(0.0310, -0.052), Vector2(0.0310, -0.038)]), Vector3.ZERO, _mat("8f1d1a", 0.8))
+		"wino":                                       # the village's cheapest, on its side, label up; three quarters of its size
+			var flask := Node3D.new()
+			flask.rotation.x = -PI / 2
+			flask.scale = Vector3.ONE * 0.75
+			thing.add_child(flask)
+			_part(flask, _lathe([Vector2(0, -0.145), Vector2(0.034, -0.145), Vector2(0.0385, -0.139), Vector2(0.0385, 0.030),
+				Vector2(0.034, 0.055), Vector2(0.0165, 0.088), Vector2(0.0140, 0.100), Vector2(0.0135, 0.128),
+				Vector2(0.0158, 0.129), Vector2(0.0158, 0.136), Vector2(0.0140, 0.137)]), Vector3.ZERO, _mat("16301a", 0.06))
+			_part(flask, _lathe([Vector2(0.0144, 0.104), Vector2(0.0146, 0.128), Vector2(0.0166, 0.1285), Vector2(0.0166, 0.140),
+				Vector2(0.0150, 0.142), Vector2(0, 0.142)]), Vector3.ZERO, _mat("7c1518", 0.45))
+			_part(flask, _lathe([Vector2(0.0389, -0.105), Vector2(0.0389, 0.012)]), Vector3.ZERO, _mat("d8d2c0", 0.85))
+			_part(flask, _lathe([Vector2(0.0391, -0.082), Vector2(0.0391, -0.040)]), Vector3.ZERO, _mat("8b979b", 0.85))
+			for side in 2:                                # the name can be read from both sides
+				var turn := PI * side
+				for words: Array in [["MGŁA", 0.018, -0.006], ["z Mościsk", 0.0095, -0.025], ["wino owocowe", 0.0062, -0.092]]:
+					var ink := _print(flask, words[0], Vector3(sin(turn), 0, cos(turn)) * 0.0402 + Vector3.UP * words[2], words[1], Color("23292b"))
+					ink.rotation = Vector3(0, turn, 0)
 		"ogorki":
 			var brine := _mat("8f9440", 0.35)
 			var dill := _mat("3c5520", 0.9)
@@ -123,13 +140,14 @@ static func model(what: String) -> Node3D:
 				shard.rotation = Vector3(0.5 * sin(i * 1.3), i * 1.1, 0.5 * cos(i * 2.2))
 			_part(thing, _lathe([Vector2(0.0362, -0.008), Vector2(0.0362, 0.006), Vector2(0.0350, 0.008), Vector2(0, 0.008)]),
 				Vector3(0.20, 0.022, -0.12), _mat("1f7a35", 0.3, 0.2)).rotation.x = 0.25
-		"telefon":
+		"telefon", "telefon_zdechly":
 			var dark := _mat("17181b", 0.25)
 			_part(thing, _slab(_rect(0.076, 0.156), 0.009, 0.011, 0.002), Vector3.ZERO, dark)
-			_part(thing, _slab(_rect(0.070, 0.150), 0.001, 0.009), Vector3(0, 0.0043, 0), _mat("10222c", 0.12))
-			_print(thing, "23:59", Vector3(0, 0.0052, -0.038), 0.021, Color("bfe9ff"))
-			_print(thing, "wtorek", Vector3(0, 0.0052, -0.018), 0.009, Color("8fb4c4"))
-			_print(thing, "1 nagranie", Vector3(0, 0.0052, 0.022), 0.010, Color("e2f1f5"))
+			_part(thing, _slab(_rect(0.070, 0.150), 0.001, 0.009), Vector3(0, 0.0043, 0), _mat("10222c" if what == "telefon" else "08090a", 0.12))
+			if what == "telefon":
+				_print(thing, "23:59", Vector3(0, 0.0052, -0.038), 0.021, Color("bfe9ff"))
+				_print(thing, "wtorek", Vector3(0, 0.0052, -0.018), 0.009, Color("8fb4c4"))
+				_print(thing, "1 nagranie", Vector3(0, 0.0052, 0.022), 0.010, Color("e2f1f5"))
 		_:
 			var news := _mat("cfcabb", 0.9)
 			_part(thing, _box(0.12, 0.05, 0.08), Vector3.ZERO, news)

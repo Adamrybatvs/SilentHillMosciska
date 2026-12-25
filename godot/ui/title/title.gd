@@ -2,14 +2,15 @@
 ## textures/title_source.webp) covers the window; the game title is part of the painting.
 ## 1. "Naciśnij dowolny klawisz" pulses at the bottom while main.tscn loads in a background thread.
 ## 2. Any key or click brings in the menu on the right, where the painting had its own menu:
-##    Nowa gra, Wczytaj grę (greyed: there are no saves yet), Ustawienia, Autorzy, Wyjście.
+##    Nowa gra, Wczytaj grę (the last save, story/save.gd, named below it; greyed without one), Ustawienia, Autorzy, Wyjście.
 ##    The selected item gets the red brush stroke (title_stroke.png). Mouse, arrows/WS, Enter.
-## 3. Nowa gra shows "Wczytywanie…" and switches to main.tscn; the window holds this picture
+## 3. Nowa gra and Wczytaj grę show "Wczytywanie…" and switch to main.tscn; the window holds this picture
 ##    while main.gd builds the street. "Menu główne" in the Esc menu comes back here, straight to 2.
 ## Sound: wind, a slow looping score and now and then a far-off dog, bell or gate (_start_audio).
 ## Runs with --shots skip the title and go to main.tscn at once.
 extends Control
 
+const Save := preload("res://story/save.gd")
 const MAIN := "res://main.tscn"
 const BG := preload("res://ui/title/title_bg.png")
 const STROKE := preload("res://ui/title/title_stroke.png")
@@ -53,6 +54,8 @@ var state := "press"                             # press, menu, panel, loading
 var t := 0.0
 var font: FontVariation
 var back_to: Button                              # menu item that opened a panel
+var saved := Save.read()
+var saved_label := Label.new()                   # which day that is
 var small_font: FontVariation
 var body_font: FontVariation                 # credits text, tighter spacing for long lines
 
@@ -206,7 +209,7 @@ func _build_menu() -> void:
 	stroke.stretch_mode = TextureRect.STRETCH_SCALE
 	stroke.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu.add_child(stroke)
-	var labels := [["NOWA GRA", _new_game], ["WCZYTAJ GRĘ", Callable()], ["USTAWIENIA", _open_settings],
+	var labels := [["NOWA GRA", _new_game], ["WCZYTAJ GRĘ", _load_game if not saved.is_empty() else Callable()], ["USTAWIENIA", _open_settings],
 		["AUTORZY", _open_credits], ["WYJŚCIE", _quit]]
 	var empty := StyleBoxEmpty.new()
 	for i in labels.size():
@@ -230,9 +233,9 @@ func _build_menu() -> void:
 		if call.is_valid():
 			b.pressed.connect(call)
 		else:
-			b.disabled = true                    # no save system yet
+			b.disabled = true                    # nothing to load
 			b.focus_mode = Control.FOCUS_NONE
-			b.tooltip_text = "Zapisywanie gry jeszcze nie istnieje"
+			b.tooltip_text = "Gra zapisuje się sama: po piątkowej imprezie i o każdym świcie"
 		b.mouse_entered.connect(_hover.bind(b))
 		b.focus_entered.connect(_move_stroke.bind(b))
 		menu.add_child(b)
@@ -243,6 +246,14 @@ func _build_menu() -> void:
 			line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			menu.add_child(line)
 			lines.append(line)
+	if not saved.is_empty():
+		saved_label.text = Save.title(saved)
+	saved_label.add_theme_font_override("font", body_font)
+	saved_label.add_theme_color_override("font_color", Color(INK, 0.8))
+	saved_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
+	saved_label.add_theme_constant_override("outline_size", 3)
+	saved_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu.add_child(saved_label)
 
 
 func _build_credits() -> void:
@@ -317,8 +328,12 @@ func _layout() -> void:
 		b.add_theme_constant_override("h_separation", 0)
 		var pad := StyleBoxEmpty.new()
 		pad.content_margin_left = 66 * k
+		if i == 1 and not saved.is_empty():
+			pad.content_margin_bottom = 15 * k     # room for the line below it
 		for st in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
 			b.add_theme_stylebox_override(st, pad)
+	saved_label.add_theme_font_size_override("font_size", roundi(12.5 * k))
+	saved_label.position = top + Vector2(67, 1.59 * ITEM_H) * k
 	for i in lines.size():
 		lines[i].position = top + Vector2(40 * k, ((i + 1) * ITEM_H - 4) * k)
 		lines[i].size = Vector2((MENU_W - 70) * k, maxf(1.0, k))
@@ -387,10 +402,16 @@ func _show_menu(animate: bool) -> void:
 		press.modulate.a = 0.0
 
 
-func _new_game() -> void:
+func _load_game() -> void:
+	_new_game(saved)
+
+
+## With `game` the story goes on from there (story/outbreak.gd takes it).
+func _new_game(game := {}) -> void:
 	if state != "menu":
 		return
 	state = "loading"
+	Save.waiting = game
 	press_label.text = "WCZYTYWANIE…"
 	var tw := create_tween()
 	tw.tween_property(menu, "modulate:a", 0.0, 0.3)

@@ -13,6 +13,7 @@
 ## Stays put in --shots runs.
 extends Node3D
 
+const LookedAt = preload("res://characters/looked_at.gd")
 const DISPLAY_NAME := "Marianna"
 
 const SPEED := 1.08                              # m/s, a steady errand pace
@@ -113,6 +114,7 @@ var served := false              # set by the shop assistant after the last line
 var look_target := Vector3.INF   # set by the shop assistant while they talk
 var flap := 0.0                  # seconds left of flapping her elbows like a hen ("ko-ko-ko")
 var can_talk := false
+var offers := false                      # could talk, but perhaps the player looks at somebody else (looked_at.gd)
 var dialogue: DialogueBox
 var talk_hint: Label
 var sub_box: PanelContainer
@@ -248,6 +250,7 @@ func _make_ui() -> void:
 	wrap.offset_bottom = -156
 	ui_layer.add_child(wrap)
 	sub_box = PanelContainer.new()
+	sub_box.add_to_group("remark")                    # ui/caption.gd keeps clear of it
 	sub_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.02, 0.02, 0.02, 0.72)
@@ -461,9 +464,10 @@ func _physics_process(dt: float) -> void:
 	var with_dog: bool = state == "dog_walk" and (near > 3.0 or not dog_walk.greeted)
 	if with_dog:
 		eye = to_local(dog_walk.her_eyes()) - Vector3.UP * 1.5
-	can_talk = visible and not talking and not modal_open and dialogue == null \
+	offers = visible and not talking and not modal_open and dialogue == null \
 		and state in TALK_STATES and near < TALK_DISTANCE and absf(to_local(camera.global_position).y - 1.5) < 2.2 \
 		and (state != "dog_walk" or dog_walk.outdoors())
+	can_talk = offers and LookedAt.most(self, camera)
 	if talk_hint:
 		talk_hint.visible = can_talk
 	if talking or modal_open or not visible:

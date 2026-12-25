@@ -13,6 +13,10 @@ const FLY := 8.0
 const JUMP := 4.2
 const EYE := 1.65
 const SENS := 0.0025
+const RADIUS := 0.28
+const STEP := 0.30                 # m, the highest kerb or stair the player walks up without jumping
+const STEP_ROLL := 0.10            # m, what the round foot of the capsule climbs by itself (50 degrees at RADIUS)
+const STEP_EASE := 12.0            # 1/s, how fast the view catches up after a step
 
 var plank: Node3D
 var cam: Camera3D
@@ -37,6 +41,7 @@ var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var feet: Footsteps                # footsteps by surface (audio/footsteps.gd)
 var was_on_floor := true
 var fall_speed := 0.0
+var step_lag := 0.0                # m the view is still below the eye height after a step up
 
 
 func _ready() -> void:
@@ -44,7 +49,7 @@ func _ready() -> void:
 	var shape := CollisionShape3D.new()
 	shape.name = "CollisionShape3D"
 	var cap := CapsuleShape3D.new()
-	cap.radius = 0.28
+	cap.radius = RADIUS
 	cap.height = 1.8
 	shape.shape = cap
 	shape.position.y = 0.9
@@ -159,6 +164,7 @@ func wake_up(lying: float, rise := DOWN_RISE) -> void:
 func _stand_up_now() -> void:
 	down_t = -1.0
 	stunned = 0.0
+	step_lag = 0.0
 	if cam:
 		cam.position = Vector3(0, EYE, 0)
 		cam.rotation.z = 0.0
@@ -167,6 +173,9 @@ func _stand_up_now() -> void:
 func _process(dt: float) -> void:
 	_update_focus()
 	if down_t < 0.0:
+		if step_lag > 0.0:
+			step_lag = step_lag * exp(-STEP_EASE * dt) if step_lag > 0.001 else 0.0
+			cam.position.y = EYE - step_lag
 		return
 	down_t += dt
 	var rising := down_t - DOWN_FALL - down_len
@@ -273,10 +282,55 @@ func _move_player(dt: float) -> void:
 	if not is_on_floor():
 		fall_speed = maxf(fall_speed, -velocity.y)
 	move_and_slide()
+	if is_on_wall() and is_on_floor() and velocity.y <= 0.01:
+		_step_up(dir)
+	elif is_on_floor() and velocity.y <= 0.01 and not dir.is_zero_approx() \
+			and (global_position - before).length() < 0.1 * speed * dir.length() * dt:
+		_unstick(dir * speed * dt)
 	_footsteps(before, run, inp)
 	if global_position.y < -20:
 		global_position = Vector3(0, 0.5, 7.0)
 
+
+
+## Standing still on open ground although the player walks: thin ground patches lying a few millimetres over
+## the lawn can hold the capsule with nothing but upward normals. Carries it over the seam.
+func _unstick(step: Vector3) -> void:
+	var lift := Vector3(0, 0.02, 0)
+	if not test_move(global_transform.translated(lift), step):      # the lift alone would report the ground itself
+		global_position += lift + step
+		move_and_collide(-lift)                                         # back down at once, or the view shakes
+
+
+## Walking into a low vertical edge (kerb, stair, threshold): the capsule would stop at it as at a wall.
+## Lifts the player just enough for its round foot to roll over the edge; the view follows smoothly.
+func _step_up(dir: Vector3) -> void:
+	for i in get_slide_collision_count():
+		var hit := get_slide_collision(i)
+		var into := -hit.get_normal()
+		if -into.y >= cos(floor_max_angle):
+			continue
+		into.y = 0.0
+		into = into.normalized()
+		if into.dot(dir) < 0.2:
+			continue
+		var over := hit.get_position() + into * 0.03
+		var from := Vector3(over.x, global_position.y + STEP + 0.05, over.z)
+		var q := PhysicsRayQueryParameters3D.create(from, Vector3(over.x, global_position.y, over.z), collision_mask)
+		q.exclude = [get_rid()]
+		var top := get_world_3d().direct_space_state.intersect_ray(q)
+		if top.is_empty() or top.normal.y < 0.7:
+			continue
+		var high: float = top.position.y - global_position.y
+		if high > STEP or high <= STEP_ROLL:
+			continue
+		var lift := Vector3(0, high - STEP_ROLL, 0)
+		if test_move(global_transform, lift) or test_move(global_transform.translated(lift), into * 0.03):
+			continue                                    # something overhead, or a wall or fence on the step
+		global_position += lift
+		step_lag += lift.y
+		cam.position.y = EYE - step_lag
+		return
 
 
 ## Steps every half stride while walking on the ground; a heavier step on landing.

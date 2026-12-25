@@ -1,0 +1,869 @@
+{
+ "scene": "Wednesday to Sunday, texts in fog.json, days.json and characters/halinka/dialogue.json",
+ "provider": "ElevenLabs",
+ "model_id": "eleven_v4",
+ "takes": "one per line",
+ "flow_id": "Vyvm393gvBwufNw5fn28",
+ "voices": {
+  "Krzychu": "emx2zGfwHEge0NfDgmgA",
+  "Stasiu": "GYIFzZqrrlcE48raxPZg",
+  "Walker": "4sTkAZ73VySRfc1SEE97",
+  "Mlody": "D8ErlhVOf4GjkEycIO7I",
+  "Halinka": "lqJpYZ185uAhVny7fXot",
+  "Ty": "fLZhk4WU3IP6iEe0HEPQ",
+  "Mikus": "SAz9YHcvj6GT2YYXdXww",
+  "Kierowca": "relIjtcZUm59LCnmL7vw"
+ },
+ "lines": [
+  {
+   "name": "sr_brzeczy",
+   "file": "characters/player/voice/sr_brzeczy.mp3",
+   "who": "Ty",
+   "prompt": "[natural everyday Polish guy in his late 20s, groggy, puzzled, quiet] Coś brzęczy. Pod ławką.",
+   "generation_id": "fUKO5aLrVNcnK5u3ddkG",
+   "seconds": 2.72,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "sr_tasma",
+   "file": "story/klatwa.wav",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, furious, shouting a solemn curse into the night, breaking off] Ostatnia była! Ostatnia, kurwa! Żebyście, kurwa, świata nie widzieli! Żeby wam pająk w nocy w mordę zajrzał! I nikt stąd nie wyjedzie, nawet do Chin! Dopóki ten, co rozlał…",
+   "generation_id": "gHSp47bcWJQqF4lQCwS3",
+   "seconds": 19.76,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "sr_chiny",
+   "file": "characters/player/voice/sr_chiny.mp3",
+   "who": "Ty",
+   "prompt": "[natural everyday Polish guy in his late 20s, dismissive, annoyed, uneasy underneath] Krzychu. Nikt inny nie wysyła ludzi do Chin. Pijackie pierdolenie, spadam stąd.",
+   "generation_id": "gYYupiLvdZAQOeKcpMMX",
+   "seconds": 5.76,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "sr_petla",
+   "file": "characters/player/voice/sr_petla.mp3",
+   "who": "Ty",
+   "prompt": "[natural everyday Polish guy in his late 20s, quoting slowly, then realizing, dread] Nikt stąd nie wyjedzie, nawet do Chin. Krzychu, kurwa…",
+   "generation_id": "VKF5hpnRaBIPckjg4RpW",
+   "seconds": 5.44,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "sr_start",
+   "file": "characters/krzychu/sr_start.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, hungover, grumpy] No i czego? Też cię łeb napierdala?",
+   "generation_id": "zXze4TM63fEL5y8cZOiT",
+   "seconds": 3.2,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "sr_wyjsc",
+   "file": "characters/krzychu/sr_wyjsc.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, lecturing, amused] A gdzie ty chcesz iść w taką mgłę? Do Chin? Do Chin to trzeba mieć nogę.",
+   "generation_id": "49JItfqVewSG7VJtEjeI",
+   "seconds": 5.12,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "sr_wtorek",
+   "file": "characters/krzychu/sr_wtorek.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, innocent, offended] Ja? Nic. Jakbym przeklął, tobym wiedział. We wtorek to ja byłem grzeczny, kurwa.",
+   "generation_id": "N0QrmGmqgufrAKjBjmlF",
+   "seconds": 7.44,
+   "cut_start": 1.48,
+   "louder_db": 0.0
+  },
+  {
+   "name": "sr_nagranie",
+   "file": "characters/krzychu/sr_nagranie.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, outraged, pompous] Przekląłem? Ja jestem Dziecko Boga, ja nie przeklinam, kurwa! Puść, to uwierzę.",
+   "generation_id": "gFTDSqKUQYYL9CrHPeaJ",
+   "seconds": 5.68,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "sr_zdechl",
+   "file": "characters/krzychu/sr_zdechl.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, smug, relieved] No widzisz. Dowód zdechł, sprawa umorzona. Prąd mają w sklepie, jak cię stać.",
+   "generation_id": "YTM7mS3v3XKVXFSNM6ni",
+   "seconds": 6.88,
+   "cut_start": 1.13,
+   "louder_db": 0.0
+  },
+  {
+   "name": "sr_czeka",
+   "file": "characters/krzychu/sr_czeka.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, smug, shrugging] Naładowany? Nie? To jestem niewinny. Sklep jest tam, gdzie był.",
+   "generation_id": "k8Mv5QTfNlCEfP9fZlq6",
+   "seconds": 5.28,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "sr_idziesz",
+   "file": "characters/krzychu/sr_idziesz.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, warm, solemn, blessing] Już idziesz? To z Bogiem. Znaczy ze mną. Do Chin w lewo i cały czas prosto.",
+   "generation_id": "D4IjEWiWXa1r0XiR9anf",
+   "seconds": 6.24,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "sr_ladowanie",
+   "file": "characters/player/voice/sr_ladowanie.mp3",
+   "who": "Ty",
+   "prompt": "[natural everyday Polish guy in his late 20s, bored, impatient] Ładuje się jak Marian do roboty.",
+   "generation_id": "k6oveN5ZpWLrGcpuqa2k",
+   "seconds": 2.56,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "sr_bez_znicza",
+   "file": "characters/player/voice/sr_bez_znicza.mp3",
+   "who": "Ty",
+   "prompt": "[natural everyday Polish guy in his late 20s, reading out flatly, then resigned] Do odbioru przy zakupie znicza. I najgorsze, że się jej słucham.",
+   "generation_id": "FubZesTZuJQMSb6rwfEG",
+   "seconds": 4.48,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "sr_naladowany",
+   "file": "characters/player/voice/sr_naladowany.mp3",
+   "who": "Ty",
+   "prompt": "[natural everyday Polish guy in his late 20s, determined, sarcastic] Sto procent. No to idziemy posłuchać, Dziecko Boga.",
+   "generation_id": "RiIpeKXCvvZ2zjJgIaTZ",
+   "seconds": 4,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "sr_wrociles",
+   "file": "characters/krzychu/sr_wrociles.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, suspicious, hungover] Działa? No to dawaj. Tylko głośno, bo na lewe ucho to ja mam jeszcze wczoraj.",
+   "generation_id": "4y1LpKARqMY6RcNFuNKS",
+   "seconds": 5.52,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "sr_podobny",
+   "file": "characters/krzychu/sr_podobny.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, evasive, then flattered] Nie wiem. Ktoś podobny. Głos ma ładny.",
+   "generation_id": "B7t1yIQq8jASlPhOVfhH",
+   "seconds": 4.56,
+   "cut_start": 1.22,
+   "louder_db": 0.0
+  },
+  {
+   "name": "sr_klatwa",
+   "file": "characters/krzychu/sr_klatwa.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, scoffing, quoting loudly, then faltering] Że niby co ja powiedziałem? Żeby wam pająk w nocy w mordę zajrzał? Przecież to nic nie…",
+   "generation_id": "Wii4w0BhIpYTflbvhWyR",
+   "seconds": 7.6,
+   "cut_start": 1.38,
+   "louder_db": 0.0
+  },
+  {
+   "name": "sr_o_kurwa",
+   "file": "characters/krzychu/sr_o_kurwa.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, quiet, horrified] …o kurwa.",
+   "generation_id": "xB9hPoAwFIbzWZA8rDa6",
+   "seconds": 3.84,
+   "cut_start": 2.36,
+   "louder_db": 7.5
+  },
+  {
+   "name": "cz_start",
+   "file": "characters/stasiu/voice/cz_start.mp3",
+   "who": "Stasiu",
+   "prompt": "[tipsy, hoarse old village man, hushed, conspiratorial, impressed] Żyjesz? No, twardy jesteś. Chodź bliżej, bo Krzychu ma dobry słuch, jak nie pije. A dzisiaj, nie uwierzysz, nie pije.",
+   "generation_id": "q3PAWRQOdZBzt5c1gD9Q",
+   "seconds": 9.92,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "cz_noc",
+   "file": "characters/stasiu/voice/cz_noc.mp3",
+   "who": "Stasiu",
+   "prompt": "[tipsy, hoarse old village man, matter-of-fact, curious] To, co powiedział. Że pająk w mordę zajrzy. Zajrzał?",
+   "generation_id": "q24csjw0oXepKMGQClm4",
+   "seconds": 4.48,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "cz_brat",
+   "file": "characters/stasiu/voice/cz_brat.mp3",
+   "who": "Stasiu",
+   "prompt": "[tipsy, hoarse old village man, confiding, ashamed, then dry] Obcym mówię, że to jedna baba przeklęła. Wstyd mi za brata. Ale tyś z nami pił, to już nie obcy. Krzychu to po ojcu ma. Ojciec też był Dziecko Boga. Raz opierdolił kury i do zimy jedliśmy rosół.",
+   "generation_id": "YhzEWNGjbX0Go3R11yK8",
+   "seconds": 16.88,
+   "cut_start": 0.46,
+   "louder_db": 0.0
+  },
+  {
+   "name": "cz_warunki",
+   "file": "characters/stasiu/voice/cz_warunki.mp3",
+   "who": "Stasiu",
+   "prompt": "[tipsy, hoarse old village man, grave, counting them off] Matka po ojcu co niedziela odkręcała. Trzy rzeczy muszą być. Ta sama flaszka. Ta sama ekipa. I winny się przyznaje.",
+   "generation_id": "qwNLNKBrQqx0WtGaRSbz",
+   "seconds": 9.84,
+   "cut_start": 0.3,
+   "louder_db": 0.0
+  },
+  {
+   "name": "cz_winny",
+   "file": "characters/stasiu/voice/cz_winny.mp3",
+   "who": "Stasiu",
+   "prompt": "[tipsy, hoarse old village man, indignant, then sheepish, then fatherly] Ten, co Krzychowi wino rozlał. Pełną szklankę! Od tego poszło. Kto, to nie wiem, bo ja wtedy patrzyłem w drugą. Po kolei, synku. Najpierw flaszka.",
+   "generation_id": "SvLTHjuajIXhLa8vcels",
+   "seconds": 11.68,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "cz_flaszka",
+   "file": "characters/stasiu/voice/cz_flaszka.mp3",
+   "who": "Stasiu",
+   "prompt": "[tipsy, hoarse old village man, practical, warning] Mgła z Mościsk. U Halinki stoi ostatnia, piątka się należy. Zanieś mu pod nos. Tylko go nie wkurw, bo co w dzień powie, to w nocy przyjdzie.",
+   "generation_id": "bbPNwjs3c4bYvrEKdrhk",
+   "seconds": 10.16,
+   "cut_start": 0.34,
+   "louder_db": 0.0
+  },
+  {
+   "name": "cz_przypomnij",
+   "file": "characters/stasiu/voice/cz_przypomnij.mp3",
+   "who": "Stasiu",
+   "prompt": "[tipsy, hoarse old village man, impatient, washing his hands of it] Mgła z Mościsk, u Halinki, piątka. Potem do Krzycha. Mnie do tego nie mieszaj, ja tu tylko stoję.",
+   "generation_id": "rgXXLICjbM2Qemmwt8RH",
+   "seconds": 7.68,
+   "cut_start": 0.36,
+   "louder_db": 0.0
+  },
+  {
+   "name": "kup_mgla",
+   "file": "characters/halinka/voice/kup_mgla.mp3",
+   "who": "Halinka",
+   "prompt": "[flat, reproachful, bored, village shop assistant] Ostatnia. Krzychu we wtorek trzy wziął na zeszyt i sam pan widzi, jaka jest pogoda. Zwrotów nie przyjmuję.",
+   "generation_id": "Dh2OtotCr9O8zIqSIXv1",
+   "seconds": 6.48,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "cz_suszy",
+   "file": "characters/krzychu/cz_suszy.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, shaky, suffering, irritated] Nie gadaj do mnie głośno. Nie piję. Od rana. Patrz na ręce, kurwa, same klaszczą.",
+   "generation_id": "D4EE35yjo8zA3OE8NnN3",
+   "seconds": 6.88,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "cz_po_trzezwemu",
+   "file": "characters/krzychu/cz_po_trzezwemu.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, miserable, warning] Po trzeźwemu? Po trzeźwemu to ja nie wiem, jak się nazywam. Idź stąd, bo zgrzeszę.",
+   "generation_id": "WnYgYpo6jpMpc1IF8scq",
+   "seconds": 5.68,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "cz_flaszka_k",
+   "file": "characters/krzychu/cz_flaszka_k.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, tense, tempted, trembling] Co ci tam brzęczy? Nie mów. Nie pokazuj. Ja przez reklamówkę czuję.",
+   "generation_id": "XlzhmN1RGPxVcKgZQrec",
+   "seconds": 5.28,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "cz_swiety",
+   "file": "characters/krzychu/cz_swiety.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, desperate, proud, shouting] Ja rzuciłem! Dzisiaj! Pierwszy raz w życiu, kurwa! W galerii wisi: Święty od jutra. No to jutro jest dzisiaj!",
+   "generation_id": "RWGL8sW9IzbA4suLy9Hi",
+   "seconds": 8.48,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "cz_klatwa",
+   "file": "characters/krzychu/cz_klatwa.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, furious, roaring a curse] Ja rzucam, a ten mi z flaszką! Żeby was robactwo oblazło!",
+   "generation_id": "5p2wms2HMSpZxnpmYYej",
+   "seconds": 4.96,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "cz_cofam",
+   "file": "characters/krzychu/cz_cofam.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, panicking, calling up to the sky, then small] …nie no, kurwa. Cofam! Halo! Góra! Cofam! …Nie odbiera.",
+   "generation_id": "y7W2z0UPwFanXaXfpF05",
+   "seconds": 6.32,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "cz_robactwo",
+   "file": "characters/player/voice/cz_robactwo.mp3",
+   "who": "Ty",
+   "prompt": "[natural everyday Polish guy in his late 20s, slow, resigned dread] Robactwo. Powiedział robactwo. No to wiem, co będzie w nocy.",
+   "generation_id": "V3UyAOYaP9uIdEiYQKwR",
+   "seconds": 6.08,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "pt_start_s",
+   "file": "characters/stasiu/voice/pt_start_s.mp3",
+   "who": "Stasiu",
+   "prompt": "[tipsy, hoarse old village man, businesslike, conspiratorial] Flaszkę masz? To jedna trzecia roboty. Teraz ekipa: ja, Jacek i Młody. Przy stole u Jacka, bo on ma najwięcej skrzynek.",
+   "generation_id": "n8Jj8BpXypsPXV22cPu3",
+   "seconds": 8.8,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "pt_krzychu_s",
+   "file": "characters/stasiu/voice/pt_krzychu_s.mp3",
+   "who": "Stasiu",
+   "prompt": "[tipsy, hoarse old village man, knowing, then uneasy] Krzychu rzucił. Ale korek to on i z Grabuwna usłyszy. Zwołaj tamtych, a ja już idę. Tylko wolno, bo mnie w nocy coś za nogę trzymało.",
+   "generation_id": "ql7O3nD2VpzaJ5V8fjEh",
+   "seconds": 10.24,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "pt_ide",
+   "file": "characters/stasiu/voice/pt_ide.mp3",
+   "who": "Stasiu",
+   "prompt": "[tipsy, hoarse old village man, grumbling] No idę, idę. Ty się nie patrz, to szybciej zajdę.",
+   "generation_id": "cbuuXXR2Zrzxz0chWjzC",
+   "seconds": 4.56,
+   "cut_start": 0.34,
+   "louder_db": 0.0
+  },
+  {
+   "name": "pt_start_j",
+   "file": "characters/jacek/pt_start_j.mp3",
+   "who": "Walker",
+   "prompt": "[hoarse, gravelly rural drinker's voice, loud, jovial, then sour] No siema, kurwa! Skrzynki wystawiłem, cerata jest, tylko ludzi nie ma. Każdy na każdego zły o to wino.",
+   "generation_id": "WKu6ve5zupLcC5EGvQck",
+   "seconds": 7.92,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "pt_ekipa",
+   "file": "characters/jacek/pt_ekipa.mp3",
+   "who": "Walker",
+   "prompt": "[hoarse, gravelly rural drinker's voice, shrugging, then amused, sly] To ja już jestem, bo gdzie mam, chuj, iść. Młodego weź sposobem. On nie pije. On, kurwa, rośnie.",
+   "generation_id": "e5ljAmUknG4JztbCO9k0",
+   "seconds": 8.08,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "pt_czekam",
+   "file": "characters/jacek/pt_czekam.mp3",
+   "who": "Walker",
+   "prompt": "[hoarse, gravelly rural drinker's voice, proud, deadpan] Czekam. Ja to umiem, ja tu dwadzieścia lat stoję.",
+   "generation_id": "1yBZY8CPCpa58MJdAUdU",
+   "seconds": 4.48,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "pt_start_m",
+   "file": "characters/mlody/voice/pt_start_m.mp3",
+   "who": "Mlody",
+   "prompt": "[energetic, confident young Polish village gym bro, firm, deadly serious about muscles] Nie, mordo. Od wtorku nie piję. Jedna szklanka to dwa centymetry z łapy. Mierzyłem sznurkiem.",
+   "generation_id": "4amigMIo5T8RNWh7mZVu",
+   "seconds": 7.28,
+   "cut_start": 1.38,
+   "louder_db": 0.0
+  },
+  {
+   "name": "pt_siedziec",
+   "file": "characters/mlody/voice/pt_siedziec.mp3",
+   "who": "Mlody",
+   "prompt": "[energetic, confident young Polish village gym bro, lecturing, serious] Siedzenie zabija pośladki, byku. Nie.",
+   "generation_id": "T6UEyMaF06ucpPPO2GNC",
+   "seconds": 3.04,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "pt_prosi",
+   "file": "characters/mlody/voice/pt_prosi.mp3",
+   "who": "Mlody",
+   "prompt": "[energetic, confident young Polish village gym bro, flat, unimpressed] Krzychu mnie prosił o rower, o stówę i o nerkę. Nie, byku.",
+   "generation_id": "32Ghe0YcZxatKP8A9rB6",
+   "seconds": 4.24,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "pt_reka",
+   "file": "characters/mlody/voice/pt_reka.mp3",
+   "who": "Mlody",
+   "prompt": "[energetic, confident young Polish village gym bro, exploding with outrage, shouting] CO mam słabe?! TA łapa?! Stój tu. Albo nie stój. Idę! Ze szpadlem idę!",
+   "generation_id": "GNrxHmfrJaljFm7tLQR6",
+   "seconds": 6,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "pt_lece",
+   "file": "characters/mlody/voice/pt_lece.mp3",
+   "who": "Mlody",
+   "prompt": "[energetic, confident young Polish village gym bro, out of breath, solemn at the end] Lecę, mordo. Tylko serię dokończę, bo niedokończona seria to grzech.",
+   "generation_id": "gnkXpMY53kexozYXJGkz",
+   "seconds": 5.2,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "pt_obrazony",
+   "file": "characters/krzychu/pt_obrazony.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, traumatized, sulking] Oblazło mnie w nocy. Na palcach po mnie łaziło. Na ludzkich, kurwa! Do trzydziestu doliczyłem i zemdlałem. Nie gadaj do mnie.",
+   "generation_id": "7POHHvWkjPAW54lPbsxw",
+   "seconds": 8.88,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "pt_flaszka_gdzie",
+   "file": "characters/jacek/pt_flaszka_gdzie.mp3",
+   "who": "Walker",
+   "prompt": "[hoarse, gravelly rural drinker's voice, content, then impatient] No i elegancko, kurwa. Jak we wtorek, tylko trzeźwiej. Flaszka gdzie?",
+   "generation_id": "bppB0Iqu24syvwJzQIZh",
+   "seconds": 5.52,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "pt_korek",
+   "file": "characters/krzychu/pt_korek.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, bursting in, shouting, then pleading] Kto tu, kurwa, odkręca?! Ja nie piję! Ja tylko przyszedłem powąchać!",
+   "generation_id": "ISPKoi0W8ZXZcait83xP",
+   "seconds": 4.64,
+   "cut_start": 0.1,
+   "louder_db": 0.0
+  },
+  {
+   "name": "pt_jacek",
+   "file": "characters/jacek/pt_jacek.mp3",
+   "who": "Walker",
+   "prompt": "[hoarse, gravelly rural drinker's voice, accusing, shouting] Młody! Bicka pokazywał i łokciem pierdolnął!",
+   "generation_id": "itvNazaWPpkPsHlYkuaY",
+   "seconds": 4.16,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "pt_mlody",
+   "file": "characters/mlody/voice/pt_mlody.mp3",
+   "who": "Mlody",
+   "prompt": "[energetic, confident young Polish village gym bro, outraged, passing the blame] Ja?! Ja mam pełną kontrolę łokcia, mordo! Stasiowi ręce latają, jego pytaj!",
+   "generation_id": "0I7GudukNGHOL7rTqGQc",
+   "seconds": 5.44,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "pt_stasiu",
+   "file": "characters/stasiu/voice/pt_stasiu.mp3",
+   "who": "Stasiu",
+   "prompt": "[tipsy, hoarse old village man, outraged, shouting] Mnie latają, jak jest pusto! A było pełno! Krzychu sam se wylał, a teraz na ludzi gada!",
+   "generation_id": "GgAQ0snoBZCvGm2abIHU",
+   "seconds": 7.36,
+   "cut_start": 0.32,
+   "louder_db": 0.0
+  },
+  {
+   "name": "pt_krzychu",
+   "file": "characters/krzychu/pt_krzychu.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, scandalized, theatrical] Dziecko Boga miałoby wino wylać?! Wino?! Toż to grzech, kurwa, najgorszy!",
+   "generation_id": "5oyPgZrHmnjr2G9I13LA",
+   "seconds": 6,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "pt_dzieciak",
+   "file": "characters/mlody/voice/pt_dzieciak.mp3",
+   "who": "Mlody",
+   "prompt": "[energetic, confident young Polish village gym bro, remembering, creeped out] No stał za szybą taki mały, fakt. On wszystko widział. Tylko on po nocy łazi, mordo, i od światła spierdala.",
+   "generation_id": "wqeL5XSE2xzEXaODbdPL",
+   "seconds": 7.6,
+   "cut_start": 0.52,
+   "louder_db": 0.0
+  },
+  {
+   "name": "pt_bociek",
+   "file": "characters/stasiu/voice/pt_bociek.mp3",
+   "who": "Stasiu",
+   "prompt": "[tipsy, hoarse old village man, mocking his brother, cackling, shouting] On?! On się tylko tak nazywa! Jakie Dziecko Boga? Ciebie bocian przyniósł!",
+   "generation_id": "lbmeiQ0wUhebS9u0PEip",
+   "seconds": 6.96,
+   "cut_start": 0.48,
+   "louder_db": 0.0
+  },
+  {
+   "name": "pt_bocian",
+   "file": "characters/krzychu/pt_bocian.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, deeply insulted, roaring a curse] Bocian?! To niech was bocian za łeb weźmie!",
+   "generation_id": "yvTszQQcTImpRPj8sLeG",
+   "seconds": 3.76,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "pt_mowie",
+   "file": "characters/stasiu/voice/pt_mowie.mp3",
+   "who": "Stasiu",
+   "prompt": "[tipsy, hoarse old village man, small, defensive] Ja tylko mówię, jak było.",
+   "generation_id": "K3fgej4lDpKNdqrG8jXT",
+   "seconds": 3.12,
+   "cut_start": 0.52,
+   "louder_db": 3.0
+  },
+  {
+   "name": "pt_bociany",
+   "file": "characters/player/voice/pt_bociany.mp3",
+   "who": "Ty",
+   "prompt": "[natural everyday Polish guy in his late 20s, bitter, sarcastic] Bociany. Zajebiście. Flaszkę zabieram, zanim znowu ktoś rozleje.",
+   "generation_id": "NSwFIcvPPeGX5K5kpjPU",
+   "seconds": 5.36,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "ty",
+   "file": "characters/mikus/ty.mp3",
+   "who": "Mikus",
+   "prompt": "[creepy eight-year-old boy, hoarse quiet whisper, eerie, deadpan, accusing] Ty.",
+   "generation_id": "vziRqP2hgOCfYCKZwAer",
+   "seconds": 2.32,
+   "cut_start": 1.24,
+   "louder_db": 6.0
+  },
+  {
+   "name": "pt_szklanka",
+   "file": "characters/player/voice/pt_szklanka.mp3",
+   "who": "Ty",
+   "prompt": "[natural everyday Polish guy in his late 20s, stunned, slowly realizing] Ja?… Szklanka leżała przy mojej ręce. O kurwa.",
+   "generation_id": "nZBLcQvKrbHhGH7hwXHe",
+   "seconds": 6.56,
+   "cut_start": 1.5,
+   "louder_db": 0.0
+  },
+  {
+   "name": "so_start_s",
+   "file": "characters/stasiu/voice/so_start_s.mp3",
+   "who": "Stasiu",
+   "prompt": "[tipsy, hoarse old village man, tired, dry] Flaszka była, ekipa była. Został winny. Krzychu pyta każdego po kolei, mnie już trzy razy.",
+   "generation_id": "6ndP7KksaHZrmlRI0zIZ",
+   "seconds": 8.56,
+   "cut_start": 0.12,
+   "louder_db": 0.0
+  },
+  {
+   "name": "so_start_k",
+   "file": "characters/krzychu/so_start_k.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, stern like a judge, nervous] No. Teraz gadaj, kto rozlał. I nie kręć, bo mi bocian na kominie siedzi i słucha.",
+   "generation_id": "oltO89gA3facDXcPzv8V",
+   "seconds": 6.64,
+   "cut_start": 0.82,
+   "louder_db": 0.0
+  },
+  {
+   "name": "so_jacek",
+   "file": "characters/krzychu/so_jacek.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, dismissive, stern] Jacek? Jacek prędzej by krew rozlał. I to nie całą. Myśl.",
+   "generation_id": "xAoC6BB6OLvBwNpa0ff5",
+   "seconds": 5.2,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "so_stasiu",
+   "file": "characters/stasiu/voice/so_stasiu.mp3",
+   "who": "Stasiu",
+   "prompt": "[tipsy, hoarse old village man, outraged, proud] Ja?! Ja szklankę trzymam od siedemdziesiątego drugiego i ani kropli, kurwa!",
+   "generation_id": "P3XMcW3sFRZM66uVncHZ",
+   "seconds": 6.56,
+   "cut_start": 0.32,
+   "louder_db": 0.0
+  },
+  {
+   "name": "so_mlody",
+   "file": "characters/krzychu/so_mlody.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, dismissive, stern] Młody? Młody szklankę trzyma jak sztangę. Prędzej by stół upuścił. Myśl.",
+   "generation_id": "6B9JLNw70zbeqtR8g1dw",
+   "seconds": 6,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "so_ja",
+   "file": "characters/krzychu/so_ja.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, quiet, astonished] Ty?",
+   "generation_id": "amf5BXcF74VFq7E51ysm",
+   "seconds": 2.24,
+   "cut_start": 1.4,
+   "louder_db": 3.0
+  },
+  {
+   "name": "so_cisza",
+   "file": "characters/krzychu/so_cisza.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, moved to tears, voice breaking] …Tyle lat w tej wsi i pierwszy raz się ktoś sam przyznał. Stasiu, trzymaj mnie. Wzruszyłem się, kurwa.",
+   "generation_id": "x7YPLij6eHBsunmPDHdn",
+   "seconds": 7.92,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "so_stol",
+   "file": "characters/stasiu/voice/so_stol.mp3",
+   "who": "Stasiu",
+   "prompt": "[tipsy, hoarse old village man, interrupting, urgent, solemn] Nie tak prędko! Odwołać trzeba przy tym stole i o tej samej minucie. Dwudziesta trzecia pięćdziesiąt dziewięć, u Jacka.",
+   "generation_id": "8HDlj0dAl7Azbx5Xpv41",
+   "seconds": 8.56,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "so_wybacza",
+   "file": "characters/krzychu/so_wybacza.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, ecstatic, sentimental, shouting a blessing] Będę! Wybaczam ci, chuju złoty! I niech wam w końcu wszystko wyjdzie!",
+   "generation_id": "KQBN1gJGArMlRsZ60wub",
+   "seconds": 5.92,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "so_wszystko",
+   "file": "characters/stasiu/voice/so_wszystko.mp3",
+   "who": "Stasiu",
+   "prompt": "[tipsy, hoarse old village man, quiet, horrified] Wszystko. On powiedział, że wszystko wyjdzie.",
+   "generation_id": "ntGnRpzve6Up7EukfLtG",
+   "seconds": 4.48,
+   "cut_start": 0,
+   "louder_db": 6.0
+  },
+  {
+   "name": "so_naraz",
+   "file": "characters/player/voice/so_naraz.mp3",
+   "who": "Ty",
+   "prompt": "[natural everyday Polish guy in his late 20s, counting, bitterly sarcastic] Pająki, robactwo i bociany. Naraz. Dzięki, kurwa, za wybaczenie.",
+   "generation_id": "5PbsbXale9nzLpXoVsHa",
+   "seconds": 5.92,
+   "cut_start": 0.1,
+   "louder_db": 0.0
+  },
+  {
+   "name": "so_polewaj",
+   "file": "characters/krzychu/so_polewaj.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, solemn, commanding] Po pijaku przekląłem, po pijaku odwołam. Polewaj i nie odchodź. Ja sam nie piję, mam zasady.",
+   "generation_id": "cHOobwdmAbysA2fIr75G",
+   "seconds": 7.04,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "so_dach",
+   "file": "characters/jacek/so_dach.mp3",
+   "who": "Walker",
+   "prompt": "[hoarse, gravelly rural drinker's voice, nervous, trying to sound casual] Coś mi po dachu łazi, kurwa. Polej no.",
+   "generation_id": "D3GFEeXpTjZmW56Pctup",
+   "seconds": 4,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "so_barki",
+   "file": "characters/mlody/voice/so_barki.mp3",
+   "who": "Mlody",
+   "prompt": "[energetic, confident young Polish village gym bro, pumped up, shouting] Dawaj tu te pająki, mordo! Dzisiaj robię barki!",
+   "generation_id": "OsvkVbV7YHsJKo784lMh",
+   "seconds": 3.76,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "so_dwoch",
+   "file": "characters/stasiu/voice/so_dwoch.mp3",
+   "who": "Stasiu",
+   "prompt": "[tipsy, hoarse old village man, hushed, encouraging] Jeszcze trochę. On już widzi dwóch ciebie.",
+   "generation_id": "gY0dX6CAD9fsxSoLAcSI",
+   "seconds": 3.44,
+   "cut_start": 0,
+   "louder_db": 6.0
+  },
+  {
+   "name": "so_cicho",
+   "file": "characters/krzychu/so_cicho.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, very drunk, straining, urgent] Cicho, kurwa! Zbiera mi się.",
+   "generation_id": "W3JEJuKazV3x4WxVK1fJ",
+   "seconds": 3.04,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "so_leziesz",
+   "file": "characters/krzychu/so_leziesz.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, shouting after somebody, offended] Gdzie leziesz?! Do lustra nie piję!",
+   "generation_id": "DiPoispMBJFoMQGt6K5n",
+   "seconds": 2.88,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "so_2359",
+   "file": "characters/stasiu/voice/so_2359.mp3",
+   "who": "Stasiu",
+   "prompt": "[tipsy, hoarse old village man, hushed, solemn like in church] Dwudziesta trzecia pięćdziesiąt dziewięć. Stanęło wszystko. Flaszka ta sama, ekipa ta sama. Winny?",
+   "generation_id": "T2QdzaEbZk8LodhqBtnn",
+   "seconds": 9.12,
+   "cut_start": 0.54,
+   "louder_db": 6.0
+  },
+  {
+   "name": "so_odwolanie",
+   "file": "characters/krzychu/so_odwolanie.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, roaring triumphantly at the sky, solemn, very drunk] Słyszysz, Góra?! Przyznał się! No to odwołuję, kurwa! Pająki, robactwo, bociany, wypierdalać! A on niech jedzie! Nawet do Chin!",
+   "generation_id": "3MFfDhOeVmtbzyxoyfKB",
+   "seconds": 10.08,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "nd_stasiu",
+   "file": "characters/stasiu/voice/nd_stasiu.mp3",
+   "who": "Stasiu",
+   "prompt": "[tipsy, hoarse old village man, warm, proud, then dry] Widzisz? Trzy warunki i po mgle. Matka by była dumna. Z ciebie, bo z niego to nie wiem.",
+   "generation_id": "D00VlUn5aRaQtQIzrcoi",
+   "seconds": 7.44,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "nd_jacek",
+   "file": "characters/jacek/nd_jacek.mp3",
+   "who": "Walker",
+   "prompt": "[hoarse, gravelly rural drinker's voice, triumphant, jovial] Mówiłem, że ci autobus zatrzymam? Słowo Helikoptera! A kierowca dalej mi tę flaszkę wisi.",
+   "generation_id": "hbYtv4JcvIjV8ZuRmPcS",
+   "seconds": 6.8,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "nd_mlody",
+   "file": "characters/mlody/voice/nd_mlody.mp3",
+   "who": "Mlody",
+   "prompt": "[energetic, confident young Polish village gym bro, warm goodbye, giving advice] Trzymaj się, mordo. I w autobusie nie siadaj, bo pośladki. Co wybój, to przysiad.",
+   "generation_id": "lyLEA0sAgDpcXlNGKvQr",
+   "seconds": 5.2,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "nd_krzychu",
+   "file": "characters/krzychu/nd_krzychu.mp3",
+   "who": "Krzychu",
+   "prompt": "[drunk, slurring, hoarse rural voice, gruff, holding back tears] No jedź już, jedź. Bo się wzruszę i jeszcze coś, kurwa, powiem.",
+   "generation_id": "ijNqDvb2Gc7bhQM0fmdh",
+   "seconds": 6.24,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "nd_piechota",
+   "file": "characters/player/voice/nd_piechota.mp3",
+   "who": "Ty",
+   "prompt": "[natural everyday Polish guy in his late 20s, amused, tired] Autobus stoi na przystanku. A ja, kurwa, na piechotę?",
+   "generation_id": "f45Mn7pyFoB0ESajI2uY",
+   "seconds": 4.16,
+   "cut_start": 0,
+   "louder_db": 0.0
+  },
+  {
+   "name": "nd_bilet",
+   "file": "story/nd_bilet.mp3",
+   "who": "Kierowca",
+   "prompt": "[tired middle-aged Polish bus driver, bored, flat] Za odliczone?",
+   "generation_id": "orXGulEn0RiTKwqoMxGg",
+   "seconds": 1.84,
+   "cut_start": 0.24,
+   "louder_db": 0.0
+  },
+  {
+   "name": "nd_drobne",
+   "file": "characters/player/voice/nd_drobne.mp3",
+   "who": "Ty",
+   "prompt": "[natural everyday Polish guy in his late 20s, relieved, handing over coins] Same dwójki i grosze.",
+   "generation_id": "lhaLh5hhEJozIwt6owXa",
+   "seconds": 4,
+   "cut_start": 2.1,
+   "louder_db": 0.0
+  },
+  {
+   "name": "nd_kierowca",
+   "file": "story/nd_kierowca.mp3",
+   "who": "Kierowca",
+   "prompt": "[tired middle-aged Polish bus driver, mildly surprised, then shrugging] Do Chin? No to się zgadza.",
+   "generation_id": "shaCU2Jkmm53vXKz8DNo",
+   "seconds": 2.88,
+   "cut_start": 0,
+   "louder_db": 0.0
+  }
+ ]
+}

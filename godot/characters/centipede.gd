@@ -1,9 +1,9 @@
 ## The night centipede: about 3.2 m of plated flesh on 34 fingers, a blind face in front, two arms dragging behind.
 ## The model comes from build_centipede.py through centipede/centipede_model.gd.
 ##
-## It walks a round of its own (ROUND: the lane by Jacek's fence, the road, the drive opposite) all night long, at a crawl, and is always
-## really somewhere on it: it never turns up next to the player. At nightfall and after GAME OVER it starts at the point of the round
-## furthest from them.
+## There are three (main.gd), each with a round of its own (ROUNDS), out from the night that spiders.gd says. It walks the round all
+## night long, at a crawl, and is always really somewhere on it: it never turns up next to the player. At nightfall and after GAME OVER
+## it starts at the point of the round furthest from them.
 ##   walk    - along the round, WALK m/s; off the round (after an attack) it crawls back to it first
 ##   feel    - now and then it stops, lifts its front a little and feels about
 ##   rear    - someone came within NOTICE of the head, or TOUCH of the body: it stands up, turns its face to them and rattles.
@@ -24,9 +24,17 @@ extends Node3D
 
 const Model := preload("res://characters/centipede/centipede_model.gd")
 const Spider := preload("res://characters/spider/spider_model.gd")
-# x, z: up the lane by Jacek's fence and back, across the road, into the drive opposite and back
-const ROUND: Array[Vector2] = [Vector2(-9.3, 5.0), Vector2(-9.3, -12.0), Vector2(-10.5, -14.0), Vector2(-11.7, -12.0), Vector2(-11.7, 6.0),
-	Vector2(-6.0, 12.6), Vector2(2.5, 14.5), Vector2(3.8, 22.0), Vector2(5.5, 25.0), Vector2(7.0, 22.0), Vector2(6.6, 14.0), Vector2(2.0, 9.2), Vector2(-5.0, 8.6)]
+const ROUNDS := [                                # x, z
+	# up the lane by Jacek's fence and back, across the road, into the drive opposite and back
+	[Vector2(-9.3, 5.0), Vector2(-9.3, -12.0), Vector2(-10.5, -14.0), Vector2(-11.7, -12.0), Vector2(-11.7, 6.0),
+		Vector2(-6.0, 12.6), Vector2(2.5, 14.5), Vector2(3.8, 22.0), Vector2(5.5, 25.0), Vector2(7.0, 22.0), Vector2(6.6, 14.0), Vector2(2.0, 9.2), Vector2(-5.0, 8.6)],
+	# into Krzychu's yard and back, along the road, past the bus stop
+	[Vector2(-102.6, 3.0), Vector2(-102.8, -14.0), Vector2(-103.8, -16.0), Vector2(-104.8, -14.0), Vector2(-104.8, 3.0),
+		Vector2(-103.0, 8.5), Vector2(-98.0, 13.0), Vector2(-90.0, 15.5), Vector2(-82.0, 14.5), Vector2(-78.0, 11.5), Vector2(-82.0, 9.0), Vector2(-92.0, 7.0), Vector2(-99.0, 5.5)],
+	# before the shop and round the bend with the pump
+	[Vector2(-158.5, 20.0), Vector2(-164.0, 24.7), Vector2(-175.0, 25.2), Vector2(-177.0, 28.5), Vector2(-165.0, 30.0), Vector2(-152.0, 29.5),
+		Vector2(-142.0, 26.0), Vector2(-139.0, 14.0), Vector2(-145.0, 6.5), Vector2(-155.0, 5.5), Vector2(-158.0, 12.0)],
+]
 const GRID := 0.05
 const WALK := 0.55
 const NOTICE := 4.2
@@ -60,6 +68,7 @@ const LINKS := 6                                 # of a feeler
 const SPOTS := 72                                # of the wet track
 const KINDS := "PPNPMPPNPMPNPPMPT"               # Plate, Nest, Maw, Tail
 
+var which := 0                                   # of ROUNDS
 var loop := PackedVector3Array()
 var length := 0.0
 var s := 0.0                                     # where the head end is along the round
@@ -128,6 +137,7 @@ var track_s := 0.0
 
 
 func _ready() -> void:
+	add_to_group("centipedes")
 	hide()
 	set_physics_process(false)
 	var atmosphere := get_node_or_null("../Atmosphere")
@@ -141,11 +151,11 @@ func _ready() -> void:
 
 
 func _mode(mode: String) -> void:
-	active = mode == "night"
+	active = mode == "night" and which < nav.level()["centipedes"]
 	reset()
 
 
-## Back to the start of a night (also after GAME OVER, ui/sanity.gd): to the far side of its round.
+## Back to the start of a night: to the far side of its round.
 func reset() -> void:
 	hide()
 	if state in ["wrap", "hold"]:
@@ -200,12 +210,15 @@ func _start() -> void:
 
 
 # ---------------------------------------------------------------- the round
-## Walks the navigation mesh from point to point of ROUND and lays the line on the ground.
+## Walks the navigation mesh from point to point of its round and lays the line on the ground.
 func _survey() -> void:
 	var line := PackedVector3Array()
-	for i in ROUND.size():
-		var a := Vector3(ROUND[i].x, 0.2, ROUND[i].y)
-		var b := Vector3(ROUND[(i + 1) % ROUND.size()].x, 0.2, ROUND[(i + 1) % ROUND.size()].y)
+	var corners: Array = ROUNDS[which]
+	for i in corners.size():
+		var from: Vector2 = corners[i]
+		var to: Vector2 = corners[(i + 1) % corners.size()]
+		var a := Vector3(from.x, 0.2, from.y)
+		var b := Vector3(to.x, 0.2, to.y)
 		var leg: PackedVector3Array = nav.nav_path(a, b)
 		if leg.is_empty() or leg[-1].distance_to(b) > 2.0:
 			push_warning("Centipede: no way from %s to %s" % [a, b])
@@ -218,7 +231,7 @@ func _survey() -> void:
 		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.5, p + Vector3.DOWN * 0.7, 1))
 		if not hit.is_empty():
 			loop[i].y = hit.position.y
-	print("Centipede: a round of %.0f m" % length)
+	print("%s: a round of %.0f m" % [name, length])
 
 
 ## A closed line from corner points: corners rounded, then a point every GRID metres.
@@ -657,6 +670,11 @@ func _bite() -> void:
 
 
 # ---------------------------------------------------------------- the plank
+## It is coming at them: the plank meets it before anything else.
+func upon_player() -> bool:
+	return state == "charge"
+
+
 ## A blow of the plank (night_plank.gd). True when it hit something of the beast.
 func strike(cam: Camera3D) -> bool:
 	if not active or not visible or state in ["dead", "wrap", "hold", "drop"] or player.stunned > 0.0:

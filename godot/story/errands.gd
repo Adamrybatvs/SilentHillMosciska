@@ -70,7 +70,6 @@ const FAJKI := "Fajki dla Ewonki"
 const KLUCZE := "Klucze Krzycha"
 const DROBNE := "Drobne na bilet"
 const JACEK_SPOT := Vector3(-1.9, 0, 4.5)             # gallery's own coordinates; out of earshot of the book
-const STASIU_SPOT := Vector2(-108.3, 5.3)             # abreast of Krzychu, who turns to him while they talk
 const DOORWAY := Vector3(1.65, 0, 0.4)
 const HEDGE := Vector3(3.4, 1.0, 2.6)                 # Młody's coordinates, behind the privet
 const MARIAN_EAR := Vector3(-7.2, 1.95, 1.52)         # at the open kitchen window
@@ -155,21 +154,8 @@ func _make_caption() -> void:
 
 ## Friday's places. The bus is still on its way, so nobody sees them move.
 func _post_everyone() -> void:
-	krzychu.at = "mouth"
-	krzychu.path.clear()
-	var spot: Vector2 = krzychu.SPOTS["mouth"][0]
-	krzychu.global_position = Vector3(spot.x, krzychu._ground_y(Vector3(spot.x, 0, spot.y)), spot.y)
-	krzychu.rotation.y = krzychu.SPOTS["mouth"][1]
-	krzychu.track = krzychu.position
-	krzychu._set_state("stand")
-	krzychu.stand_left = INF
-	krzychu.visit_left = INF
-	var stasiu := main.get_node("Stasiu")
-	stasiu.stays = true
-	stasiu._place_beside()
-	stasiu.global_position = Vector3(STASIU_SPOT.x, stasiu._ground_y(Vector3(STASIU_SPOT.x, 0, STASIU_SPOT.y)), STASIU_SPOT.y)
-	stasiu._face(krzychu.global_position, 1.0)
-	stasiu._set_state("stand")
+	krzychu.keep_at("mouth")
+	main.get_node("Stasiu").keep_beside()
 	marian.idle_left = INF
 	# In this group Marian knows that Jacek is away, and says so when he calls him.
 	jacek.add_to_group("gallery_visitor")
@@ -488,8 +474,7 @@ func _let_everyone_go() -> void:
 			npc.remove_meta(&"dialogue_override")
 	_hush_song()
 	child.queue_free()
-	krzychu.stand_left = randf_range(10.0, 25.0)
-	krzychu.visit_left = randf_range(240.0, 480.0)
+	krzychu.let_go()
 	main.get_node("Stasiu").stays = false
 	jacek.remove_from_group("gallery_visitor")
 	jacek.singing.stop()

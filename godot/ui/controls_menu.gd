@@ -4,8 +4,9 @@
 ## F11 also toggles full screen at any time. The saved full-screen choice is applied at start (not in
 ## `--shots` runs, which need the window size they were given).
 ## "Jakość obrazu" sets the edge smoothing and the size the 3D picture is drawn at (QUALITY).
-## "Noc (debug)" switches night on and off, also in the story chapters, where T is blocked. Debug builds
-## only (the editor and the Godot exe), so a release export does not have it.
+## "Noc (debug)" switches night on and off, also in the story chapters, where T is blocked; beside it, how hard the
+## night is (characters/spider/spiders.gd, NIGHTS), which starts it anew when it is night already. Debug builds only
+## (the editor and the Godot exe), so a release export does not have them.
 ## The game is paused while it is open. Settings are kept in user://settings.cfg.
 ## Mouse look: this node takes mouse motion in _input (before the player's _unhandled_input)
 ## and turns the player itself, so invert and sensitivity work without changing player.gd.
@@ -46,6 +47,7 @@ var invert_box: CheckBox
 var sens_slider: HSlider
 var sens_label: Label
 var night_box: CheckButton                   # null on the title screen and in a release export
+var level_pick: OptionButton                 # the same
 
 
 func _ready() -> void:
@@ -169,6 +171,15 @@ func _refresh_night() -> void:
 	var story := main.get_node_or_null("Outbreak")
 	night_box.set_pressed_no_signal(main.get_node("Atmosphere").mode == "night")
 	night_box.disabled = story != null and not story.can_switch_night()
+	level_pick.disabled = night_box.disabled
+	level_pick.selected = mini(main.get_node("Spiders").night, level_pick.item_count) - 1
+
+
+func _on_level(index: int) -> void:
+	var spiders := main.get_node("Spiders")
+	spiders.night = index + 1
+	if main.get_node("Atmosphere").mode == "night":
+		spiders.reset_all()
 
 
 func _on_night(_on: bool) -> void:
@@ -231,6 +242,13 @@ func _build() -> void:
 	head.add_child(title)
 	box.add_child(head)
 	if not standalone and OS.is_debug_build():       # beside the title: a row of its own is too much at 720 lines
+		level_pick = OptionButton.new()
+		level_pick.name = "DebugLevel"
+		for i in preload("res://characters/spider/spiders.gd").NIGHTS.size():
+			level_pick.add_item("noc %d" % (i + 1))
+		level_pick.add_theme_font_size_override("font_size", 20)
+		level_pick.item_selected.connect(_on_level)
+		head.add_child(level_pick)
 		night_box = CheckButton.new()
 		night_box.name = "DebugNight"
 		night_box.text = "Noc (debug)"

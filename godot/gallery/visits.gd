@@ -75,7 +75,7 @@ func _daytime() -> bool:
 		return false
 	var story := main.get_node_or_null("Outbreak")
 	# On Friday everyone is needed where errands.gd put them, and Jacek sings here.
-	return not story or (story.chapter == STORY.Chapter.FREE and story.phase == "day" and not story.busy)
+	return not story or story.daylight()
 
 
 func _physics_process(dt: float) -> void:
@@ -102,6 +102,9 @@ func _physics_process(dt: float) -> void:
 func _available(npc: Node3D, camera: Camera3D) -> bool:
 	if not npc.visible or not npc.can_process() or npc.dialogue or npc.can_talk or npc.voice.playing:
 		return false
+	var story := main.get_node_or_null("Outbreak")
+	if story and story.needs(npc.name):
+		return false
 	if not _out_of_sight(camera, npc.global_position):
 		return false
 	match npc.name:
@@ -112,7 +115,7 @@ func _available(npc: Node3D, camera: Camera3D) -> bool:
 		&"Stasiu":
 			return npc.state == "stand" and not npc.frozen
 		&"Ewonka":
-			return npc.state == "out" and not npc.opening_dialogue and npc.clock < npc.wait
+			return npc.state == "out" and npc.clock < npc.wait
 		&"Marysia":
 			return npc.state == "to_shop" and not npc.frozen and npc.global_position.x > -158
 		&"Halinka":

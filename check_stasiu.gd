@@ -1,5 +1,5 @@
 # Checks Stasiu: model joints, every voice take and dialogue file, following Krzychu across the
-# yard, a talk with him (scene "a") ending in the trip to Grabowno, vanishing out of sight, the way
+# yard, a talk with him (scene "a") ending in the trip to Grabówno, vanishing out of sight, the way
 # back with "Jest towar!", and fog barks. Takes pictures into out/godot/stasiu_*.png.
 # Run: Godot_console --path godot --script ../check_stasiu.gd -- --shots=
 extends SceneTree
@@ -133,7 +133,7 @@ func run():
 	await wait(1.5)
 	await shot("gates")
 
-	# 5. scene "a" (time skipped between lines), ending in the trip to Grabowno
+	# 5. scene "a" (time skipped between lines), ending in the trip to Grabówno
 	s.voice.stop()
 	k.voice.stop()
 	s.scene_order = ["a"]
@@ -162,11 +162,11 @@ func run():
 	print("after the talk: state %s, Krzychu partner %s" % [s.state, k.talk_partner])
 	ok = ok and s.state == "trip_out" and k.talk_partner == null
 
-	# 6. off to Grabowno: out of sight past the road bend, then back
+	# 6. off to Grabówno: out of sight past the road bend, then back
 	Engine.time_scale = 8.0
 	away_camera()
 	var gone := await until(func(): return s.state == "away", 400.0)
-	print("vanished on the way to Grabowno: %s at x %.1f (visible %s)" % [gone, s.global_position.x, s.visible])
+	print("vanished on the way to Grabówno: %s at x %.1f (visible %s)" % [gone, s.global_position.x, s.visible])
 	ok = ok and gone and not s.visible and s.global_position.x > s.HIDE_FROM_X
 	s.away_left = 0.0
 	var back := await until(func(): return s.state == "trip_back", 10.0)

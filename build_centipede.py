@@ -19,7 +19,7 @@ from build_spider import *
 OUT = os.path.join(ROOT, "godot", "characters", "centipede")
 os.makedirs(OUT, exist_ok=True)
 PART = next((a.split("=")[1] for a in ARGS if a.startswith("--part=")), "body")
-B.rng = rng = np.random.default_rng({"body": 11, "head": 23, "limbs": 37}[PART])
+B.rng = rng = np.random.default_rng({"body": 11, "head": 23, "limbs": 37}.get(PART, 11))
 
 PITCH = .125
 MAW = (.078, .004, 0.0), .42                                  # hinge and roll of the two halves of a Maw: the same in centipede_model.gd

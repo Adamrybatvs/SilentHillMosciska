@@ -85,6 +85,14 @@ func check_texts(npc: Interactable) -> void:
 		used[id] = true
 		count += 1
 	expect("a voice file for every node, %d names, none twice" % used.size(), named and used.size() == count)
+	var silent := PackedStringArray()
+	for id: String in used:
+		if not ResourceLoader.exists("res://characters/awokado/voice/%s.mp3" % id):
+			silent.append(id)
+	for file: String in mlody.nodes.awokado.voice:
+		if not ResourceLoader.exists("res://characters/mlody/" + file):
+			silent.append(file)
+	expect("every line is recorded; missing: %s" % ", ".join(silent), silent.is_empty())
 	var voice: AudioStreamPlayer3D = npc.voice
 	expect("his voice comes from the head", voice.is_inside_tree() and voice.unit_size == 4.0 and voice.max_distance == 25.0)
 
@@ -120,6 +128,7 @@ func check_awokado(team: Node3D, player: Node, atmo: Node) -> void:
 		if not is_instance_valid(box):
 			return
 		expect("he starts with the photograph", box.node_id == "zdjecie")
+		expect("and is heard", npc.voice.playing and npc.voice.stream.resource_path.ends_with("/zdjecie.mp3"))
 		await press(KEY_2 if answer == "ksywa" else KEY_3)
 		expect("reply " + answer, box.node_id == answer and box.text_label.text == npc.TALK.nodes[answer].text)
 		await press(KEY_ESCAPE)

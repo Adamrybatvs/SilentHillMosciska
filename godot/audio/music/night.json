@@ -1,0 +1,104 @@
+{
+ "flow": "https://elevenlabs.io/app/flows/NjiJUxoTUWaEnkGvGmml",
+ "generated": "2026-12-24",
+ "takes": "one per file",
+ "tracks": {
+  "music/night_music.mp3": {
+   "model": "eleven_music_v2_5",
+   "length_s": 180,
+   "generation_id": "moKyWis7mFSBsSntc49s",
+   "prompt": "Extremely frightening dark ambient horror score, no beat, no melody to hold on to, very slow. A huge sub-bass drone that swells and sinks like slow breathing, bowed metal and bowed cymbal screeches, dissonant high string clusters sliding slowly upward by quarter tones, scraped piano strings, low detuned cello groans, wordless choir of low male voices murmuring a dissonant cluster far in the background, distant hollow metal booms with very long reverb, sudden near-silences where only a thin high tone remains. Begins almost empty, dread thickens steadily to a suffocating wall of strings and choir around two thirds, then collapses back to the bare drone. Raw, grainy, tape-worn, cavernous reverb. No drums, no jump-scare hits at the very start or end.",
+   "cut_at_s": 146.0
+  },
+  "music/night_whispers.mp3": {
+   "model": "eleven_text_to_sound_v3",
+   "length_s": 30,
+   "generation_id": "fK4M1FkyOkk7YVopH6sQ",
+   "prompt": "Hoarse whispering crowd, many dry throats whispering at once, unintelligible, wet breaths and faint sobs between them, moving around the listener, quiet, long dark reverb"
+  },
+  "music/night_moan.mp3": {
+   "model": "eleven_text_to_sound_v3",
+   "length_s": 30,
+   "generation_id": "VLw4a0bydOj6v4K2YtoG",
+   "prompt": "Low night wind moaning through empty buildings like a human groan, hollow, deep, slowly rising and falling, outdoor"
+  },
+  "night_far/scream.mp3": {
+   "model": "eleven_text_to_sound_v3",
+   "length_s": 7,
+   "generation_id": "qmWzkv9VwuGyYFnrARD6",
+   "prompt": "A woman's long terrified scream far away across open fields at night, cut off abruptly, long outdoor echo"
+  },
+  "night_far/beast.mp3": {
+   "model": "eleven_text_to_sound_v3",
+   "length_s": 8,
+   "generation_id": "sgOeDHWh356FSwlSrBdh",
+   "prompt": "Huge unknown creature howling far away, deep throaty roar that breaks into an almost human wail, long outdoor echo"
+  },
+  "night_far/child.mp3": {
+   "model": "eleven_text_to_sound_v3",
+   "length_s": 9,
+   "generation_id": "F3axbVandJphRScDsctD",
+   "prompt": "Small child crying alone in the distance outdoors at night, slow hiccuping sobs, faint, echoing"
+  },
+  "night_far/cackle.mp3": {
+   "model": "eleven_text_to_sound_v3",
+   "length_s": 7,
+   "generation_id": "dw5avHqxoP02ibC37RO8",
+   "prompt": "Old woman laughing slowly in the distance, cracked hoarse cackle turning into choking, outdoor echo"
+  },
+  "night_far/gate.mp3": {
+   "model": "eleven_text_to_sound_v3",
+   "length_s": 8,
+   "generation_id": "isEmxcm5A03Zdx67s6Kw",
+   "prompt": "Heavy rusty metal gate scraping slowly over concrete far away, tortured screech, then one deep slam, long echo"
+  },
+  "night_far/bell.mp3": {
+   "model": "eleven_text_to_sound_v3",
+   "length_s": 10,
+   "generation_id": "arNkt1DDtmSEnqnORUaC",
+   "prompt": "Cracked old church bell tolling three slow strokes far away, detuned, low, long decay, outdoor at night"
+  },
+  "night_far/pig.mp3": {
+   "model": "eleven_text_to_sound_v3",
+   "length_s": 7,
+   "generation_id": "N9fu5ZJ7bHZdZoQb6DhC",
+   "prompt": "Pig squealing in terror in a distant barn, panicked shrill squeals that stop suddenly, echo"
+  },
+  "night_far/dog.mp3": {
+   "model": "eleven_text_to_sound_v3",
+   "length_s": 8,
+   "generation_id": "DlAByLeTxroZ2UVdQQz0",
+   "prompt": "Dog howling far away, long mournful howl that turns into frightened yelping and stops, outdoor echo"
+  },
+  "night_far/cellar.mp3": {
+   "model": "eleven_text_to_sound_v3",
+   "length_s": 8,
+   "generation_id": "VhlGoTqKY2VAeHIAHrvx",
+   "prompt": "Man begging and moaning in pain far away, wordless, muffled as if from a cellar, reverberant"
+  },
+  "night_far/drag.mp3": {
+   "model": "eleven_text_to_sound_v3",
+   "length_s": 8,
+   "generation_id": "HBTZdk9CJvNf4A1Y7Tfn",
+   "prompt": "Something heavy dragged slowly over gravel in the distance, wet, stopping and starting, with a low grunt"
+  },
+  "night_far/lullaby.mp3": {
+   "model": "eleven_text_to_sound_v3",
+   "length_s": 10,
+   "generation_id": "Mu9n7n0N1aKmtgeTq7zu",
+   "prompt": "Woman humming a slow broken lullaby far away in the dark, off-key, breathy, reverberant, unaccompanied"
+  },
+  "stork_clatter.mp3": {
+   "model": "eleven_text_to_sound_v3",
+   "length_s": 5,
+   "generation_id": "H8AaxQbSWrWDspjcIM6P",
+   "prompt": "Stork bill clattering, fast hard wooden rattle, dry bone on bone, slowing down into a wet human throat gurgle, close-mic"
+  },
+  "stork_shriek.mp3": {
+   "model": "eleven_text_to_sound_v3",
+   "length_s": 3,
+   "generation_id": "krlrsc0aELarDu5ZIYym",
+   "prompt": "Monstrous bird shriek mixed with a screaming baby, harsh, raspy, piercing, close-mic"
+  }
+ }
+}

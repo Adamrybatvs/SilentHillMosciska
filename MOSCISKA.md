@@ -360,14 +360,14 @@ Stasiu (węzeł "Stasiu" w `main.tscn`, scena `godot/characters/stasiu/stasiu.ts
 W dzień, gdy obaj stoją razem, co 40–80 s (pierwszy raz po 15–30 s) bracia rozmawiają. Są trzy sceny (`SCENES`), odtwarzane w losowej kolejności:
 
 - „a”: co dziś pijemy (jabol czy wódeczka za rentę Krzycha);
-- „b”: flaszka się skończyła, kto idzie do Grabowna;
-- „c”: o której zamykają w Grabownie, „jutro pójdziemy”.
+- „b”: flaszka się skończyła, kto idzie do Grabówna;
+- „c”: o której zamykają w Grabównie, „jutro pójdziemy”.
 
 Kwestie Krzycha grają z jego własnego odtwarzacza (`Voice` w `krzychu.gd`). Podczas sceny Krzychu odwraca się do brata, nie odchodzi z miejsca i macha ręką przy swoich kwestiach. Stasiu gestykuluje prawą ręką, a przy „pierwszy łyk mój” pociąga z butelki. Napisy z imieniem mówiącego pokazują się, gdy gracz jest bliżej niż 15 m.
 
-Po scenie „a” albo „b” Stasiu idzie do Grabowna: wylotem podjazdu na główną drogę i na wschód po trasie Krzycha do Ewonki (r1–r7), dalej do x 30, i mamrocze „Zawsze Stasiu musi do Grabowna zapierdalać”. Za x −79 znika, gdy tylko kamera go nie widzi (albo na końcu trasy). Po 2–3 minutach pojawia się w tym samym miejscu, też poza wzrokiem gracza, wraca tą samą drogą i przy Krzychu mówi „Jest towar! Krzychu, otwieraj, bo się zagrzeje!”. Odcinka od x −1,4 do x 30 nikt nie sprawdzał raycastami pod kątem przeszkód: Stasiu przechodzi przez obiekty, bo nie ma fizyki ruchu.
+Po scenie „a” albo „b” Stasiu idzie do Grabówna: wylotem podjazdu na główną drogę i na wschód po trasie Krzycha do Ewonki (r1–r7), dalej do x 30, i mamrocze „Zawsze Stasiu musi do Grabówna zapierdalać”. Za x −79 znika, gdy tylko kamera go nie widzi (albo na końcu trasy). Po 2–3 minutach pojawia się w tym samym miejscu, też poza wzrokiem gracza, wraca tą samą drogą i przy Krzychu mówi „Jest towar! Krzychu, otwieraj, bo się zagrzeje!”. Odcinka od x −1,4 do x 30 nikt nie sprawdzał raycastami pod kątem przeszkód: Stasiu przechodzi przez obiekty, bo nie ma fizyki ruchu.
 
-We mgle i nocą nie ma scen ani wypraw. Jeśli Stasiu jest w drodze, zawraca, a jeśli „jest w Grabownie”, wraca od razu. Co 15–30 s we mgle i co 25–45 s nocą mówi coś złowieszczego, na przykład:
+We mgle i nocą nie ma scen ani wypraw. Jeśli Stasiu jest w drodze, zawraca, a jeśli „jest w Grabównie”, wraca od razu. Co 15–30 s we mgle i co 25–45 s nocą mówi coś złowieszczego, na przykład:
 
 - „To nie jest zwykła mgła…”;
 - „Ktoś rzucił klątwę na Mościska”;
@@ -375,26 +375,46 @@ We mgle i nocą nie ma scen ani wypraw. Jeśli Stasiu jest w drodze, zawraca, a 
 - „Tam w tej mgle coś chodzi…”;
 - „To kara za grzechy całej wsi”.
 
-Gracz, który podejdzie do niego z przodu na 3,5 m, słyszy w dzień „A ty czyj jesteś? Nie znam cię.”, a we mgle jedną z kwestii o mgle. Stasiu w drodze zatrzymuje się przed graczem (2,2 m) i rusza, gdy ten odejdzie na 4 m. Klawisz E otwiera `dialogue.json`, a we mgle i nocą `dialogue_fog.json` (klątwa „baby z Grabowna”, popiół z nieba). Gdy bracia stoją razem, E trafia do tego, który jest bliżej kamery: Krzychu oddaje E Stasiowi, gdy Stasiu jest bliżej, i na odwrót. W uruchomieniach z `--shots` Stasiu stoi przy Krzychu na rogu bloku.
+Gracz, który podejdzie do niego z przodu na 3,5 m, słyszy w dzień „A ty czyj jesteś? Nie znam cię.”, a we mgle jedną z kwestii o mgle. Stasiu w drodze zatrzymuje się przed graczem (2,2 m) i rusza, gdy ten odejdzie na 4 m. Klawisz E otwiera `dialogue.json`, a we mgle i nocą `dialogue_fog.json` (klątwa, którą rzuciła „jedna baba”, popiół z nieba). Gdy bracia stoją razem, E trafia do tego, który jest bliżej kamery: Krzychu oddaje E Stasiowi, gdy Stasiu jest bliżej, i na odwrót. W uruchomieniach z `--shots` Stasiu stoi przy Krzychu na rogu bloku.
 
 Model buduje `build_stasiu.py` (Blender, `blender -b --factory-startup -P build_stasiu.py [-- --render <bezwzględna ścieżka>]`), tak samo jak Mariannę: bryły na osiach `hip_*`, `knee_*`, `shoulder_*`, `elbow_*`, `Head`. Wysokość to około 1,73 m, a model ma około 24 tys. wierzchołków. Stasiu ma łysinę z siwym wiankiem włosów, krzaczaste siwe brwi, gęste siwe wąsy i zmarszczki. Nosi brązowy rozpinany sweter z guzikami na jasnej koszuli, ciemnoszare spodnie z kantem, pasek i czarne buty, a z prawej kieszeni swetra wystaje szyjka zielonej butelki. Zdjęcie od użytkownika posłużyło tylko za ogólny typ (starszy, łysy, siwe wąsy). Twarz jest modelowana, bez tekstury ze zdjęcia, bez nazwiska i bez stroju sportowego.
 
-Głos: ElevenLabs „Dziadek Wiktor – spokojny i przyjazny” (pl), model `eleven_v4`, kierunek „[tipsy, hoarse old village man, <nastrój>]”. Kwestie Krzycha w scenach są nagrane jego zatwierdzonym głosem. Wszystkie 38 kwestii, po dwa ujęcia, leży w `godot/characters/stasiu/voice/`, a teksty i identyfikatory generacji są w `voice.json`. Surowe nagrania są w `out/stasiu_raw/`. Użytkownik nie zatwierdził jeszcze głosu Stasia.
+Głos: ElevenLabs „Dziadek Wiktor – spokojny i przyjazny” (pl), model `eleven_v4`, kierunek „[tipsy, hoarse old village man, <nastrój>]”. Kwestie Krzycha w scenach są nagrane jego zatwierdzonym głosem. Wszystkie 38 kwestii, po dwa ujęcia, leży w `godot/characters/stasiu/voice/`, a teksty i identyfikatory generacji są w `voice.json`. Siedem kwestii z nazwą Grabówno nagrano od nowa 2026-12-24 po jednym ujęciu, więc ich pliki `_1` i `_2` są takie same. Tak samo jest z komentarzami Stasia 02 i 08 w galerii i z kwestią Młodego `day_stasiu`. Lektor dostaje tę nazwę zapisaną „Grabuwno”, żeby na pewno powiedział „u”. Surowe nagrania są w `out/stasiu_raw/`. Użytkownik nie zatwierdził jeszcze głosu Stasia.
 
-Sprawdzenie: `Godot_console --path godot --script ../check_stasiu.gd -- --shots=`. Test sprawdza osie modelu, wszystkie 76 ujęć (razem 393 s) i pliki dialogów. Przy `time_scale` 6–8 sprawdza też:
+Sprawdzenie: `Godot_console --path godot --script ../check_stasiu.gd -- --shots=`. Test sprawdza osie modelu, wszystkie 76 ujęć (razem 394 s) i pliki dialogów. Przy `time_scale` 6–8 sprawdza też:
 
 - pójście za Krzychem do wrót;
 - scenę „a” od początku do końca;
-- zniknięcie w drodze do Grabowna (przy x −79);
+- zniknięcie w drodze do Grabówna (przy x −79);
 - powrót i „Jest towar!” przy Krzychu na rogu bloku;
 - kwestię we mgle z napisem;
 - dialog we mgle.
 
 Zrzuty zapisują się w `out/godot/stasiu_*.png`. Ostatni przebieg: test zaliczony. W `check_krzychu_yard.gd` Stasiu jest teraz wyłączony z raycastów tak jak Krzychu, bo stoi na odcinku róg–j1. Po tej zmianie ten test przechodzi z 0 problemami na trasie, a `check_krzychu.gd` też przechodzi.
 
+## Henas i zespół Czar PRL
+
+Henas (węzeł "Henas" w `main.tscn`, zachowanie w `godot/characters/henas/henas.gd`) to dwumetrowy, chudy wiejski bard, który gra na wszystkich instrumentach i sam jest zespołem Czar PRL. Jego scena to stara przyczepa od traktora na trawie obok pomnika, przy (−73, 19,2), z burtą opuszczoną w stronę drogi.
+
+- **Koncert:** w dzień gra po kolei na akordeonie (oberek), gitarze (ballada, śpiewa), skrzypcach (mazurek) i trąbce (tango). Sam podchodzi po instrument, zakłada go, gra, mówi coś do publiczności i odkłada go na miejsce. Dzienna muzyka gry cichnie w pobliżu (`DAY_MUSIC_DUCK`).
+- **Rozmowa:** E do 2,9 m, z ziemi przed przyczepą albo na skrzyni, na którą prowadzą schodki. Muzyka wtedy czeka. Z ziemi kamera sama podnosi się do jego twarzy (`_raise_view`). Można poprosić o utwór, będzie następny. Druga rozmowa zaczyna się od `again`.
+- **Syrena:** odkłada instrument, schodzi po schodkach i odchodzi za krzaki (`EXIT`, `HOME_WAY`). We mgle i w nocy zostaje pusta przyczepa z instrumentami, a w dzień Henas wraca.
+- **Noc:** przyczepa nie jest kryjówką. Potwory na nią nie wchodzą (`NavigationObstacle3D` wycina ją z ich mapy), ale pająk podchodzi na najwyżej 1,91 m od każdego miejsca na skrzyni, a skacze z 2,3 m.
+- **`--shots`:** stoi nieruchomo z akordeonem.
+
+**Ruch:** `body.gd` to szkielet i kończyny liczone wstecz (IK), `playing.gd` chwyty i ruch rąk na każdym instrumencie, `figure.gd` składa całą postać. Palce, smyczek, miech i usta idą za nagraniem według `tempo.json` (30 wartości na sekundę). Po zmianie nagrań trzeba go policzyć od nowa: `sound_design/decode_henas.gd`, potem `sound_design/envelope_henas.py`.
+
+**Modele:** `build_henas.py` buduje postać (twarz wymodelowana według zdjęcia użytkownika, bez wklejania zdjęcia, czubek głowy na 2,000 m), a `build_henas_scena.py` instrumenty i przyczepę. Druk na banerze, bębnie, plakacie i kasetach robi `make_henas.py`. Wymiary przyczepy (`DECK`, `BED`, `STAIRS`, `BALES`) są w `build_henas_scena.py` i w `henas.gd`, więc trzeba je zmieniać w obu plikach.
+
+**Głos i muzyka:** ElevenLabs „Tomasz Z The Fairyland Storyteller” (`eleven_v4`), wiejski i jąkający się, 23 kwestie po jednym ujęciu, w `voice.json`. Cztery utwory z `eleven_music_v2_5` są w `muzyka.json`.
+
+Słowa Henasa są w `sound_design/henas_kwestie.py`: napis i osobno to, co mówi głos. Skrypt wpisuje napisy do `dialogue.json` i `lines.json`, a nagrania pobiera `sound_design/fetch_henas.py`. Jąka się tylko głos, napisy są czyste. Działają urwane sylaby z pauzą („czter— czter— czterdzieści”) i krótka wskazówka `[stuttering]`. Powtórzone litery („cz-cz-cz”) głos połyka, a długą wskazówkę w jednym nawiasie raz przeczytał na głos. Poprzednie nagrania, bez jąkania, są w `out/henas_przed_jakaniem/`.
+
+Test: `check_henas.gd`, części `concert`, `concert2`, `talk`, `siren`, `hunters` i `perf` (polecenie w nagłówku pliku, najwyżej dwie naraz, `perf` osobno), zrzuty w `out/godot/henas_*.png`. Ostatni przebieg (2026-12-24): wszystkie części zaliczone. W 2560×1440 na RTX 3070 widok z Henasem i przyczepą trwał na GPU 13,9 ms z bliska i 13,9 ms z drogi, a bez nich 15,7 i 14,0 ms, bo przyczepa zasłania gęste krzaki.
+
 ## Ekran tytułowy i menu główne
 
-Gra startuje od `godot/ui/title/title.tscn`. Tłem jest malowany ekran tytułowy (`textures/title_source.webp`). Skrypt `title_screen.py` (Python Blendera) zamalowuje w nim wtopione menu i napis „PRESS ANY KEY”, zapisuje `godot/ui/title/title_bg.png` i maluje czerwoną smugę pędzla `title_stroke.png` pod wybraną pozycją. Najpierw pulsuje „Naciśnij dowolny klawisz”, a w tle wątek wczytuje `main.tscn`. Dowolny klawisz albo klik pokazuje menu po prawej: Nowa gra, Wczytaj grę (wyszarzone, bo gra nie ma jeszcze zapisów), Ustawienia (ten sam panel co Esc w grze, `controls_menu.gd` z `standalone = true`), Autorzy (tekst z `godot/ui/title/credits.txt`) i Wyjście. Nowa gra pokazuje „Wczytywanie…” na tym samym obrazie, zanim `main.gd` zbuduje ulicę (około 6 s). W grze menu Esc ma przycisk „Menu główne”, który wraca od razu do menu, bez „Naciśnij dowolny klawisz”. Uruchomienia z `--shots` pomijają ekran tytułowy.
+Gra startuje od `godot/ui/title/title.tscn`. Tłem jest malowany ekran tytułowy (`textures/title_source.webp`). Skrypt `title_screen.py` (Python Blendera) zamalowuje w nim wtopione menu i napis „PRESS ANY KEY”, zapisuje `godot/ui/title/title_bg.png` i maluje czerwoną smugę pędzla `title_stroke.png` pod wybraną pozycją. Najpierw pulsuje „Naciśnij dowolny klawisz”, a w tle wątek wczytuje `main.tscn`. Dowolny klawisz albo klik pokazuje menu po prawej: Nowa gra, Wczytaj grę (ostatni zapis, z dniem i godziną pod spodem; wyszarzone, gdy nie ma zapisu), Ustawienia (ten sam panel co Esc w grze, `controls_menu.gd` z `standalone = true`), Autorzy (tekst z `godot/ui/title/credits.txt`) i Wyjście. Nowa gra i Wczytaj grę pokazują „Wczytywanie…” na tym samym obrazie, zanim `main.gd` zbuduje ulicę (około 6 s). W grze menu Esc ma przycisk „Menu główne”, który wraca od razu do menu, bez „Naciśnij dowolny klawisz”. Uruchomienia z `--shots` pomijają ekran tytułowy.
 
 ## Piątek: drobne na bilet
 
@@ -407,13 +427,90 @@ Przed imprezą u Jacka gracz ma kilka drobnych zadań (`godot/story/errands.gd`,
 5. Galeria. Jacek śpiewa tam od początku piątku. Po rozmowie z Ewonką jego śpiew niesie się na 260 m. Zadaje trzy pytania z tabliczek 03, 04 i 05. Zła odpowiedź kończy rozmowę i to samo pytanie wraca.
 6. Księga gości przy drzwiach (`_guest_book()` w `gallery.gd`). Jej zamknięcie uruchamia komiks (`melina.gd`).
 
-Teksty i nazwy nagrań są w `godot/story/friday.json`. Kwestia bez nagrania pokazuje się jako sam napis. Nowe nagrania mają przedrostek `zad_`: 44 kwestie z ElevenLabs, każda w jednym podejściu (2026-12-23 i 24). Głosy, wskazówki i numery nagrań zapisuje `godot/story/friday_voices.json`, a pliki pobiera `sound_design/fetch_friday.py`. Model czasem czyta na głos kawałek wskazówki reżyserskiej, dlatego w ośmiu plikach skrypt odcina początek. Nietknięte kopie są w `out/friday_raw/`.
+Teksty i nazwy nagrań są w `godot/story/friday.json`. Kwestia bez nagrania pokazuje się jako sam napis. Nowe nagrania mają przedrostek `zad_`: 44 kwestie z ElevenLabs, każda w jednym podejściu (2026-12-23 i 24). Głosy, wskazówki i numery nagrań zapisuje `godot/story/friday_voices.json`, a pliki pobiera `sound_design/fetch_friday.py`. Model często mówi pierwsze słowa dwa razy (wcześniej wzięto to za odczytaną wskazówkę), dlatego w ośmiu plikach skrypt odcina początek. Nietknięte kopie są w `out/friday_raw/`.
 
 Pierwszą wersję kwestii Stasia, o kiełbasie powieszonej na sznurku, zablokował filtr treści ElevenLabs. W grze jest wersja ze smyczą (`zad_smycz.mp3`). `check_opening.gd` sprawdza, czy każda kwestia piątku ma nagranie.
 
-W piątek Krzychu i Stasiu stoją przy podjeździe (bez spacerów do Ewonki i do Grabowna), Ewonka nie wchodzi do domu, a do galerii nikt nie przychodzi. Rozmowę podmienia meta `dialogue_override` na węźle postaci. Jej klucz `done` to funkcja wołana z ostatnim węzłem rozmowy. Sygnał `lady_cue` („enter” przy wejściu do galerii, „book” po księdze) czeka na panią z dozoru i na razie nic go nie słucha.
+W piątek Krzychu i Stasiu stoją przy podjeździe (bez spacerów do Ewonki i do Grabówna), Ewonka nie wchodzi do domu, a do galerii nikt nie przychodzi. Rozmowę podmienia meta `dialogue_override` na węźle postaci. Jej klucz `done` to funkcja wołana z ostatnim węzłem rozmowy. Sygnał `lady_cue` („enter” przy wejściu do galerii, „book” po księdze) czeka na panią z dozoru i na razie nic go nie słucha.
 
 Test: `Godot_console --headless --path godot --fixed-fps 30 --script ../check_opening.gd -- --skip-bus --skip-comic --fog-time=1 --night-time=10`. Z `--capture-friday` i bez `--headless` zapisuje zrzuty `out/zad_*.png`.
+
+## Środa: klątwa Krzycha
+
+Po komiksie gracz budzi się na przystanku we mgle i ma pięć zadań bez zegara, od telefonu do pierwszej nocy (`godot/story/first_fog.gd`, węzeł `FirstFog` pod `Outbreak`, dodane 2026-12-24). Zastąpiły śledztwo u Ewonki i napis na ręce.
+
+1. **Telefon.** Po 17 s od przebudzenia brzęczy i świeci pod ławką. Na nagraniu z wtorku, 23:59, ktoś rozlewa ostatnią flaszkę, a Krzychu przeklina wieś. Nagranie urywa się na „Dopóki ten, co rozlał…” i bateria zdycha.
+2. **Ucieczka.** W którąkolwiek stronę gracz pójdzie, na skraju wsi mgła oddaje go na przystanek.
+3. **Krzychu** stoi ze Stasiem na wjeździe, wszystkiego się wypiera i chce to usłyszeć.
+4. **Prąd.** Gniazdko w sklepie kosztuje 1 zł, a kartka Halinki oddaje telefon tylko przy zakupie znicza (4 zł). To razem pięć butelek. Ładowanie trwa 60 s (`CHARGE_TIME`). Kto wyda pieniądze na co innego, znajdzie nowe butelki (`_keep_bottles()`), więc nie da się utknąć.
+5. **Dowód.** Krzychu słyszy siebie, powtarza klątwę na głos i zaczyna wyć syrena. Zaraz zapada noc pierwsza, a po niej zaczyna się czwartek (niżej).
+
+- Teksty i nazwy nagrań są w `godot/story/fog.json`. Myśli bohatera to `characters/player/voice/sr_<nazwa>.mp3`.
+- Taśma w telefonie: z `telefon.wav` gra pierwsze 5,3 s (`CUT` w `phone.gd`), potem cała klątwa z `klatwa.wav` (13,9 s). Krzychu słyszy ostatnie 9,2 s (`klatwa_koniec.wav`) z głośnika telefonu. Oba pliki robi `sound_design/tasma.py` z ujęcia `sr_tasma`.
+- W środę we wsi są tylko Krzychu, Stasiu i Ewonka, która siedzi na schodach ze zwykłą rozmową i do fabuły nie jest potrzebna. Braci ustawia `keep_at()` w `krzychu.gd` i `keep_beside()` w `stasiu.gd`, tak samo jak w piątek.
+- Gniazdko dokłada do kartki `more_on_note` w `gear.gd`.
+- Linijka bohatera (`godot/ui/caption.gd`) staje nad słowami sąsiada, gdy oba napisy są naraz na ekranie. Dymki sąsiadów są w grupie `remark`.
+- Nieużywane zostały: `characters/ewonka/dialogue_opening.json` z nagraniami i nagrania myśli o napisie na ręce.
+
+Test: `Godot_console --headless --path godot --fixed-fps 30 --script ../check_opening.gd -- --no-intro --night-time=10` (sama środa, pierwsza noc i czwartkowy świt). Z `--capture` i bez `--headless` zapisuje `out/mgla_*.png`.
+
+## Czwartek do niedzieli: trzy warunki
+
+Klątwę zdejmuje ta sama flaszka, ta sama ekipa i winny, który się przyzna (`godot/story/days.gd`, węzeł tworzy `outbreak.gd` po klątwie w środę, dodane 2026-12-24). Dzień nie ma zegara i trwa, aż gracz zrobi swoje. Wtedy Krzychu chlapie nową zwrotkę, `curse()` włącza syrenę, mgła trwa 120 s (`CURSE_FOG`) i w nocy przychodzi to, co powiedział.
+
+| Dzień | Co robi gracz | Co mówi Krzychu | Noc |
+|---|---|---|---|
+| Czwartek | Rozmawia ze Stasiem pod wiatą, kupuje u Halinki „Mgłę z Mościsk” za 5 zł, zanosi ją Krzychowi | „Żeby was robactwo oblazło!” | 2: stonogi |
+| Piątek | Zwołuje Stasia, Jacka i Młodego do stołu przed płotem Jacka i pyta, kto rozlał | „To niech was bocian za łeb weźmie!” | 3: bociany. Trzeba zgasić latarkę i podejść do Mikusia, wtedy mówi „Ty.” |
+| Sobota | Przyznaje się Krzychowi | „Niech wam w końcu wszystko wyjdzie!” | 4: wszystko naraz, przy stole do 23:59 |
+| Niedziela | Wsiada do autobusu | „Do Chin, kurwa!” | brak, koniec gry |
+
+- **Teksty** i nazwy nagrań są w `days.json`. Syrena czeka, aż Krzychu wykrzyczy klątwę do końca (`finished()` w `dialogue_box.gd`).
+- **Pieniądze:** kto wyda je na co innego, znajdzie nowe butelki przy sklepie i przy wiacie.
+- **Zbieranie ekipy:** kto się zgodzi, pojawia się przy stole dopiero wtedy, gdy gracz nie patrzy (`_gather()`).
+- **Ostatnia noc:** gracz stawia flaszkę na stole (`table.gd`) i przez 180 s (`HOLD`) trzyma się go na 9 m (`RING`). Dalej zegar stoi. Młody co 14 s wali szpadlem pająka, który podejdzie na 3 m. Po GAME OVER gracz zaczyna tę noc przy stole.
+- **23:59:** `midnight()` czeka na koniec trwającego ataku, zatrzymuje potwory i gasi latarkę. Po przyznaniu się i odwołaniu klątwy potwory idą do nieba.
+- **Finał** (`finale.gd`): tablica autobusu zmienia się z WARSZAWA na PEKIN, potem napis KONIEC z liczbą zabitych pająków. Spacja przewija przejazd, Enter zaczyna grę od nowa.
+- **Aureola Krzycha** przy stole jest przygaszona (`glory` w `krzychu.gd`), bo z bliska prześwietlała cały stół. Rośnie przy odwoływaniu klątwy.
+- **E przy kilku osobach naraz** trafia do tej, na którą gracz patrzy najbardziej (`godot/characters/looked_at.gd`).
+- **Mieszkańcy:** `post()` stawia Stasia, Jacka i Młodego w wyznaczonym miejscu, a meta `no_talk` ucisza ich i chowa podpis nad głową.
+
+### Nagrania od środy do niedzieli
+
+85 kwestii z ElevenLabs (`eleven_v4`), każda w jednym podejściu, 2026-12-25. Kto, z jakim nastrojem i do jakiego pliku mówi, jest w `sound_design/kwestie_dni.py`, a spis ujęć w `godot/story/days_voices.json`. Głosy i wskazówki postaci są te same co wcześniej. Nowy jest tylko kierowca („Maks”), jeszcze nieoceniony przez użytkownika.
+
+- **Pobieranie:** `python sound_design/fetch_dni.py <status.json> …`, potem import w Godocie. Nietknięte kopie są w `out/dni_raw/`. Bez plików ze statusem skrypt zostawia ujęcia, które już są w grze.
+- **Początki:** w kilkunastu ujęciach model mówi pierwsze słowa dwa razy albo Stasiu najpierw mlaska. `CUTS` w `fetch_dni.py` mówi, gdzie zaczyna się właściwa kwestia. Miejsca wzięto ze spektrogramów, bo znaczniki czasu z ElevenLabs myliły się nawet o 0,6 s i ucięłyby „No stał za…”.
+- **Taśma:** w ujęciu `sr_tasma` klątwa pada w całości, a potem jeszcze raz od „I nikt stąd”. `tasma.py` wycina pierwsze zakończenie i nadaje brzmienie dyktafonu.
+- **Szepty:** siedem najcichszych plików podgłośniono o 3–7,5 dB (`LOUDER`), bez ponownego kodowania.
+- **Kto mówi:** w rozmowie kilku osób każdy mówi ze swojego miejsca (`mouths` w `dialogue_box.gd`), tak samo w napisach na dole ekranu (trzeci argument `say()` w `caption.gd`).
+- Bez nagrań zostały celowo: nazwy dni, cele, kartki Halinki i napis na początku czwartej nocy. „Do Chin, kurwa!” w finale to stare nagranie Krzycha.
+
+`check_days.gd` pilnuje w każdej klatce, czy widoczna kwestia fabuły gra swoje nagranie, i wypisuje, od kogo dochodzi. Część `words` sprawdza komplet plików.
+
+Test: `Godot_console --headless --fixed-fps 60 --path godot --script ../check_days.gd -- --no-intro --part=words` (oraz `thursday`, `friday`, `witness`, `saturday`, `last`, `sunday`, `ride`, `again`, wszystkie naraz; `cost` w oknie, osobno). Z `--capture` i bez `--headless` zapisuje `out/dni_*.png`. Flagi zaczynającej się od `--shots` nie wolno tu użyć, bo wyłącza historię.
+
+Trudność ostatniej nocy mierzy `check_last_night.gd`, prosty bot przy stole, który widzi wszystko w promieniu 7 m. Człowiek będzie trafiany częściej. Wyniki z 2026-12-24:
+
+| Bot | Wynik |
+|---|---|
+| Tylko stoi | GAME OVER po 68–91 s (4 przebiegi) |
+| Broni się, reakcja 0,8 s | Wytrzymał 180 s, trafiony 0–1 raz (3 przebiegi) |
+| Broni się, reakcja 0,4 s | Wytrzymał 180 s, trafiony 0–1 raz (2 przebiegi) |
+
+Klatka w 2560×1440 na RTX 3070 w miejscu stołu (jeden pomiar, 2026-12-24): w dzień 13,0 ms bez stołu i 15,3 ms z całą ekipą (95 % klatek poniżej 16,3 ms), w nocy czwartej 11,8 i 11,3 ms.
+
+## Zapis gry
+
+Gra zapisuje się sama w środę po komiksie, gdy bohater budzi się na przystanku, a potem o każdym świcie: w czwartek, piątek, sobotę i niedzielę (`godot/story/save.gd`, dodane 2026-12-25). W rogu pojawia się wtedy „Gra zapisana”, w środę dopiero po 11 s (`UPRIGHT` w `outbreak.gd`), gdy bohater wstanie. Zapis jest jeden i następny go nadpisuje, także w nowej grze. Piątkowy prolog nie ma zapisu.
+
+- **Plik:** `zapis.json` w folderze `user://`, czyli `%APPDATA%\Godot\app_userdata\Ulica - dom z Blendera\`. Nazwa folderu to nazwa projektu; po jej zmianie gra nie znajdzie starego zapisu.
+- **Co pamięta:** dzień, miejsce i kierunek patrzenia, reklamówkę, czy Mikuś powiedział „Ty.”, licznik zabitych pająków, liczbę powrotów na przystanek i to, co bohater już wymamrotał o wsi. Reszta wsi i tak zaczyna każdy dzień od nowa.
+- **Wczytanie:** `_give_back()` w `outbreak.gd` oddaje rzeczy i telefon z nagraniem. Świt odtwarza `_resume()`, które stawia gracza na miejscu i woła ten sam `dawn()` co zwykle. Środa (`day` równe −1) idzie zwykłą drogą od przebudzenia, z pięcioma zadaniami od początku. Kto o świcie latał (F), budzi się przy ławce na przystanku.
+- **Bezpieczeństwo:** nowy plik najpierw powstaje obok i jest czytany kontrolnie, dopiero potem zastępuje stary. Uszkodzony plik albo inna wersja (`VERSION`) liczą się jak brak zapisu. Po zmianie zawartości zapisu trzeba podnieść `VERSION`.
+- **Testy nie ruszają zapisu gracza:** gra uruchomiona przez `--script` zapisuje tylko wtedy, gdy test poda własną nazwę w `Save.file`.
+
+Test: `Godot_console --headless --fixed-fps 60 --path godot --script ../check_save.gd -- --no-intro --part=file` (oraz `dawn`, `wednesday`, `thursday`, `friday`, `saturday`, `sunday`, wszystkie naraz). Części z dniami porównują wieś po zwykłym początku dnia z tą samą wsią wczytaną z menu. Z `--loaded` `check_days.gd` rozgrywa każdy dzień z wczytanej gry, a `check_opening.gd -- --no-intro --loaded --night-time=10` środę. Zapis po prawdziwym komiksie sprawdza `check_opening.gd` bez `--no-intro`. Z `--capture` i bez `--headless` `check_save.gd` zapisuje `out/zapis_*.png`.
 
 ## Reklamówka
 
@@ -422,7 +519,7 @@ Tab wysypuje reklamówkę na ceratę i zatrzymuje grę (`godot/ui/bag/bag.gd`, w
 - Zawartość to nadal lista nazw `player.inventory`. Skrypty dodają i usuwają nazwy jak dotąd, a każdą zmianę widać przez 5 s po prawej stronie ekranu („+ Łyżka z rowu”).
 - Ta sama nazwa dodana kilka razy leży raz, z liczbą („×2”). Na ceracie mieści się 8 rzeczy, reszta jest na następnej. Limitu nie ma.
 - Nowa rzecz potrzebuje wpisu w `godot/story/items.json` (`text` to opis, `use` to odpowiedź bohatera na E) i modelu w `godot/story/items.gd`. Bez nich jest paczką obwiązaną sznurkiem.
-- Rzecz, która naprawdę coś robi, dostaje funkcję: `player.bag.actions["Nazwa"] = funkcja`. Reklamówka najpierw się zamyka. Jeśli rzecz nie działa zawsze, `player.bag.conditions["Nazwa"]` mówi, czy działa teraz; gdy nie, bohater odpowiada tekstem z `use`. Funkcje mają telefon (odtwarza nagranie, także po zakończeniu śledztwa, kiedy R już nie działa) i ekwipunek na noc (niżej).
+- Rzecz, która naprawdę coś robi, dostaje funkcję: `player.bag.actions["Nazwa"] = funkcja`. Reklamówka najpierw się zamyka. Jeśli rzecz nie działa zawsze, `player.bag.conditions["Nazwa"]` mówi, czy działa teraz; gdy nie, bohater odpowiada tekstem z `use`. Funkcje mają naładowany telefon (odtwarza nagranie; „Zdechły telefon” tylko odpowiada tekstem) i ekwipunek na noc (niżej).
 - Kapsle i łyżka z rowu zostają teraz w reklamówce. Zastosowania jeszcze nie mają.
 
 Nadruk, zagniecenia, ceratę i szelest robi `py make_bag.py` (Pillow i numpy). Stół ma własny świat 3D, więc mgła i noc go nie dotyczą. Rzeczy rysują się raz przy starcie gry, bo inaczej pierwsze otwarcie trwało 111 ms. Obraz zamkniętej reklamówki ma 64×64 piksele, bo pełny trzymał w 1440p 380 MB pamięci karty.
@@ -441,7 +538,7 @@ W dzień zbiera się butelki, w sklepie zamienia je na zakupy, a w nocy zakupy p
 | Słoik majonezu | schody pod nr 21 (Marianna) albo sklep, 5 zł | rzut przed siebie, około 9 m; do 3 łowców z promienia 22 m je przez 12 s |
 
 - Butelki i oba słoiki ze schodów wracają o świcie, po przebudzeniu w środę i po GAME OVER. Nowa butelka nie pojawia się bliżej niż 12 m od gracza.
-- Handel: odpowiedzi „Butelki przyniosłem.” i „Kupię coś na noc.” w `halinka/dialogue.json`. Kiedy Halinki nie ma za ladą (śledztwo, pierwsza mgła), leży tam jej kartka z tym samym handlem (`godot/story/kartka.json`), więc zakupy da się zrobić przed pierwszą nocą. W piątek Halinka ma rozmowę fabularną i butelek nie bierze.
+- Handel: odpowiedzi „Butelki przyniosłem.” i „Kupię coś na noc.” w `halinka/dialogue.json`. Kiedy Halinki nie ma za ladą (środa), leży tam jej kartka z tym samym handlem (`godot/story/kartka.json`), więc zakupy da się zrobić przed pierwszą nocą. W piątek Halinka ma rozmowę fabularną i butelek nie bierze.
 - Odpowiedź w rozmowie może mieć `do` zamiast `next`: funkcja o tej nazwie z `data["deeds"]` coś robi i zwraca następny węzeł (`dialogue_box.gd`).
 - Znicz (`candle.gd`): żaden pająk nie wchodzi w światło ani nie atakuje gracza, który w nim stoi. Kto był w środku przy zapalaniu, ucieka, a łowcy stają na skraju i patrzą. Zaczętego skoku znicz nie przerywa. Stonoga (`centipede.gd`) też nie zaatakuje nikogo, kto stoi w świetle, ale samo światło jej nie odgania.
 - Majonez (`bait.gd`): łowcy zostawiają pościg i jedzą (stan `feast` w `spider.gd`), a przez 12 s od rzutu nikt nowy nie zaczyna pościgu. Jedzącego można zdzielić sztachetą. Pająki w kryjówkach nie reagują.
@@ -467,9 +564,9 @@ Testy: `check_lemiesz.gd` (bez okna) i `check_lemiesz_perf.gd` (czas klatki z ek
 
 ### Pan Awokado we mgle i w nocy
 
-Dodane 2026-12-24. Osobna postać (`godot/characters/awokado/patrol.gd`, węzeł `AwokadoPatrol`, model `patrol.glb` z `build_awokado.py`): bluza z kapturem po wuju Młodym, dres i kij od telefonu drużyny. Twarz jest wymyślona, nie pochodzi ze zdjęcia. Na razie same napisy: nagrania wystarczy włożyć do `godot/characters/awokado/voice/` pod nazwami kluczy z `fog.json`, `lines.json` i rozmowy w `awokado.gd` (wybrany głos: ElevenLabs „Thomas Martin”). Młody mówi o nim nowe `awokado` w rozmowie o sąsiadach; brakuje `mlody/voice/day_awokado_1.mp3`.
+Dodane 2026-12-24. Osobna postać (`godot/characters/awokado/patrol.gd`, węzeł `AwokadoPatrol`, model `patrol.glb` z `build_awokado.py`): bluza z kapturem po wuju Młodym, dres i kij od telefonu drużyny. Twarz jest wymyślona, nie pochodzi ze zdjęcia. Głos: ElevenLabs „Thomas Martin”, `eleven_v4`, 23 kwestie po jednym ujęciu w `godot/characters/awokado/voice/` (teksty w `awokado.gd`, `fog.json` i `lines.json`, lista w `voice.json`, pobieranie: `sound_design/fetch_awokado.py`). Młody mówi o nim nowe `awokado` w rozmowie o sąsiadach (`mlody/voice/day_awokado_1.mp3`).
 
-- W dzień go nie ma. W śledztwie (rozdziały przed `FREE`) też nie, bo wieś ma być wtedy pusta.
+- W dzień go nie ma. W rozdziałach przed `FREE` (autobus, piątek, środa) też nie.
 - Pojawia się poza wzrokiem gracza, 18–40 m od niego. Chodzi po siatce nawigacji pająków.
 - Mgła: spaceruje 6–22 m od gracza i rozmawia pod [E] (`fog.json`). Zapadnięcie nocy zamyka rozmowę.
 - Noc: 8 s po zmroku zaczyna bić łowców (`spiders.club`), po jednym, z 14 s przerwy po każdym trafieniu. Najpierw bierze tego, który goni gracza (do 30 m od siebie), potem innych do 14 m. Jego trafienia nie wchodzą na licznik gracza, a pająki go nie zaczepiają.
@@ -493,18 +590,35 @@ Test: `check_thoughts.gd`, części `--part=places`, `people` i `night` mogą i�
 
 ## Cykl gry: dzień, mgła, noc przetrwania
 
-Normalna gra (`godot/story/outbreak.gd`) zaczyna się w zwykły dzień: gracz leży na ziemi przy sklepie (ujęcie `CamSklep01`), ekran otwiera się z czerni dwoma mrugnięciami i gracz powoli wstaje. Potem cykl:
+Normalna gra (`godot/story/outbreak.gd`) zaczyna się w autobusie, potem są piątek, komiks i środa (wyżej). Klątwa w środę uruchamia syrenę i pierwszą noc. Od czwartku syrenę włącza kolejna klątwa, a nie zegar (rozdział „Czwartek do niedzieli”), i po czwartej nocy gra się kończy. Same przejścia wyglądają tak:
 
-1. Dzień trwa losowo 1–4 minuty. Potem z oddali wyje syrena przeciwlotnicza (`godot/audio/siren.wav`, syntetyzowana skryptem `sound_design/siren.py`: trzy elektromechaniczne syreny w różnej odległości, każda z dwoma wirnikami na jednym wale (akord 6:5) i obracającą się głowicą; 5 s rozkręcenia od niskiego trzepotu, 15 s wycia po sinusoidzie 205–420 Hz z okresem 7,5 s, 8 s opadającego jęku po wyłączeniu silnika, echo od pagórków; 36 s; opis w `siren.json`). 3 s po jej początku dzień w ciągu 20 s przechodzi w tryb Silent Hill (`blend_to_fog` w `fog_town.gd`): mgła gęstnieje i zakrywa niebo, światło i kolory gasną, ulica mokre, zaczyna padać popiół, wchodzi ziarno i winieta.
-2. Mgła trwa losowo 1–3 minuty. Potem znów syrena, a 3 s później światło umiera: latarka się zacina, ekran przez 3,5 s zapada w czerń i robi się noc. Na środku ekranu pojawia się „Przetrwaj do świtu. Nie stój w miejscu.”
-3. Noc to tryb przetrwania na 4 minuty. W prawym górnym rogu zegar „DO ŚWITU 3:59” odlicza czas. Cztery ataki pająków zapełniają pasek obłąkania i kończą się GAME OVER; Enter zaczyna noc od nowa od 4:00.
-4. Świt: ekran gaśnie, wraca dzień, pasek obłąkania się czyści, „Świt. Noc minęła.” i cykl biegnie od początku.
+1. Dzień trwa, aż padnie klątwa. Wtedy z oddali wyje syrena przeciwlotnicza (`godot/audio/siren.wav`, syntetyzowana skryptem `sound_design/siren.py`: trzy elektromechaniczne syreny w różnej odległości, każda z dwoma wirnikami na jednym wale (akord 6:5) i obracającą się głowicą; 5 s rozkręcenia od niskiego trzepotu, 15 s wycia po sinusoidzie 205–420 Hz z okresem 7,5 s, 8 s opadającego jęku po wyłączeniu silnika, echo od pagórków; 36 s; opis w `siren.json`). 3 s po jej początku dzień w ciągu 20 s przechodzi w tryb Silent Hill (`blend_to_fog` w `fog_town.gd`): mgła gęstnieje i zakrywa niebo, światło i kolory gasną, ulica mokre, zaczyna padać popiół, wchodzi ziarno i winieta.
+2. Mgła trwa w środę losowo 1–3 minuty, od czwartku 2 minuty. Potem znów syrena, a 3 s później światło umiera: latarka się zacina, ekran przez 3,5 s zapada w czerń i robi się noc. Na środku ekranu pojawia się napis tej nocy (`NIGHT_NOTES`), pierwszej „Przetrwaj do świtu. Nie stój w miejscu.”
+3. Noc to tryb przetrwania na 4 minuty. W prawym górnym rogu zegar „DO ŚWITU 3:59” odlicza czas. Cztery ataki pająków zapełniają pasek obłąkania i kończą się GAME OVER; Enter zaczyna tę samą noc od nowa od 4:00.
+4. Świt: ekran gaśnie, wraca dzień, pasek obłąkania się czyści, pojawia się napis nowego dnia i zaczyna się następny dzień historii.
+
+### Cztery noce
+
+Każda noc jest trudniejsza (`NIGHTS` w `spiders.gd`, dodane 2026-12-24). Po czwartej wszystkie następne są takie jak czwarta.
+
+| Noc | Pająki w kryjówkach | Łowcy | Stonogi | Bociany | Spokój po ataku | Spokój przed nowym pościgiem |
+|---|---|---|---|---|---|---|
+| 1 | 4 | 8 | 0 | 0 | 5 s | 12 s |
+| 2 | 6 | 12 | 3 | 0 | 4,5 s | 10 s |
+| 3 | 10 | 16 | 3 | 3 | 4 s | 8 s |
+| 4 | 10 | 16 | 3 | 3 | 3,5 s | 6 s |
+
+- Numer nocy to `spiders.night`. Historia zaczyna od 1 i dodaje 1 o świcie. Bez historii (`--no-story`) jest od razu noc 4.
+- Do prób: lista „noc 1–4” obok „Noc (debug)” w menu Esc albo `-- --night-level=N`.
+- Mediana klatki w 2560×1440: noc pierwsza 10,8–12,7 ms, czwarta 12,4–12,6 ms (95 % klatek poniżej 13,8 i 15,7 ms). Przejście w noc zatrzymuje grę na 1,0–1,4 s, w historii pod czarnym ekranem.
+
+Test: `Godot_console --headless --fixed-fps 60 --path godot --script ../check_nights.gd -- --no-story --where=who` (oraz `rounds`, `storks`, `again`, wszystkie naraz; `cost` w oknie, osobno).
 
 Czas liczy się tylko wtedy, gdy gra nie stoi. N i T dalej przełączają wygląd ręcznie, a cykl idzie dalej od tego wyglądu z nowym czasem. Uruchomienia z `--shots`, `--dark`, `--night` albo `--no-story` pomijają cykl (`--night` daje noc z pająkami bez zegara). Do testów: `-- --siren=5` (pierwsza syrena po 5 s), `--fog-time=10` (długość mgły), `--night-time=30` (długość nocy).
 
 ## Model pająków
 
-Pająki buduje `build_spider.py` (od 2026-12-24, wcześniej były to części z `nocturne.glb`, z których dalej korzysta bocian). Każdą część buduje się osobno, mogą iść równolegle, każda trwa kilka sekund:
+Pająki buduje `build_spider.py` (od 2026-12-24, wcześniej były to części z `nocturne.glb`). Każdą część buduje się osobno, mogą iść równolegle, każda trwa kilka sekund:
 
 `blender -b --factory-startup -P build_spider.py -- --part=body` (oraz `head0`, `head1`, `head2`, `textures`), potem `Godot --headless --path godot --import`.
 
@@ -525,7 +639,7 @@ Od 2026-12-24 nowa: zawsze gdzieś jest, chodzi powoli, atakuje szybko i da się
 `blender -b --factory-startup -P build_centipede.py -- --part=body` (oraz `limbs`, `head`), potem `Godot --headless --path godot --import`.
 
 - Około 3,2 m długości z rękami z tyłu (`SIZE` 1,4 względem modelu): 17 segmentów i 34 nogi, które są palcami z paznokciami. Z oczodołów wyrastają czułki, z ust wyłażą cudze palce. Segmenty są trzech rodzajów (`KINDS` w `godot/characters/centipede.gd`): zwykły z kręgami, gniazdo oczu i larw, grzbiet rozcięty w usta z zębami.
-- Chodzi nocą w kółko po swoim rewirze (`ROUND`): uliczka przy płocie Jacka, droga, wjazd naprzeciwko. Kółko ma 97 m, przy 0,55 m/s trwa około 3 minut. O zmroku i po GAME OVER zaczyna w najdalszym od gracza punkcie kółka.
+- Od drugiej nocy są trzy (`Centipede`, `Centipede2`, `Centipede3`), każda chodzi w kółko po swoim rewirze (`ROUNDS`): uliczka przy płocie Jacka z drogą i wjazdem naprzeciwko; podwórze Krzycha, droga i przystanek; sklep i zakręt przy pompie. Kółka mają 97, 96 i 103 m i dzieli je co najmniej 36 m. Przy 0,55 m/s jedno trwa około 3 minut. O zmroku i po GAME OVER zaczyna w najdalszym od gracza punkcie kółka.
 - **Ostrzeżenie:** gdy ktoś podejdzie na 4,2 m do głowy albo 1,2 m do ciała, staje dęba (twarz około 1,2 m nad ziemią) i grzechocze przez 1,3 s (`WARN`). Kto w tym czasie odejdzie na 6,5 m, ma spokój.
 - **Atak:** szarża 4,9 m/s (gracz biega 4,5), najwyżej 6 s i 12 m od rewiru. Wbiega po graczu spiralą, zatrzymuje twarz przed jego oczami, cofa się i gryzie: 25 % obłąkania, gracz leży, latarka gaśnie. Potem spada na ziemię wokół niego, wraca na rewir i przez 14 s nikogo nie zaczepia.
 - Atak idzie przez `spiders.gd` tak jak ataki pająków: naraz atakuje jeden potwór, nie w świetle znicza i nie zaraz po innym ataku. Gdy nie może zaatakować, tylko stoi i grzechocze.
@@ -537,19 +651,52 @@ Od 2026-12-24 nowa: zawsze gdzieś jest, chodzi powoli, atakuje szybko i da się
 
 Test: `Godot_console --path godot --script ../check_centipede.gd -- --no-story --shots= --where=studio` (także `game`, `cost`, `death`, `attack` z `--from=eyes` lub `--from=side`; `round`, `meet`, `flee` i `fight` mogą iść z `--headless --fixed-fps 60`, wszystkie naraz). Zdjęcia trafiają do `out/centipede`.
 
+## Bocian
+
+Od 2026-12-24 nowy: mniejszy od poprzedniego, około 2,2 m do szczytu szyi (`SIZE` 1,2 względem modelu). Model buduje `build_stork.py` narzędziami z `build_spider.py` i `build_centipede.py`, części mogą iść równolegle, wszystkie razem trwają kilkanaście sekund:
+
+`blender -b --factory-startup -P build_stork.py -- --part=body` (oraz `legs`, `wings`, `neck`, `head`, `textures`), potem `Godot --headless --path godot --import`.
+
+- Oskubany, brudny korpus z twarzą i dłońmi wypychającymi brzuch od środka. Skrzydła to ludzkie ręce z lotkami. Stoi na jednej nodze zakończonej dłonią, druga dłoń zwisa. Dziób wyrasta z ludzkiej twarzy i ma w środku zęby.
+- Od trzeciej nocy są trzy (`Stork`, `Stork2`, `Stork3`) i nie siadają bliżej siebie niż 18 m (`APART`). W dziewięciu sprawdzonych miejscach blisko gracza czekał zwykle jeden, w trzech dwa, a w jednym żaden.
+- **Czatowanie:** siada nocą na dachu blisko gracza z odwróconą głową i klekocze. Pojawia się tylko poza polem widzenia gracza. Gdy gracz podejdzie na około 9 m i nic go nie zasłania, głowa się odwraca, szyja unosi się nad okap i czeka.
+- **Ostrzeżenie:** potem jednym szarpnięciem, z krzykiem, głowa zawisa 0,84 m od oczu gracza (`FACE`), oczami nad dziobem. Wisi 1,7 s (`WARN`), a pod koniec cofa się i rozwiera dziób. Kto w tym czasie ucieknie poza zasięg, schowa się pod dach lub za ścianę, stanie w świetle znicza albo uderzy sztachetą, ma spokój.
+- **Atak:** dziób zamyka się na głowie gracza, szyja podnosi go do 2,3 m (`HIGH`, mniej pod okapem), potrząsa nim i po 2,5 s puszcza. 25 % obłąkania, gracz leży, latarka gaśnie. Przez następne 16 s bocian nikogo nie zaczepia.
+- Atak idzie przez `spiders.gd` tak jak ataki pająków i stonogi: naraz atakuje jeden potwór, nie w świetle znicza, nie w czasie rozmowy i nie zaraz po innym ataku.
+- **Śmierć:** trzy ciosy sztachetą w głowę (`HITS`). Po ciosie lecą pióra, a bocian chowa się na 5 s. Po trzecim spada z dachu i leży do końca nocy; nad licznikiem pająków pojawia się „BOCIAN ZABITY”. Następnej nocy i po GAME OVER znowu żyje. Miejsca na upadek szuka po pierwszym ciosie, po jednym punkcie na klatkę (`_look_for_place`).
+- Szyja jest wymodelowana prosto wzdłuż -Z i wygina ją shader (`neck.gdshaderinc`) po krzywej, którą co klatkę ustawia `stork.gd`. Co jakiś czas zjeżdża nią coś połkniętego. `LENGTH` w tym pliku i `NECK` w `stork.gd` muszą być takie same jak `NECK` w `build_stork.py`, a `BILL` w `stork_model.gd` takie jak w `build_stork.py`.
+- Skóra, włosy i oczy korzystają z shaderów pająków. Treść `skin.gdshader` i `hair.gdshader` jest teraz w plikach `.gdshaderinc`, żeby szyja mogła ją włączyć z wyginaniem.
+- Dziób kłapie w rytm `stork_clatter.mp3`: chwile uderzeń są w `STRIKES` w `stork.gd`. Po podmianie nagrania trzeba je zmierzyć od nowa.
+- Pliki `.glb` mają w `.import` włączone `meshes/generate_lods`.
+- Koszt w 2560×1440 (2026-12-24): na dachu 0,4 ms GPU, przed twarzą 1,1 ms; mediana klatki około 9 ms. W czasie ataku najdłuższa klatka 12,8 ms, przy uderzeniu o ziemię jedna 22 ms (rozbryzg śluzu, ten sam co u pająków).
+
+Test: `Godot_console --path godot --script ../check_stork.gd -- --no-story --shots= --where=studio` (także `game`, `cost` i `first`, te dwa ostatnie puszczać osobno; `shots` robi zdjęcia ataku i śmierci; `reach`, `attack`, `fight` i `flee` mogą iść z `--headless --fixed-fps 60`, wszystkie naraz, a `--spot=0..5` wybiera inną część ulicy). Zdjęcia trafiają do `out/stork`.
+
+Stare `nocturne.gd`, `nocturne.glb` i `tissue.gdshader` nie są już używane przez grę.
+
+## Dźwięk nocy
+
+Noc ma własną muzykę i odgłosy z oddali (2026-12-24). Nagrania pochodzą z ElevenLabs, po jednym podejściu; pobiera je `sound_design/fetch_night.py`, spis jest w `godot/audio/music/night.json`.
+
+- `soundtrack.gd` gra w nocy trzy warstwy w pętli: `night_music.mp3` (146 s), `night_whispers.mp3` i `night_moan.mp3` (po 30 s). Głośności są w tabeli warstw na początku pliku. Gdy zapada noc, dźwięki dnia i mgły milkną w 0,4 s (`NIGHT_CUT`), a nocne wchodzą w 1,5 s. Jacek w nocy nie śpiewa (`_update_singing` w `npc.gd`), zaczętą piosenkę urywa. Dawny szum nocy w `fog_town.gd` jest o 7 dB cichszy, żeby ich nie zakrywał.
+- `night_calls.gd` puszcza z 45 m po jednym odgłosie z `godot/audio/night_far/`: krzyk, bestia, dziecko, śmiech, brama, dzwon, świnia, pies, piwnica, wleczenie, kołysanka. Pierwszy po 7–14 s, następne co 13–34 s, około dwóch trzecich zza pleców gracza. Ostatnie pięć się nie powtarza, a czasem coś odpowiada (na przykład pies bestii).
+- Odgłosy milkną w czasie rozmów oraz gdy atakuje pająk lub stonoga. Idą przez szynę `NightFar` (przytłumienie i pogłos) do `SFX`.
+
+Test: `Godot_console --headless --path godot --script ../check_soundtrack.gd -- --no-story --shots=`.
+
 ## Pająki-łowcy
 
-Oprócz dziesięciu pająków w kryjówkach nocą po wsi chodzi szesnaście łowców (`spiders.gd` tworzy je jako `Hunter0..15`, zachowanie w `spider.gd`, rola `hunter`). Chodzą po siatce nawigacji, którą `spiders.gd` buduje przy starcie z kolizji ulicy (około 0,5 s, 5743 wielokąty). Losowane punkty muszą łączyć się z drogą przy sklepie, więc pająki nie lądują na dachach. Stado trzyma się gracza: łowcy pojawiają się (z zapadnięciem nocy i 20 s po każdym ataku) poza jego wzrokiem, 35–70 m od niego i 10 m od siebie; 40 % ich wędrówek prowadzi w miejsce 12–35 m od gracza; łowca, który odejdzie od gracza dalej niż 90 m, znika i wraca w ten pierścień.
+Oprócz pająków w kryjówkach (do dziesięciu) nocą po wsi chodzi do szesnastu łowców, zależnie od nocy (tabela w „Cztery noce”; `spiders.gd` tworzy je jako `Hunter0..15`, zachowanie w `spider.gd`, rola `hunter`). Chodzą po siatce nawigacji, którą `spiders.gd` buduje przy starcie z kolizji ulicy (około 0,5 s, 5743 wielokąty). Losowane punkty muszą łączyć się z drogą przy sklepie, więc pająki nie lądują na dachach. Stado trzyma się gracza: łowcy pojawiają się (z zapadnięciem nocy i 20 s po każdym ataku) poza jego wzrokiem, 35–70 m od niego i 10 m od siebie; 40 % ich wędrówek prowadzi w miejsce 12–35 m od gracza; łowca, który odejdzie od gracza dalej niż 90 m, znika i wraca w ten pierścień.
 
 - Wędrują w tempie 1,1 m/s i przystają na 1–4,5 s. W ruchu słychać cichy stukot odnóży w promieniu do 12 m. Przy biegu stukot przyspiesza i jest trochę głośniejszy. Podczas postoju milknie.
 - Zauważają gracza wzrokiem (przed sobą, ±70°, bez przeszkód; do 24 m z włączoną latarką, do 11 m bez niej), słuchem (bieg w promieniu 13 m) albo gdy jest bliżej niż 4 m. Wtedy bezgłośnie stają dęba na 0,7 s i biegną na gracza z prędkością 3,9 m/s (gracz biegnie 4,5 m/s, idzie 1,6 m/s).
 - Z 2,3 m skaczą z krzykiem na twarz: ten sam atak co pająki z kryjówek, 25 % obłąkania.
-- Naraz gracza namierza tylko jeden łowca (`claim_chase` w `spiders.gd`): od wykrycia gracza przez pościg i szukanie aż po atak. Inne, które go widzą, wędrują dalej. Po ataku przez 4,5 s żaden pająk nie może zaatakować, a przez 10 s żaden łowca nie zacznie nowego pościgu: czas, żeby wstać, uciec i się schować.
+- Naraz gracza namierza tylko jeden łowca (`claim_chase` w `spiders.gd`): od wykrycia gracza przez pościg i szukanie aż po atak. Inne, które go widzą, wędrują dalej. Po ataku przez 3,5–5 s żaden pająk nie może zaatakować, a przez 6–12 s żaden łowca nie zacznie nowego pościgu: czas, żeby wstać, uciec i się schować.
 - Gracz poza ich wzrokiem przez 4 s: pająk biegnie (3 m/s) tam, gdzie widział go ostatnio, rozgląda się 3 s i wraca do wędrówki. Chowanie się za domami i gaszenie latarki (Q) pomagają.
 - Gracz, który stoi w miejscu dłużej niż 8 s, zostaje usłyszany: łowca, który już go namierza, albo najbliższy wędrujący, z dowolnej odległości, przychodzi prosto w to miejsce, i znowu co 8 s, dopóki gracz stoi.
 - Po ataku łowca znika na 20 s i wraca w innym miejscu poza wzrokiem.
 
-Nowe miejsce dla łowców gra szuka najwyżej dla dwóch na klatkę, żeby nigdy nie liczyć setek tras naraz. Nocą co 15 s do logu (`%APPDATA%\Godot\app_userdata\Ulica - dom z Blendera\logs\godot.log`) trafia linia `Night: ...` z pozycją gracza i stanami łowców; log zapisuje się na dysk po każdej linii (`run/flush_stdout_on_print` w `project.godot`), więc po zawieszeniu widać ostatnią chwilę przed nim. Części pająków nie są rysowane dalej niż 45 m (i tak ginęłyby w nocnej mgle). Test w oknie 1280×720: noc ze wszystkimi 26 pająkami chodziła w 141 klatkach na sekundę na tym komputerze. Testy bez okna, przyspieszone, 4 minuty nocy: gracz stojący na przystanku — GAME OVER po 73 s; bot, który idzie albo biegnie w kółko po drodze, nie omijając pająków — GAME OVER po 96–98 s; w żadnym teście więcej niż jeden łowca naraz nie gonił gracza. Gracza, który ucieka i się chowa, nie testowano. Do strojenia: `NEAR_CHANCE`, `NEAR_WANDER`, `LEASH`, `STILL_LIMIT`, `GRACE`, `CHASE_REST` w `spiders.gd`, prędkości i zasięgi wzroku na początku `spider.gd`.
+Nowe miejsce dla łowców gra szuka najwyżej dla dwóch na klatkę, żeby nigdy nie liczyć setek tras naraz. Nocą co 15 s do logu (`%APPDATA%\Godot\app_userdata\Ulica - dom z Blendera\logs\godot.log`) trafia linia `Night: ...` z pozycją gracza i stanami łowców; log zapisuje się na dysk po każdej linii (`run/flush_stdout_on_print` w `project.godot`), więc po zawieszeniu widać ostatnią chwilę przed nim. Części pająków nie są rysowane dalej niż 45 m (i tak ginęłyby w nocnej mgle). Test w oknie 1280×720: noc ze wszystkimi 26 pająkami chodziła w 141 klatkach na sekundę na tym komputerze. Testy bez okna, przyspieszone, 4 minuty nocy: gracz stojący na przystanku — GAME OVER po 73 s; bot, który idzie albo biegnie w kółko po drodze, nie omijając pająków — GAME OVER po 96–98 s; w żadnym teście więcej niż jeden łowca naraz nie gonił gracza. Gracza, który ucieka i się chowa, nie testowano. Do strojenia: `NEAR_CHANCE`, `NEAR_WANDER`, `LEASH`, `STILL_LIMIT`, `NIGHTS` w `spiders.gd`, prędkości i zasięgi wzroku na początku `spider.gd`.
 
 ## Sterowanie: klawisz E i brak skrótów kamer
 

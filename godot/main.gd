@@ -47,12 +47,15 @@ func _ready() -> void:
 			explicit_start = true
 			break
 	player.collision_layer = 2                             # keeps the walker's ground ray off the player
-	var stork := preload("res://characters/stork.gd").new()
-	stork.name = "Stork"
-	add_child(stork)
-	var centipede := preload("res://characters/centipede.gd").new()
-	centipede.name = "Centipede"
-	add_child(centipede)
+	for i in 3:                                            # how many of them come out: characters/spider/spiders.gd
+		var stork := preload("res://characters/stork.gd").new()
+		stork.name = "Stork" + ("" if i == 0 else str(i + 1))
+		stork.which = i
+		add_child(stork)
+		var centipede := preload("res://characters/centipede.gd").new()
+		centipede.name = "Centipede" + ("" if i == 0 else str(i + 1))
+		centipede.which = i
+		add_child(centipede)
 	walker = preload("res://npc.gd").new()
 	walker.name = "Walker"
 	add_child(walker)

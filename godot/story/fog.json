@@ -1,0 +1,113 @@
+{
+  "Krzychu": {
+    "speaker": "Krzychu Manikowski — „Dziecko Boga”",
+    "nodes": {
+      "idziesz": {
+        "text": "Już idziesz? To z Bogiem. Znaczy ze mną. Do Chin w lewo i cały czas prosto.",
+        "voice": ["sr_idziesz.mp3"],
+        "end": true
+      },
+      "start": {
+        "text": "No i czego? Też cię łeb napierdala?",
+        "voice": ["sr_start.mp3"],
+        "choices": [
+          {"text": "Krzychu, co ty we wtorek nagadałeś?", "next": "wtorek"},
+          {"text": "Czemu nie mogę stąd wyjść?", "next": "wyjsc"}
+        ]
+      },
+      "wyjsc": {
+        "text": "A gdzie ty chcesz iść w taką mgłę? Do Chin? Do Chin to trzeba mieć nogę.",
+        "voice": ["sr_wyjsc.mp3"],
+        "choices": [
+          {"text": "Co ty we wtorek nagadałeś?", "next": "wtorek"}
+        ]
+      },
+      "wtorek": {
+        "text": "Ja? Nic. Jakbym przeklął, tobym wiedział. We wtorek to ja byłem grzeczny, kurwa.",
+        "voice": ["sr_wtorek.mp3"],
+        "choices": [
+          {"text": "Mam cię nagranego. Przekląłeś całą wieś.", "next": "nagranie"}
+        ]
+      },
+      "nagranie": {
+        "text": "Przekląłem? Ja jestem Dziecko Boga, ja nie przeklinam, kurwa! Puść, to uwierzę.",
+        "voice": ["sr_nagranie.mp3"],
+        "choices": [
+          {"text": "Telefon mi zdechł.", "next": "zdechl"}
+        ]
+      },
+      "zdechl": {
+        "text": "No widzisz. Dowód zdechł, sprawa umorzona. Prąd mają w sklepie, jak cię stać.",
+        "voice": ["sr_zdechl.mp3"],
+        "end": true
+      },
+      "czeka": {
+        "text": "Naładowany? Nie? To jestem niewinny. Sklep jest tam, gdzie był.",
+        "voice": ["sr_czeka.mp3"],
+        "end": true
+      },
+      "wrociles": {
+        "text": "Działa? No to dawaj. Tylko głośno, bo na lewe ucho to ja mam jeszcze wczoraj.",
+        "voice": ["sr_wrociles.mp3"],
+        "choices": [
+          {"text": "[Puść nagranie]", "next": "tasma"}
+        ]
+      },
+      "tasma": {
+        "speaker": "Dyktafon, wtorek 23:59",
+        "text": "„…świata nie widzieli! Żeby wam pająk w nocy w mordę zajrzał! I nikt stąd nie wyjedzie, nawet do Chin! Dopóki ten, co rozlał…”",
+        "voice": ["../../story/klatwa_koniec.wav"],
+        "choices": [
+          {"text": "No i kto to jest?", "next": "podobny"}
+        ]
+      },
+      "podobny": {
+        "text": "Nie wiem. Ktoś podobny. Głos ma ładny.",
+        "voice": ["sr_podobny.mp3"],
+        "choices": [
+          {"text": "Krzychu. Do Chin.", "next": "klatwa"}
+        ]
+      },
+      "klatwa": {
+        "text": "Że niby co ja powiedziałem? „Żeby wam pająk w nocy w mordę zajrzał”? Przecież to nic nie…",
+        "voice": ["sr_klatwa.mp3"],
+        "end": true
+      },
+      "o_kurwa": {
+        "text": "…o kurwa.",
+        "voice": ["sr_o_kurwa.mp3"]
+      }
+    }
+  },
+  "Kartka": {
+    "prad_drogo": {
+      "text": "Karteczka nad gniazdkiem: „Prąd: złotówka. Liczyłam. H.” W kieszeni ani grosza. Butelki leżą po całej wsi, kaucja w puszce.",
+      "choices": [
+        {"text": "Wstaw butelki do skrzynki.", "do": "kaucja"},
+        {"text": "Odłóż kartkę.", "next": null}
+      ]
+    },
+    "prad": {
+      "text": "Wtyczka siedzi, telefon mruga. Nad gniazdkiem wisi druga karteczka: „Telefon do odbioru przy zakupie znicza. H.”",
+      "choices": [
+        {"text": "Po chuj mi znicz?", "next": "prad_znicz"},
+        {"text": "Odłóż kartkę.", "next": null}
+      ]
+    },
+    "prad_znicz": {
+      "text": "Pod spodem, drobnym drukiem: „Bo nikt nie bierze, a mnie termin leci.”",
+      "choices": [
+        {"text": "Weź coś z półki.", "do": "towar"},
+        {"text": "Odłóż kartkę.", "next": null}
+      ]
+    }
+  },
+  "Ty": {
+    "brzeczy": "Coś brzęczy. Pod ławką.",
+    "chiny": "Krzychu. Nikt inny nie wysyła ludzi do Chin. Pijackie pierdolenie, spadam stąd.",
+    "petla": "„Nikt stąd nie wyjedzie, nawet do Chin”. Krzychu, kurwa…",
+    "ladowanie": "Dopiero %d procent. Ładuje się jak Marian do roboty.",
+    "bez_znicza": "„Do odbioru przy zakupie znicza”. I najgorsze, że się jej słucham.",
+    "naladowany": "Sto procent. No to idziemy posłuchać, Dziecko Boga."
+  }
+}

@@ -31,7 +31,12 @@
   },
   "Mój telefon": {
     "model": "telefon",
-    "text": "Zasięg zero, bateria na słowo honoru. I nagranie z wtorku, którego nie pamiętam."
+    "text": "Sto procent, zasięg zero. I nagranie z wtorku, na którym Krzychu przeklina całą wieś."
+  },
+  "Zdechły telefon": {
+    "model": "telefon_zdechly",
+    "text": "Czarny jak moja przyszłość. Zdechł na słowie „rozlał”.",
+    "use": "Bez prądu to nim najwyżej orzechy potłukę."
   },
   "Butelka zwrotna": {
     "model": "butelka",
@@ -42,6 +47,11 @@
     "model": "zlotowka",
     "text": "Z kaucji. Uczciwie wyzbierana z rowu, jak wszystko tutaj.",
     "use": "To do sklepu. Nigdzie indziej we wsi tego nie wydam."
+  },
+  "Mgła z Mościsk": {
+    "model": "wino",
+    "text": "Owocowe, siarkowane, rocznik wtorek. Skład: jabłka, siarka i czyjaś wina.",
+    "use": "Nie ja. Ostatnio po tym zasnąłem we wtorek, a wstałem w środę na przystanku."
   },
   "Woda po ogórkach": {
     "model": "ogorki",

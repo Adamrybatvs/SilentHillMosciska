@@ -48,7 +48,7 @@ func _ready() -> void:
 	score_label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
 	score_label.offset_left = -290
 	score_label.offset_right = -24
-	score_label.offset_top = -100
+	score_label.offset_top = -124
 	score_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	score_label.offset_bottom = -18
 	score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -105,6 +105,18 @@ func swing() -> void:
 	swish.play()
 
 
+## Hits one thing: the monster that is upon the player, or else a spider, or else any other.
+func _strike() -> bool:
+	var beasts := get_tree().get_nodes_in_group("centipedes") + get_tree().get_nodes_in_group("storks")
+	return beasts.any(func(b: Node) -> bool: return b.upon_player() and b.strike(cam)) or pack.strike(cam) \
+			or beasts.any(func(b: Node) -> bool: return b.strike(cam))
+
+
+func _killed(kind: String, one: String, more: String) -> String:
+	var n := get_tree().get_nodes_in_group(kind).filter(func(b: Node) -> bool: return b.state == "dead").size()
+	return "" if n == 0 else one + "\n" if n == 1 else "%s   %d\n" % [more, n]
+
+
 func _process(dt: float) -> void:
 	score_label.visible = atmosphere.mode == "night"
 	visible = _allowed()
@@ -115,11 +127,7 @@ func _process(dt: float) -> void:
 	var before := elapsed
 	elapsed = minf(elapsed + dt, DURATION)
 	if not connected and before < 0.38 and elapsed >= 0.12:
-		var beast := player.get_parent().get_node_or_null("Centipede")
-		if beast and beast.state == "charge":             # the one that is coming first
-			connected = beast.strike(cam) or pack.strike(cam)
-		else:
-			connected = pack.strike(cam) or (beast != null and beast.strike(cam))
+		connected = _strike()
 		if connected:
 			variant = (variant + randi_range(1, SPLATS.size()-1)) % SPLATS.size()
 			thud.stream = SPLATS[variant]
@@ -130,6 +138,6 @@ func _process(dt: float) -> void:
 	var bob := sin(Time.get_ticks_msec() * 0.006) * minf(player.velocity.length(), 4.0) * 0.003
 	position = Vector3(0.32 - sweep * 0.39, -0.39 + pull * 0.09 + bob, -0.4)
 	rotation = Vector3(-0.88 + pull * 0.5 - sweep * 0.66, -0.26 + sweep * 1.12, -0.32 - pull * 0.5 + sweep * 0.85)
-	var centipede := player.get_parent().get_node_or_null("Centipede")
-	score_label.text = ("STONOGA ZABITA\n" if centipede and centipede.state == "dead" else "") + "ZABITE PAJĄKI   %d\nLPM   ·   SZTACHETA" % pack.score
+	score_label.text = _killed("centipedes", "STONOGA ZABITA", "ZABITE STONOGI") + _killed("storks", "BOCIAN ZABITY", "ZABITE BOCIANY") \
+			+ "ZABITE PAJĄKI   %d\nLPM   ·   SZTACHETA" % pack.score
 	score_label.modulate = Color(1, 0.52, 0.27) if connected and elapsed < 0.55 else Color(0.93, 0.87, 0.77)

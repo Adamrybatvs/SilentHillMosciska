@@ -7,9 +7,6 @@ const THOUGHTS := [
 	[4.6, 8.3, "Co tak wyje?"],
 	[8.7, 12.4, "Przystanek… Przecież miałem stąd odjechać w piątek."],
 	[12.8, 16.8, "Gdzie mój telefon? I czemu na zegarku jest środa?!"],
-	[17.1, 21.6, "Czekaj. Ktoś mi coś napisał na ręce."],
-	[22.0, 27.5, "„Iwona. Za drogą w prawo. Dom z czerwonej cegły.”"],
-	[28.0, 32.5, "To moje pismo. Co ja robiłem przez pięć dni?"],
 ]
 
 var elapsed := 0.0

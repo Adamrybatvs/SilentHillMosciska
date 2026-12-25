@@ -21,7 +21,7 @@
       ]
     },
     "konczy": {
-      "text": "No jak co? Zapasy! U Halinki na zeszyt nie dają, to trzeba do Grabowna zapierdalać. Pięć kilometrów w jedną stronę.",
+      "text": "No jak co? Zapasy! U Halinki na zeszyt nie dają, to trzeba do Grabówna zapierdalać. Pięć kilometrów w jedną stronę.",
       "voice": ["voice/d_konczy_1.mp3", "voice/d_konczy_2.mp3"],
       "choices": [
         {"text": "A nie lepiej w GS-ie?", "next": "grabowno"},
@@ -29,7 +29,7 @@
       ]
     },
     "grabowno": {
-      "text": "Tu jest GS, ale tam Halinka. W Grabownie wybór większy i nikt nie pamięta, ileśmy winni.",
+      "text": "Tu jest GS, ale tam Halinka. W Grabównie wybór większy i nikt nie pamięta, ileśmy winni.",
       "voice": ["voice/d_grabowno_1.mp3", "voice/d_grabowno_2.mp3"],
       "choices": [
         {"text": "Brat Krzycha? Nie jesteście podobni.", "next": "brat"},

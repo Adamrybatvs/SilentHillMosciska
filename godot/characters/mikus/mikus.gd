@@ -11,6 +11,8 @@
 ##            screams in their face and runs; otherwise he is simply gone.
 ## Coming within 4 m, or holding the flashlight on him for 1.3 s, makes him scream and run.
 ## He vanishes at the end of a run; when that happens in view, the flashlight stutters to cover it.
+## As the witness of story/days.gd (`on_told` set) he only watches, for longer, and lets himself be heard: whoever
+## comes up to him without a light hears one word (state "tell"); from a light he runs, and comes back soon.
 ## Sounds: scream_N.mp3 / giggle_N.mp3 next to this file (ElevenLabs sound effects, see sounds.json),
 ## footsteps from audio/kid_step.wav.
 extends Node3D
@@ -20,11 +22,18 @@ const STRIDE := 1.25            # metres per full step cycle
 const HEAD := 1.05              # eye height, metres
 const GONE_TIME := Vector2(18.0, 40.0)     # seconds between appearances
 const FIRST_TIME := Vector2(5.0, 10.0)
+# as the witness
+const WAITS := 45.0
+const BACK_IN := Vector2(6.0, 12.0)
+const LET_COME := 2.4           # metres
+const LURE := Vector2(3.5, 6.0) # seconds between giggles
 
 var main: Node
 var atmo: Node
 var active := false
-var state := "gone"             # gone, watch, behind, scream, run
+var state := "gone"             # gone, watch, behind, scream, run, tell
+var on_told := Callable()       # called when he says it
+var lure_left := 0.0
 var timer := 0.0
 var run_to := Vector3.ZERO
 var lit_time := 0.0
@@ -254,7 +263,16 @@ func _physics_process(dt: float) -> void:
 	match state:
 		"gone":
 			if timer <= 0.0:
-				appear(["watch", "watch", "dash", "behind"].pick_random())
+				appear("watch" if on_told.is_valid() else ["watch", "watch", "dash", "behind"].pick_random())
+		"tell":
+			_face(p, dt * 6.0)
+			_pose_watch(dt)
+			_to("shoulder_r", Vector3(1.5, 0, 0.0), clampf(dt * 12.0, 0.0, 1.0))      # points at him
+			_to("elbow_r", Vector3.ZERO, clampf(dt * 12.0, 0.0, 1.0))
+			if timer <= 0.0:
+				_vanish()
+		"watch" when on_told.is_valid():
+			_witness(dt, p, flat)
 		"watch":
 			_face(p, dt * 3.0)
 			_pose_watch(dt)
@@ -283,6 +301,26 @@ func _physics_process(dt: float) -> void:
 			_run(dt, flat)
 
 
+func _witness(dt: float, p: Vector3, flat: float) -> void:
+	_face(p, dt * 3.0)
+	_pose_watch(dt)
+	lit_time = lit_time + dt if _in_torch() else maxf(0.0, lit_time - dt)
+	lure_left -= dt
+	if lit_time > 0.5 or (flat < 4.0 and atmo.torch_on):
+		_scream_and_run(false)
+	elif flat < LET_COME:
+		state = "tell"
+		timer = 3.2
+		var told := on_told
+		on_told = Callable()
+		told.call()
+	elif timer <= 0.0 or flat > 28.0:
+		_vanish()
+	elif lure_left <= 0.0 and not giggles.is_empty():
+		lure_left = randf_range(LURE.x, LURE.y)
+		_say(giggles.pick_random(), -3.0)
+
+
 ## Places Mikuś for one appearance. kind: watch, dash or behind. Returns false if no spot was found
 ## this time (it tries again in 2 s).
 func appear(kind: String) -> bool:
@@ -297,7 +335,8 @@ func appear(kind: String) -> bool:
 				var d := fwd.rotated(Vector3.UP, deg_to_rad(randf_range(-40, 40)))
 				var spot = _ground(p + d * randf_range(11.0, 19.0), p.y)
 				if spot != null and _los(spot) and _clear(p, spot):
-					_show(spot, "watch", randf_range(3.0, 7.0))
+					_show(spot, "watch", WAITS if on_told.is_valid() else randf_range(3.0, 7.0))
+					lure_left = randf_range(0.5, 1.5)
 					if giggles.size() > 0 and randf() < 0.35:
 						_say(giggles.pick_random(), -6.0)
 					return true
@@ -337,7 +376,7 @@ func _vanish() -> void:
 		atmo.flicker(0.35)              # gone while the light stutters
 	visible = false
 	state = "gone"
-	timer = randf_range(GONE_TIME.x, GONE_TIME.y)
+	timer = randf_range(BACK_IN.x, BACK_IN.y) if on_told.is_valid() else randf_range(GONE_TIME.x, GONE_TIME.y)
 
 
 func _scream() -> void:

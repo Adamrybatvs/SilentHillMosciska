@@ -1,0 +1,204 @@
+{
+ "character": "Pan Awokado",
+ "provider": "ElevenLabs",
+ "voice_id": "0Wf1qAPYadufJQRrU48G",
+ "voice_name": "Thomas Martin (pl, young)",
+ "model_id": "eleven_v4",
+ "mlody": "the line with who = Młody uses his own voice, see characters/mlody/voice.json",
+ "takes": "one per line",
+ "flow_id": "34Wl3H564b6c7UPxsZ65",
+ "lines": [
+  {
+   "file": "awokado/voice/zdjecie.mp3",
+   "who": "Pan Awokado",
+   "text": "Nie właź w kadr! Raz w życiu wygraliśmy i bez zdjęcia nikt nam, kurwa, nie uwierzy.",
+   "direction": "[cocky Polish village teenager, annoyed, calling out]",
+   "generation_id": "I0T3t4NMEPVTj5b1lDIz",
+   "seconds": 5.52
+  },
+  {
+   "file": "awokado/voice/zakwasy.mp3",
+   "who": "Pan Awokado",
+   "text": "Nic nie pamiętam, ale mam zakwasy, jakbym całą noc grabił.",
+   "direction": "[cocky Polish village teenager, tired, puzzled]",
+   "generation_id": "41cI2fqyCunFhI5AjKeS",
+   "seconds": 4.64
+  },
+  {
+   "file": "awokado/voice/kto.mp3",
+   "who": "Pan Awokado",
+   "text": "Z nikim. Nie dojechali. Ale trzy zero to trzy zero.",
+   "direction": "[cocky Polish village teenager, deadpan, proud]",
+   "generation_id": "E4K1zq8BZRSjDmBOgixU",
+   "seconds": 4.24
+  },
+  {
+   "file": "awokado/voice/ksywa.mp3",
+   "who": "Pan Awokado",
+   "text": "Trener przez pół sezonu mówił, że jestem za zielony. W niedzielę w końcu dojrzałem do gry. W poniedziałek już było po mnie.",
+   "direction": "[cocky Polish village teenager, telling a joke, deadpan]",
+   "generation_id": "VsVLQz0TMK65u2SzTKtB",
+   "seconds": 6.8
+  },
+  {
+   "file": "awokado/voice/koszulka.mp3",
+   "who": "Pan Awokado",
+   "text": "Z radości rzuciłem ją w trybuny. Siedział tam jeden kibic. Wsiadł na rower i tyle ją widziałem.",
+   "direction": "[cocky Polish village teenager, excited, then disappointed]",
+   "generation_id": "UGyvtHvU56PWwzKQURMc",
+   "seconds": 6.24
+  },
+  {
+   "file": "awokado/voice/pakujesz.mp3",
+   "who": "Pan Awokado",
+   "text": "Czasem, z wujem Młodym. On bierze szpadel, ja taczkę. Nóg nie robimy. Dlatego tak gramy.",
+   "direction": "[cocky Polish village teenager, casual, bragging]",
+   "generation_id": "USBOvIZbCyTwn7J5v4ht",
+   "seconds": 6.32
+  },
+  {
+   "file": "awokado/voice/wuj.mp3",
+   "who": "Pan Awokado",
+   "text": "No. Wuj Młody, wiem, jak to brzmi. Cały trening drze się nade mną: plecy, kurwa, plecy!",
+   "direction": "[cocky Polish village teenager, amused, imitating his uncle's shouting at the end]",
+   "generation_id": "6k3W2j9VmkfXtts3N8Mq",
+   "seconds": 7.76
+  },
+  {
+   "file": "awokado/voice/wejscie.mp3",
+   "who": "Pan Awokado",
+   "text": "Stój! A, to ty. Już ci miałem zajebać.",
+   "direction": "[cocky Polish village teenager, shouting a warning, then relieved]",
+   "generation_id": "PJCt7CJ2cIGlV87QaOI6",
+   "seconds": 4
+  },
+  {
+   "file": "awokado/voice/druzyna.mp3",
+   "who": "Pan Awokado",
+   "text": "Jak zawyła syrena, to spierdolili szybciej niż z boiska. Ktoś musi zostać na obronie.",
+   "direction": "[cocky Polish village teenager, scornful, low voice]",
+   "generation_id": "mm3R5BCdABleZ2NQg3wH",
+   "seconds": 5.76
+  },
+  {
+   "file": "awokado/voice/kij.mp3",
+   "who": "Pan Awokado",
+   "text": "To ten od telefonu. Zdjęcie i tak wyszło poruszone.",
+   "direction": "[cocky Polish village teenager, shrugging it off]",
+   "generation_id": "uGILLYZ4CKslmzlHypjj",
+   "seconds": 3.52
+  },
+  {
+   "file": "awokado/voice/bluza.mp3",
+   "who": "Pan Awokado",
+   "text": "Po wuju Młodym. Pasuje tylko w plecach.",
+   "direction": "[cocky Polish village teenager, proud, deadpan]",
+   "generation_id": "H4koYXREAkzRBDGeG8J9",
+   "seconds": 3.12
+  },
+  {
+   "file": "awokado/voice/strach.mp3",
+   "who": "Pan Awokado",
+   "text": "Wuj mówi, że jak coś nie ma czterdziestu dwóch w łapie, to niech nie podchodzi. Pająk ma osiem łap i w żadnej nie ma nawet dwudziestu.",
+   "direction": "[cocky Polish village teenager, explaining very seriously, confident]",
+   "generation_id": "gxYba883tEvzwggeRhXD",
+   "seconds": 8.24
+  },
+  {
+   "file": "awokado/voice/noc.mp3",
+   "who": "Pan Awokado",
+   "text": "Jak krzyknę »plecy!«, to nie znaczy, że masz robić wiosłowanie. Masz spierdalać, a ja biorę go na kij.",
+   "direction": "[cocky Polish village teenager, giving instructions, serious]",
+   "generation_id": "xl12GsPuNpT630oGMtAD",
+   "seconds": 6.16
+  },
+  {
+   "file": "awokado/voice/plecy_1.mp3",
+   "who": "Pan Awokado",
+   "text": "Plecy!",
+   "direction": "[Polish village teenager, shouting loudly across a football pitch, alarmed]",
+   "generation_id": "IppNdHYfLDGPuq6DqE6G",
+   "seconds": 1.12
+  },
+  {
+   "file": "awokado/voice/plecy_2.mp3",
+   "who": "Pan Awokado",
+   "text": "Plecy, kurwa, plecy!",
+   "direction": "[Polish village teenager, shouting loudly across a football pitch, alarmed, urgent]",
+   "generation_id": "BqOL5OapWorAqxhgLHY2",
+   "seconds": 2.24
+  },
+  {
+   "file": "awokado/voice/trafiony_1.mp3",
+   "who": "Pan Awokado",
+   "text": "Osiem nóg i żadnej nie ćwiczył!",
+   "direction": "[Polish village teenager, shouting, triumphant, out of breath]",
+   "generation_id": "5Ny96glKQQMyKo6G4Za2",
+   "seconds": 2.72
+  },
+  {
+   "file": "awokado/voice/trafiony_2.mp3",
+   "who": "Pan Awokado",
+   "text": "I poszedł! Nawet nie dotknął piłki!",
+   "direction": "[Polish village teenager, shouting like a football commentator, triumphant]",
+   "generation_id": "B4yDwzUUrl2iKU5KxRmR",
+   "seconds": 2.96
+  },
+  {
+   "file": "awokado/voice/trafiony_3.mp3",
+   "who": "Pan Awokado",
+   "text": "Dziś już więcej niż Lemiesz przez cały sezon!",
+   "direction": "[Polish village teenager, shouting, bragging, out of breath]",
+   "generation_id": "UasYN7Toz8fAUnYzRsks",
+   "seconds": 2.96
+  },
+  {
+   "file": "awokado/voice/chodzi.mp3",
+   "who": "Pan Awokado",
+   "text": "No chodź, chodź. Jeszcze jedna seria.",
+   "direction": "[Polish village teenager, taunting an enemy in the dark, low and menacing]",
+   "generation_id": "yuBLjoj8g3FJEXS0Vr9e",
+   "seconds": 3.04
+  },
+  {
+   "file": "awokado/voice/seria.mp3",
+   "who": "Pan Awokado",
+   "text": "Nie teraz, mam serię!",
+   "direction": "[Polish village teenager, out of breath, irritated, busy]",
+   "generation_id": "R76U12FNOvoZBcbbh3tx",
+   "seconds": 2.08
+  },
+  {
+   "file": "awokado/voice/stoisz.mp3",
+   "who": "Pan Awokado",
+   "text": "Rusz się, bo cię skoszą!",
+   "direction": "[Polish village teenager, shouting loudly across a football pitch, urging]",
+   "generation_id": "RYWaTaoS6Qz3G1NiCvXb",
+   "seconds": 2.24
+  },
+  {
+   "file": "awokado/voice/wstawaj.mp3",
+   "who": "Pan Awokado",
+   "text": "Wstawaj, nie symuluj!",
+   "direction": "[Polish village teenager, shouting like an annoyed football player]",
+   "generation_id": "slGWgvuMqvSTbQvlFWY1",
+   "seconds": 2
+  },
+  {
+   "file": "awokado/voice/doliczony.mp3",
+   "who": "Pan Awokado",
+   "text": "Doliczony czas! Jeszcze minuta, do załamania!",
+   "direction": "[Polish village teenager, shouting loudly across a football pitch, motivating]",
+   "generation_id": "Px22d4zdDoATzoTLjEBu",
+   "seconds": 3.92
+  },
+  {
+   "file": "mlody/voice/day_awokado_1.mp3",
+   "who": "Młody",
+   "text": "Awokado? Rodzina, byku. Klata jest, plecy są. Nogi po mnie.",
+   "direction": "[energetic, confident young Polish village gym bro, proud, chummy]",
+   "generation_id": "w7oOSYduUPKkFj9gbXam",
+   "seconds": 4.96
+  }
+ ]
+}

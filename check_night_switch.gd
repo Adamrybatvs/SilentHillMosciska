@@ -141,17 +141,16 @@ func story() -> void:
 	await press()
 	expect("and off: day again", atmo.mode == "day" and s.phase == "day" and s.chapter == C.FRIDAY)
 
-	s._begin_search()
+	s._begin_fog()
 	await wait(0.2)
-	expect("Iwona's chapter starts in fog", atmo.mode == "fog" and s.chapter == C.IWONA)
+	expect("Wednesday starts in fog", atmo.mode == "fog" and s.chapter == C.FOG)
 	await press()
-	expect("night in Iwona's chapter", atmo.mode == "night" and not s.clock.visible)
+	expect("night on Wednesday", atmo.mode == "night" and not s.clock.visible)
 	await press()
-	expect("fog again, the neighbours stay hidden", atmo.mode == "fog" and not game.get_node("Krzychu").visible)
+	expect("fog again, the neighbours stay hidden", atmo.mode == "fog" and not game.get_node("Halinka").visible)
 
-	s.chapter = C.LEAVE
 	await press()
-	s._finish_escape()
+	s.first_fog._curse()
 	expect("the last chapter ends at night: the clock runs", s.phase == "night" and s.clock.visible)
 	var left: float = s.left
 	await wait(1.0)

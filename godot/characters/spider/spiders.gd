@@ -11,7 +11,11 @@
 ## all, the hand-picked SPOTS do (re-cast against their surfaces).
 ## Also owns what the attacks share: only one spider may attack at a time (claim_attack), the red
 ## pulsing screen while one clings to the face (hit), the bite and the heartbeat afterwards.
-## After an attack no spider may attack for GRACE seconds, so the player can get up and run.
+## After an attack no spider may attack for a few seconds ("grace"), so the player can get up and run.
+##
+## The nights get harder: NIGHTS says who comes out in each and how long the player is left in peace. `night` is
+## the number of the present or the next one (story/outbreak.gd counts them; without the story, and in the tests, it
+## is the last one, with everything). --night-level=N starts with night N.
 ##
 ## Night survival: besides the ten that wait in hiding, HUNTERS more roam the village on a
 ## navigation mesh baked at start from the street's collision (spider.gd, role "hunter"). The pack
@@ -20,7 +24,7 @@
 ## NEAR_WANDER of the player, and one that strays beyond LEASH (and does not see the player) is
 ## taken off and brought back into the ring. Only one hunter at a time may go after the player
 ## (claim_chase): from detection through the chase, the search and the attack; after an attack
-## none may start for CHASE_REST seconds, time to get up, run and hide. A player who stands still for STILL_LIMIT seconds is heard: the
+## none may start for some seconds ("rest"), time to get up, run and hide. A player who stands still for STILL_LIMIT seconds is heard: the
 ## nearest roaming hunter (or the one already after them) comes straight to the place, at any
 ## distance; again every STILL_LIMIT seconds while they stay put.
 extends Node3D
@@ -39,8 +43,14 @@ void fragment() {
 const QUOTA := {"high": 3, "low": 2, "ground": 3, "ceiling": 2}
 const COUNT := 10
 const HUNTERS := 16
-const GRACE := 4.5
-const CHASE_REST := 10.0
+# lurking in hiding (of COUNT), roaming (of HUNTERS), and the other monsters (main.gd makes three of each);
+# after an attack: seconds without another one, and without a chase
+const NIGHTS := [
+	{"lurkers": 4, "hunters": 8, "centipedes": 0, "storks": 0, "grace": 5.0, "rest": 12.0},
+	{"lurkers": 6, "hunters": 12, "centipedes": 3, "storks": 0, "grace": 4.5, "rest": 10.0},
+	{"lurkers": 10, "hunters": 16, "centipedes": 3, "storks": 3, "grace": 4.0, "rest": 8.0},
+	{"lurkers": 10, "hunters": 16, "centipedes": 3, "storks": 3, "grace": 3.5, "rest": 6.0},
+]
 const SPAWN_MIN := 35.0
 const SPAWN_MAX := 70.0
 const LEASH := 90.0
@@ -71,6 +81,7 @@ var atmo: Node
 var spiders: Array = []
 var hunters: Array = []
 var score := 0
+var night := NIGHTS.size()
 var attacker: Node = null
 var chaser: Node = null                           # the one hunter after the player
 var grace := 0.0
@@ -91,6 +102,9 @@ var heart: AudioStreamPlayer
 
 func _ready() -> void:
 	main = get_parent()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--night-level="):
+			night = maxi(1, int(a.trim_prefix("--night-level=")))
 	if not main.is_node_ready():
 		await main.ready
 	await get_tree().physics_frame                # the street's collision must exist for the re-cast
@@ -115,9 +129,15 @@ func _ready() -> void:
 	_on_mode(atmo.mode)
 
 
+## What the present night is like; the nights after the last of NIGHTS are like that one.
+func level() -> Dictionary:
+	return NIGHTS[clampi(night, 1, NIGHTS.size()) - 1]
+
+
 ## Draws new places for all spiders and puts them there (they stay hidden until set_active).
 func scatter() -> void:
 	var spots := _random_spots()
+	spots.shuffle()                               # so that the few of the first night are of every kind
 	for i in mini(spiders.size(), spots.size()):
 		var sp: Array = spots[i]
 		spiders[i].setup(sp[0], sp[1], sp[2])
@@ -414,15 +434,15 @@ func release_attack(s: Node, hit_player: bool) -> void:
 	fx_target = 0.0
 	if not hit_player:
 		return
-	grace = GRACE
-	rest = CHASE_REST
+	grace = level()["grace"]
+	rest = level()["rest"]
 	var sanity := main.get_node_or_null("Sanity")
 	if sanity and sanity.hurt(sanity.ATTACK_COST):
 		return                                 # game over: the sanity screen takes it from here
 	heart.play()
 
 
-## Every spider back on its spot (a restart after game over).
+## Every monster back where it starts the night (after game over, or with another `night`).
 func reset_all() -> void:
 	score = 0
 	attacker = null
@@ -435,8 +455,9 @@ func reset_all() -> void:
 	for s in spiders + hunters:
 		s.set_active(false)
 	scatter()
-	for s in spiders + hunters:
-		s.set_active(atmo.mode == "night")
+	_on_mode(atmo.mode)
+	for beast in get_tree().get_nodes_in_group("centipedes") + get_tree().get_nodes_in_group("storks"):
+		beast._mode(atmo.mode)
 	was_reset.emit()
 
 
@@ -463,8 +484,10 @@ func _process(delta: float) -> void:
 
 
 func _on_mode(m: String) -> void:
-	for s in spiders + hunters:
-		s.set_active(m == "night")
+	for i in spiders.size():
+		spiders[i].set_active(m == "night" and i < level()["lurkers"])
+	for i in hunters.size():
+		hunters[i].set_active(m == "night" and i < level()["hunters"])
 
 
 # ---------------------------------------------------------------- hunters
@@ -482,6 +505,7 @@ func _bake_nav() -> void:
 	nm.filter_baking_aabb = NAV_BOX
 	var src := NavigationMeshSourceGeometryData3D.new()
 	NavigationServer3D.parse_source_geometry_data(nm, src, main)
+	src.add_projected_obstruction(preload("res://story/table.gd").footprint(), 0.0, 1.0, true)   # it appears on Friday
 	NavigationServer3D.bake_from_source_geometry_data(nm, src)
 	nav_map = get_world_3d().navigation_map
 	NavigationServer3D.map_set_cell_size(nav_map, nm.cell_size)

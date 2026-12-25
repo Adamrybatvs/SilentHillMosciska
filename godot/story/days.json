@@ -1,0 +1,470 @@
+{
+  "Czwartek": {
+    "swit": "Czwartek.\nPająk w mordę zajrzał. Zgadza się co do słowa.",
+    "cele": {
+      "rada": "Stasiu macha spod wiaty na przystanku. Idź, zobacz, czego chce.",
+      "flaszka": "Kup u Halinki ostatnią „Mgłę z Mościsk”: %d zł.\nButelki zwrotne leżą po całej wsi. W kieszeni: %d zł, butelek: %d.",
+      "krzychu": "Zanieś flaszkę Krzychowi. Stoi na wjeździe po drugiej stronie drogi.\nI ładnie do niego, kurwa. Ładnie.",
+      "mgla": "Zaraz noc. Kup coś u Halinki i znajdź sobie miejsce."
+    },
+    "Stasiu": {
+      "speaker": "Stasiu — brat Krzycha",
+      "nodes": {
+        "start": {
+          "text": "Żyjesz? No, twardy jesteś. Chodź bliżej, bo Krzychu ma dobry słuch, jak nie pije. A dzisiaj, nie uwierzysz, nie pije.",
+          "voice": ["voice/cz_start.mp3"],
+          "choices": [
+            {"text": "Co to, kurwa, było w nocy?", "next": "noc"},
+            {"text": "Czego chcesz?", "next": "brat"}
+          ]
+        },
+        "noc": {
+          "text": "To, co powiedział. Że pająk w mordę zajrzy. Zajrzał?",
+          "voice": ["voice/cz_noc.mp3"],
+          "choices": [
+            {"text": "Zajrzał.", "next": "brat"}
+          ]
+        },
+        "brat": {
+          "text": "Obcym mówię, że to jedna baba przeklęła. Wstyd mi za brata. Ale tyś z nami pił, to już nie obcy. Krzychu to po ojcu ma. Ojciec też był Dziecko Boga. Raz opierdolił kury i do zimy jedliśmy rosół.",
+          "voice": ["voice/cz_brat.mp3"],
+          "choices": [
+            {"text": "I da się to odkręcić?", "next": "warunki"}
+          ]
+        },
+        "warunki": {
+          "text": "Matka po ojcu co niedziela odkręcała. Trzy rzeczy muszą być. Ta sama flaszka. Ta sama ekipa. I winny się przyznaje.",
+          "voice": ["voice/cz_warunki.mp3"],
+          "choices": [
+            {"text": "Jaki winny?", "next": "winny"},
+            {"text": "Jaka flaszka?", "next": "flaszka"}
+          ]
+        },
+        "winny": {
+          "text": "Ten, co Krzychowi wino rozlał. Pełną szklankę! Od tego poszło. Kto, to nie wiem, bo ja wtedy patrzyłem w drugą. Po kolei, synku. Najpierw flaszka.",
+          "voice": ["voice/cz_winny.mp3"],
+          "choices": [
+            {"text": "Jaka flaszka?", "next": "flaszka"}
+          ]
+        },
+        "flaszka": {
+          "text": "„Mgła z Mościsk”. U Halinki stoi ostatnia, piątka się należy. Zanieś mu pod nos. Tylko go nie wkurw, bo co w dzień powie, to w nocy przyjdzie.",
+          "voice": ["voice/cz_flaszka.mp3"],
+          "end": true
+        },
+        "przypomnij": {
+          "text": "„Mgła z Mościsk”, u Halinki, piątka. Potem do Krzycha. Mnie do tego nie mieszaj, ja tu tylko stoję.",
+          "voice": ["voice/cz_przypomnij.mp3"],
+          "end": true
+        }
+      }
+    },
+    "Krzychu": {
+      "speaker": "Krzychu Manikowski — „Dziecko Boga”",
+      "nodes": {
+        "suszy": {
+          "text": "Nie gadaj do mnie głośno. Nie piję. Od rana. Patrz na ręce, kurwa, same klaszczą.",
+          "voice": ["cz_suszy.mp3"],
+          "choices": [
+            {"text": "Odwołaj, co nagadałeś.", "next": "po_trzezwemu"},
+            {"text": "To idę.", "next": null}
+          ]
+        },
+        "po_trzezwemu": {
+          "text": "Po trzeźwemu? Po trzeźwemu to ja nie wiem, jak się nazywam. Idź stąd, bo zgrzeszę.",
+          "voice": ["cz_po_trzezwemu.mp3"],
+          "end": true
+        },
+        "flaszka": {
+          "text": "Co ci tam brzęczy? Nie mów. Nie pokazuj. Ja przez reklamówkę czuję.",
+          "voice": ["cz_flaszka_k.mp3"],
+          "choices": [
+            {"text": "„Mgła z Mościsk”. Ta sama co we wtorek.", "next": "swiety"}
+          ]
+        },
+        "swiety": {
+          "text": "Ja rzuciłem! Dzisiaj! Pierwszy raz w życiu, kurwa! W galerii wisi: „Święty od jutra”. No to jutro jest dzisiaj!",
+          "voice": ["cz_swiety.mp3"],
+          "choices": [
+            {"text": "Jeden łyk i odwołasz klątwę.", "next": "klatwa"}
+          ]
+        },
+        "klatwa": {
+          "text": "Ja rzucam, a ten mi z flaszką! Żeby was robactwo oblazło!",
+          "voice": ["cz_klatwa.mp3"],
+          "end": true
+        }
+      }
+    },
+    "po": [
+      ["Krzychu", "…nie no, kurwa. Cofam! Halo! Góra! Cofam! …Nie odbiera.", "cz_cofam"],
+      ["Ty", "Robactwo. Powiedział „robactwo”. No to wiem, co będzie w nocy.", "cz_robactwo"]
+    ]
+  },
+  "Piątek": {
+    "swit": "Piątek.\nRobactwo oblazło. Też się zgadza.",
+    "cele": {
+      "ekipa": "Ta sama ekipa. Zwołaj ją do stołu ze skrzynek, przed płot Jacka.\nZostali: %s.",
+      "czekaj": "Wszyscy idą do stołu przed płotem Jacka.\nTy się nie patrz, to szybciej zajdą.",
+      "stol": "Ekipa czeka przy stole u Jacka. Siadaj i zapytaj, kto rozlał.",
+      "mgla": "Zaraz noc. Kup coś u Halinki i znajdź sobie miejsce.",
+      "swiadek": "Znajdź dzieciaka, on wszystko widział. Boi się światła:\nzgaś latarkę [Q] i podejdź do niego po ciemku."
+    },
+    "ludzie": {"Walker": "Jacek (brązowy płot)", "Stasiu": "Stasiu (wjazd, obok Krzycha)", "Mlody": "Młody (ogród między sklepem a przystankiem)"},
+    "Stasiu": {
+      "speaker": "Stasiu — brat Krzycha",
+      "nodes": {
+        "start": {
+          "text": "Flaszkę masz? To jedna trzecia roboty. Teraz ekipa: ja, Jacek i Młody. Przy stole u Jacka, bo on ma najwięcej skrzynek.",
+          "voice": ["voice/pt_start_s.mp3"],
+          "choices": [
+            {"text": "A Krzychu?", "next": "krzychu"}
+          ]
+        },
+        "krzychu": {
+          "text": "Krzychu rzucił. Ale korek to on i z Grabówna usłyszy. Zwołaj tamtych, a ja już idę. Tylko wolno, bo mnie w nocy coś za nogę trzymało.",
+          "voice": ["voice/pt_krzychu_s.mp3"],
+          "end": true
+        },
+        "ide": {
+          "text": "No idę, idę. Ty się nie patrz, to szybciej zajdę.",
+          "voice": ["voice/pt_ide.mp3"],
+          "end": true
+        }
+      }
+    },
+    "Walker": {
+      "speaker": "Jacek Helikopter",
+      "nodes": {
+        "start": {
+          "text": "No siema, kurwa! Skrzynki wystawiłem, cerata jest, tylko ludzi nie ma. Każdy na każdego zły o to wino.",
+          "voice": ["pt_start_j.mp3"],
+          "choices": [
+            {"text": "Zwołuję ekipę z wtorku.", "next": "ekipa"}
+          ]
+        },
+        "ekipa": {
+          "text": "To ja już jestem, bo gdzie mam, chuj, iść. Młodego weź sposobem. On nie pije. On, kurwa, rośnie.",
+          "voice": ["pt_ekipa.mp3"],
+          "end": true
+        },
+        "czekam": {
+          "text": "Czekam. Ja to umiem, ja tu dwadzieścia lat stoję.",
+          "voice": ["pt_czekam.mp3"],
+          "end": true
+        }
+      }
+    },
+    "Mlody": {
+      "speaker": "Młody",
+      "nodes": {
+        "start": {
+          "text": "Nie, mordo. Od wtorku nie piję. Jedna szklanka to dwa centymetry z łapy. Mierzyłem sznurkiem.",
+          "voice": ["voice/pt_start_m.mp3"],
+          "choices": [
+            {"text": "Nie musisz pić. Posiedzisz.", "next": "siedziec"},
+            {"text": "Krzychu cię prosi.", "next": "prosi"},
+            {"text": "Jacek mówi, że to ty rozlałeś. Bo masz słabą rękę.", "next": "reka"}
+          ]
+        },
+        "siedziec": {
+          "text": "Siedzenie zabija pośladki, byku. Nie.",
+          "voice": ["voice/pt_siedziec.mp3"],
+          "choices": [
+            {"text": "Krzychu cię prosi.", "next": "prosi"},
+            {"text": "Jacek mówi, że to ty rozlałeś. Bo masz słabą rękę.", "next": "reka"}
+          ]
+        },
+        "prosi": {
+          "text": "Krzychu mnie prosił o rower, o stówę i o nerkę. Nie, byku.",
+          "voice": ["voice/pt_prosi.mp3"],
+          "choices": [
+            {"text": "Nie musisz pić. Posiedzisz.", "next": "siedziec"},
+            {"text": "Jacek mówi, że to ty rozlałeś. Bo masz słabą rękę.", "next": "reka"}
+          ]
+        },
+        "reka": {
+          "text": "CO mam słabe?! TA łapa?! Stój tu. Albo nie stój. Idę! Ze szpadlem idę!",
+          "voice": ["voice/pt_reka.mp3"],
+          "end": true
+        },
+        "lece": {
+          "text": "Lecę, mordo. Tylko serię dokończę, bo niedokończona seria to grzech.",
+          "voice": ["voice/pt_lece.mp3"],
+          "end": true
+        }
+      }
+    },
+    "Krzychu": {
+      "speaker": "Krzychu Manikowski — „Dziecko Boga”",
+      "nodes": {
+        "obrazony": {
+          "text": "Oblazło mnie w nocy. Na palcach po mnie łaziło. Na ludzkich, kurwa! Do trzydziestu doliczyłem i zemdlałem. Nie gadaj do mnie.",
+          "voice": ["pt_obrazony.mp3"],
+          "end": true
+        }
+      }
+    },
+    "Stół": {
+      "speaker": "Jacek",
+      "nodes": {
+        "start": {
+          "speaker": "Jacek",
+          "text": "No i elegancko, kurwa. Jak we wtorek, tylko trzeźwiej. Flaszka gdzie?",
+          "voice": ["jacek/pt_flaszka_gdzie.mp3"],
+          "choices": [
+            {"text": "[Postaw flaszkę na stole]", "next": "korek"}
+          ]
+        },
+        "korek": {
+          "speaker": "Krzychu",
+          "text": "Kto tu, kurwa, odkręca?! Ja nie piję! Ja tylko przyszedłem powąchać!",
+          "voice": ["krzychu/pt_korek.mp3"],
+          "choices": [
+            {"text": "Siadaj, Krzychu. To kto wtedy rozlał?", "next": "jacek"}
+          ]
+        },
+        "jacek": {
+          "speaker": "Jacek",
+          "text": "Młody! Bicka pokazywał i łokciem pierdolnął!",
+          "voice": ["jacek/pt_jacek.mp3"],
+          "choices": [
+            {"text": "Młody?", "next": "mlody"}
+          ]
+        },
+        "mlody": {
+          "speaker": "Młody",
+          "text": "Ja?! Ja mam pełną kontrolę łokcia, mordo! Stasiowi ręce latają, jego pytaj!",
+          "voice": ["mlody/voice/pt_mlody.mp3"],
+          "choices": [
+            {"text": "Stasiu?", "next": "stasiu"}
+          ]
+        },
+        "stasiu": {
+          "speaker": "Stasiu",
+          "text": "Mnie latają, jak jest pusto! A było pełno! Krzychu sam se wylał, a teraz na ludzi gada!",
+          "voice": ["stasiu/voice/pt_stasiu.mp3"],
+          "choices": [
+            {"text": "Krzychu?", "next": "krzychu"}
+          ]
+        },
+        "krzychu": {
+          "speaker": "Krzychu",
+          "text": "Dziecko Boga miałoby wino wylać?! Wino?! Toż to grzech, kurwa, najgorszy!",
+          "voice": ["krzychu/pt_krzychu.mp3"],
+          "choices": [
+            {"text": "A ten dzieciak za oknem? On był trzeźwy.", "next": "dzieciak"}
+          ]
+        },
+        "dzieciak": {
+          "speaker": "Młody",
+          "text": "No stał za szybą taki mały, fakt. On wszystko widział. Tylko on po nocy łazi, mordo, i od światła spierdala.",
+          "voice": ["mlody/voice/pt_dzieciak.mp3"],
+          "choices": [
+            {"text": "Dobra. Krzychu, to zdejmiesz tę klątwę?", "next": "bociek"}
+          ]
+        },
+        "bociek": {
+          "speaker": "Stasiu",
+          "text": "On?! On się tylko tak nazywa! Jakie Dziecko Boga? Ciebie bocian przyniósł!",
+          "voice": ["stasiu/voice/pt_bociek.mp3"],
+          "choices": [
+            {"text": "Stasiu, kurwa, nie…", "next": "bocian"}
+          ]
+        },
+        "bocian": {
+          "speaker": "Krzychu",
+          "text": "Bocian?! To niech was bocian za łeb weźmie!",
+          "voice": ["krzychu/pt_bocian.mp3"],
+          "end": true
+        }
+      }
+    },
+    "po": [
+      ["Stasiu", "Ja tylko mówię, jak było.", "pt_mowie"],
+      ["Ty", "Bociany. Zajebiście. Flaszkę zabieram, zanim znowu ktoś rozleje.", "pt_bociany"]
+    ],
+    "ty": "Ty.",
+    "szklanka": "Ja?… Szklanka leżała przy mojej ręce. O kurwa."
+  },
+  "Sobota": {
+    "swit": "Sobota.\nBocian za łeb wziął. Do trzech razy sztuka.",
+    "cele": {
+      "winny": "Został trzeci warunek: winny się przyznaje. Idź do Krzycha.\nTo ty rozlałeś.",
+      "kto": "Został trzeci warunek: winny się przyznaje. Idź do Krzycha.\nKto rozlał? Przypomnij sobie wtorek: przy czyjej ręce leżała szklanka?",
+      "mgla": "Zaraz noc. Weź od Halinki, co się da, i idź do stołu u Jacka.\nO 23:59 Krzychu odwołuje.",
+      "postaw": "Postaw flaszkę na stole u Jacka.\nKrzychu po pijaku przeklął, na trzeźwo nie odwoła.",
+      "pije": "Krzychu pije. Trzymaj się stołu do 23:59.",
+      "lustro": "Krzychu do lustra nie pije, zegar stoi.\nWróć do stołu."
+    },
+    "Stasiu": {
+      "speaker": "Stasiu — brat Krzycha",
+      "nodes": {
+        "start": {
+          "text": "Flaszka była, ekipa była. Został winny. Krzychu pyta każdego po kolei, mnie już trzy razy.",
+          "voice": ["voice/so_start_s.mp3"],
+          "end": true
+        }
+      }
+    },
+    "Krzychu": {
+      "speaker": "Krzychu Manikowski — „Dziecko Boga”",
+      "nodes": {
+        "start": {
+          "text": "No. Teraz gadaj, kto rozlał. I nie kręć, bo mi bocian na kominie siedzi i słucha.",
+          "voice": ["so_start_k.mp3"],
+          "choices": [
+            {"text": "Jacek.", "next": "jacek"},
+            {"text": "Stasiu.", "next": "stasiu"},
+            {"text": "Młody.", "next": "mlody"},
+            {"text": "Ja.", "next": "ja"}
+          ]
+        },
+        "jacek": {
+          "text": "Jacek? Jacek prędzej by krew rozlał. I to nie całą. Myśl.",
+          "voice": ["so_jacek.mp3"],
+          "choices": [
+            {"text": "Stasiu.", "next": "stasiu"},
+            {"text": "Młody.", "next": "mlody"},
+            {"text": "Ja.", "next": "ja"}
+          ]
+        },
+        "stasiu": {
+          "speaker": "Stasiu — brat Krzycha",
+          "text": "Ja?! Ja szklankę trzymam od siedemdziesiątego drugiego i ani kropli, kurwa!",
+          "voice": ["../stasiu/voice/so_stasiu.mp3"],
+          "choices": [
+            {"text": "Jacek.", "next": "jacek"},
+            {"text": "Młody.", "next": "mlody"},
+            {"text": "Ja.", "next": "ja"}
+          ]
+        },
+        "mlody": {
+          "text": "Młody? Młody szklankę trzyma jak sztangę. Prędzej by stół upuścił. Myśl.",
+          "voice": ["so_mlody.mp3"],
+          "choices": [
+            {"text": "Jacek.", "next": "jacek"},
+            {"text": "Stasiu.", "next": "stasiu"},
+            {"text": "Ja.", "next": "ja"}
+          ]
+        },
+        "ja": {
+          "text": "Ty?",
+          "voice": ["so_ja.mp3"],
+          "choices": [
+            {"text": "Ja. Moja szklanka, moja ręka, twoje wino.", "next": "cisza"}
+          ]
+        },
+        "cisza": {
+          "text": "…Tyle lat w tej wsi i pierwszy raz się ktoś sam przyznał. Stasiu, trzymaj mnie. Wzruszyłem się, kurwa.",
+          "voice": ["so_cisza.mp3"],
+          "choices": [
+            {"text": "To odwołujesz?", "next": "stol"}
+          ]
+        },
+        "stol": {
+          "speaker": "Stasiu — brat Krzycha",
+          "text": "Nie tak prędko! Odwołać trzeba przy tym stole i o tej samej minucie. Dwudziesta trzecia pięćdziesiąt dziewięć, u Jacka.",
+          "voice": ["../stasiu/voice/so_stol.mp3"],
+          "choices": [
+            {"text": "W nocy? Na dworze?!", "next": "wybacza"}
+          ]
+        },
+        "wybacza": {
+          "text": "Będę! Wybaczam ci, chuju złoty! I niech wam w końcu wszystko wyjdzie!",
+          "voice": ["so_wybacza.mp3"],
+          "end": true
+        }
+      }
+    },
+    "po": [
+      ["Stasiu", "Wszystko. On powiedział, że wszystko wyjdzie.", "so_wszystko"],
+      ["Ty", "Pająki, robactwo i bociany. Naraz. Dzięki, kurwa, za wybaczenie.", "so_naraz"]
+    ],
+    "noc": "Dzisiaj wyszło wszystko naraz.\nStół u Jacka. Byle do 23:59.",
+    "przy stole": [
+      [1.0, "Krzychu", "Po pijaku przekląłem, po pijaku odwołam. Polewaj i nie odchodź. Ja sam nie piję, mam zasady.", "so_polewaj"],
+      [0.72, "Jacek", "Coś mi po dachu łazi, kurwa. Polej no.", "so_dach"],
+      [0.5, "Młody", "Dawaj tu te pająki, mordo! Dzisiaj robię barki!", "so_barki"],
+      [0.28, "Stasiu", "Jeszcze trochę. On już widzi dwóch ciebie.", "so_dwoch"],
+      [0.08, "Krzychu", "Cicho, kurwa! Zbiera mi się.", "so_cicho"]
+    ],
+    "odszedl": "Gdzie leziesz?! Do lustra nie piję!",
+    "Północ": {
+      "speaker": "Stasiu",
+      "nodes": {
+        "start": {
+          "speaker": "Stasiu",
+          "text": "Dwudziesta trzecia pięćdziesiąt dziewięć. Stanęło wszystko. Flaszka ta sama, ekipa ta sama. Winny?",
+          "voice": ["stasiu/voice/so_2359.mp3"],
+          "choices": [
+            {"text": "Ja rozlałem.", "next": "odwolanie"}
+          ]
+        },
+        "odwolanie": {
+          "speaker": "Krzychu",
+          "text": "Słyszysz, Góra?! Przyznał się! No to odwołuję, kurwa! Pająki, robactwo, bociany, wypierdalać! A on niech jedzie! Nawet do Chin!",
+          "voice": ["krzychu/so_odwolanie.mp3"],
+          "end": true
+        }
+      }
+    }
+  },
+  "Niedziela": {
+    "swit": "Niedziela.\nMgły nie ma. Autobus jest.",
+    "cele": {
+      "autobus": "Autobus stoi na przystanku i nikt go nie przeklął.\nWsiadaj, zanim Krzychu coś powie."
+    },
+    "na piechote": "Autobus stoi na przystanku.\nA ja, kurwa, na piechotę?",
+    "Stasiu": {
+      "speaker": "Stasiu — brat Krzycha",
+      "nodes": {
+        "start": {
+          "text": "Widzisz? Trzy warunki i po mgle. Matka by była dumna. Z ciebie, bo z niego to nie wiem.",
+          "voice": ["voice/nd_stasiu.mp3"],
+          "end": true
+        }
+      }
+    },
+    "Walker": {
+      "speaker": "Jacek Helikopter",
+      "nodes": {
+        "start": {
+          "text": "Mówiłem, że ci autobus zatrzymam? Słowo Helikoptera! A kierowca dalej mi tę flaszkę wisi.",
+          "voice": ["nd_jacek.mp3"],
+          "end": true
+        }
+      }
+    },
+    "Mlody": {
+      "speaker": "Młody",
+      "nodes": {
+        "start": {
+          "text": "Trzymaj się, mordo. I w autobusie nie siadaj, bo pośladki. Co wybój, to przysiad.",
+          "voice": ["voice/nd_mlody.mp3"],
+          "end": true
+        }
+      }
+    },
+    "Krzychu": {
+      "speaker": "Krzychu Manikowski — „Dziecko Boga”",
+      "nodes": {
+        "start": {
+          "text": "No jedź już, jedź. Bo się wzruszę i jeszcze coś, kurwa, powiem.",
+          "voice": ["nd_krzychu.mp3"],
+          "end": true
+        }
+      }
+    },
+    "odjazd": {
+      "bilet": "Kierowca: Za odliczone?",
+      "drobne": "Same dwójki i grosze.",
+      "krzychu": "Krzychu: Do Chin, kurwa!",
+      "kierowca": "Kierowca: Do Chin? No to się zgadza.",
+      "koniec": "KONIEC",
+      "linia": "Linia 17: Mościska – Pekin. Przesiadka w Grabównie.",
+      "pajaki": "Zabite pająki: %d",
+      "enter": "Enter – od nowa"
+    }
+  }
+}

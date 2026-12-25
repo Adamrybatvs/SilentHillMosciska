@@ -10,6 +10,7 @@
 ## `talk_partner`, and Krzychu turns to him and stays on his spot. E goes to the nearer of the two.
 extends StaticBody3D
 
+const LookedAt = preload("res://characters/looked_at.gd")
 const DISPLAY_NAME := "Krzychu Manikowski"
 const TITLE := "Dziecko Boga"
 const CHECK := preload("res://characters/krzychu/flannel.gdshader")
@@ -56,6 +57,10 @@ const SPOTS := {
 	"barn": [Vector2(-103.6, -23.6), 1.57],
 	"car": [Vector2(-111.6, -22.4), 0.5],        # behind the white car in the yard
 	"ewonka": [Vector2(-1.9, 6.35), 0.0],       # his old place by Ewonka's fence
+	# only where the story sends him (story/days.gd):
+	"lane": [Vector2(-11.4, 3.4), 0.9],          # in the lane by Jacek's, passing by quite by chance
+	"table": [Vector2(-15.9, 5.05), 0.0],        # behind the table of crates in front of Jacek's fence
+	"stop": [Vector2(-91.0, 17.4), PI],          # on the pavement by the bus shelter
 }
 const FAVOURITE := ["corner", "corner", "corner", "mouth", "mouth", "drive", "front", "gates", "barn", "car"]
 # junctions: j* in the yard (round the parked car), r* along the main road east to Ewonka's
@@ -69,7 +74,7 @@ const JUNCTIONS := {
 const EDGES := [["corner", "j1"], ["mouth", "j1"], ["front", "j1"], ["drive", "j1"], ["drive", "j2"],
 	["j2", "j3"], ["j3", "gates"], ["j2", "barn"], ["j3", "barn"], ["j2", "j4"], ["j4", "car"],
 	["car", "gates"], ["mouth", "r1"], ["r1", "r2"], ["r2", "r3"], ["r3", "r4"], ["r4", "r5"],
-	["r5", "r6"], ["r6", "r7"], ["r7", "ewonka"]]
+	["r5", "r6"], ["r6", "r7"], ["r7", "ewonka"], ["r6", "lane"], ["lane", "table"], ["r2", "stop"]]
 
 @onready var model: Node3D = $Model
 @onready var head: Node3D = model.find_child("Head",true,false)
@@ -86,6 +91,7 @@ var feet: Footsteps
 var stare := 0.0
 var since_stare_line := STARE_COOLDOWN
 var can_talk := false
+var offers := false                      # could talk, but perhaps the player looks at somebody else (looked_at.gd)
 var dialogue: DialogueBox
 var talk_hint: Label
 var state := "stand"                         # stand, walk, stopped, arrive
@@ -106,6 +112,7 @@ var atmosphere: Node
 var dark_left := 0.0
 var was_night := false
 var aura_light: OmniLight3D
+var glory := 1.0                         # how much of it: story/days.gd dims him at the table and lets him shine at 23:59
 var aura_halo: MeshInstance3D
 var aura_mat: StandardMaterial3D
 var talk_partner: Node3D                     # set by Stasiu while the brothers talk: face him, stay put
@@ -229,12 +236,13 @@ func _process(delta: float) -> void:
 	var in_front := eye.z > 0.0
 	var watching := in_front and distance < 6.0
 	var talking := dialogue != null
+	var hushed := has_meta(&"no_talk")         # the story has him busy with something else (story/days.gd)
 	_move(camera, delta, talking)
 	_grumble_in_the_dark(delta, talking)
 	if state == "walk":
 		watching = false
 		nearby = true                          # no "Do chin" greeting on the move
-	elif not nearby and in_front and distance < 3.8:
+	elif not nearby and in_front and distance < 3.8 and not hushed:
 		nearby = true
 		if not voice.playing:                  # not over his own line in a talk with Stasiu
 			wave_time = 0.0
@@ -243,15 +251,13 @@ func _process(delta: float) -> void:
 			voice.play()
 	elif distance > 5.0:
 		nearby = false
-	tag.visible = watching and distance < 4.5
+	tag.visible = watching and distance < 4.5 and not hushed
 	var flat := Vector2(eye.x, eye.z)
 	var reach := STOP_DISTANCE + 0.3 if state == "stopped" else TALK_DISTANCE   # he stopped for you: talk from there
-	can_talk = not talking and in_front and flat.length() < reach and state != "walk"
-	var brother := get_parent().get_node_or_null("Stasiu") as Node3D
-	if can_talk and brother and brother.visible and brother.global_position.distance_to(camera.global_position) < global_position.distance_to(camera.global_position):
-		can_talk = false                       # Stasiu is the closer one: E is his
+	offers = not talking and not hushed and in_front and flat.length() < reach and state != "walk"
+	can_talk = offers and LookedAt.most(self, camera)
 	talk_hint.visible = can_talk
-	if not talking and state != "walk":
+	if not talking and not hushed and state != "walk":
 		_check_stare(camera, delta)
 	var look := eye
 	if talk_partner and not talking and not (in_front and distance < 3.0):
@@ -289,16 +295,16 @@ func _grumble_in_the_dark(delta: float, talking: bool) -> void:
 		aura_light.visible = night
 		if night:
 			var pulse := 0.5 + 0.5 * sin(elapsed * 1.85)
-			aura_light.light_energy = 2.55 + 0.65 * pulse
+			aura_light.light_energy = (2.55 + 0.65 * pulse) * glory
 			if aura_halo and aura_mat:
 				aura_halo.visible = true
-				aura_mat.albedo_color.a = 0.28 + 0.10 * pulse
+				aura_mat.albedo_color.a = (0.28 + 0.10 * pulse) * minf(1.0, 0.4 + 0.6 * glory)
 		elif aura_halo:
 			aura_halo.visible = false
 	if night and not was_night:
 		dark_left = randf_range(4.0, 10.0)
 	was_night = night
-	if not night or talking:
+	if not night or talking or has_meta(&"no_talk") and get_tree().has_group("modal"):
 		return
 	dark_left -= delta
 	if dark_left <= 0.0 and not voice.playing:
@@ -372,14 +378,14 @@ func _move(camera: Camera3D, delta: float, talking: bool) -> void:
 			if stand_left <= 0.0 and not talking and dialogue == null and player_far > STOP_DISTANCE:
 				_go(_next_spot())
 		"walk":
-			if player_far < STOP_DISTANCE:
+			if player_far < STOP_DISTANCE and not has_meta(&"no_talk"):
 				_set_state("stopped")
 				voice.stream = WHAT_LINES.pick_random()
 				voice.play()
 				wave_time = 0.0                    # throws his arm up
 				return
 			shout_left -= delta
-			if shout_left <= 0.0 and not voice.playing:
+			if shout_left <= 0.0 and not voice.playing and not has_meta(&"no_talk"):
 				voice.stream = SHOUT_LINES.pick_random()
 				voice.play()
 				wave_time = 0.0
@@ -398,9 +404,28 @@ func _move(camera: Camera3D, delta: float, talking: bool) -> void:
 			_settle(delta)
 			if state_time > 1.2:
 				var t: Vector2 = VISIT_TIME if at == "ewonka" else STAND_TIME
-				stand_left = randf_range(t.x, t.y)
+				if stand_left != INF:            # INF: the story told him to wait here
+					stand_left = randf_range(t.x, t.y)
 				nearby = false
 				_set_state("stand")
+
+
+## Stands on `spot` until let_go(), when the story needs him to be found (story/errands.gd, first_fog.gd, days.gd).
+func keep_at(spot: String) -> void:
+	at = spot
+	path.clear()
+	var p := _point(spot)
+	global_position = Vector3(p.x, _ground_y(Vector3(p.x, 0, p.y)), p.y)
+	rotation.y = SPOTS[spot][1]
+	track = position
+	_set_state("stand")
+	stand_left = INF
+	visit_left = INF
+
+
+func let_go() -> void:
+	stand_left = randf_range(10.0, 25.0)
+	visit_left = randf_range(VISIT_EVERY.x, VISIT_EVERY.y)
 
 
 func _next_spot() -> String:

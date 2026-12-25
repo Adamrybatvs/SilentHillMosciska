@@ -7,6 +7,7 @@
 ## fence himself (outing.gd): host().
 extends Node3D
 
+const LookedAt = preload("res://characters/looked_at.gd")
 const DISPLAY_NAME := "Jacek Helikopter"
 const DIALOGUE_FILE := "res://characters/jacek/dialogue.json"
 
@@ -30,6 +31,7 @@ const LEAVE_DISTANCE := 5.5
 const STOP_DISTANCE := 3.0
 const RESUME_DISTANCE := 5.0
 const GUEST_NEAR := 7.0                          # turns to a guest from here on
+const SEAT := -0.42                              # how much lower he is on a crate
 
 # Route A: a short walk up the cobbled lane into the back yards and back.
 const LANE_OUT := [Vector3(-11.2, 0.0, 4.4), Vector3(-10.8, 0.0, -5.0), Vector3(-10.5, 0.0, -12.5)]
@@ -65,7 +67,10 @@ var dialogue: DialogueBox
 var home: Vector3 = HOME_POS
 var guest: Node3D                                # who has come to him (state host)
 var state := "stand"                             # stand, walk_out, pause, walk_back, stopped, home,
-                                                 # to_window, window, from_window (visiting Marian), host
+                                                 # to_window, window, from_window (visiting Marian), host,
+												 # to_post, post (where the story put him, post())
+var post_yaw := 0.0
+var sits := false                                # on a crate, at his post
 var resume_state := "walk_out"
 var state_time := 0.0
 var elapsed := 0.0
@@ -81,6 +86,7 @@ var was_singing := false
 var sing_after_dialogue := false
 var nearby := false
 var can_talk := false
+var offers := false                      # could talk, but perhaps the player looks at somebody else (looked_at.gd)
 
 var atmosphere: Node
 var night_left := 0.0
@@ -206,7 +212,7 @@ func _physics_process(dt: float) -> void:
 	var distance := eye.length()
 	var in_front := eye.z < 0.15                 # model faces -Z
 	var talking := dialogue != null
-	var walking := state in ["walk_out", "walk_back", "to_window", "from_window"]
+	var walking := state in ["walk_out", "walk_back", "to_window", "from_window", "to_post"]
 	var with_guest := state == "host" and is_instance_valid(guest) and guest.global_position.distance_to(global_position) < GUEST_NEAR
 	if (state == "window" or with_guest) and distance < 6.0:
 		in_front = true                          # he faces the window; talk to him from any side
@@ -225,10 +231,11 @@ func _physics_process(dt: float) -> void:
 		elif distance > LEAVE_DISTANCE:
 			nearby = false
 
-	tag.visible = watching and distance < 4.8
+	tag.visible = watching and distance < 4.8 and not has_meta(&"no_talk")
 	var flat_eye := Vector2(eye.x, eye.z)
 	var reach := STOP_DISTANCE + 0.4 if state == "stopped" else TALK_DISTANCE
-	can_talk = not talking and in_front and flat_eye.length() < reach and not walking
+	offers = not talking and in_front and flat_eye.length() < reach and not walking and not has_meta(&"no_talk")
+	can_talk = offers and LookedAt.most(self, camera)
 	talk_hint.visible = can_talk
 
 	if state == "window" and not talking:        # looks up at Marian
@@ -300,6 +307,12 @@ func _update_state(camera: Camera3D, dt: float, talking: bool) -> void:
 			var look := to_player if talking else Vector3(1.0, 0.0, 0.0)
 			rotation.y = lerp_angle(rotation.y, atan2(-look.x, -look.z), clampf(dt * 3.5, 0.0, 1.0))
 			_settle(dt)
+		"to_post":
+			if _walk(dt):
+				_set_state("post")
+		"post":
+			rotation.y = lerp_angle(rotation.y, atan2(-to_player.x, -to_player.z) if talking and not sits else post_yaw, clampf(dt * 3.0, 0.0, 1.0))
+			_settle(dt)
 		"host":
 			var turn := HOME_YAW
 			if talking and player_far > 0.1:
@@ -363,6 +376,35 @@ func release_guest() -> void:
 		_set_state("home")
 
 
+## Stands (or sits) at `at` (x, z) turned to `look` until go_home(); with `walks` he goes there on foot first.
+func post(at: Vector2, look: Vector2, sit := false, walks := false) -> void:
+	guest = null
+	sits = sit
+	singing.stop()
+	post_yaw = atan2(at.x - look.x, at.y - look.y)
+	path.clear()
+	if walks:
+		path.append(Vector3(at.x, 0.0, at.y))
+		_set_state("to_post")
+		return
+	global_position = Vector3(at.x, 0.0, at.y)
+	global_position.y = _ground_y(global_position)
+	rotation.y = post_yaw
+	_set_state("post")
+
+
+## Back at his fence at once; with `wait` he stays there instead of taking his strolls.
+func go_home(wait := false) -> void:
+	guest = null
+	sits = false
+	path.clear()
+	global_position = home
+	rotation.y = HOME_YAW
+	nearby = false
+	stand_left = INF if wait else randf_range(STAND_TIME.x, STAND_TIME.y)
+	_set_state("stand")
+
+
 func _walk(dt: float) -> bool:
 	if path.is_empty():
 		return true
@@ -386,6 +428,13 @@ func _walk(dt: float) -> bool:
 
 
 func _update_singing(dt: float, talking: bool, distance: float) -> void:
+	if _is_night():                                  # the cheerful song belongs to the day
+		sing_after_dialogue = false
+		singing.stop()
+		if was_singing:
+			was_singing = false
+			sing_left = randf_range(SING_COOLDOWN.x, SING_COOLDOWN.y)
+		return
 	if sing_after_dialogue and not talking and not voice.playing:
 		sing_after_dialogue = false
 		singing.play()
@@ -398,7 +447,7 @@ func _update_singing(dt: float, talking: bool, distance: float) -> void:
 		was_singing = false
 		sing_left = randf_range(SING_COOLDOWN.x, SING_COOLDOWN.y)
 		return
-	if talking or voice.playing or distance < 3.5 or state in ["stopped", "to_window", "window", "host"]:
+	if talking or voice.playing or distance < 3.5 or state in ["stopped", "to_window", "window", "host", "to_post", "post"]:
 		return
 	sing_left -= dt
 	if sing_left <= 0.0:
@@ -406,16 +455,18 @@ func _update_singing(dt: float, talking: bool, distance: float) -> void:
 		was_singing = true
 
 
-func _update_night(dt: float, talking: bool) -> void:
+func _is_night() -> bool:
 	if atmosphere == null:
 		atmosphere = get_parent().get_node_or_null("Atmosphere")
-		if atmosphere == null:
-			return
-	var night: bool = atmosphere.get("mode") == "night"
+	return atmosphere != null and atmosphere.get("mode") == "night"
+
+
+func _update_night(dt: float, talking: bool) -> void:
+	var night := _is_night()
 	if night and not was_night:
 		night_left = randf_range(12.0, 26.0)
 	was_night = night
-	if not night or talking:
+	if not night or talking or has_meta(&"no_talk") and get_tree().has_group("modal"):
 		return
 	night_left -= dt
 	if night_left <= 0.0 and not voice.playing and not singing.playing:
@@ -478,14 +529,15 @@ func _animate_walk(dist: float) -> void:
 
 func _settle(dt: float) -> void:
 	var k := clampf(dt * 6.0, 0.0, 1.0)
+	var down := sits and state == "post"
 	for side: String in ["l", "r"]:
-		parts["hip_" + side].rotation.x = lerpf(parts["hip_" + side].rotation.x, 0.0, k)
-		parts["knee_" + side].rotation.x = lerpf(parts["knee_" + side].rotation.x, 0.0, k)
-		parts["shoulder_" + side].rotation.x = lerpf(parts["shoulder_" + side].rotation.x, 0.0, k)
+		parts["hip_" + side].rotation.x = lerpf(parts["hip_" + side].rotation.x, 1.42 if down else 0.0, k)
+		parts["knee_" + side].rotation.x = lerpf(parts["knee_" + side].rotation.x, -1.42 if down else 0.0, k)
+		parts["shoulder_" + side].rotation.x = lerpf(parts["shoulder_" + side].rotation.x, 0.5 if down else 0.0, k)
 		parts["shoulder_" + side].rotation.z = lerpf(parts["shoulder_" + side].rotation.z, 0.04 * (-1.0 if side == "l" else 1.0), k)
-		parts["elbow_" + side].rotation.x = lerpf(parts["elbow_" + side].rotation.x, 0.14, k)
+		parts["elbow_" + side].rotation.x = lerpf(parts["elbow_" + side].rotation.x, 0.85 if down else 0.14, k)
 	var body: Node3D = parts["body"]
-	body.position.y = lerpf(body.position.y, 0.0, k)
+	body.position.y = lerpf(body.position.y, SEAT if down else 0.0, k)
 	body.rotation.z = lerpf(body.rotation.z, 0.012 * sin(elapsed * 1.15), k)
 	body.rotation.y = lerpf(body.rotation.y, 0.0, k)
 

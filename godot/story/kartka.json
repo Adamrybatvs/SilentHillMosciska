@@ -25,7 +25,7 @@
       ]
     },
     "towar": {
-      "text": "Trzy rzeczy stoją osobno, z karteczkami. „Reszty nie ma i nie będzie.”"
+      "text": "Parę rzeczy stoi osobno, z karteczkami. „Reszty nie ma i nie będzie.”"
     },
     "na_zeszyt": {
       "text": "Za mało. Na puszce stoi jak wół: „Na zeszyt nie daję, nawet jak mnie nie ma.”",
@@ -43,6 +43,13 @@
     },
     "kup_znicz": {
       "text": "Karteczka na zniczu: „Postawić na ziemi i nie odchodzić. Do światła to nie podejdzie.”",
+      "choices": [
+        {"text": "Weź coś jeszcze.", "do": "towar"},
+        {"text": "Odłóż kartkę.", "next": null}
+      ]
+    },
+    "kup_mgla": {
+      "text": "Karteczka na winie: „Ostatnia. Po spożyciu nic nie obiecywać i nikogo nie przeklinać. Zwrotów nie przyjmuję.”",
       "choices": [
         {"text": "Weź coś jeszcze.", "do": "towar"},
         {"text": "Odłóż kartkę.", "next": null}

@@ -1,0 +1,33 @@
+{
+ "band": "Czar PRL",
+ "provider": "ElevenLabs",
+ "model_id": "eleven_music_v2_5",
+ "takes": "one per piece",
+ "flow_id": "VMZIXuUW9UtLaiynbYKu",
+ "lines": [
+  {
+   "file": "muzyka/akordeon.mp3",
+   "prompt": "Solo accordion, no other instruments, no drums. A lively Polish oberek for a village wedding, fast triple time around 170 BPM, bouncy left-hand bass and chords, ornamented right-hand melody with quick triplets. Cheerful and a little rough, played live by one old village musician, dry close outdoor recording. Starts at once with the melody and ends with a clear final chord.",
+   "generation_id": "C8d0WrnybSA0kgQ3tbIb",
+   "seconds": 45
+  },
+  {
+   "file": "muzyka/skrzypce.mp3",
+   "prompt": "Solo folk fiddle, one violin alone, no other instruments, no drums. A traditional-style Mazovian mazurka in triple time around 140 BPM, open-string drones and double stops, scratchy gut-string tone, lively accents on off beats, a slightly wistful middle part. Played live by one old village fiddler, dry close outdoor recording. Starts at once with the melody and ends with a clear final note.",
+   "generation_id": "mrDavA5f4EjTtQkploeH",
+   "seconds": 45
+  },
+  {
+   "file": "muzyka/trabka.mp3",
+   "prompt": "Solo trumpet, one trumpet alone, no other instruments, no drums. A sentimental Eastern European dance-hall tango melody in the style of a 1970s restaurant band, moderate tempo around 115 BPM, warm wide vibrato, proud high notes, a short breath between phrases. Played live by one old village musician, dry close outdoor recording. Starts at once with the melody and ends with a long final note.",
+   "generation_id": "ujTfYFR1Lzvq36bYkArv",
+   "seconds": 38
+  },
+  {
+   "file": "muzyka/gitara.mp3",
+   "prompt": "Polish village campfire ballad, one warm weathered old man's voice singing in Polish with a single strummed acoustic guitar, no other instruments, no drums, no backing vocals. Gentle waltz in triple time around 100 BPM, major key, nostalgic and proud with a wink, simple sing-along chorus. Raw live outdoor recording, dry and close. Very short guitar intro, ends with a slow final strum.",
+   "generation_id": "zqxjq4CrqFWM0oou8DKZ",
+   "seconds": 62
+  }
+ ]
+}

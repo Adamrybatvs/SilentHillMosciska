@@ -233,6 +233,7 @@ func _make_ui() -> void:
 	wrap.offset_bottom = -156
 	layer.add_child(wrap)
 	sub_box = PanelContainer.new()
+	sub_box.add_to_group("remark")                    # ui/caption.gd keeps clear of it
 	sub_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.02, 0.02, 0.02, 0.72)

@@ -114,6 +114,8 @@ func _busy() -> bool:
 	if story.busy or story.returning or story.has_node("Hangover") or story.note and story.note.modulate.a > 0.05 \
 			or story.note_voice and story.note_voice.playing:
 		return true
+	if story.days and story.days.caption.left > 0.0:
+		return true
 	var errands := story.get_node_or_null("Errands")
 	return errands != null and (errands.stopping or errands.held != null or errands.caption_left > 0.0 or errands.hero.playing)
 
@@ -214,6 +216,8 @@ func _night() -> void:
 			if s.visible and _sees(s.global_position + Vector3.UP * 0.3, 9.0, 0.93):
 				_say("pajak")
 				break
-	var stork: Node = main.get_node("Stork")
-	if "bocian" not in said and stork.visible and stork.reach > 0.2 and _sees(stork.head.global_position, 24.0, 0.93):
-		_say("bocian")
+	if "bocian" not in said:
+		for stork in get_tree().get_nodes_in_group("storks"):
+			if stork.visible and stork.reach > 0.2 and _sees(stork.head.global_position, 24.0, 0.93):
+				_say("bocian")
+				break

@@ -11,6 +11,7 @@ const GLASS := "5b8d9d"
 var paint := {}
 var wheels: Array[Node3D] = []
 var doors: Array[Node3D] = []
+var boards: Array[Label3D] = []                       # where it goes, on both ends
 
 
 func _part(parent: Node3D, at: Vector3, mesh: Mesh, colour: String) -> MeshInstance3D:
@@ -30,6 +31,7 @@ func _part(parent: Node3D, at: Vector3, mesh: Mesh, colour: String) -> MeshInsta
 	var item := MeshInstance3D.new()
 	item.mesh = mesh
 	item.material_override = paint[colour]
+	item.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC      # it drives away: SDFGI would keep its shadow in the road
 	if colour == GLASS:
 		item.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	item.position = at
@@ -60,7 +62,7 @@ func _axle(parent: Node3D, at: Vector3, r: float, length: float, colour: String)
 	_part(parent, at, mesh, colour).rotation.x = PI / 2
 
 
-func _sign(at: Vector3, angle: float, text: String, height: float, ink: String) -> void:
+func _sign(at: Vector3, angle: float, text: String, height: float, ink: String) -> Label3D:
 	var label := Label3D.new()
 	label.position = at
 	label.rotation.y = angle
@@ -70,6 +72,7 @@ func _sign(at: Vector3, angle: float, text: String, height: float, ink: String) 
 	label.outline_size = 0
 	label.modulate = Color(ink)
 	add_child(label)
+	return label
 
 
 func _ready() -> void:
@@ -137,7 +140,7 @@ func _ready() -> void:
 			_box(Vector3(side * 4.78, 0.78, dz), Vector3(0.03, 0.135, 0.25), "f6c974" if side == 1 else "e12818")
 			_box(Vector3(side * 4.77, 0.98, dz), Vector3(0.03, 0.08, 0.25), "f59924")
 		_box(Vector3(side * 4.73, 2.74, 0), Vector3(0.04, 0.32, 1.93), RUBBER)
-		_sign(Vector3(side * 4.76, 2.74, 0), side * PI / 2, "17   MOŚCISKA", 0.158, "ffe0a1")
+		boards.append(_sign(Vector3(side * 4.76, 2.74, 0), side * PI / 2, "17   MOŚCISKA", 0.158, "ffe0a1"))
 	_box(Vector3(-4.75, 0.72, 0), Vector3(0.03, 0.16, 0.63), RUBBER)
 	_sign(Vector3(-4.775, 0.72, 0), -PI / 2, "W  48231", 0.09, "ffffff")
 	for i in 6:
@@ -200,6 +203,11 @@ func _driver() -> void:
 		_round(Vector3(3.95, 1.649, z), Vector3(0.13, 0.101, 0.09), SKIN)
 		_round(Vector3(3.67, 1.346, -0.63 + side * 0.118), Vector3(0.56, 0.186, 0.2), "282d37")
 		_round(Vector3(3.93, 1.126, -0.63 + side * 0.118), Vector3(0.154, 0.5, 0.158), "282d37").rotation.z = 0.29
+
+
+func show_town(town: String) -> void:
+	for board in boards:
+		board.text = "17   " + town
 
 
 func animate(distance: float, opening: float) -> void:

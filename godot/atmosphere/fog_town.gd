@@ -150,7 +150,7 @@ func _ready() -> void:
 	drone.bus = &"SFX"
 	drone.name = "NightDrone"
 	drone.stream = preload("res://audio/night_drone.wav")
-	drone.volume_db = -14.0
+	drone.volume_db = -21.0                       # under the night score (soundtrack.gd)
 	add_child(drone)
 	var args := OS.get_cmdline_user_args()
 	if "--night" in args:

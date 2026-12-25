@@ -15,6 +15,8 @@ const MODEL := preload("res://shop/sklep_wnetrze.glb")
 ## the third Street View recording gives it, and this node stands at the difference (zachod_uklad.py, SHOP).
 const MOVED := Vector3(-23.4, 0.0, 3.0)
 const FRONT_X := -146.30                      # everything of the street's front wall lies at x > this
+const FRONT_BOTTOM := 0.43                    # under the bevel of the wall's lower edge (0.440-0.446): left in
+                                              # place it is a hairline bar across the doorway that stops the player
 const DOOR_BOX := AABB(Vector3(-146.30, 0.09, 7.24), Vector3(0.20, 2.455, 1.56))
 const DOOR_CENTER := Vector3(-146.4, 1.0, 8.02)
 const OPEN_ANGLE := -1.45                     # radians; negative swings the leaf into the shop
@@ -87,7 +89,7 @@ func _ready() -> void:
 			front = shell.get_active_material(s)
 	StreetMaterials.cut_mesh(shell, func(n: String, a: Vector3, b: Vector3, c: Vector3) -> bool:
 		return n in ["Tynk sklepu", "Front sklepu"] and minf(a.x, minf(b.x, c.x)) - MOVED.x > FRONT_X \
-			and maxf(a.y, maxf(b.y, c.y)) > 0.45)
+			and maxf(a.y, maxf(b.y, c.y)) > FRONT_BOTTOM)
 	StreetMaterials.cut_mesh(entrance, func(_n: String, a: Vector3, b: Vector3, c: Vector3) -> bool:
 		return DOOR_BOX.has_point(a - MOVED) and DOOR_BOX.has_point(b - MOVED) and DOOR_BOX.has_point(c - MOVED))
 	StreetMaterials.cut_mesh(windows, func(n: String, _a: Vector3, _b: Vector3, _c: Vector3) -> bool:

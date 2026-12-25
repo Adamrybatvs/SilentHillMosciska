@@ -1,0 +1,137 @@
+{
+  "speaker": "Henas — zespół Czar PRL",
+  "start": "start",
+  "nodes": {
+    "start": {
+      "text": "Henas jestem, panie. Dwa metry wzrostu, czterdzieści lat żem na scenie i jeden fałsz. W Grabównie, w osiemdziesiątym szóstym. Do dzisiaj mi to wypominają.",
+      "voice": ["voice/d_start.mp3"],
+      "choices": [
+        {"text": "Na czym pan gra?", "next": "instrumenty"},
+        {"text": "Co to jest Czar PRL?", "next": "czar"},
+        {"text": "Naprawdę dwa metry?", "next": "wzrost"},
+        {"text": "Zagra pan coś dla mnie?", "next": "zagraj"},
+        {"text": "Idę dalej.", "next": "bye"}
+      ]
+    },
+    "again": {
+      "text": "No i jak, podobało się? Bo Henas gra dalej.",
+      "voice": ["voice/d_again.mp3"],
+      "choices": [
+        {"text": "Zagra pan coś dla mnie?", "next": "zagraj"},
+        {"text": "Na czym pan gra?", "next": "instrumenty"},
+        {"text": "Co to jest Czar PRL?", "next": "czar"},
+        {"text": "Nie przeszkadza panu ten pomnik?", "next": "pomnik"},
+        {"text": "Idę dalej.", "next": "bye"}
+      ]
+    },
+    "instrumenty": {
+      "text": "Na wszystkich, panie. Akordeon, gitara, skrzypce, trąbka, organy, grzebień, piła. Raz żem oberka na hydrancie zagrał i ludzie tańczyli.",
+      "voice": ["voice/d_instrumenty.mp3"],
+      "choices": [
+        {"text": "A na czym najlepiej?", "next": "najlepiej"},
+        {"text": "To poproszę coś zagrać.", "next": "zagraj"},
+        {"text": "Idę dalej.", "next": "bye"}
+      ]
+    },
+    "najlepiej": {
+      "text": "Ewonka gada, że na nerwach. A ja mówię, że na akordeonie. To jest cała orkiestra, ino że się ją na brzuchu nosi.",
+      "voice": ["voice/d_najlepiej.mp3"],
+      "choices": [
+        {"text": "Jacek Helikopter też śpiewa.", "next": "jacek"},
+        {"text": "To poproszę coś zagrać.", "next": "zagraj"},
+        {"text": "Idę dalej.", "next": "bye"}
+      ]
+    },
+    "jacek": {
+      "text": "Jacek zna jedną zwrotkę. Ale śpiewa ją z sercem. Chciałem go wziąć do zespołu, ino próby żeśmy mieli rano.",
+      "voice": ["voice/d_jacek.mp3"],
+      "choices": [
+        {"text": "A co to za zespół?", "next": "czar"},
+        {"text": "Zagra pan coś dla mnie?", "next": "zagraj"},
+        {"text": "Idę dalej.", "next": "bye"}
+      ]
+    },
+    "czar": {
+      "text": "Zespół, panie. Zespół! Trzysta wesel, dożynki powiatowe i dwa razy remiza w Grabównie. Kto przy Czarze PRL tańczył, ten potem nowe buty kupował.",
+      "voice": ["voice/d_czar.mp3"],
+      "choices": [
+        {"text": "A gdzie reszta zespołu?", "next": "reszta"},
+        {"text": "Skąd taka nazwa?", "next": "nazwa"},
+        {"text": "Zagra pan coś dla mnie?", "next": "zagraj"},
+        {"text": "Idę dalej.", "next": "bye"}
+      ]
+    },
+    "reszta": {
+      "text": "Perkusista siedzi w Anglii, basista na rencie, a wokalistka za pana młodego wyszła. Z innego wesela, spokojnie. Ale zespół to repertuar, a repertuar, panie, tu stoi.",
+      "voice": ["voice/d_reszta.mp3"],
+      "choices": [
+        {"text": "Skąd taka nazwa?", "next": "nazwa"},
+        {"text": "Zagra pan coś dla mnie?", "next": "zagraj"},
+        {"text": "Idę dalej.", "next": "bye"}
+      ]
+    },
+    "nazwa": {
+      "text": "Bo PRL minął, a czar został. Kolejek nikt pamiętać nie chce, a melodię pamięta każdy. Ustrój się zmienił, a walc dalej ma trzy czwarte.",
+      "voice": ["voice/d_nazwa.mp3"],
+      "choices": [
+        {"text": "A gdzie reszta zespołu?", "next": "reszta"},
+        {"text": "Zagra pan coś dla mnie?", "next": "zagraj"},
+        {"text": "Idę dalej.", "next": "bye"}
+      ]
+    },
+    "wzrost": {
+      "text": "Dwa metry równo. W remizie żarówkę wykręcali, zanim żem na scenę wszedł. Za to z ostatniego rzędu zawsze mnie widać.",
+      "voice": ["voice/d_wzrost.mp3"],
+      "choices": [
+        {"text": "Na czym pan gra?", "next": "instrumenty"},
+        {"text": "Nie przeszkadza panu ten pomnik?", "next": "pomnik"},
+        {"text": "Idę dalej.", "next": "bye"}
+      ]
+    },
+    "pomnik": {
+      "text": "Król Grzegorz? Najlepszy słuchacz we wsi. Stoi od pierwszej do ostatniej piosenki i nigdy mi przed bisem nie wyszedł.",
+      "voice": ["voice/d_pomnik.mp3"],
+      "choices": [
+        {"text": "Co to jest Czar PRL?", "next": "czar"},
+        {"text": "Zagra pan coś dla mnie?", "next": "zagraj"},
+        {"text": "Idę dalej.", "next": "bye"}
+      ]
+    },
+    "zagraj": {
+      "text": "Koncert życzeń! To ja lubię. Co ma być?",
+      "voice": ["voice/d_zagraj.mp3"],
+      "choices": [
+        {"text": "Akordeon.", "do": "zagraj", "what": "akordeon"},
+        {"text": "Gitara. I niech pan zaśpiewa.", "do": "zagraj", "what": "gitara"},
+        {"text": "Skrzypce.", "do": "zagraj", "what": "skrzypce"},
+        {"text": "Trąbka.", "do": "zagraj", "what": "trabka"},
+        {"text": "Może później.", "next": "bye"}
+      ]
+    },
+    "gram_akordeon": {
+      "text": "No to oberek. Odsuń się pan, bo miech szeroki.",
+      "voice": ["voice/d_akordeon.mp3"],
+      "end": true
+    },
+    "gram_gitara": {
+      "text": "Ballada o Mościskach. Słowa moje, muzyka moja, a struny jeszcze z Pewexu.",
+      "voice": ["voice/d_gitara.mp3"],
+      "end": true
+    },
+    "gram_skrzypce": {
+      "text": "Skrzypce. Starsze ode mnie i tak samo skrzypią, jak się na deszcz zbiera.",
+      "voice": ["voice/d_skrzypce.mp3"],
+      "end": true
+    },
+    "gram_trabka": {
+      "text": "Trąbka! Od niej się wszystkie psy we wsi budzą. I sołtys.",
+      "voice": ["voice/d_trabka.mp3"],
+      "end": true
+    },
+    "bye": {
+      "text": "To do usłyszenia. A jakby jakie wesele było, to Henas ma wolne soboty. Wszystkie.",
+      "voice": ["voice/d_bye.mp3"],
+      "end": true
+    }
+  }
+}

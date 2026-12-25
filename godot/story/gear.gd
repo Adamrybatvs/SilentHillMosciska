@@ -60,6 +60,8 @@ var bottles := {}                                     # spot -> Interactable
 var finds := {}                                       # name of a thing -> Interactable
 var at_nightfall: Array[String] = []
 var note: Interactable
+var more_on_note := Callable()                        # story/first_fog.gd adds the socket to what the note offers
+var extra := {}                                       # as GOODS, one piece of each: what the story sells (story/days.gd)
 var caption := preload("res://ui/caption.gd").new()
 var clink := AudioStreamPlayer.new()
 
@@ -114,10 +116,13 @@ func restart_night() -> void:
 
 
 # ---------------------------------------------------------------- bottles
-func refill() -> void:
+## With `near` (x, z) the free places closest to it are filled first, otherwise any.
+func refill(near := Vector2.INF) -> void:
 	var free := SPOTS.filter(func(p: Vector2) -> bool:
 		return p not in bottles and p.distance_to(Vector2(player.global_position.x, player.global_position.z)) > CLEAR)
 	free.shuffle()
+	if near.is_finite():
+		free.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_to(near) < b.distance_to(near))
 	for p: Vector2 in free.slice(0, maxi(0, BOTTLES - bottles.size())):
 		_lay(BOTTLE, p, 0.031, "Podnieś butelkę", bottles, p)
 	for thing: String in FINDS:
@@ -180,24 +185,33 @@ func _return_bottles() -> String:
 
 func _shelf(nodes: Dictionary) -> String:
 	var answers := []
-	for thing: String in GOODS:
-		answers.append({"text": "%s — %d zł" % [thing, GOODS[thing][0]], "do": "kup", "what": thing})
+	var goods := extra.merged(GOODS)
+	for thing: String in goods:
+		answers.append({"text": "%s — %d zł" % [thing, goods[thing][0]], "do": "kup", "what": thing})
 	answers.append({"text": "Nic więcej.   (W kieszeni: %d zł)" % player.inventory.count(COIN), "next": null})
 	nodes["towar"]["choices"] = answers
 	return "towar"
 
 
-func _buy(thing: String) -> String:
-	var price: int = GOODS[thing][0]
+## `price` zlotys into the tin; false when he has not got that much.
+func pay(price: int) -> bool:
 	if player.inventory.count(COIN) < price:
-		return "na_zeszyt"
+		return false
 	for i in price:
 		player.inventory.erase(COIN)
-	player.inventory.append(thing)
 	clink.stream = preload("res://characters/halinka/lada/drobne.wav")
 	clink.pitch_scale = 1.0
 	clink.play()
-	return GOODS[thing][1]
+	return true
+
+
+func _buy(thing: String) -> String:
+	var goods: Array = extra.get(thing, GOODS.get(thing))
+	if not pay(goods[0]):
+		return "na_zeszyt"
+	extra.erase(thing)
+	player.inventory.append(thing)
+	return goods[1]
 
 
 ## Halinka's own words for the days when she is hiding at home, or at the gallery.
@@ -232,6 +246,8 @@ func _write_note() -> void:
 	note.used.connect(func(who: Node) -> void:
 		var talk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://story/kartka.json"))
 		serve(talk)
+		if more_on_note.is_valid():
+			more_on_note.call(talk)
 		var box := DialogueBox.new()
 		note.add_child(box)
 		box.open(talk, "", null, who))

@@ -5,6 +5,7 @@ extends Node3D
 ## and hit a double-bicep / lat flex with his shovel.
 ## Shows gym-bro barks (subtitles) when the player is nearby and opens a dialogue on [E].
 
+const LookedAt = preload("res://characters/looked_at.gd")
 const DISPLAY_NAME := "Młody"
 const VOICE_DIR := "res://characters/mlody/voice/"
 const DIALOGUE_FILES := {
@@ -17,6 +18,7 @@ const SKIN = "c48c72"
 const BLACK = "191b24"
 const SPAN = 2.85
 
+const BLOW := 0.42             # seconds from raising the shovel to the blow
 const WALK_SPEED := 1.25
 const TURN_SPEED := 4.5
 const TALK_DISTANCE := 3.8
@@ -86,7 +88,9 @@ var tag := Label3D.new()
 # State machine
 var stop_idx := 0
 var act_idx := 0
-var state := "dig"            # dig, curl, row, press, flex, walk, talk
+var state := "dig"            # dig, curl, row, press, flex, walk, talk, post (where the story put him, post())
+var post_yaw := 0.0
+var blow := -1.0              # seconds since he brought the shovel down on something, at his post
 var resume_state := "dig"
 var state_time := 0.0
 var act_duration := 6.2
@@ -115,6 +119,7 @@ var sub_who: Label
 var sub_label: Label
 var sub_tween: Tween
 var can_talk := false
+var offers := false                      # could talk, but perhaps the player looks at somebody else (looked_at.gd)
 var nearby := false
 var bark_cooldown := 2.5
 var last_bark := ""
@@ -284,6 +289,7 @@ func _make_ui() -> void:
 	ui_layer.add_child(wrap)
 
 	sub_box = PanelContainer.new()
+	sub_box.add_to_group("remark")                    # ui/caption.gd keeps clear of it
 	sub_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.02, 0.02, 0.02, 0.72)
@@ -333,8 +339,36 @@ func _enter_act(s_idx: int, a_idx: int) -> void:
 	state_time = 0.0
 
 
+## Stands at `at` (x, z in the world) turned to `look`, leaning on his shovel, until go_home().
+func post(at: Vector2, look: Vector2) -> void:
+	var from := Vector3(at.x, 1.5, at.y)
+	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + Vector3.DOWN * 4.0, 1))
+	actor.global_position = Vector3(at.x, hit.position.y if hit else 0.0, at.y)
+	post_yaw = atan2(look.x - at.x, look.y - at.y) - global_rotation.y
+	actor.rotation.y = post_yaw
+	state = "post"
+	state_time = 0.0
+	blow = -1.0
+	_hide_bark()
+
+
+func go_home() -> void:
+	var first: Dictionary = ROUTE[0]
+	actor.position = Vector3(first["pos"].x, 0.0, first["pos"].y)
+	actor.rotation.y = first["yaw"]
+	blow = -1.0
+	_enter_act(0, 0)
+
+
+## From his post: one blow of the shovel at `point`. It lands after BLOW seconds.
+func strike(point: Vector3) -> void:
+	var to := to_local(point) - actor.position
+	actor.rotation.y = atan2(to.x, to.z)
+	blow = 0.0
+
+
 func _show_bark(category: String, duration := 4.8) -> void:
-	if dialogue != null:
+	if dialogue != null or has_meta(&"no_talk"):
 		return
 	var camera := get_viewport().get_camera_3d()
 	if camera == null:
@@ -451,7 +485,7 @@ func _physics_process(delta: float) -> void:
 		state_time += delta
 		_update_routine(delta)
 	_update_player_interaction(delta)
-	_apply_pose(delta)
+	_apply_pose(delta, state if state != "post" else ("blow" if blow >= 0.0 else "talk"))
 
 
 func _update_routine(dt: float) -> void:
@@ -461,6 +495,13 @@ func _update_routine(dt: float) -> void:
 			var local_cam := to_local(camera.global_position) - actor.position
 			var want := atan2(local_cam.x, local_cam.z)
 			actor.rotation.y = lerp_angle(actor.rotation.y, want, clampf(dt * 5.0, 0.0, 1.0))
+		return
+
+	if state == "post":
+		if blow >= 0.0:
+			blow = blow + dt if blow < 1.3 else -1.0
+		else:
+			actor.rotation.y = lerp_angle(actor.rotation.y, post_yaw, clampf(dt * 3.8, 0.0, 1.0))
 		return
 
 	if state == "walk":
@@ -527,8 +568,10 @@ func _update_player_interaction(dt: float) -> void:
 		elif dist < SUB_DISTANCE and bark_cooldown <= 0.0 and state != "walk":
 			_try_activity_bark()
 
-	can_talk = not talking and dist < TALK_DISTANCE
+	offers = not talking and dist < TALK_DISTANCE and not has_meta(&"no_talk")
+	can_talk = offers and LookedAt.most(self, get_viewport().get_camera_3d())
 	talk_hint.visible = can_talk
+	tag.visible = not has_meta(&"no_talk")
 
 
 func _apply_pose(dt: float, pose: String = state) -> void:
@@ -648,6 +691,24 @@ func _apply_pose(dt: float, pose: String = state) -> void:
 				h_pos[idx] = t_xform * Vector3(0, 0.92 if side < 0 else 0.40, 0)
 				e_pos[idx] = _ik_elbow(sh, h_pos[idx], Vector3(0.65 * side, -0.85, 0.25))
 
+		"blow":
+			# Both hands on the shaft: up over the head, then the blade flat on the ground in front of him
+			var up := smoothstep(0.0, 0.26, blow) * (1.0 - smoothstep(0.30, BLOW, blow))
+			var low := smoothstep(0.30, BLOW, blow) * (1.0 - smoothstep(0.8, 1.25, blow))
+			c_pos = Vector3(0.0, 0.94 - 0.12 * low, -0.05 * low)
+			c_rot = Vector3(-0.18 * up + 0.62 * low, 0.0, 0.0)
+			# the shaft runs from the hands (y 1.25) to the blade (y 0.05)
+			t_quat = Quaternion.from_euler(Vector3(lerpf(lerpf(PI * 0.75, PI * 1.05, up), PI * 0.545, low), 0.0, 0.0))
+			t_pos = Vector3(0.0, lerpf(lerpf(1.45, 2.65, up), 0.16, low), lerpf(lerpf(1.0, 0.1, up), 1.72, low))
+			f_pos = [Vector3(-0.20, 0.079, -0.12), Vector3(0.20, 0.079, 0.16)]
+			var t_xform := Transform3D(Basis(t_quat), t_pos)
+			var c_xform := Transform3D(Basis.from_euler(c_rot), c_pos)
+			for idx in 2:
+				var side := -1 if idx == 0 else 1
+				var sh := c_xform * Vector3(.226 * side, .508, 0)
+				h_pos[idx] = t_xform * Vector3(0, 1.22 if side < 0 else 0.86, 0)
+				e_pos[idx] = _ik_elbow(sh, h_pos[idx], Vector3(0.6 * side, -0.8, -0.2))
+
 		"flex":
 			# Classic gym-bro double-bicep + lat spread flex, shovel planted beside him!
 			var sway := sin(state_time * 2.2)
@@ -686,7 +747,7 @@ func _apply_pose(dt: float, pose: String = state) -> void:
 					e_pos[idx] = _ik_elbow(sh, h_pos[idx], Vector3(0.55, -0.8, -0.35))
 
 	# Smoothly blend toward target pose
-	var k := 1.0 if not pose_ready else clampf(1.0 - exp(-10.0 * dt), 0.0, 1.0)
+	var k := 1.0 if not pose_ready else clampf(1.0 - exp((-10.0 if pose != "blow" else -28.0) * dt), 0.0, 1.0)
 	pose_ready = true
 	sm_chest_pos = sm_chest_pos.lerp(c_pos, k)
 	sm_chest_rot = sm_chest_rot.lerp(c_rot, k)

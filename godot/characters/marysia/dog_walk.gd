@@ -6,7 +6,6 @@
 ## The street is 220 m long: the part of the way nobody sees is skipped, as in gallery/visits.gd.
 extends Node3D
 
-const STORY := preload("res://story/outbreak.gd")
 const SPEED := 1.40                              # m/s
 const STROLL := 0.95                             # on the pitch
 const LANE := 7.55
@@ -92,7 +91,7 @@ func _daytime() -> bool:
 	if weather and (weather.mode != "day" or weather.blend_t >= 0.0):
 		return false
 	var story := main.get_node_or_null("Outbreak")
-	return not story or (story.chapter == STORY.Chapter.FREE and story.phase == "day" and not story.busy)
+	return not story or story.daylight()
 
 
 ## Does she go with the dog this time?

@@ -31,18 +31,18 @@
     {
       "name": "mutter",
       "speaker": "Stasiu",
-      "text": "Zawsze ja... Zawsze Stasiu musi do Grabowna zapierdalać.",
-      "use": "muttered on the way out to Grabowno",
+      "text": "Zawsze ja... Zawsze Stasiu musi do Grabówna zapierdalać.",
+      "use": "muttered on the way out to Grabówno",
       "generations": [
-        "z0CS9vilOCyZY2EY8sUK",
-        "nkSAX8tkwfeRPP07kYOE"
+        "e0r6ZjgBXslRmNSay2qy",
+        "e0r6ZjgBXslRmNSay2qy"
       ]
     },
     {
       "name": "back",
       "speaker": "Stasiu",
       "text": "Jest towar! Krzychu, otwieraj, bo się zagrzeje!",
-      "use": "back from Grabowno, next to Krzychu",
+      "use": "back from Grabówno, next to Krzychu",
       "generations": [
         "dxsOmeuVOdVUe73NHILE",
         "aJKQOCIPJwgNYSzm3ZBU"
@@ -151,11 +151,11 @@
     {
       "name": "a_k3",
       "speaker": "Krzychu",
-      "text": "Dobra, kurwa... Ale do Grabowna ty idziesz!",
+      "text": "Dobra, kurwa... Ale do Grabówna ty idziesz!",
       "use": "scene A with Krzychu",
       "generations": [
-        "KQnMztPXO8dxrXyyvFGz",
-        "yWynVVg9h7MUJBxuAyHh"
+        "pNTnCXg8VHpvlukC5HUM",
+        "pNTnCXg8VHpvlukC5HUM"
       ]
     },
     {
@@ -191,11 +191,11 @@
     {
       "name": "b_k2",
       "speaker": "Krzychu",
-      "text": "Była. Teraz jej nie ma. Ktoś musi iść do Grabowna.",
+      "text": "Była. Teraz jej nie ma. Ktoś musi iść do Grabówna.",
       "use": "scene B with Krzychu",
       "generations": [
-        "jhhZhPizG6Gc8TCZ56Oc",
-        "Yd0JeE3tv1AmJ2PrsLSI"
+        "DaaGpbIlP5fjyFzumByl",
+        "DaaGpbIlP5fjyFzumByl"
       ]
     },
     {
@@ -271,11 +271,11 @@
     {
       "name": "c_s2",
       "speaker": "Stasiu",
-      "text": "W Grabownie zamykają o szóstej. Zdążysz?",
+      "text": "W Grabównie zamykają o szóstej. Zdążysz?",
       "use": "scene C with Krzychu",
       "generations": [
-        "tMy1M1QCtI7CXqdVkl4f",
-        "sI8qd99cA9SHnh6DTeS6"
+        "rIa2eoyXOXmuMLIHohTt",
+        "rIa2eoyXOXmuMLIHohTt"
       ]
     },
     {
@@ -301,11 +301,11 @@
     {
       "name": "c_k3",
       "speaker": "Krzychu",
-      "text": "W Grabownie na zeszyt nie dają, kurwa! Dobra... jutro pójdziemy.",
+      "text": "W Grabównie na zeszyt nie dają, kurwa! Dobra... jutro pójdziemy.",
       "use": "scene C with Krzychu",
       "generations": [
-        "VtOUu7uVM49ViPKAmdIe",
-        "48zNCqxjVt4UOwZXfP34"
+        "cFWP6tJycnm9hZdfWs4N",
+        "cFWP6tJycnm9hZdfWs4N"
       ]
     },
     {
@@ -331,21 +331,21 @@
     {
       "name": "d_konczy",
       "speaker": "Stasiu",
-      "text": "No jak co? Zapasy! U Halinki na zeszyt nie dają, to trzeba do Grabowna zapierdalać. Pięć kilometrów w jedną stronę.",
+      "text": "No jak co? Zapasy! U Halinki na zeszyt nie dają, to trzeba do Grabówna zapierdalać. Pięć kilometrów w jedną stronę.",
       "use": "dialogue.json",
       "generations": [
-        "MsIBsJkNJEXffDmF08JJ",
-        "tYUVVDdQqdzKTrsulxQ4"
+        "WCVhoxwYGWsy0X0TvQtg",
+        "WCVhoxwYGWsy0X0TvQtg"
       ]
     },
     {
       "name": "d_grabowno",
       "speaker": "Stasiu",
-      "text": "Tu jest GS, ale tam Halinka. W Grabownie wybór większy i nikt nie pamięta, ileśmy winni.",
+      "text": "Tu jest GS, ale tam Halinka. W Grabównie wybór większy i nikt nie pamięta, ileśmy winni.",
       "use": "dialogue.json",
       "generations": [
-        "qkLZ4WSB2dswNIa61vUo",
-        "McTmFKkgcExEnULXvtaZ"
+        "9FwyS0NQjgGAMUE1IIBj",
+        "9FwyS0NQjgGAMUE1IIBj"
       ]
     },
     {
