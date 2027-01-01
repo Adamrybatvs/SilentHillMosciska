@@ -476,8 +476,9 @@ func _finish_sequence(skip_ritual := false) -> void:
 	escaping = false
 	resolved = true
 	if is_instance_valid(creature):
-		_update_creature(2.4)
-		feed_clock = 0.45
+		creature.queue_free()
+		creature = null
+		creature_skeleton = null
 	_make_stain()
 	if is_instance_valid(actor):
 		_pose_body(1.0)
@@ -515,9 +516,6 @@ func restore_after() -> void:
 	resolved = true
 	_make_stain()
 	_pose_body(1.0)
-	_make_creature()
-	_update_creature(2.4)
-	feed_clock = 0.45
 	_ensure_ritual()
 	ritual.finish_ritual()
 	call_deferred("_restore_hiding_if_near")

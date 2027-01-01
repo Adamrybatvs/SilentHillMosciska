@@ -112,7 +112,7 @@ func place(pos: Vector3, forward: Vector3) -> void:
 	velocity = Vector3.ZERO
 	var flat := Vector3(forward.x, 0, forward.z).normalized()
 	rotation.y = atan2(-flat.x, -flat.z)
-	cam.rotation.x = asin(clamp(forward.normalized().y, -1.0, 1.0))
+	cam.rotation = Vector3(asin(clamp(forward.normalized().y, -1.0, 1.0)), 0.0, 0.0)
 
 
 func jump_to_view(view_name: String) -> void:
@@ -171,6 +171,7 @@ func _stand_up_now() -> void:
 	step_lag = 0.0
 	if cam:
 		cam.position = Vector3(0, EYE, 0)
+		cam.rotation.y = 0.0
 		cam.rotation.z = 0.0
 
 

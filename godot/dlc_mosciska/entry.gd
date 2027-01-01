@@ -100,11 +100,14 @@ func _save_game() -> void:
 	var pos := player.global_position
 	var forward := -camera.global_basis.z
 	var atmo := world.get_node_or_null("Atmosphere")
+	var director := world.get_node_or_null("StoryDirector")
 	var data := {"version": 1, "when": Time.get_datetime_string_from_system(),
 		"at": [pos.x, pos.y, pos.z], "forward": [forward.x, forward.y, forward.z],
 		"zenon_dialogue_done": bool(intro.call("is_zenon_dialogue_done")),
 		"zenon_ambush_seen": bool(intro.call("is_zenon_ambush_seen")),
 		"zenon_ritual_seen": bool(intro.call("is_zenon_ambush_seen")),
+		"story_stage": int(director.call("get_stage")) if director != null else 0,
+		"player_hp": float(director.call("get_hp")) if director != null else 65.0,
 		"inventory": player.get("inventory"), "torch": atmo != null and atmo.get("torch_on") == true}
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("user://dlc_saves"))
 	var fresh := SAVE_PATH + ".new"
@@ -146,4 +149,7 @@ func _restore_game() -> void:
 	var atmo := world.get_node_or_null("Atmosphere")
 	if atmo != null:
 		atmo.call("set_flashlight", bool(data.get("torch", false)))
+	var director := world.get_node_or_null("StoryDirector")
+	if director != null:
+		director.call("restore_stage", int(data.get("story_stage", 0)), float(data.get("player_hp", 65.0)))
 

@@ -59,6 +59,11 @@ func _ready() -> void:
 	add_child(gear)
 	add_child(preload("res://characters/lemiesz/lemiesz.gd").new())
 	add_child(preload("res://story/thoughts.gd").new())
+	if dlc_mode:
+		var director := (load("res://dlc_mosciska/story_director.gd") as Script).new() as Node3D
+		director.name = "StoryDirector"
+		add_child(director)
+		director.call_deferred("setup", player, get_node_or_null("LasDrzewaZycia"))
 	var shots := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--shots="):
