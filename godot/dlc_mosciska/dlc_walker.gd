@@ -401,6 +401,10 @@ func pose_sitting(driving := false) -> void:
 		"henas":
 			# Henas bone space: +X right, +Y up, looks along -Z (from body.gd).
 			# Forward hip swing is +X, knee bend back is -X, reaching arm forward is +X.
+			if is_instance_valid(skel):
+				for mc in skel.get_children():
+					if mc is MeshInstance3D:
+						(mc as MeshInstance3D).extra_cull_margin = 0.6
 			_bend("hip_l", Vector3(1.42, 0.0, 0.0))
 			_bend("hip_r", Vector3(1.42, 0.0, 0.0))
 			_bend("knee_l", Vector3(-1.42, 0.0, 0.0))

@@ -19,10 +19,13 @@ const CRASH_POINT := Vector3(674.2, 0.0, -67.3)
 const GOLF_REST := Vector3(670.2, 0.04, -74.2)
 const TREE_POS := Vector3(1110.0, 0.0, -108.0)
 const STADION_POS := Vector3(195.0, 0.04, 26.35)
-const BARRIER_CENTER := Vector3(95.0, 0.0, 5.0)
-const BARRIER_RADIUS := 145.0
-const CELLAR_POS := Vector3(145.0, 0.0, -14.0)
-const PADDOCK_POS := Vector3(82.0, 0.0, 14.0)
+const BARRIER_CENTER := Vector3(45.0, 0.0, 5.0)
+const BARRIER_RADIUS := 195.0
+const SOLTYS_SIGN_POS := Vector3(-50.5, 2.25, 26.78)
+const SOLTYS_GATE_SIGN_POS := Vector3(-51.15, 1.56, 21.85)
+const CELLAR_POS := Vector3(-53.4, 0.0, 33.6)
+const CELLAR_INTERIOR_POS := Vector3(-53.4, -14.0, 33.6)
+const PADDOCK_POS := Vector3(82.0, 0.0, 19.5)
 const URSUS_START := Vector3(165.0, 0.0, 11.35)
 
 var player: CharacterBody3D
@@ -68,9 +71,26 @@ var _hit_timer := 0.0
 var _hit_flash := 0.0
 var _crack_amount := 0.0
 
+var _soltys_house_sign: Node3D
+var _soltys_gate_sign: Node3D
 var _cellar: Node3D
+var _cellar_interior: Node3D
+var _in_cellar := false
+var _cellar_scene_started := false
+var _cellar_scene_done := false
+var _bulb_flicker_t := 0.0
+var _window_scare_t := -1.0
+var _lamp_buzz_player: AudioStreamPlayer
+var _fade_layer: CanvasLayer
+var _fade_rect: ColorRect
+var _fade_alpha := 0.0
+var _fade_target := 0.0
 var _paddock: Node3D
 var _horse: Node3D
+var _horse_scare_t := -1.0
+var _roof_scare_t := -1.0
+var _tile_vel := Vector3.ZERO
+var _tile_landed := false
 var _ursus: Node3D
 var _ursus_curve: Curve3D
 var _janusz_mounted: Node3D
@@ -92,7 +112,74 @@ func setup(p: CharacterBody3D, f: Node3D) -> void:
 	hud.name = "DlcHud"
 	add_child(hud)
 	hud.setup(player)
+	_build_fade_overlay()
+	_spawn_soltys_property()
 	_enter_stage(stage)
+
+
+func _build_fade_overlay() -> void:
+	if is_instance_valid(_fade_layer):
+		return
+	_fade_layer = CanvasLayer.new()
+	_fade_layer.layer = 35
+	add_child(_fade_layer)
+	_fade_rect = ColorRect.new()
+	_fade_rect.color = Color(0.02, 0.02, 0.03, 0.0)
+	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_fade_layer.add_child(_fade_rect)
+
+
+func _spawn_soltys_property() -> void:
+	if not is_instance_valid(_soltys_house_sign):
+		_soltys_house_sign = Placeholders.make_soltys_house_sign()
+		add_child(_soltys_house_sign)
+		_soltys_house_sign.global_position = SOLTYS_SIGN_POS
+	if not is_instance_valid(_soltys_gate_sign):
+		_soltys_gate_sign = Placeholders.make_soltys_gate_sign()
+		add_child(_soltys_gate_sign)
+		_soltys_gate_sign.global_position = SOLTYS_GATE_SIGN_POS
+	if not is_instance_valid(_cellar):
+		_cellar = Placeholders.make_cellar_hatch()
+		add_child(_cellar)
+		_cellar.global_position = CELLAR_POS
+		_cellar.rotation.y = 0.0
+	if not is_instance_valid(_cellar_interior):
+		_cellar_interior = Placeholders.make_cellar_underground()
+		add_child(_cellar_interior)
+		_cellar_interior.global_position = CELLAR_INTERIOR_POS
+		_cellar_interior.rotation.y = 0.0
+
+
+func _play_sfx(res_path: String, volume_db := -4.0, pitch := 1.0) -> void:
+	if not ResourceLoader.exists(res_path):
+		return
+	var stream := load(res_path) as AudioStream
+	if stream == null:
+		return
+	var asp := AudioStreamPlayer.new()
+	asp.stream = stream
+	asp.volume_db = volume_db
+	asp.pitch_scale = pitch
+	add_child(asp)
+	asp.finished.connect(asp.queue_free)
+	asp.play()
+
+
+func _set_lamp_buzz(active: bool) -> void:
+	if active:
+		if not is_instance_valid(_lamp_buzz_player) and ResourceLoader.exists("res://audio/lamp_buzz.wav"):
+			var stream := load("res://audio/lamp_buzz.wav") as AudioStream
+			if stream != null:
+				_lamp_buzz_player = AudioStreamPlayer.new()
+				_lamp_buzz_player.stream = stream
+				_lamp_buzz_player.volume_db = -14.0
+				add_child(_lamp_buzz_player)
+		if is_instance_valid(_lamp_buzz_player) and not _lamp_buzz_player.playing:
+			_lamp_buzz_player.play()
+	else:
+		if is_instance_valid(_lamp_buzz_player) and _lamp_buzz_player.playing:
+			_lamp_buzz_player.stop()
 
 
 func get_stage() -> int:
@@ -112,7 +199,7 @@ func restore_stage(saved_stage: int, saved_hp: float) -> void:
 
 
 func _clear_dynamic() -> void:
-	for n in [_bezimienny, _elite_root, _barrier_dome, _attackers_root, _cellar, _paddock, _horse, _ursus, _janusz_mounted, _grzes_straining, _soltys_node, _janusz_node, _grzes_node]:
+	for n in [_bezimienny, _elite_root, _barrier_dome, _attackers_root, _paddock, _horse, _ursus, _janusz_mounted, _grzes_straining, _soltys_node, _janusz_node, _grzes_node]:
 		if is_instance_valid(n):
 			n.queue_free()
 	_bezimienny = null
@@ -129,9 +216,12 @@ func _clear_dynamic() -> void:
 	_barrier_dome = null
 	_barrier_mat = null
 	_attackers_root = null
-	_cellar = null
 	_paddock = null
 	_horse = null
+	_horse_scare_t = -1.0
+	_roof_scare_t = -1.0
+	_tile_vel = Vector3.ZERO
+	_tile_landed = false
 	_ursus = null
 	_janusz_mounted = null
 	_grzes_straining = null
@@ -144,6 +234,12 @@ func _clear_dynamic() -> void:
 	_bez_spawned = false
 	_elite_triggered = false
 	_barrier_shattered = false
+	_in_cellar = false
+	_cellar_scene_started = false
+	_cellar_scene_done = false
+	_window_scare_t = -1.0
+	_set_lamp_buzz(false)
+	_reset_cellar_visuals()
 
 
 func _enter_stage(s: int) -> void:
@@ -165,7 +261,7 @@ func _enter_stage(s: int) -> void:
 		4:
 			_raise_barrier_and_attackers()
 			_spawn_cellar()
-			hud.set_objective("Idź do Piwniczki Sołtysa po miecze i zbroje z Grunwaldu [E]")
+			hud.set_objective("Idź do domu Sołtysa Andrzeja — wejdź do piwniczki na podwórku [E]")
 		5:
 			_raise_barrier_and_attackers()
 			_spawn_cellar()
@@ -211,7 +307,29 @@ func _process(delta: float) -> void:
 		_update_departure(delta)
 		return
 
+	if is_instance_valid(_fade_rect):
+		if _fade_alpha != _fade_target:
+			_fade_alpha = move_toward(_fade_alpha, _fade_target, delta * 2.8)
+			_fade_rect.color.a = _fade_alpha
+
+	if _in_cellar:
+		_update_cellar_fx(delta)
+
+	if _horse_scare_t >= 0.0:
+		_update_horse_corner_scare(delta)
+
+	if _roof_scare_t >= 0.0:
+		_update_roof_scare(delta)
+
 	var ppos := player.global_position
+	if _in_cellar:
+		var exit_pos := CELLAR_INTERIOR_POS + Vector3(2.40, 0.0, 2.15)
+		if not hud.is_dialogue_active() and ppos.distance_to(exit_pos) < 3.6:
+			hud.set_prompt("[E] Wyjdź z piwniczki na podwórko")
+		else:
+			hud.set_prompt("")
+		return
+
 	match stage:
 		0:
 			if not is_instance_valid(_intro) and is_instance_valid(forest):
@@ -229,6 +347,8 @@ func _process(delta: float) -> void:
 			var dist_golf := ppos.distance_to(GOLF_REST)
 			if _bez_spawned and dist_golf < 4.8:
 				hud.set_prompt("[E] Schowaj się w bagażniku Golfa")
+			elif ppos.distance_to(CELLAR_POS) < 4.8:
+				hud.set_prompt("[E] Zejdź do piwniczki Sołtysa")
 			else:
 				hud.set_prompt("")
 		2:
@@ -237,25 +357,34 @@ func _process(delta: float) -> void:
 				_play_scene_07()
 			elif not _elite_triggered and dist_elite < 11.0:
 				hud.set_prompt("[E] Podejdź do Elity Mościsk")
+			elif ppos.distance_to(CELLAR_POS) < 4.8:
+				hud.set_prompt("[E] Zejdź do piwniczki Sołtysa")
 			else:
 				hud.set_prompt("")
 		4:
-			if ppos.distance_to(CELLAR_POS) < 5.5:
-				hud.set_prompt("[E] Zabierz miecze i zbroje z Grunwaldu")
+			if ppos.distance_to(CELLAR_POS) < 4.8:
+				hud.set_prompt("[E] Otwórz kłódkę i zejdź do piwniczki Sołtysa" if not _cellar_scene_started else "[E] Zejdź do piwniczki Sołtysa")
 			else:
 				hud.set_prompt("")
 		5:
-			if ppos.distance_to(PADDOCK_POS) < 6.2:
-				hud.set_prompt("[E] Przygotuj konia dla Janusza Roli")
+			if ppos.distance_to(PADDOCK_POS) < 7.2:
+				hud.set_prompt("[E] Podejdź do stajni Janusza Roli")
+			elif ppos.distance_to(CELLAR_POS) < 4.8:
+				hud.set_prompt("[E] Zejdź do piwniczki Sołtysa")
 			else:
 				hud.set_prompt("")
 		6:
 			if ppos.distance_to(URSUS_START) < 7.2:
 				hud.set_prompt("[E] Wsiądź na przyczepę Ursusa C-330")
+			elif ppos.distance_to(CELLAR_POS) < 4.8:
+				hud.set_prompt("[E] Zejdź do piwniczki Sołtysa")
 			else:
 				hud.set_prompt("")
 		_:
-			hud.set_prompt("")
+			if ppos.distance_to(CELLAR_POS) < 4.8:
+				hud.set_prompt("[E] Zejdź do piwniczki Sołtysa")
+			else:
+				hud.set_prompt("")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -266,27 +395,48 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.keycode != KEY_E:
 		return
 	var ppos := player.global_position
+	if _in_cellar:
+		if ppos.distance_to(CELLAR_INTERIOR_POS + Vector3(2.40, 0.0, 2.15)) < 3.6:
+			get_viewport().set_input_as_handled()
+			_exit_cellar()
+		return
 	match stage:
 		1:
 			if _bez_spawned and ppos.distance_to(GOLF_REST) < 4.8:
 				get_viewport().set_input_as_handled()
 				_start_trunk_sequence()
+			elif ppos.distance_to(CELLAR_POS) < 4.8:
+				get_viewport().set_input_as_handled()
+				_enter_cellar()
 		2:
 			if not _elite_triggered and ppos.distance_to(STADION_POS) < 11.0:
 				get_viewport().set_input_as_handled()
 				_play_scene_07()
-		4:
-			if ppos.distance_to(CELLAR_POS) < 5.5:
+			elif ppos.distance_to(CELLAR_POS) < 4.8:
 				get_viewport().set_input_as_handled()
-				_collect_grunwald_gear()
+				_enter_cellar()
+		4:
+			if ppos.distance_to(CELLAR_POS) < 4.8:
+				get_viewport().set_input_as_handled()
+				_enter_cellar()
 		5:
-			if ppos.distance_to(PADDOCK_POS) < 6.2:
+			if ppos.distance_to(PADDOCK_POS) < 7.2:
 				get_viewport().set_input_as_handled()
 				_prepare_horse()
+			elif ppos.distance_to(CELLAR_POS) < 4.8:
+				get_viewport().set_input_as_handled()
+				_enter_cellar()
 		6:
 			if ppos.distance_to(URSUS_START) < 7.2:
 				get_viewport().set_input_as_handled()
 				_start_departure()
+			elif ppos.distance_to(CELLAR_POS) < 4.8:
+				get_viewport().set_input_as_handled()
+				_enter_cellar()
+		_:
+			if ppos.distance_to(CELLAR_POS) < 4.8:
+				get_viewport().set_input_as_handled()
+				_enter_cellar()
 
 
 # ---------------------------------------------------------------------------
@@ -584,17 +734,19 @@ func _dispatch_elite_groups() -> void:
 			_walkers.append(w)
 		g2_idx += 1
 
-	# Group 3 (Sołtys Andrzej, Janusz Rola) -> physically walk to Piwniczka Sołtysa
+	# Group 3 (Sołtys Andrzej, Janusz Rola) -> physically walk along the road to Sołtys's house yard
 	var soltys: Node3D = _elite_nodes.get("soltys")
 	if is_instance_valid(soltys):
 		_soltys_node = soltys
 		var ws := DlcWalker.new(soltys)
 		var path_s: Array[Vector3] = [
 			Vector3(182.0, 0.0, 11.35),
-			Vector3(155.0, 0.0, 4.0),
-			CELLAR_POS + Vector3(-1.8, 0.0, 2.2),
+			Vector3(60.0, 0.0, 11.35),
+			Vector3(-53.2, 0.0, 11.35),
+			Vector3(-53.2, 0.0, 22.5),
+			CELLAR_POS + Vector3(-1.4, 0.0, -1.6),
 		]
-		ws.walk_to(path_s, 2.35, CELLAR_POS + Vector3(0.0, 0.0, 4.0), false)
+		ws.walk_to(path_s, 3.6, CELLAR_POS, false)
 		_walkers.append(ws)
 
 	var janusz: Node3D = _elite_nodes.get("janusz")
@@ -603,10 +755,12 @@ func _dispatch_elite_groups() -> void:
 		var wj := DlcWalker.new(janusz)
 		var path_j: Array[Vector3] = [
 			Vector3(182.0, 0.0, 12.2),
-			Vector3(157.0, 0.0, 3.6),
-			CELLAR_POS + Vector3(2.5, 0.0, 2.3),
+			Vector3(60.0, 0.0, 12.0),
+			Vector3(-53.8, 0.0, 11.8),
+			Vector3(-53.8, 0.0, 22.8),
+			CELLAR_POS + Vector3(1.5, 0.0, -1.4),
 		]
-		wj.walk_to(path_j, 2.25, CELLAR_POS + Vector3(0.0, 0.0, 4.0), false)
+		wj.walk_to(path_j, 3.5, CELLAR_POS, false)
 		_walkers.append(wj)
 
 	# Duch Grzegorza Szulca smoothly floats east to his barrier post
@@ -625,59 +779,197 @@ func _dispatch_elite_groups() -> void:
 
 
 # ---------------------------------------------------------------------------
-# SCENA 09A — PIWNICZKA SOLTYSA
+# SCENA 09A — PIWNICZKA SOLTYSA (POD ZIEMIĄ)
 # ---------------------------------------------------------------------------
-func _spawn_cellar() -> void:
+func _reset_cellar_visuals() -> void:
 	if is_instance_valid(_cellar):
-		return
-	_cellar = Placeholders.make_grunwald_cellar()
-	add_child(_cellar)
-	_cellar.global_position = CELLAR_POS
-	_cellar.rotation.y = 0.0
+		var lid := _cellar.get_node_or_null("HatchLid") as Node3D
+		if lid != null:
+			lid.rotation.x = 0.0
+		var padlock := _cellar.get_node_or_null("HatchLid/Padlock") as Node3D
+		if padlock != null:
+			padlock.visible = true
+	if is_instance_valid(_cellar_interior):
+		var hand := _cellar_interior.get_node_or_null("MalaDlon") as Node3D
+		if hand != null:
+			hand.visible = false
+			hand.position = Vector3(0.0, 2.12, -3.445)
+		var wl := _cellar_interior.get_node_or_null("WindowLight") as OmniLight3D
+		if wl != null:
+			wl.light_energy = 0.25
 
+
+func _spawn_cellar() -> void:
+	_spawn_soltys_property()
 	if not is_instance_valid(_soltys_node):
 		_soltys_node = Placeholders.make_humanoid("Sołtys Andrzej", Color("524234"), Color("2b231b"))
 		add_child(_soltys_node)
-		_soltys_node.global_position = CELLAR_POS + Vector3(-1.8, 0.0, 2.2)
-		_soltys_node.look_at(CELLAR_POS + Vector3(0.0, 0.0, 4.0), Vector3.UP, true)
+		_soltys_node.global_position = CELLAR_POS + Vector3(-1.4, 0.0, -1.6)
+		_soltys_node.look_at(CELLAR_POS, Vector3.UP, true)
 
 	if stage == 4 and not is_instance_valid(_janusz_node):
 		_janusz_node = Placeholders.make_humanoid("Janusz Rola", Color("493b2f"), Color("241d17"))
 		add_child(_janusz_node)
-		_janusz_node.global_position = CELLAR_POS + Vector3(2.5, 0.0, 2.3)
-		_janusz_node.look_at(CELLAR_POS + Vector3(0.0, 0.0, 4.0), Vector3.UP, true)
+		_janusz_node.global_position = CELLAR_POS + Vector3(1.5, 0.0, -1.4)
+		_janusz_node.look_at(CELLAR_POS, Vector3.UP, true)
 
 
-func _collect_grunwald_gear() -> void:
+func _pulse_fade(mid_action: Callable) -> void:
+	_fade_target = 1.0
+	_fade_alpha = 0.85
+	if is_instance_valid(_fade_rect):
+		_fade_rect.color.a = _fade_alpha
+	if mid_action.is_valid():
+		mid_action.call()
+	get_tree().create_timer(0.18).timeout.connect(func():
+		_fade_target = 0.0
+	)
+
+
+func _enter_cellar() -> void:
+	_spawn_soltys_property()
 	hud.set_prompt("")
+	_play_sfx("res://audio/night_far/gate.mp3", -5.0, 0.92)
+	if is_instance_valid(_cellar):
+		var lid := _cellar.get_node_or_null("HatchLid") as Node3D
+		if lid != null:
+			lid.rotation.x = 1.38
+		var padlock := _cellar.get_node_or_null("HatchLid/Padlock") as Node3D
+		if padlock != null:
+			padlock.visible = false
+
+	_pulse_fade(func():
+		_in_cellar = true
+		_set_lamp_buzz(true)
+		player.call("place", CELLAR_INTERIOR_POS + Vector3(0.0, 1.70, 1.85), Vector3(0.0, 0.0, -1.0))
+		if stage == 4 and not _cellar_scene_started:
+			_cellar_scene_started = true
+			_walkers.clear()
+			if not is_instance_valid(_soltys_node):
+				_soltys_node = Placeholders.make_humanoid("Sołtys Andrzej", Color("524234"), Color("2b231b"))
+				add_child(_soltys_node)
+			if not is_instance_valid(_janusz_node):
+				_janusz_node = Placeholders.make_humanoid("Janusz Rola", Color("493b2f"), Color("241d17"))
+				add_child(_janusz_node)
+			_soltys_node.global_position = CELLAR_INTERIOR_POS + Vector3(-1.35, 0.0, -0.55)
+			_soltys_node.look_at(CELLAR_INTERIOR_POS + Vector3(0.0, 0.0, 1.85), Vector3.UP, true)
+			_janusz_node.global_position = CELLAR_INTERIOR_POS + Vector3(1.35, 0.0, -0.35)
+			_janusz_node.look_at(CELLAR_INTERIOR_POS + Vector3(0.0, 0.0, 1.85), Vector3.UP, true)
+			_play_scene_09a()
+	)
+
+
+func _exit_cellar() -> void:
+	hud.set_prompt("")
+	_play_sfx("res://audio/night_far/gate.mp3", -5.0, 1.05)
+	_set_lamp_buzz(false)
+	_pulse_fade(func():
+		_in_cellar = false
+		_window_scare_t = -1.0
+		player.call("place", CELLAR_POS + Vector3(0.0, 1.70, -2.5), Vector3(0.0, 0.0, -1.0))
+		if stage == 4 and _cellar_scene_done:
+			_spawn_paddock()
+			if is_instance_valid(_janusz_node):
+				_janusz_node.global_position = CELLAR_POS + Vector3(1.5, 0.0, -1.4)
+				var wj := DlcWalker.new(_janusz_node)
+				var path_j: Array[Vector3] = [
+					Vector3(-53.2, 0.0, 22.5),
+					Vector3(-53.2, 0.0, 11.35),
+					Vector3(78.5, 0.0, 11.35),
+					PADDOCK_POS + Vector3(1.4, 0.0, -4.4),
+				]
+				wj.walk_to(path_j, 3.6, PADDOCK_POS, false)
+				_walkers.append(wj)
+			if is_instance_valid(_soltys_node):
+				_soltys_node.global_position = CELLAR_POS + Vector3(-1.4, 0.0, -1.6)
+				var ws := DlcWalker.new(_soltys_node)
+				var path_s: Array[Vector3] = [
+					Vector3(-53.2, 0.0, 22.5),
+					Vector3(-53.2, 0.0, 11.35),
+					Vector3(76.0, 0.0, 11.35),
+					PADDOCK_POS + Vector3(-1.6, 0.0, -4.4),
+				]
+				ws.walk_to(path_s, 3.4, PADDOCK_POS, false)
+				_walkers.append(ws)
+			_enter_stage(5)
+	)
+
+
+func _grant_grunwald_equipment() -> void:
 	var inv: Array = player.get("inventory")
-	for item in ["Miecz z Grunwaldu", "Zbroja z Grunwaldu"]:
+	var newly_added := false
+	for item in ["Miecz", "Kolczuga", "Hełm"]:
 		if not inv.has(item):
 			inv.append(item)
-	hud.show_toast("Zebrano: Miecz z Grunwaldu i Zbroję z Grunwaldu!", 4.2)
+			newly_added = true
+	if newly_added:
+		hud.show_toast("EKWIPUNEK: MIECZ, KOLCZUGA, HEŁM", 4.5)
+
+
+func _trigger_cellar_window_scare() -> void:
+	_window_scare_t = 0.0
+	_play_sfx("res://audio/night_far/drag.mp3", -2.0, 1.15)
+	var win_target := CELLAR_INTERIOR_POS + Vector3(0.0, 2.15, -3.4)
+	if is_instance_valid(_soltys_node):
+		_soltys_node.look_at(Vector3(win_target.x, _soltys_node.global_position.y, win_target.z), Vector3.UP, true)
+	if is_instance_valid(_janusz_node):
+		_janusz_node.look_at(Vector3(win_target.x, _janusz_node.global_position.y, win_target.z), Vector3.UP, true)
+
+
+func _update_cellar_fx(delta: float) -> void:
+	if not is_instance_valid(_cellar_interior):
+		return
+	_bulb_flicker_t += delta
+	var bulb_light := _cellar_interior.get_node_or_null("BulbLight") as OmniLight3D
+	var bulb_mesh := _cellar_interior.get_node_or_null("BulbMesh") as MeshInstance3D
+	var wave := sin(_bulb_flicker_t * 17.0) * sin(_bulb_flicker_t * 7.3)
+	var dip := 0.25 if wave > 0.72 else (0.58 if wave > 0.55 else 1.0)
+	if _window_scare_t >= 0.0 and _window_scare_t < 0.35:
+		dip = 0.18
+	var energy := (4.8 + sin(_bulb_flicker_t * 3.2) * 0.4) * dip
+	if bulb_light != null:
+		bulb_light.light_energy = energy
+	if bulb_mesh != null and bulb_mesh.material_override is StandardMaterial3D:
+		(bulb_mesh.material_override as StandardMaterial3D).emission_energy_multiplier = energy * 1.1
+
+	if _window_scare_t >= 0.0:
+		_window_scare_t += delta
+		var hand := _cellar_interior.get_node_or_null("MalaDlon") as Node3D
+		var wl := _cellar_interior.get_node_or_null("WindowLight") as OmniLight3D
+		if hand != null:
+			if _window_scare_t < 2.6:
+				hand.visible = true
+				hand.position = Vector3(sin(_window_scare_t * 32.0) * 0.015 * maxf(0.0, 1.0 - _window_scare_t * 3.0), 2.12, -3.445)
+			elif _window_scare_t < 3.4:
+				hand.visible = true
+				hand.position.y = lerpf(2.12, 1.55, (_window_scare_t - 2.6) / 0.8)
+			else:
+				hand.visible = false
+				_window_scare_t = -1.0
+		if wl != null:
+			wl.light_energy = 3.2 if _window_scare_t >= 0.0 and _window_scare_t < 2.6 else lerpf(3.2, 0.25, clampf((_window_scare_t - 2.6) / 0.8, 0.0, 1.0)) if _window_scare_t >= 2.6 else 0.25
+
+
+func _play_scene_09a() -> void:
 	hud.play_dialogue([
-		{"speaker": "Sołtys Andrzej", "text": "Prosto spod Grunwaldu, panie! Ciężkie, ale potwora przetnie na pół.", "duration": 4.2},
-		{"speaker": "Janusz Rola", "text": "Ja idę do siebie po konia. Zbieramy się zaraz na drodze pod Ursusem!", "duration": 4.2},
+		{"speaker": "", "text": "Andrzej otwiera kłódkę i podnosi klapę. Schodzą we trzech. Żarówka mruga, a w kurzu stoją zbroje i miecze.", "duration": 5.2, "on_show": func(): _play_sfx("res://audio/night_far/cellar.mp3", -5.0, 1.0)},
+		{"speaker": "Janusz Rola", "text": "Andrzej... skąd ty to masz?", "duration": 3.4},
+		{"speaker": "Sołtys Andrzej", "text": "Spod Grunwaldu.", "duration": 2.8},
+		{"speaker": "Janusz Rola", "text": "Byłeś pod Grunwaldem?", "duration": 3.0},
+		{"speaker": "Sołtys Andrzej", "text": "Sołtys bywa na różnych zebraniach. (rzuca Graczowi kolczugę) Zakładaj.", "duration": 4.8},
+		{"speaker": "Gracz", "text": "(ugina się) Ile to waży?", "duration": 3.0},
+		{"speaker": "Sołtys Andrzej", "text": "Mniej niż trumna.", "duration": 2.8},
+		{"speaker": "", "text": "[EKWIPUNEK: MIECZ, KOLCZUGA, HEŁM]", "duration": 3.2, "on_show": func(): _grant_grunwald_equipment()},
+		{"speaker": "", "text": "Janusz próbuje dopiąć napierśnik na brzuchu.", "duration": 3.4},
+		{"speaker": "Janusz Rola", "text": "Skurczył się.", "duration": 2.8},
+		{"speaker": "Sołtys Andrzej", "text": "Od sześciuset lat leży i akurat dzisiaj się skurczył.", "duration": 4.2},
+		{"speaker": "", "text": "Coś uderza w okienko piwniczne. Za brudną szybą mała dłoń. Po chwili znika.", "duration": 4.6, "on_show": func(): _trigger_cellar_window_scare()},
+		{"speaker": "Gracz", "text": "Mówiliście, że bariera trzyma.", "duration": 3.4},
+		{"speaker": "Sołtys Andrzej", "text": "(patrzy na okienko) Od tej strony miała trzymać najmocniej. Ruszamy.", "duration": 4.6},
 	], func():
-		# Walk Janusz to his paddock and Sołtys toward the Ursus staging point
-		if is_instance_valid(_janusz_node):
-			var wj := DlcWalker.new(_janusz_node)
-			var path_j: Array[Vector3] = [
-				Vector3(135.0, 0.0, 11.35),
-				Vector3(82.0, 0.0, 11.35),
-				PADDOCK_POS + Vector3(0.0, 0.0, -4.5),
-			]
-			wj.walk_to(path_j, 2.4, PADDOCK_POS, false)
-			_walkers.append(wj)
-		if is_instance_valid(_soltys_node):
-			var ws := DlcWalker.new(_soltys_node)
-			var path_s: Array[Vector3] = [
-				Vector3(145.0, 0.0, 11.35),
-				Vector3(161.0, 0.0, 14.0),
-			]
-			ws.walk_to(path_s, 2.1, URSUS_START, false)
-			_walkers.append(ws)
-		_enter_stage(5)
+		_grant_grunwald_equipment()
+		_cellar_scene_done = true
+		hud.set_objective("Wyjdź z piwniczki schodami [E] i idź na posesję Janusza Roli")
 	)
 
 
@@ -690,21 +982,139 @@ func _spawn_paddock() -> void:
 	_paddock = Placeholders.make_paddock()
 	add_child(_paddock)
 	_paddock.global_position = PADDOCK_POS
-	_paddock.rotation.y = PI
+	_paddock.rotation.y = 0.0
 
 	if not is_instance_valid(_horse):
 		_horse = Placeholders.make_horse()
 		add_child(_horse)
-		_horse.global_position = PADDOCK_POS + Vector3(0.0, 0.0, -0.6)
-		_horse.rotation.y = 0.4
+		_horse.global_position = PADDOCK_POS + Vector3(0.0, 0.0, 0.4)
+		_horse.rotation.y = PI
 		_horse_walker = DlcWalker.new(_horse)
+
+
+func _trigger_horse_corner_scare() -> void:
+	_horse_scare_t = 0.0
+
+
+func _update_horse_corner_scare(delta: float) -> void:
+	if not is_instance_valid(_horse):
+		_horse_scare_t = -1.0
+		return
+	_horse_scare_t += delta
+	var u := clampf(_horse_scare_t / 1.8, 0.0, 1.0)
+	var start_p := PADDOCK_POS + Vector3(0.0, 0.0, 0.4)
+	var corner_p := PADDOCK_POS + Vector3(-2.6, 0.0, 1.8)
+	_horse.global_position = start_p.lerp(corner_p, smoothstep(0.0, 1.0, u))
+	var roof_look := PADDOCK_POS + Vector3(0.4, 0.0, 5.2)
+	_horse.look_at(roof_look, Vector3.UP, true)
+	var head := _horse.get_node_or_null("horse_head") as Node3D
+	if head != null:
+		head.rotation.x = lerpf(0.0, -0.58, smoothstep(0.0, 1.0, u))
+	if _horse_walker != null and u < 1.0:
+		_horse_walker.animate_step(delta * 2.1, false)
+	if _horse_scare_t >= 2.2:
+		_horse_scare_t = -1.0
+
+
+func _trigger_roof_scare() -> void:
+	_roof_scare_t = 0.0
+	_tile_landed = false
+	_tile_vel = Vector3(0.25, 0.4, -1.35)
+	if is_instance_valid(_paddock):
+		var creature := _paddock.get_node_or_null("Stajnia/StworNaDachu") as Node3D
+		if creature != null:
+			creature.visible = true
+			creature.position = Vector3(-2.4, 4.18, 5.05)
+		var tile := _paddock.get_node_or_null("Stajnia/SpadajacaDachowka") as Node3D
+		if tile != null:
+			tile.position = Vector3(0.95, 2.86, 3.22)
+			tile.rotation = Vector3.ZERO
+	_play_sfx("res://audio/night_far/cackle.mp3", -3.0, 1.08)
+
+
+func _update_roof_scare(delta: float) -> void:
+	if not is_instance_valid(_paddock):
+		_roof_scare_t = -1.0
+		return
+	_roof_scare_t += delta
+	var creature := _paddock.get_node_or_null("Stajnia/StworNaDachu") as Node3D
+	if creature != null:
+		var u := clampf(_roof_scare_t / 1.55, 0.0, 1.0)
+		creature.position = Vector3(lerpf(-2.4, 3.6, u), 4.18 + absf(sin(u * 18.0)) * 0.08, 5.05)
+		creature.rotation.y = PI * 0.5
+		if u >= 1.0:
+			creature.visible = false
+	var tile := _paddock.get_node_or_null("Stajnia/SpadajacaDachowka") as Node3D
+	if tile != null and not _tile_landed:
+		_tile_vel.y -= 9.8 * delta
+		tile.position += _tile_vel * delta
+		tile.rotation.x += 5.2 * delta
+		tile.rotation.z += 2.1 * delta
+		if tile.position.y <= 0.04:
+			tile.position.y = 0.04
+			tile.rotation = Vector3(0.02, 0.4, 0.04)
+			_tile_landed = true
+			_play_sfx("res://audio/night_far/gate.mp3", -7.0, 1.85)
+	if _roof_scare_t >= 2.2 and _tile_landed:
+		_roof_scare_t = -1.0
+
+
+func _janusz_grab_sword() -> void:
+	if not is_instance_valid(_janusz_node):
+		return
+	var roof_look := PADDOCK_POS + Vector3(0.8, 0.0, 4.8)
+	_janusz_node.look_at(Vector3(roof_look.x, _janusz_node.global_position.y, roof_look.z), Vector3.UP, true)
+	if _janusz_node.get_node_or_null("HeldSword") == null:
+		var sword := Node3D.new()
+		sword.name = "HeldSword"
+		sword.position = Vector3(0.36, 1.05, 0.34)
+		sword.rotation = Vector3(-0.65, 0.0, -0.15)
+		var blade := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.055, 0.96, 0.022)
+		blade.mesh = bm
+		var sm := StandardMaterial3D.new()
+		sm.albedo_color = Color("cfd6dc")
+		sm.metallic = 0.88
+		sm.roughness = 0.25
+		blade.material_override = sm
+		blade.position = Vector3(0.0, 0.48, 0.0)
+		sword.add_child(blade)
+		var guard := MeshInstance3D.new()
+		var gm := BoxMesh.new()
+		gm.size = Vector3(0.24, 0.045, 0.045)
+		guard.mesh = gm
+		var gmat := StandardMaterial3D.new()
+		gmat.albedo_color = Color("cfa032")
+		gmat.metallic = 0.80
+		gmat.roughness = 0.35
+		guard.material_override = gmat
+		sword.add_child(guard)
+		_janusz_node.add_child(sword)
 
 
 func _prepare_horse() -> void:
 	hud.set_prompt("")
+	if not is_instance_valid(_janusz_node):
+		_janusz_node = Placeholders.make_humanoid("Janusz Rola", Color("493b2f"), Color("241d17"))
+		add_child(_janusz_node)
+	if not is_instance_valid(_soltys_node):
+		_soltys_node = Placeholders.make_humanoid("Sołtys Andrzej", Color("524234"), Color("2b231b"))
+		add_child(_soltys_node)
+	_janusz_node.global_position = PADDOCK_POS + Vector3(1.2, 0.0, -4.4)
+	_janusz_node.look_at(PADDOCK_POS + Vector3(0.0, 0.0, 2.0), Vector3.UP, true)
+	_soltys_node.global_position = PADDOCK_POS + Vector3(-1.5, 0.0, -4.4)
+	_soltys_node.look_at(PADDOCK_POS + Vector3(0.0, 0.0, 2.0), Vector3.UP, true)
+
 	hud.play_dialogue([
-		{"speaker": "Janusz Rola", "text": "Dobry koń, nie boi się ani mgły, ani traktora. Henas już nadjeżdża Ursusem C-330 od Mariana!", "duration": 5.0},
-		{"speaker": "Janusz Rola", "text": "Leć na drogę i pakuj się na przyczepę — ruszamy na Drzewo Życia!", "duration": 4.2},
+		{"speaker": "", "text": "Posesja Janusza Roli. Ze stajni słychać rżenie i walenie kopytami.", "duration": 4.4, "on_show": func(): _play_sfx("res://audio/night_far/beast.mp3", -5.0, 1.15)},
+		{"speaker": "Janusz Rola", "text": "Spokojnie, mały. Tatuś wrócił. W blachach, ale wrócił.", "duration": 4.2},
+		{"speaker": "", "text": "Koń cofa się w kąt. Nie patrzy na Janusza, tylko na dach.", "duration": 4.2, "on_show": func(): _trigger_horse_corner_scare()},
+		{"speaker": "Gracz", "text": "(szeptem) Panie Januszu... on coś widzi.", "duration": 3.6},
+		{"speaker": "", "text": "Na dachu przesuwa się coś małego. Dachówka spada. Krótki chichot.", "duration": 4.4, "on_show": func(): _trigger_roof_scare()},
+		{"speaker": "Janusz Rola", "text": "(chwyta miecz) Zejdź mi z dachu, gówniarzu! Dopiero kładziony!", "duration": 4.4, "on_show": func(): _janusz_grab_sword()},
+		{"speaker": "", "text": "Cisza. Z oddali odpala stary diesel: pyr, pyr, pyr.", "duration": 4.4, "on_show": func(): _play_sfx("res://dlc_mosciska/autobus_silnik.wav", -8.0, 0.60)},
+		{"speaker": "Sołtys Andrzej", "text": "Marian dał ursusa. Albo Henas go nie pytał. Janusz, na koń!", "duration": 4.6},
 	], func():
 		_enter_stage(6)
 		if is_instance_valid(_ursus):
@@ -772,6 +1182,7 @@ func _spawn_ursus_departure() -> void:
 	_ursus.add_child(henas)
 	henas.position = Vector3(0.0, 0.90, 0.50)
 	DlcWalker.new(henas).pose_sitting(true)
+	call_deferred("_reapply_henas_seat", henas)
 
 	# Crew seated along left & right wooden benches inside Przyczepa (bench top y = 1.36)
 	var trailer := _ursus.get_node_or_null("Przyczepa") as Node3D
@@ -854,6 +1265,11 @@ func _spawn_ursus_departure() -> void:
 	_flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_flash_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_flash_layer.add_child(_flash_rect)
+
+
+func _reapply_henas_seat(henas: Node3D) -> void:
+	if is_instance_valid(henas):
+		DlcWalker.new(henas).pose_sitting(true)
 
 
 func _start_departure() -> void:

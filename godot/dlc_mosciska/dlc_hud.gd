@@ -375,6 +375,9 @@ func _show_current_line() -> void:
 	_speaker_label.text = str(item.get("speaker", ""))
 	_text_label.text = str(item.get("text", ""))
 	_line_timer = maxf(2.2, float(item.get("duration", 4.5)))
+	var cb = item.get("on_show")
+	if cb is Callable and (cb as Callable).is_valid():
+		(cb as Callable).call()
 
 
 func _finish_dialogue() -> void:

@@ -717,57 +717,362 @@ static func make_ursus_c330_with_trailer() -> Node3D:
 	return root
 
 
-static func make_grunwald_cellar() -> Node3D:
+static func _add_static_box(parent: Node3D, size: Vector3, pos: Vector3, mat: Material, rot := Vector3.ZERO) -> MeshInstance3D:
+	var mi := _add_box(parent, size, pos, mat, rot)
+	var body := StaticBody3D.new()
+	body.position = pos
+	body.rotation = rot
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = size
+	cs.shape = sh
+	body.add_child(cs)
+	parent.add_child(body)
+	return mi
+
+
+static func make_soltys_house_sign() -> Node3D:
 	var root := Node3D.new()
-	root.name = "Piwniczka Sołtysa"
+	root.name = "TabliczkaSołtysa"
 
-	var stone := _make_mat(Color("5d5a54"), 0.94)
-	var wood := _make_mat(Color("4c3422"), 0.90)
-	var steel := _make_mat(Color("c2c8ce"), 0.28, 0.88)
-	var gold := _make_mat(Color("c99b32"), 0.35, 0.78)
-	var red := _make_mat(Color("8a1f19"), 0.65)
+	var frame_mat := _make_mat(Color("f4f1ea"), 0.35, 0.1)
+	var enamel_red := _make_mat(Color("9e1c1c"), 0.28, 0.18)
+	var dark_metal := _make_mat(Color("222326"), 0.65, 0.72)
 
-	# Earth-covered stone cellar mound & open arched wooden door
-	_add_box(root, Vector3(4.6, 2.35, 4.2), Vector3(0.0, 1.15, -1.6), stone)
-	_add_box(root, Vector3(5.0, 0.45, 4.6), Vector3(0.0, 2.45, -1.6), _make_mat(Color("2e3a22"), 0.96))
-	_add_box(root, Vector3(1.55, 1.95, 0.24), Vector3(0.0, 0.98, 0.52), _make_mat(Color("15110e"), 0.95))
-	_add_box(root, Vector3(1.10, 1.85, 0.14), Vector3(-1.18, 0.95, 0.85), wood, Vector3(0.0, 0.95, 0.0))
+	# Backing plate + white enamel border + Polish red enamel center (facing -Z toward the road)
+	_add_box(root, Vector3(0.84, 0.50, 0.035), Vector3(0.0, 0.0, 0.015), dark_metal)
+	_add_box(root, Vector3(0.78, 0.44, 0.026), Vector3(0.0, 0.0, -0.005), frame_mat)
+	_add_box(root, Vector3(0.71, 0.37, 0.022), Vector3(0.0, 0.0, -0.016), enamel_red)
 
-	# Weapon & armor rack outside entrance
-	var rack := Node3D.new()
-	rack.position = Vector3(1.75, 0.0, 1.25)
-	root.add_child(rack)
-	_add_box(rack, Vector3(1.9, 0.12, 0.45), Vector3(0.0, 0.08, 0.0), wood)
-	_add_box(rack, Vector3(0.12, 1.55, 0.12), Vector3(-0.82, 0.82, 0.0), wood)
-	_add_box(rack, Vector3(0.12, 1.55, 0.12), Vector3(0.82, 0.82, 0.0), wood)
-	_add_box(rack, Vector3(1.76, 0.12, 0.12), Vector3(0.0, 1.38, 0.0), wood)
+	# Brass corner rivets
+	var rivet_mat := _make_mat(Color("c9a24b"), 0.35, 0.85)
+	for rx in [-0.33, 0.33]:
+		for ry in [-0.16, 0.16]:
+			_add_sphere(root, 0.014, Vector3(rx, ry, -0.028), rivet_mat)
 
-	# Grunwald swords
+	var main_lbl := Label3D.new()
+	main_lbl.text = "SOŁTYS"
+	main_lbl.position = Vector3(0.0, 0.055, -0.032)
+	main_lbl.rotation.y = PI
+	main_lbl.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	main_lbl.font_size = 64
+	main_lbl.outline_size = 4
+	main_lbl.modulate = Color("fffdf8")
+	main_lbl.outline_modulate = Color("3a0b0b")
+	main_lbl.pixel_size = 0.0024
+	root.add_child(main_lbl)
+
+	var sub_lbl := Label3D.new()
+	sub_lbl.text = "ANDRZEJ"
+	sub_lbl.position = Vector3(0.0, -0.095, -0.032)
+	sub_lbl.rotation.y = PI
+	sub_lbl.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	sub_lbl.font_size = 38
+	sub_lbl.outline_size = 3
+	sub_lbl.modulate = Color("f6e7c1")
+	sub_lbl.outline_modulate = Color("3a0b0b")
+	sub_lbl.pixel_size = 0.0021
+	root.add_child(sub_lbl)
+
+	var light := OmniLight3D.new()
+	light.light_color = Color("ffd99e")
+	light.light_energy = 0.62
+	light.omni_range = 5.5
+	light.position = Vector3(0.0, 0.35, -0.78)
+	root.add_child(light)
+
+	return root
+
+
+static func make_soltys_gate_sign() -> Node3D:
+	var root := Node3D.new()
+	root.name = "TabliczkaFurtkaSołtysa"
+
+	var post_mat := _make_mat(Color("3b2b1d"), 0.88)
+	var plate_mat := _make_mat(Color("f4f0e6"), 0.50)
+	var border_mat := _make_mat(Color("8f1d1d"), 0.38)
+
+	# Short timber post standing beside the driveway entrance
+	_add_box(root, Vector3(0.10, 1.72, 0.10), Vector3(0.0, -0.64, 0.06), post_mat)
+	_add_box(root, Vector3(1.06, 0.50, 0.032), Vector3(0.0, 0.02, -0.005), border_mat)
+	_add_box(root, Vector3(0.96, 0.41, 0.028), Vector3(0.0, 0.02, -0.015), plate_mat)
+
+	var lbl := Label3D.new()
+	lbl.text = "DOM SOŁTYSA\nPIWNICZKA NA PODWÓRKU ↓"
+	lbl.position = Vector3(0.0, 0.02, -0.036)
+	lbl.rotation.y = PI
+	lbl.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	lbl.font_size = 38
+	lbl.outline_size = 0
+	lbl.modulate = Color("1f1110")
+	lbl.pixel_size = 0.0018
+	root.add_child(lbl)
+
+	return root
+
+
+static func make_cellar_hatch() -> Node3D:
+	var root := Node3D.new()
+	root.name = "Piwniczka Sołtysa (klapa)"
+
+	var concrete := _make_mat(Color("5d5a53"), 0.94)
+	var dark_pit := _make_mat(Color("090706"), 0.98)
+	var wood := _make_mat(Color("523722"), 0.88)
+	var wood_dark := _make_mat(Color("3b2718"), 0.92)
+	var iron := _make_mat(Color("222427"), 0.56, 0.78)
+	var brass := _make_mat(Color("b8913a"), 0.36, 0.84)
+
+	# Concrete perimeter curb framing the underground stairwell
+	_add_static_box(root, Vector3(2.40, 0.34, 0.24), Vector3(0.0, 0.17, -0.96), concrete)
+	_add_static_box(root, Vector3(2.40, 0.34, 0.24), Vector3(0.0, 0.17, 0.96), concrete)
+	_add_static_box(root, Vector3(0.24, 0.34, 1.68), Vector3(-1.08, 0.17, 0.0), concrete)
+	_add_static_box(root, Vector3(0.24, 0.34, 1.68), Vector3(1.08, 0.17, 0.0), concrete)
+	# Pitch-black pit & first few timber steps going down
+	_add_box(root, Vector3(1.94, 0.08, 1.72), Vector3(0.0, 0.02, 0.0), dark_pit)
 	for i in 3:
-		var sx := -0.45 + i * 0.45
-		_add_box(rack, Vector3(0.06, 1.12, 0.02), Vector3(sx, 0.88, 0.10), steel)
-		_add_box(rack, Vector3(0.28, 0.05, 0.05), Vector3(sx, 1.28, 0.10), gold)
-		_add_cyl(rack, 0.028, 0.028, 0.26, Vector3(sx, 1.44, 0.10), wood)
-	# Grunwald shield & helmet
-	_add_box(rack, Vector3(0.62, 0.78, 0.08), Vector3(-1.35, 0.85, 0.12), red)
-	_add_box(rack, Vector3(0.14, 0.62, 0.095), Vector3(-1.35, 0.85, 0.12), gold)
-	_add_sphere(rack, 0.19, Vector3(1.25, 1.22, 0.12), steel, Vector3(0.95, 1.1, 1.05))
+		_add_box(root, Vector3(1.82, 0.06, 0.28), Vector3(0.0, 0.05 + (2 - i) * 0.015, -0.52 + i * 0.36), wood_dark)
 
+	# Hinged wooden double-plank hatch (pivots along +Z curb edge)
+	var lid := Node3D.new()
+	lid.name = "HatchLid"
+	lid.position = Vector3(0.0, 0.35, 0.92)
+	root.add_child(lid)
+	for i in 6:
+		var px := -0.82 + float(i) * 0.328
+		_add_box(lid, Vector3(0.305, 0.07, 1.92), Vector3(px, 0.035, -0.96), wood if i % 2 == 0 else wood_dark)
+	# Cross battens & heavy iron hinge straps
+	_add_box(lid, Vector3(2.00, 0.06, 0.14), Vector3(0.0, 0.085, -0.30), wood_dark)
+	_add_box(lid, Vector3(2.00, 0.06, 0.14), Vector3(0.0, 0.085, -1.62), wood_dark)
+	for hx in [-0.68, 0.68]:
+		_add_box(lid, Vector3(0.09, 0.025, 0.95), Vector3(hx, 0.082, -0.45), iron)
+	# Iron hasp + padlock (front edge)
+	var padlock := Node3D.new()
+	padlock.name = "Padlock"
+	padlock.position = Vector3(0.0, 0.09, -1.84)
+	lid.add_child(padlock)
+	_add_box(padlock, Vector3(0.10, 0.04, 0.20), Vector3(0.0, 0.02, 0.02), iron)
+	_add_box(padlock, Vector3(0.11, 0.14, 0.06), Vector3(0.0, -0.05, -0.10), brass)
+	var shackle := MeshInstance3D.new()
+	var torus := TorusMesh.new()
+	torus.inner_radius = 0.026
+	torus.outer_radius = 0.044
+	shackle.mesh = torus
+	shackle.material_override = iron
+	shackle.position = Vector3(0.0, 0.03, -0.10)
+	shackle.rotation = Vector3(0.0, 0.0, 0.0)
+	padlock.add_child(shackle)
+
+	# Yard lantern post beside the hatch so it stands out in the night
+	_add_box(root, Vector3(0.12, 1.95, 0.12), Vector3(-1.52, 0.975, -0.82), wood_dark)
+	_add_box(root, Vector3(0.42, 0.08, 0.08), Vector3(-1.32, 1.88, -0.82), wood_dark)
+	var lamp_glass := _make_mat(Color("ffe19c"), 0.2, 0.0, Color("ffb854"), 4.2)
+	_add_box(root, Vector3(0.16, 0.22, 0.16), Vector3(-1.14, 1.72, -0.82), lamp_glass)
 	var lantern := OmniLight3D.new()
-	lantern.light_color = Color("ffb35c")
-	lantern.light_energy = 3.8
+	lantern.light_color = Color("ffb866")
+	lantern.light_energy = 4.2
 	lantern.omni_range = 10.5
-	lantern.position = Vector3(0.0, 2.25, 1.4)
+	lantern.position = Vector3(-1.14, 1.68, -0.82)
 	root.add_child(lantern)
 
-	add_label(root, "PIWNICZKA SOŁTYSA\n(Miecze i zbroje z Grunwaldu)", 3.15, Color("ffe2a6"), 28)
+	add_label(root, "PIWNICZKA SOŁTYSA\n[E] Zejdź do piwniczki", 2.28, Color("ffe2a6"), 28)
 	return root
+
+
+static func make_cellar_underground() -> Node3D:
+	var root := Node3D.new()
+	root.name = "PiwniczkaPodZiemia"
+
+	var floor_mat := _make_mat(Color("3c3631"), 0.95)
+	var brick_mat := _make_mat(Color("5b3d33"), 0.94)
+	var brick_dark := _make_mat(Color("3b2923"), 0.96)
+	var mortar_dark := _make_mat(Color("28221e"), 0.96)
+	var wood := _make_mat(Color("4f3622"), 0.90)
+	var wood_dark := _make_mat(Color("342316"), 0.94)
+	var iron := _make_mat(Color("27292d"), 0.52, 0.80)
+	var steel := _make_mat(Color("c4cbd2"), 0.28, 0.88)
+	var chainmail_mat := _make_mat(Color("7b828a"), 0.42, 0.82)
+	var gold := _make_mat(Color("cfa032"), 0.35, 0.78)
+	var red := _make_mat(Color("8a1f19"), 0.65)
+	var concrete := _make_mat(Color("55524c"), 0.94)
+
+	# Solid enclosed room: X = -3.7..3.7, Z = -3.4..3.4, Y = 0.0..3.2
+	_add_static_box(root, Vector3(7.8, 0.24, 7.2), Vector3(0.0, -0.12, 0.0), floor_mat)
+	_add_static_box(root, Vector3(7.8, 0.24, 7.2), Vector3(0.0, 3.32, 0.0), mortar_dark)
+	_add_static_box(root, Vector3(7.8, 3.4, 0.24), Vector3(0.0, 1.6, 3.52), brick_mat)    # south wall
+	_add_static_box(root, Vector3(0.24, 3.4, 7.2), Vector3(-3.82, 1.6, 0.0), brick_mat)   # west wall
+	_add_static_box(root, Vector3(0.24, 3.4, 7.2), Vector3(3.82, 1.6, 0.0), brick_mat)    # east wall
+
+	# North wall split around the dirty basement window opening (X=-0.55..0.55, Y=1.84..2.46)
+	_add_static_box(root, Vector3(7.8, 1.84, 0.24), Vector3(0.0, 0.92, -3.52), brick_mat)
+	_add_static_box(root, Vector3(7.8, 0.94, 0.24), Vector3(0.0, 2.93, -3.52), brick_mat)
+	_add_static_box(root, Vector3(3.25, 0.62, 0.24), Vector3(-2.175, 2.15, -3.52), brick_mat)
+	_add_static_box(root, Vector3(3.25, 0.62, 0.24), Vector3(2.175, 2.15, -3.52), brick_mat)
+
+	# Dark stone dado band & timber ceiling rafters for rich cellar depth
+	for pz in [-3.37, 3.37]:
+		_add_box(root, Vector3(7.4, 0.55, 0.05), Vector3(0.0, 0.275, pz), brick_dark)
+	for px in [-3.67, 3.67]:
+		_add_box(root, Vector3(0.05, 0.55, 6.8), Vector3(px, 0.275, 0.0), brick_dark)
+	for rz in [-2.6, -1.3, 0.0, 1.3, 2.6]:
+		_add_box(root, Vector3(7.45, 0.22, 0.18), Vector3(0.0, 3.09, rz), wood_dark)
+
+	# --- Exit Staircase along east wall leading up to ceiling hatch ---
+	var stairs := Node3D.new()
+	stairs.name = "SchodyWyjscie"
+	root.add_child(stairs)
+	for i in 9:
+		var sy := 0.16 + float(i) * 0.30
+		var sz := 2.45 - float(i) * 0.30
+		_add_static_box(stairs, Vector3(1.22, 0.28, 0.32), Vector3(2.85, sy, sz), wood)
+	_add_box(stairs, Vector3(1.36, 0.10, 1.65), Vector3(2.85, 3.16, 0.20), wood_dark)
+	_add_box(stairs, Vector3(0.08, 0.08, 3.0), Vector3(2.22, 1.85, 1.15), wood_dark, Vector3(0.76, 0.0, 0.0))
+	var exit_lbl := Label3D.new()
+	exit_lbl.text = "WYJŚCIE NA PODWÓRKO\n[E]"
+	exit_lbl.position = Vector3(2.40, 1.68, 2.15)
+	exit_lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	exit_lbl.font_size = 26
+	exit_lbl.outline_size = 5
+	exit_lbl.modulate = Color("ffe6b0")
+	exit_lbl.outline_modulate = Color(0.03, 0.02, 0.02, 0.94)
+	exit_lbl.pixel_size = 0.0046
+	root.add_child(exit_lbl)
+
+	# --- Flickering Hanging Bare Bulb ---
+	_add_cyl(root, 0.012, 0.012, 0.56, Vector3(0.0, 2.92, 0.0), iron, Vector3.ZERO, 6)
+	_add_cyl(root, 0.045, 0.055, 0.08, Vector3(0.0, 2.66, 0.0), iron, Vector3.ZERO, 8)
+	var bulb_mat := _make_mat(Color("fff1cc"), 0.1, 0.0, Color("ffd27d"), 5.5)
+	var bulb := _add_sphere(root, 0.075, Vector3(0.0, 2.57, 0.0), bulb_mat, Vector3(0.95, 1.18, 0.95))
+	bulb.name = "BulbMesh"
+	var bulb_light := OmniLight3D.new()
+	bulb_light.name = "BulbLight"
+	bulb_light.light_color = Color("ffd995")
+	bulb_light.light_energy = 5.2
+	bulb_light.omni_range = 12.0
+	bulb_light.shadow_enabled = true
+	bulb_light.position = Vector3(0.0, 2.48, 0.0)
+	root.add_child(bulb_light)
+
+	# --- Dirty Basement Window (Okienko piwniczne) + hidden small hand ---
+	var win := Node3D.new()
+	win.name = "OkienkoPiwniczne"
+	root.add_child(win)
+	# Recessed frame around opening
+	_add_box(win, Vector3(1.24, 0.09, 0.36), Vector3(0.0, 1.84, -3.50), concrete)
+	_add_box(win, Vector3(1.24, 0.09, 0.36), Vector3(0.0, 2.46, -3.50), concrete)
+	_add_box(win, Vector3(0.09, 0.70, 0.36), Vector3(-0.57, 2.15, -3.50), concrete)
+	_add_box(win, Vector3(0.09, 0.70, 0.36), Vector3(0.57, 2.15, -3.50), concrete)
+	# Security bars
+	for bx in [-0.22, 0.22]:
+		_add_cyl(win, 0.015, 0.015, 0.62, Vector3(bx, 2.15, -3.38), iron, Vector3.ZERO, 6)
+	# Translucent dirty glass pane
+	var glass_mat := _make_mat(Color(0.32, 0.36, 0.34, 0.54), 0.72, 0.05)
+	glass_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_add_box(win, Vector3(1.06, 0.54, 0.02), Vector3(0.0, 2.15, -3.40), glass_mat)
+	# Dark exterior light-well box behind glass
+	var well_mat := _make_mat(Color("0b0c10"), 0.98)
+	_add_box(win, Vector3(1.4, 0.9, 0.08), Vector3(0.0, 2.18, -3.96), well_mat)
+	_add_box(win, Vector3(0.08, 0.9, 0.60), Vector3(-0.68, 2.18, -3.68), well_mat)
+	_add_box(win, Vector3(0.08, 0.9, 0.60), Vector3(0.68, 2.18, -3.68), well_mat)
+	_add_box(win, Vector3(1.4, 0.08, 0.60), Vector3(0.0, 1.76, -3.68), well_mat)
+	_add_box(win, Vector3(1.4, 0.08, 0.60), Vector3(0.0, 2.60, -3.68), well_mat)
+
+	var win_light := OmniLight3D.new()
+	win_light.name = "WindowLight"
+	win_light.light_color = Color("9ab8d8")
+	win_light.light_energy = 0.25
+	win_light.omni_range = 3.6
+	win_light.position = Vector3(0.0, 2.18, -3.66)
+	root.add_child(win_light)
+
+	# Small pale hand pressed against the dirty glass (shown during Scene 09A scare)
+	var hand := Node3D.new()
+	hand.name = "MalaDlon"
+	hand.position = Vector3(0.0, 2.12, -3.445)
+	hand.visible = false
+	root.add_child(hand)
+	var skin_mat := _make_mat(Color("b9ada0"), 0.78, 0.0, Color("7d7268"), 0.22)
+	_add_box(hand, Vector3(0.16, 0.17, 0.032), Vector3(0.0, -0.02, 0.0), skin_mat)
+	# Five spread fingers pressed flat against the glass
+	var fingers := [
+		Vector3(-0.10, -0.01, 0.0), Vector3(-0.058, 0.115, 0.0),
+		Vector3(-0.014, 0.132, 0.0), Vector3(0.032, 0.122, 0.0),
+		Vector3(0.072, 0.098, 0.0),
+	]
+	var f_rots := [0.68, 0.20, 0.03, -0.14, -0.32]
+	var f_lens := [0.11, 0.14, 0.155, 0.142, 0.115]
+	for fi in 5:
+		_add_box(hand, Vector3(0.028, f_lens[fi], 0.028), fingers[fi], skin_mat, Vector3(0.0, 0.0, f_rots[fi]))
+	# Faint dark smear wrist below palm
+	_add_box(hand, Vector3(0.09, 0.12, 0.03), Vector3(0.01, -0.14, 0.0), skin_mat)
+
+	# --- Dusty Grunwald Armory (Zbrojownia) along north & west walls ---
+	var armory := Node3D.new()
+	armory.name = "Zbrojownia"
+	root.add_child(armory)
+
+	# Main weapon rack on north-west wall
+	var rack := Node3D.new()
+	rack.position = Vector3(-1.85, 0.0, -2.78)
+	armory.add_child(rack)
+	_add_static_box(rack, Vector3(2.2, 0.14, 0.56), Vector3(0.0, 0.07, 0.0), wood_dark)
+	_add_box(rack, Vector3(0.12, 1.85, 0.12), Vector3(-0.98, 0.92, 0.0), wood)
+	_add_box(rack, Vector3(0.12, 1.85, 0.12), Vector3(0.98, 0.92, 0.0), wood)
+	_add_box(rack, Vector3(2.08, 0.12, 0.12), Vector3(0.0, 1.62, 0.0), wood)
+	for i in 3:
+		var sx := -0.56 + float(i) * 0.56
+		_add_box(rack, Vector3(0.065, 1.24, 0.024), Vector3(sx, 0.96, 0.12), steel)
+		_add_box(rack, Vector3(0.30, 0.055, 0.055), Vector3(sx, 1.44, 0.12), gold)
+		_add_cyl(rack, 0.028, 0.028, 0.28, Vector3(sx, 1.61, 0.12), wood_dark)
+
+	# Armor stand with chainmail (kolczuga), breastplate (napierśnik), helmet (hełm) & shield
+	var stand := Node3D.new()
+	stand.position = Vector3(-3.05, 0.0, -0.55)
+	stand.rotation.y = PI * 0.5
+	armory.add_child(stand)
+	_add_static_box(stand, Vector3(0.82, 0.14, 0.72), Vector3(0.0, 0.07, 0.0), wood_dark)
+	_add_cyl(stand, 0.06, 0.07, 1.75, Vector3(0.0, 0.92, 0.0), wood)
+	_add_box(stand, Vector3(0.76, 0.08, 0.08), Vector3(0.0, 1.48, 0.0), wood)
+	_add_box(stand, Vector3(0.46, 0.58, 0.24), Vector3(0.0, 1.26, 0.04), chainmail_mat)
+	_add_box(stand, Vector3(0.42, 0.44, 0.18), Vector3(0.0, 1.30, 0.11), steel)
+	_add_sphere(stand, 0.19, Vector3(0.0, 1.78, 0.03), steel, Vector3(0.95, 1.12, 1.05))
+	# Red & gold Grunwald shield leaning next to the stand
+	_add_box(stand, Vector3(0.62, 0.84, 0.07), Vector3(0.68, 0.52, 0.18), red, Vector3(-0.18, -0.22, 0.0))
+	_add_box(stand, Vector3(0.13, 0.68, 0.085), Vector3(0.68, 0.52, 0.19), gold, Vector3(-0.18, -0.22, 0.0))
+	_add_box(stand, Vector3(0.48, 0.12, 0.085), Vector3(0.68, 0.60, 0.19), gold, Vector3(-0.18, -0.22, 0.0))
+
+	# Spare sword, helmet & shield resting on crate at east-north corner
+	_add_static_box(root, Vector3(1.15, 0.72, 0.82), Vector3(1.85, 0.36, -2.75), wood_dark)
+	_add_box(root, Vector3(0.06, 0.025, 1.10), Vector3(1.72, 0.75, -2.75), steel, Vector3(0.0, 0.35, 0.0))
+	_add_box(root, Vector3(0.28, 0.04, 0.05), Vector3(1.56, 0.75, -2.35), gold, Vector3(0.0, 0.35, 0.0))
+	_add_sphere(root, 0.17, Vector3(2.15, 0.88, -2.72), steel, Vector3(0.95, 1.08, 1.05))
+
+	# Barrels & preserve shelves for authentic Polish cellar feel
+	for bp in [Vector3(-3.0, 0.0, 1.65), Vector3(-2.15, 0.0, 2.25)]:
+		_add_cyl(root, 0.36, 0.34, 0.96, bp + Vector3(0.0, 0.48, 0.0), wood)
+		_add_cyl(root, 0.37, 0.37, 0.06, bp + Vector3(0.0, 0.22, 0.0), iron)
+		_add_cyl(root, 0.37, 0.37, 0.06, bp + Vector3(0.0, 0.78, 0.0), iron)
+	_add_static_box(root, Vector3(0.46, 1.75, 1.45), Vector3(-3.36, 0.875, 0.55), wood_dark)
+	var jar_mat := _make_mat(Color("a3632e"), 0.28, 0.05)
+	for jy in [0.68, 1.18]:
+		for jz in [0.18, 0.48, 0.78]:
+			_add_cyl(root, 0.075, 0.075, 0.19, Vector3(-3.32, jy, jz), jar_mat, Vector3.ZERO, 8)
+
+	return root
+
+
+static func make_grunwald_cellar() -> Node3D:
+	return make_cellar_hatch()
 
 
 static func make_paddock() -> Node3D:
 	var root := Node3D.new()
 	root.name = "Posesja Janusza Roli"
 	var wood := _make_mat(Color("5b422a"), 0.90)
+	var wood_dark := _make_mat(Color("3c2a1a"), 0.92)
+	var tile := _make_mat(Color("8a3420"), 0.82)
+	var tile_dark := _make_mat(Color("6a2618"), 0.86)
+	var straw := _make_mat(Color("a18442"), 0.96)
 
 	# Rectangular wooden fence enclosure (9m x 7m) with gate gap facing -Z
 	var posts := [
@@ -787,14 +1092,56 @@ static func make_paddock() -> Node3D:
 		_add_box(root, Vector3(3.0, 0.10, 0.08), Vector3(-3.0, ry, -3.5), wood)
 		_add_box(root, Vector3(3.0, 0.10, 0.08), Vector3(3.0, ry, -3.5), wood)
 
+	# --- Wooden Stable (Stajnia) with pitched clay-tile roof along +Z edge ---
+	var stable := Node3D.new()
+	stable.name = "Stajnia"
+	root.add_child(stable)
+	# Floor bedding inside stall
+	_add_box(stable, Vector3(7.4, 0.08, 3.5), Vector3(0.0, 0.04, 5.4), straw)
+	# Side, back & split front walls (leaving wide doorway facing paddock -Z)
+	_add_static_box(stable, Vector3(7.6, 2.75, 0.22), Vector3(0.0, 1.375, 7.1), wood_dark)
+	_add_static_box(stable, Vector3(0.22, 2.75, 3.6), Vector3(-3.7, 1.375, 5.4), wood)
+	_add_static_box(stable, Vector3(0.22, 2.75, 3.6), Vector3(3.7, 1.375, 5.4), wood)
+	_add_static_box(stable, Vector3(2.4, 2.75, 0.22), Vector3(-2.5, 1.375, 3.7), wood)
+	_add_static_box(stable, Vector3(2.4, 2.75, 0.22), Vector3(2.5, 1.375, 3.7), wood)
+	_add_box(stable, Vector3(2.8, 0.45, 0.24), Vector3(0.0, 2.52, 3.7), wood_dark)
+	# Pitched clay-tile roof (eave y = 2.75, ridge y = 4.30 at z = 5.4)
+	_add_box(stable, Vector3(8.3, 0.14, 2.95), Vector3(0.0, 3.45, 4.30), tile, Vector3(-0.68, 0.0, 0.0))
+	_add_box(stable, Vector3(8.3, 0.14, 2.95), Vector3(0.0, 3.45, 6.50), tile_dark, Vector3(0.68, 0.0, 0.0))
+	_add_cyl(stable, 0.12, 0.12, 8.35, Vector3(0.0, 4.34, 5.40), tile_dark, Vector3(0.0, 0.0, PI * 0.5), 10)
+	# Triangular wooden gable ends
+	for gx in [-3.7, 3.7]:
+		_add_box(stable, Vector3(0.22, 0.90, 2.2), Vector3(gx, 3.15, 5.40), wood_dark)
+		_add_box(stable, Vector3(0.22, 0.55, 1.15), Vector3(gx, 3.78, 5.40), wood_dark)
+	# Small dark creature perched on roof ridge (revealed during Scene 09B scare)
+	var roof_creature := make_ritual_child_node()
+	roof_creature.name = "StworNaDachu"
+	roof_creature.position = Vector3(-2.4, 4.18, 5.05)
+	roof_creature.scale = Vector3.ONE * 0.85
+	roof_creature.visible = false
+	stable.add_child(roof_creature)
+	# Loose clay roof tile ready to drop off front eave
+	var roof_tile := Node3D.new()
+	roof_tile.name = "SpadajacaDachowka"
+	roof_tile.position = Vector3(0.95, 2.86, 3.22)
+	_add_box(roof_tile, Vector3(0.32, 0.05, 0.44), Vector3.ZERO, tile, Vector3(-0.68, 0.06, 0.0))
+	stable.add_child(roof_tile)
+
 	var lamp := OmniLight3D.new()
 	lamp.light_color = Color("ffc070")
-	lamp.light_energy = 3.2
-	lamp.omni_range = 10.0
-	lamp.position = Vector3(-1.5, 2.0, -3.5)
+	lamp.light_energy = 3.8
+	lamp.omni_range = 12.0
+	lamp.position = Vector3(-1.5, 2.15, -3.5)
 	root.add_child(lamp)
 
-	add_label(root, "POSESJA JANUSZA ROLI", 2.95, Color("f5dec0"), 28)
+	var stable_lamp := OmniLight3D.new()
+	stable_lamp.light_color = Color("ffba68")
+	stable_lamp.light_energy = 3.2
+	stable_lamp.omni_range = 10.0
+	stable_lamp.position = Vector3(0.0, 2.25, 4.3)
+	root.add_child(stable_lamp)
+
+	add_label(root, "POSESJA JANUSZA ROLI", 4.95, Color("f5dec0"), 28)
 	return root
 
 
