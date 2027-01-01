@@ -71,7 +71,6 @@ func build() -> void:
 	_build_fire(shrine_root)
 	_build_cover(toward_cover)
 	_build_worshippers(toward_cover)
-	_build_barrier()
 	_build_audio_and_caption()
 	animate(0.0)
 
@@ -742,18 +741,6 @@ func _append_realistic_bush(
 		var shade := rng.randf_range(0.42, 0.68)
 		var tile: Vector2i = tiles[rng.randi_range(0, tiles.size() - 1)]
 		_append_leaf_sprig(leaves, attach, growth, crown_center, card_len, card_w, tile, sp_base * (shade * 0.75), sp_tip * shade)
-func _build_barrier() -> void:
-	# Zamknięty obszar obejmuje uczestników modlitwy, także od góry.
-	var wall := StaticBody3D.new()
-	wall.name = "Granica kręgu"
-	var shape := CollisionShape3D.new()
-	var cylinder := CylinderShape3D.new()
-	cylinder.radius = 9.6
-	cylinder.height = 14.0
-	shape.shape = cylinder
-	shape.position = SHRINE + Vector3.UP * 6.8
-	wall.add_child(shape)
-	add_child(wall)
 
 func _build_audio_and_caption() -> void:
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(VOICE_DIR + "lines.json"))
