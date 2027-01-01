@@ -373,82 +373,375 @@ func _bend(sk: Skeleton3D, bone: String, angles: Vector3) -> void:
 func _build_cover(toward_cover: Vector3) -> void:
 	var side := Vector3.UP.cross(toward_cover).normalized()
 	var forward := -toward_cover
+	var to_tree := (TREE - SHRINE).normalized()
+
 	var leaves := SurfaceTool.new()
 	leaves.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var stems := SurfaceTool.new()
 	stems.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var stem_mesh := CylinderMesh.new()
-	stem_mesh.bottom_radius = 0.024
-	stem_mesh.top_radius = 0.005
+	stem_mesh.bottom_radius = 1.0
+	stem_mesh.top_radius = 0.62
 	stem_mesh.height = 1.0
 	stem_mesh.radial_segments = 5
 	stem_mesh.rings = 0
-	var bushes: Array[Vector3] = []
-	var heights: Array[float] = []
-	# Dwa nieregularne pierścienie wokół kapliczki. Wąska szczelina prowadzi do kryjówki.
-	for ring in 2:
-		var count := 25 if ring == 0 else 20
-		var radius := 8.6 if ring == 0 else 7.0
-		for i in count:
-			var angle := TAU * float(i) / float(count) + float(ring) * 0.12
-			var folded := absf(wrapf(angle, -PI, PI))
-			if folded < (0.19 if ring == 0 else 0.25):
-				continue
-			var dir := toward_cover * cos(angle) + side * sin(angle)
-			# Przejście w stronę pnia pozwala dzieciom przebiec między krzewami.
-			if dir.dot((TREE - SHRINE).normalized()) > cos(0.53 if ring == 0 else 0.62):
-				continue
-			bushes.append(SHRINE + dir * (radius + rng.randf_range(-0.3, 0.3)))
-			heights.append(rng.randf_range(0.55, 0.80) if folded < 0.72 else rng.randf_range(1.25, 2.15))
-	# Krzewy otaczają także gracza z tyłu i po bokach.
-	for i in 23:
-		var angle := TAU * float(i) / 23.0
-		var dir := forward * cos(angle) + side * sin(angle)
-		bushes.append(COVER + dir * rng.randf_range(2.0, 2.65))
-		var slit := absf(wrapf(angle, -PI, PI)) < 0.52
-		heights.append(0.60 if slit else rng.randf_range(1.75, 2.55))
-	for i in 8:
-		var angle := TAU * float(i) / 8.0
-		bushes.append(COVER + (forward * cos(angle) + side * sin(angle)) * 1.3)
-		heights.append(0.62 if absf(wrapf(angle, -PI, PI)) < 0.78 else rng.randf_range(1.2, 1.75))
-	for i in bushes.size():
-		var center := bushes[i]
-		var height := heights[i]
-		for twig in 12:
-			var angle := TAU * float(twig) / 12.0 + rng.randf_range(-0.25, 0.25)
-			var spread := Vector3(cos(angle), 0, sin(angle)) * rng.randf_range(0.22, 0.58)
-			var start := center + spread * 0.12 + Vector3.UP * 0.02
-			var tip := center + spread + Vector3.UP * height * rng.randf_range(0.72, 1.0)
-			var axis := tip - start
-			var basis := Basis(Quaternion(Vector3.UP, axis.normalized())) * Basis.from_scale(Vector3(1, axis.length(), 1))
-			stems.append_from(stem_mesh, 0, Transform3D(basis, (start + tip) * 0.5))
-			for j in 18:
-				var pos := start.lerp(tip, rng.randf_range(0.42, 1.0))
-				pos += Vector3(rng.randf_range(-0.14, 0.14), rng.randf_range(-0.08, 0.10), rng.randf_range(-0.14, 0.14))
-				var axis_leaf := Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.35, 0.7), rng.randf_range(-1, 1)).normalized()
-				var cross := axis_leaf.cross(Vector3.UP).normalized() * rng.randf_range(0.036, 0.061)
-				var end := pos + axis_leaf * rng.randf_range(0.13, 0.22)
-				var mid := pos.lerp(end, 0.48)
-				var ridge := mid + Vector3.UP * 0.018
-				var col := Color("304523").lerp(Color("75804a"), rng.randf() * 0.85)
-				for v in [pos, mid - cross, ridge, pos, ridge, mid + cross, mid - cross, end, ridge, ridge, end, mid + cross]:
-					leaves.set_color(col)
-					leaves.add_vertex(v)
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color("443b28")
+
+	var bushes: Array[Dictionary] = []
+
+	# Helper to add a bush only if it respects the player's breathing pocket,
+	# the shrine clearing interior, the worshipper escape corridor, and the sightline.
+	var try_add_bush := func(pos_xz: Vector3, height: float, spread: float, species: int, density: float, allow_near_cover: bool = false) -> void:
+		var flat_cover := Vector2(pos_xz.x - COVER.x, pos_xz.z - COVER.z)
+		var dist_cover := flat_cover.length()
+		if dist_cover < (1.28 if allow_near_cover else 1.48):
+			return
+		var flat_shrine := Vector2(pos_xz.x - SHRINE.x, pos_xz.z - SHRINE.z)
+		var dist_shrine := flat_shrine.length()
+		if dist_shrine < 6.4:
+			return
+		var dir_from_shrine := Vector3(flat_shrine.x, 0.0, flat_shrine.y).normalized()
+		if dist_shrine < 13.5 and dir_from_shrine.dot(to_tree) > cos(0.58):
+			return
+		# Keep the direct viewing corridor from COVER to SHRINE open so both shrine and kneeling worshippers are clearly visible.
+		var along := (pos_xz - COVER).dot(forward)
+		var across := absf((pos_xz - COVER).dot(side))
+		var cover_to_shrine_dist := COVER.distance_to(SHRINE)
+		if along > 0.2 and along < cover_to_shrine_dist - 4.2:
+			var corridor_half := lerpf(1.35, 3.10, clampf(along / (cover_to_shrine_dist - 4.2), 0.0, 1.0))
+			if across < corridor_half:
+				if along > 3.0:
+					return
+				height = minf(height, 0.34)
+				spread = minf(spread, 0.48)
+		# Keep a narrow natural approach opening behind COVER so the escape camera doesn't clip through tall trunks.
+		if along < -0.6 and along > -5.5 and across < 1.05:
+			height = minf(height, 0.42)
+			spread = minf(spread, 0.50)
+		var y := LifeTerrain.height_at(Vector2(pos_xz.x, pos_xz.z))
+		bushes.append({
+			"pos": Vector3(pos_xz.x, y, pos_xz.z),
+			"height": height,
+			"spread": spread,
+			"species": species,
+			"density": density,
+		})
+
+	# 1. Natural, asymmetric woodland thickets around the hiding spot (COVER) —
+	#    NO geometric circles: overlapping irregular clumps that blend into the forest.
+	var cover_clumps := [
+		# Left-front framing thicket (sprawls out left and slightly forward)
+		{"off": forward * 1.70 - side * 2.05, "count": 5, "r": 1.45, "h0": 0.95, "h1": 1.75, "sp": 0},
+		{"off": forward * 3.10 - side * 3.65, "count": 6, "r": 2.15, "h0": 1.35, "h1": 2.45, "sp": 1},
+		# Deep left-back bramble & hazel tangle
+		{"off": -forward * 0.95 - side * 2.55, "count": 6, "r": 1.90, "h0": 1.25, "h1": 2.35, "sp": 2},
+		{"off": -forward * 2.80 - side * 4.00, "count": 5, "r": 2.30, "h0": 1.45, "h1": 2.55, "sp": 0},
+		# Right-front thicket (staggered differently from left for natural asymmetry)
+		{"off": forward * 2.15 + side * 2.00, "count": 5, "r": 1.40, "h0": 0.90, "h1": 1.65, "sp": 1},
+		{"off": forward * 3.75 + side * 3.45, "count": 5, "r": 2.10, "h0": 1.30, "h1": 2.30, "sp": 0},
+		# Right-side & right-rear sprawling undergrowth
+		{"off": -forward * 0.55 + side * 2.85, "count": 6, "r": 2.05, "h0": 1.30, "h1": 2.45, "sp": 1},
+		{"off": -forward * 2.75 + side * 2.65, "count": 5, "r": 2.15, "h0": 1.40, "h1": 2.50, "sp": 2},
+		# Irregular rear cover clusters flanking the approach trail from RUN_APPROACH
+		{"off": -forward * 2.35 - side * 1.15, "count": 4, "r": 1.35, "h0": 1.15, "h1": 2.10, "sp": 0},
+		{"off": -forward * 3.45 + side * 1.15, "count": 4, "r": 1.55, "h0": 1.20, "h1": 2.25, "sp": 1},
+	]
+	for clump in cover_clumps:
+		var base_pos: Vector3 = COVER + clump["off"]
+		var count: int = clump["count"]
+		var rad: float = clump["r"]
+		var base_sp: int = clump["sp"]
+		for k in count:
+			var a := rng.randf_range(0.0, TAU)
+			var dist := rad * sqrt(rng.randf())
+			var pos := base_pos + (forward * cos(a) + side * sin(a)) * dist
+			var h := rng.randf_range(clump["h0"], clump["h1"]) * (1.0 if k < 2 else rng.randf_range(0.55, 0.92))
+			var sp := base_sp if rng.randf() < 0.7 else rng.randi_range(0, 3)
+			var spread := clampf(h * rng.randf_range(0.52, 0.78), 0.45, 1.45)
+			try_add_bush.call(pos, h, spread, sp, rng.randf_range(0.85, 1.15), false)
+
+	# 2. Low, ragged foreground screen & ferns directly around COVER (strictly below eye level)
+	#    so the character peeks cleanly over/through natural foliage without blocking the shrine or worshippers.
+	for i in 10:
+		var f_dist := rng.randf_range(1.45, 2.85)
+		var s_off := rng.randf_range(-1.95, 1.95)
+		var pos := COVER + forward * f_dist + side * s_off
+		var is_edge := absf(s_off) > 1.30
+		var h := rng.randf_range(0.58, 1.02) if is_edge else rng.randf_range(0.20, 0.34)
+		var sp := 3 if (not is_edge and rng.randf() < 0.70) else rng.randi_range(0, 3)
+		try_add_bush.call(pos, h, rng.randf_range(0.32, 0.52), sp, rng.randf_range(0.70, 0.95), true)
+
+	# Low fern/bramble tufts tucked near the sides & back of the pocket
+	for i in 10:
+		var a := rng.randf_range(0.40 * PI, 1.60 * PI)
+		var dist := rng.randf_range(1.35, 2.05)
+		var pos := COVER + (forward * cos(a) + side * sin(a)) * dist
+		var h := rng.randf_range(0.45, 0.95)
+		try_add_bush.call(pos, h, rng.randf_range(0.46, 0.78), 3 if rng.randf() < 0.55 else 2, 0.9, true)
+
+	# 3. Scattered satellite shrubs fading organically into the surrounding forest
+	for i in 24:
+		var a := rng.randf_range(0.0, TAU)
+		var dist := rng.randf_range(3.6, 8.8)
+		var pos := COVER + (forward * cos(a) + side * sin(a)) * dist
+		var h := rng.randf_range(0.55, 2.15)
+		var spread := clampf(h * rng.randf_range(0.55, 0.82), 0.45, 1.45)
+		try_add_bush.call(pos, h, spread, rng.randi_range(0, 3), rng.randf_range(0.7, 1.05), false)
+
+	# 4. Organic, undulating woodland edge around the shrine clearing (replacing rigid rings)
+	var edge_clumps := 16
+	for c in edge_clumps:
+		var base_angle := TAU * float(c) / float(edge_clumps) + rng.randf_range(-0.18, 0.18)
+		var folded := absf(wrapf(base_angle, -PI, PI))
+		if folded < 0.20:
+			continue
+		var dir := toward_cover * cos(base_angle) + side * sin(base_angle)
+		if dir.dot(to_tree) > cos(0.56):
+			continue
+		# Multi-frequency undulating clearing border (not a circle!)
+		var wave := 1.45 * sin(base_angle * 2.0 + 0.7) + 1.05 * cos(base_angle * 3.0 - 1.1) + 0.65 * sin(base_angle * 5.0 + 2.2)
+		var clump_radius := clampf(8.2 + wave + rng.randf_range(-0.6, 1.2), 6.8, 11.4)
+		var clump_center := SHRINE + dir * clump_radius
+		var clump_sp := rng.randi_range(0, 2)
+		var sub_count := rng.randi_range(3, 5)
+		for k in sub_count:
+			var sub_a := rng.randf_range(0.0, TAU)
+			var sub_r := 0.0 if k == 0 else rng.randf_range(0.75, 2.15)
+			var pos := clump_center + Vector3(cos(sub_a), 0.0, sin(sub_a)) * sub_r
+			var h := rng.randf_range(1.35, 2.35) if k == 0 else rng.randf_range(0.55, 1.55)
+			if folded < 0.55:
+				h = minf(h, rng.randf_range(0.50, 0.95))
+			var sp := clump_sp if k < 2 else rng.randi_range(0, 3)
+			var spread := clampf(h * rng.randf_range(0.52, 0.78), 0.45, 1.40)
+			try_add_bush.call(pos, h, spread, sp, rng.randf_range(0.8, 1.1), false)
+
+	# Build realistic multi-stem crooked woody branches + layered alpha-tested leaf sprig cards
+	for bush in bushes:
+		_append_realistic_bush(stems, leaves, stem_mesh, bush["pos"], bush["height"], bush["spread"], bush["species"], bush["density"])
+
+	var bark := StandardMaterial3D.new()
+	bark.albedo_texture = load("res://textures/proc_bark_alb.png")
+	bark.normal_enabled = true
+	bark.normal_texture = load("res://textures/proc_bark_nor.png")
+	bark.roughness_texture = load("res://textures/proc_bark_rough.png")
+	bark.albedo_color = Color("4b3f30")
+	bark.roughness = 0.95
+	bark.uv1_scale = Vector3(1.0, 2.5, 1.0)
 	var twigs := MeshInstance3D.new()
+	twigs.name = "Galazki_Krzakow"
 	twigs.mesh = stems.commit()
-	twigs.material_override = wood
+	twigs.material_override = bark
 	add_child(twigs)
-	leaves.generate_normals()
-	var leaf_mat := StandardMaterial3D.new()
-	leaf_mat.vertex_color_use_as_albedo = true
-	leaf_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	leaf_mat.roughness = 0.91
+
+	leaves.generate_tangents()
+	var leaf_mat := ShaderMaterial.new()
+	leaf_mat.shader = load("res://shaders/leaf_cards.gdshader")
+	leaf_mat.set_shader_parameter("atlas_col", load("res://textures/foliage_atlas_col.png"))
+	leaf_mat.set_shader_parameter("atlas_dat", load("res://textures/foliage_atlas_dat.png"))
+	leaf_mat.set_shader_parameter("roughness", 0.68)
+	leaf_mat.set_shader_parameter("wind", 0.85)
+	leaf_mat.set_shader_parameter("dampness", 0.28)
 	var foliage := MeshInstance3D.new()
+	foliage.name = "Liscie_Krzakow"
 	foliage.mesh = leaves.commit()
 	foliage.material_override = leaf_mat
 	add_child(foliage)
+
+func _append_branch_segment(stems: SurfaceTool, stem_mesh: CylinderMesh, a: Vector3, b: Vector3, radius: float) -> void:
+	var axis := b - a
+	var length := axis.length()
+	if length < 0.03:
+		return
+	var basis := Basis(Quaternion(Vector3.UP, axis / length)) * Basis.from_scale(Vector3(radius, length, radius))
+	stems.append_from(stem_mesh, 0, Transform3D(basis, (a + b) * 0.5))
+
+func _append_leaf_sprig(
+	leaves: SurfaceTool,
+	base: Vector3,
+	growth_dir: Vector3,
+	crown_center: Vector3,
+	length: float,
+	width: float,
+	tile: Vector2i,
+	color_base: Color,
+	color_tip: Color
+) -> void:
+	var dir := growth_dir.normalized()
+	var tip_check := base + dir * length
+	var cam_eye := COVER + Vector3.UP * 0.95
+	if base.distance_to(cam_eye) < 0.85 or tip_check.distance_to(cam_eye) < 0.82:
+		return
+	var ref_up := Vector3.UP if absf(dir.y) < 0.92 else Vector3.RIGHT
+	var right := dir.cross(ref_up).normalized()
+	var up := right.cross(dir).normalized()
+	# Slight natural roll around the sprig stem
+	var roll := rng.randf_range(-0.65, 0.65)
+	var c_r := cos(roll)
+	var s_r := sin(roll)
+	var r_rot := right * c_r + up * s_r
+	var u_rot := -right * s_r + up * c_r
+
+	# Gently arched & cupped 2x2 sprig quad (4 triangles) so cards never look like stiff flat planes
+	var mid := base + dir * (length * 0.52) + u_rot * (length * 0.08)
+	var tip := base + dir * length - u_rot * (length * 0.09)
+	var hw_base := width * 0.42
+	var hw_mid := width * 0.52
+	var hw_tip := width * 0.46
+	var cup := width * 0.09
+
+	var b_l := base - r_rot * hw_base + u_rot * cup
+	var b_r := base + r_rot * hw_base + u_rot * cup
+	var m_l := mid - r_rot * hw_mid
+	var m_r := mid + r_rot * hw_mid
+	var t_l := tip - r_rot * hw_tip + u_rot * cup
+	var t_r := tip + r_rot * hw_tip + u_rot * cup
+
+	# 4x4 atlas tile UVs (small inset avoids mipmap bleed between tiles).
+	# In foliage_atlas_col.png, sprig stem base is at bottom (v1) and tip is at top (v0).
+	var pad := 0.005
+	var u0 := float(tile.x) * 0.25 + pad
+	var u1 := float(tile.x + 1) * 0.25 - pad
+	var v0 := float(tile.y) * 0.25 + pad
+	var v1 := float(tile.y + 1) * 0.25 - pad
+	var vm := (v0 + v1) * 0.5
+
+	# Smooth outward crown normal so leaf_cards.gdshader shades the bush volumetrically
+	var n_base := ((base - crown_center).normalized() + Vector3.UP * 0.35).normalized()
+	var n_mid := ((mid - crown_center).normalized() + Vector3.UP * 0.45).normalized()
+	var n_tip := ((tip - crown_center).normalized() + Vector3.UP * 0.55).normalized()
+	var color_mid := color_base.lerp(color_tip, 0.55)
+
+	var verts := [
+		b_l, m_l, m_r,  b_l, m_r, b_r,
+		m_l, t_l, t_r,  m_l, t_r, m_r,
+	]
+	var uvs := [
+		Vector2(u0, v1), Vector2(u0, vm), Vector2(u1, vm),  Vector2(u0, v1), Vector2(u1, vm), Vector2(u1, v1),
+		Vector2(u0, vm), Vector2(u0, v0), Vector2(u1, v0),  Vector2(u0, vm), Vector2(u1, v0), Vector2(u1, vm),
+	]
+	var norms := [
+		n_base, n_mid, n_mid,  n_base, n_mid, n_base,
+		n_mid, n_tip, n_tip,   n_mid, n_tip, n_mid,
+	]
+	var cols := [
+		color_base, color_mid, color_mid,  color_base, color_mid, color_base,
+		color_mid, color_tip, color_tip,   color_mid, color_tip, color_mid,
+	]
+	for idx in 12:
+		leaves.set_normal(norms[idx])
+		leaves.set_uv(uvs[idx])
+		leaves.set_color(cols[idx])
+		leaves.add_vertex(verts[idx])
+
+func _append_realistic_bush(
+	stems: SurfaceTool,
+	leaves: SurfaceTool,
+	stem_mesh: CylinderMesh,
+	center: Vector3,
+	height: float,
+	spread: float,
+	species: int,
+	density: float
+) -> void:
+	# 4 woodland species palettes mapped to 4x4 tiles in foliage_atlas_col.png
+	var tile_sets := [
+		[Vector2i(0, 0), Vector2i(1, 0), Vector2i(3, 0), Vector2i(1, 2)], # Hazel / broadleaf
+		[Vector2i(0, 3), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 2)], # Dense woodland dogwood
+		[Vector2i(2, 0), Vector2i(0, 2), Vector2i(1, 1), Vector2i(3, 1)], # Wild bramble / ivy-like
+		[Vector2i(0, 1), Vector2i(2, 2), Vector2i(3, 3), Vector2i(1, 1)], # Fern / narrow woodland shoots
+	]
+	var base_tints := [
+		Color(0.20, 0.31, 0.14),
+		Color(0.17, 0.27, 0.13),
+		Color(0.15, 0.24, 0.14),
+		Color(0.22, 0.33, 0.15),
+	]
+	var tip_tints := [
+		Color(0.32, 0.42, 0.19),
+		Color(0.28, 0.38, 0.17),
+		Color(0.25, 0.34, 0.18),
+		Color(0.35, 0.44, 0.20),
+	]
+	var dry_tint := Color(0.28, 0.25, 0.13)
+
+	var tiles: Array = tile_sets[species % tile_sets.size()]
+	var sp_base: Color = base_tints[species % base_tints.size()]
+	var sp_tip: Color = tip_tints[species % tip_tints.size()]
+	var bush_var := rng.randf_range(0.84, 1.16)
+	sp_base = Color(sp_base.r * bush_var, sp_base.g * bush_var, sp_base.b * bush_var)
+	sp_tip = Color(sp_tip.r * bush_var, sp_tip.g * bush_var, sp_tip.b * bush_var)
+
+	var crown_center := center + Vector3.UP * (height * 0.42)
+	var is_low := height < 0.72
+	var stem_count := rng.randi_range(3, 5) if is_low else clampi(int(round(lerpf(4.0, 8.0, clampf(height / 2.2, 0.0, 1.0)) * density)), 4, 9)
+
+	for s in stem_count:
+		# Irregular angular spacing so the bush silhouette is never symmetrical
+		var az := TAU * (float(s) + rng.randf_range(-0.35, 0.35)) / float(stem_count) + rng.randf_range(-0.2, 0.2)
+		var radial_dir := Vector3(cos(az), 0.0, sin(az))
+		var root_off := radial_dir * rng.randf_range(0.04, spread * 0.28)
+		var p0 := center + root_off - Vector3.UP * 0.04
+		var stem_h := height * rng.randf_range(0.68, 1.05)
+		var stem_r := spread * rng.randf_range(0.55, 1.08)
+
+		# Two-segment crooked woody stem arching outward
+		var bend_side := Vector3(-radial_dir.z, 0.0, radial_dir.x) * rng.randf_range(-0.18, 0.18) * spread
+		var p1 := p0 + radial_dir * (stem_r * 0.48) + bend_side + Vector3.UP * (stem_h * rng.randf_range(0.46, 0.62))
+		var p2 := p0 + radial_dir * stem_r + bend_side * 1.45 + Vector3.UP * stem_h
+
+		var r_base := clampf(0.011 + height * 0.009, 0.012, 0.032) * rng.randf_range(0.8, 1.2)
+		_append_branch_segment(stems, stem_mesh, p0, p1, r_base)
+		_append_branch_segment(stems, stem_mesh, p1, p2, r_base * 0.62)
+
+		# Collect branch segments (main upper stem + 1-2 forked side twigs) for leaf attachment
+		var twigs_seg := [[p1, p2]]
+		var forks := 1 if is_low else rng.randi_range(1, 2)
+		for f in forks:
+			var fork_origin := p1.lerp(p2, rng.randf_range(0.05, 0.55))
+			var fork_az := az + rng.randf_range(-1.05, 1.05)
+			var fork_dir := Vector3(cos(fork_az), rng.randf_range(0.18, 0.72), sin(fork_az)).normalized()
+			var fork_len := stem_h * rng.randf_range(0.28, 0.48)
+			var fork_tip := fork_origin + fork_dir * fork_len
+			_append_branch_segment(stems, stem_mesh, fork_origin, fork_tip, r_base * 0.42)
+			twigs_seg.append([fork_origin, fork_tip])
+
+		# Place layered leafy sprig cards along the branches & forks
+		for seg_idx in twigs_seg.size():
+			var seg: Array = twigs_seg[seg_idx]
+			var seg_a: Vector3 = seg[0]
+			var seg_b: Vector3 = seg[1]
+			var seg_dir := (seg_b - seg_a).normalized()
+			var sprig_count := rng.randi_range(3, 5) if seg_idx == 0 else rng.randi_range(2, 4)
+			for j in sprig_count:
+				var t := rng.randf_range(0.18, 1.0)
+				var attach := seg_a.lerp(seg_b, t)
+				attach += Vector3(rng.randf_range(-0.08, 0.08), rng.randf_range(-0.06, 0.06), rng.randf_range(-0.08, 0.08))
+				var out := (attach - crown_center).normalized()
+				var growth := (seg_dir * 0.55 + out * 0.45 + Vector3(rng.randf_range(-0.45, 0.45), rng.randf_range(-0.18, 0.42), rng.randf_range(-0.45, 0.45))).normalized()
+				var card_len := clampf(lerpf(0.32, 0.62, clampf(height / 2.0, 0.0, 1.0)) * rng.randf_range(0.78, 1.24), 0.26, 0.72)
+				var card_w := card_len * rng.randf_range(0.72, 1.05)
+
+				# Volumetric self-shadowing: deeper/lower cards are darker, outer tips brighter
+				var rel_h := clampf((attach.y - center.y) / maxf(height, 0.25), 0.0, 1.0)
+				var rel_r := clampf(Vector2(attach.x - center.x, attach.z - center.z).length() / maxf(spread, 0.3), 0.0, 1.0)
+				var shade := clampf(0.36 + 0.38 * rel_h + 0.30 * rel_r, 0.32, 1.05)
+				var dry := rng.randf() < 0.14
+				var c0 := (dry_tint if dry else sp_base) * (shade * 0.72)
+				var c1 := (dry_tint.lightened(0.15) if dry else sp_tip) * shade
+				var tile: Vector2i = tiles[rng.randi_range(0, tiles.size() - 1)]
+				_append_leaf_sprig(leaves, attach, growth, crown_center, card_len, card_w, tile, c0, c1)
+
+	# Ground-level leafy undergrowth shoots around the base so bushes root into the forest floor
+	var base_sprigs := rng.randi_range(4, 7) if is_low else rng.randi_range(5, 9)
+	for b in base_sprigs:
+		var a := rng.randf_range(0.0, TAU)
+		var r := rng.randf_range(0.08, spread * 0.62)
+		var attach := center + Vector3(cos(a) * r, rng.randf_range(0.03, minf(0.32, height * 0.45)), sin(a) * r)
+		var growth := Vector3(cos(a) * rng.randf_range(0.55, 1.0), rng.randf_range(0.35, 0.95), sin(a) * rng.randf_range(0.55, 1.0)).normalized()
+		var card_len := rng.randf_range(0.32, 0.56)
+		var card_w := card_len * rng.randf_range(0.75, 1.05)
+		var shade := rng.randf_range(0.42, 0.68)
+		var tile: Vector2i = tiles[rng.randi_range(0, tiles.size() - 1)]
+		_append_leaf_sprig(leaves, attach, growth, crown_center, card_len, card_w, tile, sp_base * (shade * 0.75), sp_tip * shade)
 func _build_barrier() -> void:
 	# Zamknięty obszar obejmuje uczestników modlitwy, także od góry.
 	var wall := StaticBody3D.new()
@@ -502,6 +795,9 @@ func start_prayer() -> void:
 	state = "prayer"
 	state_time = 0.0
 	_start_line(0)
+
+func is_prayer_cutscene_active() -> bool:
+	return state == "prayer" or state == "charge"
 
 func _start_line(index: int) -> void:
 	line_index = index

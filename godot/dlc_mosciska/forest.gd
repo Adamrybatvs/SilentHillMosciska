@@ -1487,77 +1487,221 @@ func _add_trunk_collisions(placements: Array[Dictionary]) -> void:
 	add_child(trunks)
 
 
-func _make_bush_mesh(variant: int, core_material: StandardMaterial3D, leaf_material: StandardMaterial3D) -> ArrayMesh:
-	var core_tool := SurfaceTool.new()
-	core_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+func _append_bush_branch(stems: SurfaceTool, stem_mesh: CylinderMesh, a: Vector3, b: Vector3, radius: float) -> void:
+	var axis := b - a
+	var length := axis.length()
+	if length < 0.03:
+		return
+	var basis := Basis(Quaternion(Vector3.UP, axis / length)) * Basis.from_scale(Vector3(radius, length, radius))
+	stems.append_from(stem_mesh, 0, Transform3D(basis, (a + b) * 0.5))
+
+
+func _append_bush_sprig(
+	leaves: SurfaceTool,
+	rng: RandomNumberGenerator,
+	base: Vector3,
+	growth_dir: Vector3,
+	crown_center: Vector3,
+	length: float,
+	width: float,
+	tile: Vector2i,
+	color_base: Color,
+	color_tip: Color
+) -> void:
+	var dir := growth_dir.normalized()
+	var ref_up := Vector3.UP if absf(dir.y) < 0.92 else Vector3.RIGHT
+	var right := dir.cross(ref_up).normalized()
+	var up := right.cross(dir).normalized()
+	var roll := rng.randf_range(-0.65, 0.65)
+	var c_r := cos(roll)
+	var s_r := sin(roll)
+	var r_rot := right * c_r + up * s_r
+	var u_rot := -right * s_r + up * c_r
+
+	var mid := base + dir * (length * 0.52) + u_rot * (length * 0.08)
+	var tip := base + dir * length - u_rot * (length * 0.09)
+	var hw_base := width * 0.42
+	var hw_mid := width * 0.52
+	var hw_tip := width * 0.46
+	var cup := width * 0.09
+
+	var b_l := base - r_rot * hw_base + u_rot * cup
+	var b_r := base + r_rot * hw_base + u_rot * cup
+	var m_l := mid - r_rot * hw_mid
+	var m_r := mid + r_rot * hw_mid
+	var t_l := tip - r_rot * hw_tip + u_rot * cup
+	var t_r := tip + r_rot * hw_tip + u_rot * cup
+
+	var pad := 0.005
+	var u0 := float(tile.x) * 0.25 + pad
+	var u1 := float(tile.x + 1) * 0.25 - pad
+	var v0 := float(tile.y) * 0.25 + pad
+	var v1 := float(tile.y + 1) * 0.25 - pad
+	var vm := (v0 + v1) * 0.5
+
+	var n_base := ((base - crown_center).normalized() + Vector3.UP * 0.35).normalized()
+	var n_mid := ((mid - crown_center).normalized() + Vector3.UP * 0.45).normalized()
+	var n_tip := ((tip - crown_center).normalized() + Vector3.UP * 0.55).normalized()
+	var color_mid := color_base.lerp(color_tip, 0.55)
+
+	var verts := [
+		b_l, m_l, m_r,  b_l, m_r, b_r,
+		m_l, t_l, t_r,  m_l, t_r, m_r,
+	]
+	var uvs := [
+		Vector2(u0, v1), Vector2(u0, vm), Vector2(u1, vm),  Vector2(u0, v1), Vector2(u1, vm), Vector2(u1, v1),
+		Vector2(u0, vm), Vector2(u0, v0), Vector2(u1, v0),  Vector2(u0, vm), Vector2(u1, v0), Vector2(u1, vm),
+	]
+	var norms := [
+		n_base, n_mid, n_mid,  n_base, n_mid, n_base,
+		n_mid, n_tip, n_tip,   n_mid, n_tip, n_mid,
+	]
+	var cols := [
+		color_base, color_mid, color_mid,  color_base, color_mid, color_base,
+		color_mid, color_tip, color_tip,   color_mid, color_tip, color_mid,
+	]
+	for idx in 12:
+		leaves.set_normal(norms[idx])
+		leaves.set_uv(uvs[idx])
+		leaves.set_color(cols[idx])
+		leaves.add_vertex(verts[idx])
+
+
+func _make_bush_mesh(variant: int, bark_material: Material, leaf_material: Material) -> ArrayMesh:
+	var brng := RandomNumberGenerator.new()
+	brng.seed = 419021 + variant * 7919
+
+	var stem_tool := SurfaceTool.new()
+	stem_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var leaf_tool := SurfaceTool.new()
 	leaf_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var leaf_shape := _make_leaf_mesh()
-	var lobe_count: int = 5 + variant
-	for lobe in lobe_count:
-		var angle: float = TAU * float(lobe) / float(lobe_count) + float(variant) * 0.43
-		var reach: float = 0.0 if lobe == lobe_count - 1 else (0.55 + float((lobe * 5 + variant) % 3) * 0.28)
-		var rx: float = 0.72 + float((lobe * 3 + variant) % 3) * 0.22
-		var ry: float = 0.56 + float((lobe * 7 + variant) % 3) * 0.16
-		var rz: float = 0.68 + float((lobe * 11 + variant) % 3) * 0.20
-		var cy: float = ry * (0.62 if lobe < lobe_count - 1 else 0.92)
-		var center := Vector3(cos(angle) * reach, cy, sin(angle) * reach)
-		var sphere := SphereMesh.new()
-		sphere.radius = 1.0
-		sphere.height = 2.0
-		sphere.radial_segments = 8
-		sphere.rings = 5
-		core_tool.append_from(sphere, 0, Transform3D(Basis.from_scale(Vector3(rx, ry, rz)), center))
-		for leaf_index in 10:
-			var phi: float = TAU * float(leaf_index) / 10.0 + angle * 0.7 + float(variant) * 0.29
-			var up: float = clampf(-0.15 + float((leaf_index * 7 + lobe * 3 + variant) % 11) * 0.11, -0.15, 0.90)
-			var radial: float = sqrt(maxf(0.0, 1.0 - up * up))
-			var normal := Vector3(cos(phi) * radial, up, sin(phi) * radial).normalized()
-			var tangent := Vector3.UP - normal * normal.y
-			if tangent.length_squared() < 0.12:
-				tangent = Vector3.FORWARD - normal * normal.z
-			tangent = tangent.normalized()
-			var right := tangent.cross(normal).normalized()
-			var leaf_basis := Basis(right, tangent, normal)
-			var twist: float = float((leaf_index * 23 + lobe * 13 + variant * 7) % 13) * 0.24
-			leaf_basis = Basis(normal, twist) * leaf_basis
-			var leaf_scale: float = 0.68 + float((leaf_index * 5 + lobe * 3) % 5) * 0.09
-			var surface_pos := center + Vector3(normal.x * rx * 0.92, normal.y * ry * 0.92, normal.z * rz * 0.92)
-			leaf_tool.append_from(leaf_shape, 0, Transform3D(leaf_basis * Basis.from_scale(Vector3.ONE * leaf_scale), surface_pos))
-	var bush_mesh := core_tool.commit() as ArrayMesh
-	bush_mesh.surface_set_material(0, core_material)
+
+	var stem_mesh := CylinderMesh.new()
+	stem_mesh.bottom_radius = 1.0
+	stem_mesh.top_radius = 0.62
+	stem_mesh.height = 1.0
+	stem_mesh.radial_segments = 5
+	stem_mesh.rings = 0
+
+	var tile_sets := [
+		[Vector2i(0, 0), Vector2i(1, 0), Vector2i(3, 0), Vector2i(1, 2)], # Hazel / broadleaf
+		[Vector2i(0, 3), Vector2i(1, 3), Vector2i(2, 3), Vector2i(3, 2)], # Dense woodland dogwood
+		[Vector2i(2, 0), Vector2i(0, 2), Vector2i(1, 1), Vector2i(3, 1)], # Wild bramble / ivy-like
+		[Vector2i(0, 1), Vector2i(2, 2), Vector2i(3, 3), Vector2i(1, 1)], # Fern / narrow woodland shoots
+	]
+	var base_tints := [
+		Color(0.20, 0.31, 0.14),
+		Color(0.17, 0.27, 0.13),
+		Color(0.15, 0.24, 0.14),
+		Color(0.22, 0.33, 0.15),
+	]
+	var tip_tints := [
+		Color(0.32, 0.42, 0.19),
+		Color(0.28, 0.38, 0.17),
+		Color(0.25, 0.34, 0.18),
+		Color(0.35, 0.44, 0.20),
+	]
+	var dry_tint := Color(0.28, 0.25, 0.13)
+
+	var species := variant % tile_sets.size()
+	var tiles: Array = tile_sets[species]
+	var sp_base: Color = base_tints[species]
+	var sp_tip: Color = tip_tints[species]
+
+	var height: float = [1.55, 1.42, 1.32, 1.15][species]
+	var spread: float = [1.18, 1.12, 1.08, 0.96][species]
+	var crown_center := Vector3(0.0, height * 0.42, 0.0)
+	var stem_count := 6 if species < 2 else 5
+
+	for s in stem_count:
+		var az := TAU * (float(s) + brng.randf_range(-0.34, 0.34)) / float(stem_count) + float(variant) * 0.55
+		var radial_dir := Vector3(cos(az), 0.0, sin(az))
+		var p0 := radial_dir * brng.randf_range(0.05, spread * 0.26) - Vector3.UP * 0.05
+		var stem_h := height * brng.randf_range(0.72, 1.08)
+		var stem_r := spread * brng.randf_range(0.58, 1.05)
+		var bend_side := Vector3(-radial_dir.z, 0.0, radial_dir.x) * brng.randf_range(-0.18, 0.18) * spread
+		var p1 := p0 + radial_dir * (stem_r * 0.48) + bend_side + Vector3.UP * (stem_h * brng.randf_range(0.46, 0.62))
+		var p2 := p0 + radial_dir * stem_r + bend_side * 1.45 + Vector3.UP * stem_h
+
+		var r_base := clampf(0.014 + height * 0.008, 0.015, 0.028) * brng.randf_range(0.85, 1.18)
+		_append_bush_branch(stem_tool, stem_mesh, p0, p1, r_base)
+		_append_bush_branch(stem_tool, stem_mesh, p1, p2, r_base * 0.62)
+
+		var twigs_seg := [[p1, p2]]
+		var fork_origin := p1.lerp(p2, brng.randf_range(0.08, 0.52))
+		var fork_az := az + brng.randf_range(-1.05, 1.05)
+		var fork_dir := Vector3(cos(fork_az), brng.randf_range(0.20, 0.72), sin(fork_az)).normalized()
+		var fork_tip := fork_origin + fork_dir * (stem_h * brng.randf_range(0.30, 0.48))
+		_append_bush_branch(stem_tool, stem_mesh, fork_origin, fork_tip, r_base * 0.42)
+		twigs_seg.append([fork_origin, fork_tip])
+
+		for seg_idx in twigs_seg.size():
+			var seg: Array = twigs_seg[seg_idx]
+			var seg_a: Vector3 = seg[0]
+			var seg_b: Vector3 = seg[1]
+			var seg_dir := (seg_b - seg_a).normalized()
+			var sprig_count := 4 if seg_idx == 0 else 2
+			for j in sprig_count:
+				var t := brng.randf_range(0.18, 1.0)
+				var attach := seg_a.lerp(seg_b, t)
+				attach += Vector3(brng.randf_range(-0.08, 0.08), brng.randf_range(-0.06, 0.06), brng.randf_range(-0.08, 0.08))
+				var out := (attach - crown_center).normalized()
+				var growth := (seg_dir * 0.55 + out * 0.45 + Vector3(brng.randf_range(-0.42, 0.42), brng.randf_range(-0.15, 0.40), brng.randf_range(-0.42, 0.42))).normalized()
+				var card_len := brng.randf_range(0.42, 0.72)
+				var card_w := card_len * brng.randf_range(0.75, 1.05)
+
+				var rel_h := clampf(attach.y / maxf(height, 0.25), 0.0, 1.0)
+				var rel_r := clampf(Vector2(attach.x, attach.z).length() / maxf(spread, 0.3), 0.0, 1.0)
+				var shade := clampf(0.38 + 0.36 * rel_h + 0.30 * rel_r, 0.34, 1.05)
+				var dry := brng.randf() < 0.14
+				var c0 := (dry_tint if dry else sp_base) * (shade * 0.74)
+				var c1 := (dry_tint.lightened(0.14) if dry else sp_tip) * shade
+				var tile: Vector2i = tiles[brng.randi_range(0, tiles.size() - 1)]
+				_append_bush_sprig(leaf_tool, brng, attach, growth, crown_center, card_len, card_w, tile, c0, c1)
+
+	for b in 6:
+		var a := brng.randf_range(0.0, TAU)
+		var r := brng.randf_range(0.08, spread * 0.60)
+		var attach := Vector3(cos(a) * r, brng.randf_range(0.04, 0.34), sin(a) * r)
+		var growth := Vector3(cos(a) * brng.randf_range(0.55, 1.0), brng.randf_range(0.35, 0.90), sin(a) * brng.randf_range(0.55, 1.0)).normalized()
+		var card_len := brng.randf_range(0.38, 0.60)
+		var card_w := card_len * brng.randf_range(0.78, 1.05)
+		var shade := brng.randf_range(0.44, 0.70)
+		var tile: Vector2i = tiles[brng.randi_range(0, tiles.size() - 1)]
+		_append_bush_sprig(leaf_tool, brng, attach, growth, crown_center, card_len, card_w, tile, sp_base * (shade * 0.75), sp_tip * shade)
+
+	var bush_mesh := stem_tool.commit() as ArrayMesh
+	bush_mesh.surface_set_material(0, bark_material)
+	leaf_tool.generate_tangents()
 	var leaf_surface := leaf_tool.commit() as ArrayMesh
 	bush_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, leaf_surface.surface_get_arrays(0))
 	bush_mesh.surface_set_material(1, leaf_material)
 	return bush_mesh
 
 
-func _add_bushes(rng: RandomNumberGenerator, leaf_texture: Texture2D, trees: Array[Dictionary]) -> void:
-	var tints: Array[Color] = [
-		Color(0.18, 0.30, 0.16),
-		Color(0.24, 0.34, 0.18),
-		Color(0.16, 0.26, 0.19),
-	]
-	var bush_meshes: Array[ArrayMesh] = []
-	for variant in tints.size():
-		var tint: Color = tints[variant]
-		var core := StandardMaterial3D.new()
-		core.albedo_texture = load("res://textures/proc_foliage_alb.png")
-		core.normal_texture = load("res://textures/proc_foliage_nor.png")
-		core.roughness_texture = load("res://textures/proc_foliage_rough.png")
-		core.albedo_color = tint
-		core.roughness = 0.96
-		var leaf := StandardMaterial3D.new()
-		leaf.albedo_texture = leaf_texture
-		leaf.normal_texture = load("res://textures/proc_foliage_nor.png")
-		leaf.albedo_color = tint.lerp(Color(0.55, 0.68, 0.36), 0.22)
-		leaf.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-		leaf.alpha_scissor_threshold = 0.33
-		leaf.roughness = 0.90
-		leaf.cull_mode = BaseMaterial3D.CULL_DISABLED
-		bush_meshes.append(_make_bush_mesh(variant, core, leaf))
+func _add_bushes(rng: RandomNumberGenerator, _leaf_texture: Texture2D, trees: Array[Dictionary]) -> void:
+	var bark := StandardMaterial3D.new()
+	bark.albedo_texture = load("res://textures/proc_bark_alb.png")
+	bark.normal_enabled = true
+	bark.normal_texture = load("res://textures/proc_bark_nor.png")
+	bark.roughness_texture = load("res://textures/proc_bark_rough.png")
+	bark.albedo_color = Color("4b3f30")
+	bark.roughness = 0.95
+	bark.uv1_scale = Vector3(1.0, 2.5, 1.0)
 
-	var buckets: Array[Array] = [[], [], []]
+	var leaf := ShaderMaterial.new()
+	leaf.shader = load("res://shaders/leaf_cards.gdshader")
+	leaf.set_shader_parameter("atlas_col", load("res://textures/foliage_atlas_col.png"))
+	leaf.set_shader_parameter("atlas_dat", load("res://textures/foliage_atlas_dat.png"))
+	leaf.set_shader_parameter("roughness", 0.68)
+	leaf.set_shader_parameter("wind", 0.85)
+	leaf.set_shader_parameter("dampness", 0.28)
+
+	var bush_meshes: Array[ArrayMesh] = []
+	for variant in 4:
+		bush_meshes.append(_make_bush_mesh(variant, bark, leaf))
+
+	var buckets: Array[Array] = [[], [], [], []]
 	# Roadside and woodland bushes on both sides of the main road.
 	for side in [-1.0, 1.0]:
 		var side_f: float = side

@@ -47,6 +47,7 @@ var escape_fade: ColorRect
 var escape_basis := Basis.IDENTITY
 var camera_fov := 70.0
 var hiding := false
+var prayer_locked := false
 var hidden_camera_y := 1.65
 var feed_clock := 0.0
 var feed_tick := 0.0
@@ -188,7 +189,14 @@ func _process(delta: float) -> void:
 		if feed_tick >= 1.0 / 24.0:
 			feed_tick = 0.0
 			_animate_creature(1.95 + fmod(feed_clock, 2.9))
-	if resolved and hiding and is_instance_valid(player) and is_instance_valid(cam):
+	if prayer_locked and is_instance_valid(player):
+		if not is_instance_valid(ritual) or not ritual.is_prayer_cutscene_active():
+			prayer_locked = false
+			player.set_physics_process(physics_was_on)
+		else:
+			player.set_physics_process(false)
+			player.velocity = Vector3.ZERO
+	if resolved and hiding and not prayer_locked and is_instance_valid(player) and is_instance_valid(cam):
 		var flat := player.global_position - Ritual.COVER
 		flat.y = 0.0
 		if flat.length() > 0.65:
@@ -472,9 +480,15 @@ func _finish_sequence() -> void:
 		var gaze := (Ritual.SHRINE + Vector3.UP * 1.4 - (Ritual.COVER + Vector3.UP * 0.95)).normalized()
 		if player.has_method("place"):
 			player.call("place", Ritual.COVER + Vector3.UP * 1.65, gaze)
-		player.set_physics_process(physics_was_on)
 		player.set_process_input(input_was_on)
 		player.set_process_unhandled_input(unhandled_was_on)
+		if is_instance_valid(ritual) and ritual.is_prayer_cutscene_active():
+			player.set_physics_process(false)
+			player.velocity = Vector3.ZERO
+			prayer_locked = true
+		else:
+			player.set_physics_process(physics_was_on)
+			prayer_locked = false
 	if is_instance_valid(cam):
 		hidden_camera_y = camera_transform.origin.y
 		cam.position.y = 0.95
