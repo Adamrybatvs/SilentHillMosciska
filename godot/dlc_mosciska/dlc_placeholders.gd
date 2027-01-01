@@ -3,6 +3,9 @@ extends RefCounted
 ## Reusable factory for DLC characters, props, vehicles & barrier dome.
 ## Replace any placeholder by passing a real .glb path later.
 
+static var _pokraka_doc: GLTFDocument
+static var _pokraka_state: GLTFState
+
 const BARRIER_SHADER := """
 shader_type spatial;
 render_mode blend_add, depth_draw_never, cull_disabled, unshaded;
@@ -353,6 +356,15 @@ static func make_ghost_grzes() -> Node3D:
 
 
 static func make_bezimienny() -> Node3D:
+	var inst := _load_gltf_runtime("res://dlc_mosciska/bezimienny.glb")
+	if inst != null:
+		var root_glb := Node3D.new()
+		root_glb.name = "Bezimienny"
+		_fit_model_to_height(inst, 2.45)
+		root_glb.add_child(inst)
+		add_label(root_glb, "BEZIMIENNY", 2.85, Color("ff9e8e"), 30)
+		return root_glb
+
 	var root := Node3D.new()
 	root.name = "Bezimienny"
 	root.set_meta("placeholder_rig", true)
@@ -447,6 +459,31 @@ static func make_ritual_child_node() -> Node3D:
 						mi.set_surface_override_material(surface, lit)
 			return model
 	return make_humanoid("Dziecko Basi", Color("3a3028"), Color("211915"), 1.15)
+
+
+static func make_pokraka_node() -> Node3D:
+	if _pokraka_doc == null or _pokraka_state == null:
+		var bytes := FileAccess.get_file_as_bytes("res://dlc_mosciska/pokraka_drzewa_zycia.glb")
+		if not bytes.is_empty():
+			var doc := GLTFDocument.new()
+			var state := GLTFState.new()
+			if doc.append_from_buffer(bytes, "", state) == OK:
+				_pokraka_doc = doc
+				_pokraka_state = state
+	if _pokraka_doc != null and _pokraka_state != null:
+		var model := _pokraka_doc.generate_scene(_pokraka_state) as Node3D
+		if model != null:
+			var root := Node3D.new()
+			root.name = "Pokraka"
+			root.add_child(model)
+			var anim := model.find_child("AnimationPlayer", true, false) as AnimationPlayer
+			if anim != null:
+				for anim_name in anim.get_animation_list():
+					var a := anim.get_animation(anim_name)
+					if a != null:
+						a.loop_mode = Animation.LOOP_LINEAR
+			return root
+	return make_ritual_child_node()
 
 
 static func make_horse() -> Node3D:

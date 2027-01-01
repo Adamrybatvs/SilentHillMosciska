@@ -37,9 +37,13 @@ var _intro: Node
 var _trunk_active := false
 var _trunk_t := 0.0
 var _saved_cam_transform := Transform3D.IDENTITY
+var _saved_cam_fov := 70.0
 var _saved_phys := true
 var _saved_inp := true
 var _saved_unh := true
+var _zenon_body_pos := Vector3(674.1, 0.25, -72.6)
+var _bez_start_pos := Vector3(681.5, 0.0, -70.0)
+var _trunk_body_light: OmniLight3D
 
 var _bezimienny: Node3D
 var _bez_walker: DlcWalker
@@ -63,6 +67,10 @@ var _barrier_mat: ShaderMaterial
 var _attackers_root: Node3D
 var _attackers: Array[Node3D] = []
 var _attacker_walkers: Array = []
+var _attacker_angles: Array[float] = []
+var _attacker_is_pokraka: Array[bool] = []
+var _attacker_base_offsets: Array[float] = []
+var _attacker_anim_speeds: Array[float] = []
 var _retreat_active := false
 var _retreat_t := 0.0
 var _retreat_starts: Array[Vector3] = []
@@ -199,10 +207,11 @@ func restore_stage(saved_stage: int, saved_hp: float) -> void:
 
 
 func _clear_dynamic() -> void:
-	for n in [_bezimienny, _elite_root, _barrier_dome, _attackers_root, _paddock, _horse, _ursus, _janusz_mounted, _grzes_straining, _soltys_node, _janusz_node, _grzes_node]:
+	for n in [_bezimienny, _trunk_body_light, _elite_root, _barrier_dome, _attackers_root, _paddock, _horse, _ursus, _janusz_mounted, _grzes_straining, _soltys_node, _janusz_node, _grzes_node]:
 		if is_instance_valid(n):
 			n.queue_free()
 	_bezimienny = null
+	_trunk_body_light = null
 	_bez_walker = null
 	_elite_root = null
 	_elite_nodes.clear()
@@ -227,6 +236,10 @@ func _clear_dynamic() -> void:
 	_grzes_straining = null
 	_attackers.clear()
 	_attacker_walkers.clear()
+	_attacker_angles.clear()
+	_attacker_is_pokraka.clear()
+	_attacker_base_offsets.clear()
+	_attacker_anim_speeds.clear()
 	_retreat_active = false
 	_retreat_t = 0.0
 	_retreat_starts.clear()
@@ -442,14 +455,50 @@ func _unhandled_input(event: InputEvent) -> void:
 # ---------------------------------------------------------------------------
 # SCENA 06 — BEZIMIENNY & BAGAZNIK GOLFA
 # ---------------------------------------------------------------------------
+func _resolve_intro() -> void:
+	if not is_instance_valid(_intro) and is_instance_valid(forest):
+		_intro = forest.get_node_or_null("CutscenkaWypadku")
+
+
+func _get_zenon_body_pos() -> Vector3:
+	_resolve_intro()
+	if is_instance_valid(_intro):
+		var f = _intro.get("forester")
+		if is_instance_valid(f):
+			var fn := f as Node3D
+			var p := fn.global_position + fn.global_basis.y * 0.85
+			p.y = maxf(fn.global_position.y + 0.22, 0.22)
+			return p
+	return Vector3(674.1, 0.25, -72.6)
+
+
+func _get_trunk_sight_dir() -> Vector3:
+	_resolve_intro()
+	var gpos := GOLF_REST
+	if is_instance_valid(_intro):
+		var g = _intro.get("golf")
+		if is_instance_valid(g):
+			gpos = (g as Node3D).global_position
+	var sight := _zenon_body_pos - gpos
+	sight.y = 0.0
+	if sight.length_squared() < 0.01:
+		return Vector3(0.92, 0.0, 0.39).normalized()
+	return sight.normalized()
+
+
 func _spawn_bezimienny() -> void:
 	if _bez_spawned:
 		return
 	_bez_spawned = true
+	_zenon_body_pos = _get_zenon_body_pos()
+	var sight_dir := _get_trunk_sight_dir()
+	_bez_start_pos = Vector3(_zenon_body_pos.x, 0.0, _zenon_body_pos.z) + sight_dir * 8.5
+	_bez_start_pos.y = LifeTerrain.height_at(Vector2(_bez_start_pos.x, _bez_start_pos.z))
+
 	_bezimienny = Placeholders.make_bezimienny()
 	add_child(_bezimienny)
-	_bezimienny.global_position = Vector3(656.0, 0.0, -64.0)
-	_bezimienny.look_at(CRASH_POINT, Vector3.UP, true)
+	_bezimienny.global_position = _bez_start_pos
+	_bezimienny.look_at(Vector3(_zenon_body_pos.x, _bez_start_pos.y, _zenon_body_pos.z), Vector3.UP, true)
 	_bez_walker = DlcWalker.new(_bezimienny)
 	hud.set_objective("BEZIMIENNY! Schowaj się w bagażniku Golfa [E]")
 	hud.show_toast("Coś stoi na drodze... szybko do bagażnika Golfa!", 4.5)
@@ -459,6 +508,8 @@ func _start_trunk_sequence() -> void:
 	_trunk_active = true
 	_trunk_t = 0.0
 	_bez_phase = 0
+	_zenon_body_pos = _get_zenon_body_pos()
+	var sight_dir := _get_trunk_sight_dir()
 	hud.set_prompt("")
 	hud.set_trunk_view(true)
 
@@ -470,10 +521,23 @@ func _start_trunk_sequence() -> void:
 	player.set_process_unhandled_input(false)
 	player.velocity = Vector3.ZERO
 
+	# Subtle moonlight fill directly above Zenon's corpse so it is clearly visible through the narrow trunk slit
+	if is_instance_valid(_trunk_body_light):
+		_trunk_body_light.queue_free()
+	_trunk_body_light = OmniLight3D.new()
+	_trunk_body_light.light_color = Color("d8dce6")
+	_trunk_body_light.light_energy = 1.05
+	_trunk_body_light.omni_range = 6.0
+	add_child(_trunk_body_light)
+	_trunk_body_light.global_position = _zenon_body_pos + Vector3(0.0, 1.5, 0.0)
+
 	var cam := player.get("cam") as Camera3D
 	if is_instance_valid(cam):
 		_saved_cam_transform = cam.transform
-		cam.look_at_from_position(GOLF_REST + Vector3(-1.4, 0.92, 0.4), CRASH_POINT + Vector3(0.0, 0.65, 0.0), Vector3.UP)
+		_saved_cam_fov = cam.fov
+		cam.fov = 34.0
+		var cam_pos := Vector3(_zenon_body_pos.x, 0.0, _zenon_body_pos.z) - sight_dir * 2.95 + Vector3.UP * 0.92
+		cam.look_at_from_position(cam_pos, Vector3(_zenon_body_pos.x, 0.24, _zenon_body_pos.z), Vector3.UP)
 
 	hud.play_dialogue([
 		{"speaker": "Gracz (szeptem)", "text": "Cholera... przez szparę w bagażniku widzę ciało Zenona.", "duration": 3.8},
@@ -486,11 +550,13 @@ func _update_trunk_sequence(delta: float) -> void:
 	_trunk_t += delta
 	if is_instance_valid(_bezimienny):
 		var prev_pos := _bezimienny.global_position
-		var target_body := CRASH_POINT + Vector3(-1.2, 0.0, -1.0)
+		var sight_dir := _get_trunk_sight_dir()
+		var target_body := Vector3(_zenon_body_pos.x, 0.0, _zenon_body_pos.z) + sight_dir * 0.55
+		target_body.y = LifeTerrain.height_at(Vector2(target_body.x, target_body.z))
 		if _trunk_t < 4.5:
 			var u := clampf(_trunk_t / 4.5, 0.0, 1.0)
-			_bezimienny.global_position = Vector3(656.0, 0.0, -64.0).lerp(target_body, u)
-			_bezimienny.look_at(target_body + Vector3(0.5, 0.0, 0.0), Vector3.UP, true)
+			_bezimienny.global_position = _bez_start_pos.lerp(target_body, u)
+			_bezimienny.look_at(Vector3(_zenon_body_pos.x, _bezimienny.global_position.y, _zenon_body_pos.z), Vector3.UP, true)
 		else:
 			if _bez_phase == 0:
 				_bez_phase = 1
@@ -529,12 +595,16 @@ func _update_trunk_sequence(delta: float) -> void:
 func _finish_trunk_sequence() -> void:
 	_trunk_active = false
 	hud.set_trunk_view(false)
+	if is_instance_valid(_trunk_body_light):
+		_trunk_body_light.queue_free()
+		_trunk_body_light = null
 	if is_instance_valid(_bezimienny):
 		_bezimienny.queue_free()
 		_bezimienny = null
 	var cam := player.get("cam") as Camera3D
 	if is_instance_valid(cam):
 		cam.transform = _saved_cam_transform
+		cam.fov = _saved_cam_fov
 		cam.position = Vector3(0.0, 1.65, 0.0)
 		cam.rotation.y = 0.0
 		cam.rotation.z = 0.0
@@ -627,31 +697,53 @@ func _raise_barrier_and_attackers() -> void:
 	_barrier_mat = _barrier_dome.material_override as ShaderMaterial
 
 	_attackers_root = Node3D.new()
-	_attackers_root.name = "Dzieci Basi (atak na barierę)"
+	_attackers_root.name = "Potwory Drzewa Życia (atak na barierę)"
 	add_child(_attackers_root)
 	_attackers.clear()
 	_attacker_walkers.clear()
-	for i in 8:
-		var child := Placeholders.make_ritual_child_node()
-		_attackers_root.add_child(child)
-		var ang := lerpf(-0.22, 0.22, float(i) / 7.0)
-		var pos := BARRIER_CENTER + Vector3(cos(ang), 0.0, sin(ang)) * (BARRIER_RADIUS + 2.5 + _rng.randf_range(0.0, 4.0))
-		child.global_position = pos
-		child.look_at(BARRIER_CENTER, Vector3.UP, true)
-		_attackers.append(child)
-		_attacker_walkers.append(DlcWalker.new(child))
+	_attacker_angles.clear()
+	_attacker_is_pokraka.clear()
+	_attacker_base_offsets.clear()
+	_attacker_anim_speeds.clear()
+	var count := 11
+	for i in count:
+		var is_pokraka := (i % 2 == 1)
+		var attacker: Node3D = Placeholders.make_pokraka_node() if is_pokraka else Placeholders.make_ritual_child_node()
+		_attackers_root.add_child(attacker)
+		if is_pokraka:
+			attacker.scale = Vector3.ONE * _rng.randf_range(0.95, 1.25)
+		var ang := lerpf(-0.24, 0.24, float(i) / float(count - 1))
+		var base_off := (1.5 if is_pokraka else 2.5) + _rng.randf_range(0.0, 2.2)
+		var pos := BARRIER_CENTER + Vector3(cos(ang), 0.0, sin(ang)) * (BARRIER_RADIUS + base_off)
+		pos.y = LifeTerrain.height_at(Vector2(pos.x, pos.z))
+		attacker.global_position = pos
+		var look_center := BARRIER_CENTER
+		look_center.y = pos.y
+		attacker.look_at(look_center, Vector3.UP, true)
+		var w := DlcWalker.new(attacker)
+		var anim_spd := _rng.randf_range(0.85, 1.15)
+		if is_pokraka:
+			w.play_attack(anim_spd, _rng.randf())
+		_attackers.append(attacker)
+		_attacker_walkers.append(w)
+		_attacker_angles.append(ang)
+		_attacker_is_pokraka.append(is_pokraka)
+		_attacker_base_offsets.append(base_off)
+		_attacker_anim_speeds.append(anim_spd)
 
 
 func _animate_barrier_attack(delta: float) -> void:
 	_hit_timer += delta
 	_hit_flash = maxf(0.0, _hit_flash - delta * 2.1)
-	if _hit_timer >= 1.75:
+	if _hit_timer >= 1.15:
 		_hit_timer = 0.0
 		_hit_flash = 1.0
 		if not _attackers.is_empty():
 			var idx := _rng.randi_range(0, _attackers.size() - 1)
-			var hit_p := _attackers[idx].global_position + Vector3(0.0, 2.2, 0.0)
-			_barrier_mat.set_shader_parameter("hit_pos", hit_p)
+			var chosen := _attackers[idx]
+			if is_instance_valid(chosen):
+				var hit_p := chosen.global_position + Vector3(0.0, 2.2, 0.0)
+				_barrier_mat.set_shader_parameter("hit_pos", hit_p)
 	_barrier_mat.set_shader_parameter("hit_flash", _hit_flash)
 	_barrier_mat.set_shader_parameter("crack_amount", _crack_amount)
 
@@ -661,20 +753,27 @@ func _animate_barrier_attack(delta: float) -> void:
 		if not is_instance_valid(c):
 			continue
 		var prev_pos := c.global_position
+		var is_pokraka := _attacker_is_pokraka[i] if i < _attacker_is_pokraka.size() else false
+		var ang := _attacker_angles[i] if i < _attacker_angles.size() else 0.0
+		var base_off := _attacker_base_offsets[i] if i < _attacker_base_offsets.size() else 2.5
 		var lunge := maxf(0.0, sin(t + float(i) * 1.3))
-		var ang := lerpf(-0.22, 0.22, float(i) / 7.0)
-		var base_r := BARRIER_RADIUS + 2.8 - lunge * 1.8
-		c.global_position = BARRIER_CENTER + Vector3(cos(ang), 0.0, sin(ang)) * base_r
+		var r := BARRIER_RADIUS + base_off - lunge * (0.65 if is_pokraka else 1.8)
+		var pos := BARRIER_CENTER + Vector3(cos(ang), 0.0, sin(ang)) * r
+		pos.y = LifeTerrain.height_at(Vector2(pos.x, pos.z))
+		c.global_position = pos
 		if i < _attacker_walkers.size():
 			var w: DlcWalker = _attacker_walkers[i]
-			w.animate_step(c.global_position.distance_to(prev_pos) + delta * 0.65, true)
+			if is_pokraka:
+				w.play_attack(_attacker_anim_speeds[i] if i < _attacker_anim_speeds.size() else 1.0)
+			else:
+				w.animate_step(c.global_position.distance_to(prev_pos) + delta * 0.65, true)
 
 
 func _play_scene_08() -> void:
 	hud.play_dialogue([
 		{"speaker": "Duch Grzegorza Szulca", "text": "CISZA! Wyczułem złą energię Drzewa Życia. Jeśli go nie powstrzymamy, zmieni każdego z nas w potwory!", "duration": 5.5},
 		{"speaker": "Duch Grzegorza Szulca", "text": "Jako jedyny i ostatni król, premier, papież i prezydent Mościsk — wzywam was do wojny! Stawiam barierę nad wsią!", "duration": 6.0},
-		{"speaker": "", "text": "Błękitna kopuła zamyka Mościska. Z lasu uderzają w nią Dzieci Basi — błyski i drapanie na krawędzi bariery!", "duration": 4.8},
+		{"speaker": "", "text": "Błękitna kopuła zamyka Mościska. Z lasu uderzają w nią Dzieci Basi i pokraki Drzewa Życia — błyski i drapanie na krawędzi bariery!", "duration": 5.0},
 		{"speaker": "Duch Grzegorza Szulca", "text": "Podział na grupy: Grupa 1 (Dziecko Boga, Stachu, Jacek) — po wódkę i jabole do sklepu!", "duration": 4.8},
 		{"speaker": "Duch Grzegorza Szulca", "text": "Grupa 2 (Timi, Zbychu, Henas) — do Mariana, byłego sołtysa, po Ursusa C-330 z przyczepą!", "duration": 4.8},
 		{"speaker": "Duch Grzegorza Szulca", "text": "Grupa 3 (Ty, Sołtys Andrzej, Janusz Rola) — do piwniczki Sołtysa po broń z Grunwaldu, a potem po konia Janusza!", "duration": 5.4},
@@ -1349,7 +1448,7 @@ func _update_departure(delta: float) -> void:
 		if is_instance_valid(_flash_rect):
 			_flash_rect.color.a = 0.92
 		_start_attackers_retreat()
-		hud.show_toast("BARIERA RUNĘŁA! Duch Grzegorza Szulca zniknął... Dzieci uciekają do Drzewa Życia!", 5.5)
+		hud.show_toast("BARIERA RUNĘŁA! Duch Grzegorza Szulca zniknął... Stwory uciekają do Drzewa Życia!", 5.5)
 
 	if is_instance_valid(_flash_rect) and _flash_rect.color.a > 0.0:
 		_flash_rect.color.a = maxf(0.0, _flash_rect.color.a - delta * 1.25)
@@ -1405,6 +1504,7 @@ func _start_attackers_retreat() -> void:
 func _update_attackers_retreat(delta: float) -> void:
 	_retreat_t += delta
 	var remaining := 0
+	var center_idx := float(_attackers.size() - 1) * 0.5
 	for i in _attackers.size():
 		var c := _attackers[i]
 		if not is_instance_valid(c):
@@ -1418,7 +1518,7 @@ func _update_attackers_retreat(delta: float) -> void:
 		var side := Vector3(-dir.z, 0.0, dir.x)
 		var travelled := _retreat_t * _retreat_speeds[i]
 		var progress := clampf(travelled / total_dist, 0.0, 1.0)
-		var spread := (float(i) - 3.5) * 1.35 * sin(progress * PI)
+		var spread := (float(i) - center_idx) * 1.35 * sin(progress * PI)
 		var pos := start_p + dir * travelled + side * spread
 		pos.y = LifeTerrain.height_at(Vector2(pos.x, pos.z)) + absf(sin(_retreat_t * 11.5 + float(i) * 1.1)) * 0.09
 		c.global_position = pos

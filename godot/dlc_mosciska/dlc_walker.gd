@@ -12,6 +12,10 @@ var rig_type := "rigid"
 var placeholder_rig := false
 var parts: Dictionary = {}
 var skel: Skeleton3D
+var anim_player: AnimationPlayer
+var anim_idle := ""
+var anim_walk := ""
+var anim_attack := ""
 var rests: Dictionary = {}
 var visual: Node3D
 var base_visual_y := 0.0
@@ -38,7 +42,26 @@ func _detect_rig() -> void:
 		return
 	placeholder_rig = bool(node.get_meta("placeholder_rig", false))
 
-	# 1. Krzychu rig (Leg-1/Leg1, Knee-1/Knee1, ArmL/R, ElbowR, Chest)
+	# 1. Native AnimationPlayer rigs (e.g. Pokraka Drzewa Życia: "idle-loop", "walk-loop", "attack")
+	var ap := node.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if ap != null:
+		var a_walk := "walk" if ap.has_animation("walk") else ("walk-loop" if ap.has_animation("walk-loop") else "")
+		var a_idle := "idle" if ap.has_animation("idle") else ("idle-loop" if ap.has_animation("idle-loop") else "")
+		var a_atk := "attack" if ap.has_animation("attack") else ("attack-loop" if ap.has_animation("attack-loop") else "")
+		if a_walk != "" or a_atk != "":
+			rig_type = "anim_player"
+			anim_player = ap
+			anim_walk = a_walk
+			anim_idle = a_idle
+			anim_attack = a_atk
+			stride = 0.81
+			for nm in anim_player.get_animation_list():
+				var a := anim_player.get_animation(nm)
+				if a != null:
+					a.loop_mode = Animation.LOOP_LINEAR
+			return
+
+	# 2. Krzychu rig (Leg-1/Leg1, Knee-1/Knee1, ArmL/R, ElbowR, Chest)
 	var leg_l := node.find_child("Leg-1", true, false) as Node3D
 	var leg_r := node.find_child("Leg1", true, false) as Node3D
 	if leg_l != null and leg_r != null:
@@ -195,6 +218,15 @@ func animate_step(dist: float, running := false) -> void:
 	var amp := 1.25 if running else 1.0
 
 	match rig_type:
+		"anim_player":
+			if is_instance_valid(anim_player) and anim_walk != "":
+				var walk_speed_scale := 2.6 if running else 1.4
+				if anim_player.current_animation != anim_walk:
+					anim_player.get_animation(anim_walk).loop_mode = Animation.LOOP_LINEAR
+					anim_player.play(anim_walk, 0.2, walk_speed_scale)
+				else:
+					anim_player.speed_scale = walk_speed_scale
+
 		"krzychu":
 			for side in [["l", -1.0], ["r", 1.0]]:
 				var ls: float = s * side[1]
@@ -303,6 +335,12 @@ func settle(delta: float) -> void:
 		return
 	var k := clampf(delta * 6.0, 0.0, 1.0)
 	match rig_type:
+		"anim_player":
+			if is_instance_valid(anim_player) and anim_idle != "":
+				if anim_player.current_animation != anim_idle:
+					anim_player.get_animation(anim_idle).loop_mode = Animation.LOOP_LINEAR
+					anim_player.play(anim_idle, 0.25, 1.0)
+
 		"krzychu":
 			for n in ["hip_l", "hip_r", "knee_l", "knee_r", "arm_l", "arm_r", "chest"]:
 				var p: Node3D = parts.get(n)
@@ -356,6 +394,19 @@ func settle(delta: float) -> void:
 				visual.position.y = lerpf(visual.position.y, base_visual_y, k)
 				visual.rotation.z = lerpf(visual.rotation.z, 0.01 * sin(idle_t * 1.05), k)
 				visual.rotation.x = lerpf(visual.rotation.x, 0.0, k)
+
+
+func play_attack(speed := 1.0, seek_ratio := -1.0) -> void:
+	if rig_type != "anim_player" or not is_instance_valid(anim_player) or anim_attack == "":
+		return
+	var a := anim_player.get_animation(anim_attack)
+	a.loop_mode = Animation.LOOP_LINEAR
+	if anim_player.current_animation != anim_attack:
+		anim_player.play(anim_attack, 0.15, speed)
+		if seek_ratio >= 0.0:
+			anim_player.seek(a.length * clampf(seek_ratio, 0.0, 0.99), true)
+	else:
+		anim_player.speed_scale = speed
 
 
 func pose_sitting(driving := false) -> void:

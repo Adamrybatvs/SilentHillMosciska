@@ -38,6 +38,8 @@ const FILES := [
 	"dlc_mosciska/ritual_creature.bin",
 	"dlc_mosciska/zbychu_ludka.glb",
 	"dlc_mosciska/timi.glb",
+	"dlc_mosciska/bezimienny.glb",
+	"dlc_mosciska/pokraka_drzewa_zycia.glb",
 	"dlc_mosciska/ambush_scream_1.mp3",
 	"dlc_mosciska/ambush_scream_2.mp3",
 	"dlc_mosciska/ambush_scream_3.mp3",

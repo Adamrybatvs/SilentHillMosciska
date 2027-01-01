@@ -181,14 +181,14 @@ func _build_ui() -> void:
 	_prompt_label.visible = false
 	add_child(_prompt_label)
 
-	# Trunk crack bars (Scene 06)
+	# Trunk crack bars (Scene 06 — tight peephole slit framing Zenon's corpse)
 	_trunk_top = ColorRect.new()
 	_trunk_top.color = Color(0.01, 0.01, 0.01, 0.96)
 	_trunk_top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_trunk_top.anchor_left = 0.0
 	_trunk_top.anchor_right = 1.0
 	_trunk_top.anchor_top = 0.0
-	_trunk_top.anchor_bottom = 0.34
+	_trunk_top.anchor_bottom = 0.37
 	_trunk_top.visible = false
 	add_child(_trunk_top)
 
@@ -197,7 +197,7 @@ func _build_ui() -> void:
 	_trunk_bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_trunk_bottom.anchor_left = 0.0
 	_trunk_bottom.anchor_right = 1.0
-	_trunk_bottom.anchor_top = 0.66
+	_trunk_bottom.anchor_top = 0.63
 	_trunk_bottom.anchor_bottom = 1.0
 	_trunk_bottom.visible = false
 	add_child(_trunk_bottom)
