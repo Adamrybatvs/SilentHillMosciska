@@ -5,6 +5,7 @@ extends MeshInstance3D
 const EDGE := [
 	Vector2(-218.4, -83), Vector2(-156.4, -83), Vector2(-97, -54), Vector2(-85, -32),
 	Vector2(148.5, -32), Vector2(164.5, -76), Vector2(210.5, -76), Vector2(222.5, -118),
+	Vector2(292.5, -118), Vector2(800, -118), Vector2(800, -435), Vector2(292.5, -435),
 	Vector2(292.5, -118), Vector2(292.5, 112), Vector2(172.5, 112), Vector2(148.5, 56),
 	Vector2(-84, 56), Vector2(-106, 69),
 	Vector2(-191.4, 69), Vector2(-218.4, 37)
@@ -26,11 +27,7 @@ static func nearest_edge(p: Vector2) -> Vector2:
 
 
 static func confine(pos: Vector3) -> Vector3:
-	var p := Vector2(pos.x, pos.z)
-	if not Geometry2D.is_point_in_polygon(p, EDGE):
-		var nearest := nearest_edge(p)
-		pos.x = nearest.x
-		pos.z = nearest.y
+	# Let the player travel beyond the old road boundary into the expanded forest.
 	return pos
 
 
@@ -59,4 +56,3 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	# Follow the gradual story transition as well as manual weather changes.
 	veil.set_shader_parameter("mist_color", environment.fog_light_color)
-

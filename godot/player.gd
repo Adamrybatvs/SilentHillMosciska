@@ -41,6 +41,9 @@ var gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var feet: Footsteps                # footsteps by surface (audio/footsteps.gd)
 var was_on_floor := true
 var fall_speed := 0.0
+var fall_respawn_position := Vector3(0.0, 0.5, 7.0)
+var recover_to_last_safe_position := false
+var last_safe_position := Vector3.ZERO
 var step_lag := 0.0                # m the view is still below the eye height after a step up
 
 
@@ -105,6 +108,7 @@ func place(pos: Vector3, forward: Vector3) -> void:
 	end_inspection()
 	_stand_up_now()
 	global_position = Perimeter.confine(pos - Vector3(0, EYE, 0))
+	last_safe_position = global_position
 	velocity = Vector3.ZERO
 	var flat := Vector3(forward.x, 0, forward.z).normalized()
 	rotation.y = atan2(-flat.x, -flat.z)
@@ -288,8 +292,12 @@ func _move_player(dt: float) -> void:
 			and (global_position - before).length() < 0.1 * speed * dir.length() * dt:
 		_unstick(dir * speed * dt)
 	_footsteps(before, run, inp)
+	if is_on_floor() and recover_to_last_safe_position:
+		last_safe_position = global_position
 	if global_position.y < -20:
-		global_position = Vector3(0, 0.5, 7.0)
+		global_position = last_safe_position if recover_to_last_safe_position else fall_respawn_position
+		velocity = Vector3.ZERO
+		fall_speed = 0.0
 
 
 

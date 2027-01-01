@@ -1,0 +1,7 @@
+{
+  "title": "Drzewo Życia",
+  "description": "Nowy dodatek fabularny",
+  "supports_save": true,
+  "entry": "res://dlc_mosciska/entry.tscn",
+  "background": "res://dlc_mosciska/menu_background.jpg"
+}

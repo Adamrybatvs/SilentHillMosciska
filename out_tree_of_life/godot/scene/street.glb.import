@@ -1,0 +1,322 @@
+[remap]
+
+importer="scene"
+importer_version=1
+type="PackedScene"
+uid="uid://c7wro1meqan1y"
+path="res://.godot/imported/street.glb-c72a8dce8831849ec0c5b4610ab79b9e.scn"
+
+[deps]
+
+source_file="res://scene/street.glb"
+dest_files=["res://.godot/imported/street.glb-c72a8dce8831849ec0c5b4610ab79b9e.scn"]
+
+[params]
+
+nodes/root_type=""
+nodes/root_name=""
+nodes/root_script=null
+mesh_library/use_node_names_as_mesh_names=false
+mesh_library/create_categories_from_hierarchy=false
+array_mesh/deduplicate_surfaces=true
+nodes/apply_root_scale=true
+nodes/root_scale=1.0
+nodes/import_as_skeleton_bones=false
+nodes/use_name_suffixes=true
+nodes/use_node_type_suffixes=true
+meshes/ensure_tangents=true
+meshes/generate_lods=false
+meshes/create_shadow_meshes=true
+meshes/light_baking=1
+meshes/lightmap_texel_size=0.2
+meshes/force_disable_compression=false
+skins/use_named_skins=true
+animation/import=true
+animation/fps=30
+animation/trimming=false
+animation/remove_immutable_tracks=true
+animation/import_rest_as_RESET=false
+import_script/path=""
+materials/extract=0
+materials/extract_format=0
+materials/extract_path=""
+_subresources={
+"meshes": {
+"street_14 | okna_001": {
+"generate/lods": 1
+},
+"street_Baner na bramie bliźniaka": {
+"generate/lods": 1
+},
+"street_Baner na płocie": {
+"generate/lods": 1
+},
+"street_Baner usługowy sklepu": {
+"generate/lods": 1
+},
+"street_Barierki przy boisku": {
+"generate/lods": 1
+},
+"street_Bliźniak | dachówki faliste_001": {
+"generate/lods": 1
+},
+"street_Bliźniak | okna frontowe_001": {
+"generate/lods": 1
+},
+"street_Blok | okna_001": {
+"generate/lods": 1
+},
+"street_Blue post boxes_001": {
+"generate/lods": 1
+},
+"street_Ceglaste obramowania okien_001": {
+"generate/lods": 1
+},
+"street_Chodnik przy polu": {
+"generate/lods": 1
+},
+"street_Curb": {
+"generate/lods": 1
+},
+"street_Dachówka i dwa okna połaciowe": {
+"generate/lods": 1
+},
+"street_Dojazd do garaży | kamyki": {
+"generate/lods": 1
+},
+"street_Dojazd przy wiacie | kamyki": {
+"generate/lods": 1
+},
+"street_Dom kamienny | okna_001": {
+"generate/lods": 1
+},
+"street_Doniczki i rabaty przy siatce": {
+"generate/lods": 1
+},
+"street_DriveStones": {
+"generate/lods": 1
+},
+"street_Gate_001": {
+"generate/lods": 1
+},
+"street_Gałęzie i pień": {
+"generate/lods": 1
+},
+"street_House17Sheets": {
+"generate/lods": 1
+},
+"street_Izolatory i pętle na słupach": {
+"generate/lods": 1
+},
+"street_Kamień łupany | front i szczyt": {
+"generate/lods": 1
+},
+"street_Kute przęsła, furtka i brama bliźniaka_001": {
+"generate/lods": 1
+},
+"street_Lawn": {
+"generate/lods": 1
+},
+"street_LawnFarSide": {
+"generate/lods": 1
+},
+"street_Litery sklepu": {
+"generate/lods": 1
+},
+"street_Loose aggregate and gravel heap": {
+"generate/lods": 1
+},
+"street_Loose stones east": {
+"generate/lods": 1
+},
+"street_Loose stones field": {
+"generate/lods": 1
+},
+"street_Mur i brama zakładu": {
+"generate/lods": 1
+},
+"street_Okna od drogi_001": {
+"generate/lods": 1
+},
+"street_Okna przy placu | kraty i parapety_001": {
+"generate/lods": 1
+},
+"street_Okna | część szara_001": {
+"generate/lods": 1
+},
+"street_Osprzęt ściany bocznej sklepu_001": {
+"generate/lods": 1
+},
+"street_PVC casements | roller shutters and sills_001": {
+"generate/lods": 1
+},
+"street_Pantiles | blue and yellow courses_001": {
+"generate/lods": 1
+},
+"street_Parterowiec | okna_001": {
+"generate/lods": 1
+},
+"street_Pałąki 0": {
+"generate/lods": 1
+},
+"street_Pałąki 1": {
+"generate/lods": 1
+},
+"street_Pałąki 4": {
+"generate/lods": 1
+},
+"street_Piach na wysepce": {
+"generate/lods": 1
+},
+"street_Piach przy opasce": {
+"generate/lods": 1
+},
+"street_Plac przy sklepie | kamyki": {
+"generate/lods": 1
+},
+"street_Podjazd do bliźniaka | kamyki": {
+"generate/lods": 1
+},
+"street_Podwórze | wjazd | kamyki": {
+"generate/lods": 1
+},
+"street_Przetłoczenia, wiatrownice i gąsiory": {
+"generate/lods": 1
+},
+"street_Przystanek | murowane boki": {
+"generate/lods": 1
+},
+"street_Przęsła, furtka i dzielone słupki_001": {
+"generate/lods": 1
+},
+"street_Pustaki ceramiczne": {
+"generate/lods": 1
+},
+"street_Road": {
+"generate/lods": 1
+},
+"street_Road seam": {
+"generate/lods": 1
+},
+"street_Rutted verge": {
+"generate/lods": 1
+},
+"street_Shoulder": {
+"generate/lods": 1
+},
+"street_Sidewalk": {
+"generate/lods": 1
+},
+"street_Skrzyniopalety": {
+"generate/lods": 1
+},
+"street_Skrzyniopalety od placu": {
+"generate/lods": 1
+},
+"street_Skrzynki ogrodnicze_001": {
+"generate/lods": 1
+},
+"street_Spichlerz | cegły": {
+"generate/lods": 1
+},
+"street_Spichlerz | dachówki i gąsiory": {
+"generate/lods": 1
+},
+"street_Sąsiedzi | okna_001": {
+"generate/lods": 1
+},
+"street_Tunel za sadem | obręcze i wrota": {
+"generate/lods": 1
+},
+"street_Tunele za drzewem 0 | obręcze i wrota": {
+"generate/lods": 1
+},
+"street_Tunele za drzewem 1 | obręcze i wrota": {
+"generate/lods": 1
+},
+"street_Vehicle01": {
+"generate/lods": 1
+},
+"street_Vehicle02": {
+"generate/lods": 1
+},
+"street_Vehicle03": {
+"generate/lods": 1
+},
+"street_Vehicle04": {
+"generate/lods": 1
+},
+"street_Vehicle05": {
+"generate/lods": 1
+},
+"street_Vehicle06": {
+"generate/lods": 1
+},
+"street_Vehicle07": {
+"generate/lods": 1
+},
+"street_Vehicle08": {
+"generate/lods": 1
+},
+"street_Vehicle09": {
+"generate/lods": 1
+},
+"street_Vehicle10": {
+"generate/lods": 1
+},
+"street_Vehicle11": {
+"generate/lods": 1
+},
+"street_Vehicle12": {
+"generate/lods": 1
+},
+"street_Vehicle13": {
+"generate/lods": 1
+},
+"street_Vehicle14": {
+"generate/lods": 1
+},
+"street_Vehicle15": {
+"generate/lods": 1
+},
+"street_Vehicle16": {
+"generate/lods": 1
+},
+"street_Wejście | stopnie, daszek i krata_001": {
+"generate/lods": 1
+},
+"street_Willow garden | timber boards_001": {
+"generate/lods": 1
+},
+"street_Wjazd do warsztatów | kamyki": {
+"generate/lods": 1
+},
+"street_Wjazd między 20 i 21 | kamyki": {
+"generate/lods": 1
+},
+"street_Wrota z blachy_001": {
+"generate/lods": 1
+},
+"street_Zachodni szereg | fale i wkręty": {
+"generate/lods": 1
+},
+"street_Zachodni szereg | parter_001": {
+"generate/lods": 1
+},
+"street_Zachodni szereg | piętro_001": {
+"generate/lods": 1
+},
+"street_Zatoka przy szeregowcu | kamyki": {
+"generate/lods": 1
+},
+"street_Zjazd obok zaułka | kamyki": {
+"generate/lods": 1
+},
+"street_Ślady opon": {
+"generate/lods": 1
+}
+}
+}
+gltf/naming_version=2
+gltf/embedded_image_handling=1
+gltf/texture_map_mode=1

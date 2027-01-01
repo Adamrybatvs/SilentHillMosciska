@@ -467,6 +467,49 @@ for j, (x, y, r, sq) in enumerate([(204.4,-.6,1.5,1.05),(203.9,2.4,2.1,1.2),(206
 for j, (x, y, h, r) in enumerate([(200,24,7,3.3),(201,36,8.5,3.8),(212,58,9,4),(224,60,8,3.6),(238,59,8.5,3.8),(196,58,10,4.6)]):
     lobed('Zadrzewienie boiska %d'%j,x,y,h,r,7400+j,(.15,.30,.05),4200,1.2,.2,6,(.24,.38))
 
+# ---------------------------------------------------------------- 4b. dark forest and the Tree of Life, to the right of the pitch
+# The dense grove is a story location; a narrow opening leads from the pitch edge to its heart.
+life_center = Vector((272.0, 76.0, 0.0))
+forest_points = []
+for row in range(6):
+    for col in range(7):
+        x = 255.0 + col * 5.0 + field.uniform(-1.0, 1.0)
+        y = 52.0 + row * 8.2 + field.uniform(-1.2, 1.2)
+        # Leave a small approach and a clearing around the central tree.
+        if math.hypot(x - life_center.x, y - life_center.y) < 11.0:
+            continue
+        forest_points.append((x, y))
+for k, (x, y) in enumerate(forest_points):
+    thuja('Las Drzewa Życia | świerk %02d' % k, x, y,
+          field.uniform(7.0, 12.0), field.uniform(1.7, 2.25), 1700, 8800 + k)
+for k, (x, y, h, r) in enumerate([
+        (251, 60, 12.5, 5.2), (251, 82, 13.5, 5.8), (256, 101, 12, 4.7),
+        (267, 101, 14, 5.7), (282, 98, 13, 5.4), (287, 79, 12, 4.6),
+        (286, 58, 13.5, 5.2), (255, 48, 11.5, 4.8), (286, 48, 12, 4.8)]):
+    lobed('Las Drzewa Życia | korona %02d' % k, x, y, h, r, 8900 + k,
+          (.055, .105, .045), 2200, 1.1, .22, 7, (.22, .36))
+# A distinct, ancient tree rises over the canopy. Its red-violet crown marks the clearing.
+lobed('Drzewo Życia', life_center.x, life_center.y, 22.0, 8.5, 8991,
+      (.27, .045, .12), 15000, 1.5, .56, 10, (.24, .38), lean=(.45, -.25))
+life_trunk = bpy.data.objects.get('Drzewo Życia_trunk')
+if life_trunk:
+    life_trunk.data.materials[0] = noisy('Kora | Drzewo Życia', (.075, .035, .028),
+                                         (.30, .11, .065), 4, bump=.55, bump_scale=34)
+life_core = bpy.data.objects.get('Drzewo Życia_core')
+if life_core:
+    life_core.data.materials[0] = noisy('Sęki | Drzewo Życia', (.12, .035, .075),
+                                        (.43, .11, .22), 6, bump=.4, bump_scale=21)
+# Exposed roots spread into the clearing so the tree reads as a landmark from the field.
+life_roots = bmesh.new()
+for k in range(10):
+    a = k * TAU / 10
+    start = Vector((life_center.x + .55*cos(a), life_center.y + .55*sin(a), .28))
+    end = Vector((life_center.x + 4.0*cos(a), life_center.y + 3.2*sin(a), .04))
+    mid = start.lerp(end, .55) + Vector((.18*cos(a + .7), .18*sin(a + .7), .28))
+    cylinder(life_roots, start, mid, .32, 9, 0, .20)
+    cylinder(life_roots, mid, end, .20, 9, 0, .045)
+part('Drzewo Życia | korzenie', life_roots,
+     noisy('Korzenie | Drzewo Życia', (.08, .035, .028), (.24, .095, .055), 5, bump=.5))
 # ---------------------------------------------------------------- 5. barn, walnut and the corn field
 # The walnut leans: a high crown over the trunk, a low bough towards the barn and another over the corn.
 for j,(x,y,h,r,clear,n) in enumerate([(187.4,2.4,8.0,3.3,3.1,6200),(183.9,1.9,5.4,2.5,1.5,3600),(190.6,2.9,5.9,2.6,1.7,3800),(187.6,5.2,6.4,2.9,2.2,3000),(188.4,.3,5.0,2.0,2.1,2200)]):

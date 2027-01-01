@@ -223,6 +223,9 @@ func needs(who: StringName) -> bool:
 func _physics_process(_delta: float) -> void:
 	if not is_node_ready() or not atmo or returning or busy or main.player.stunned > 0:
 		return
+	# The DLC extends beyond the original perimeter, so its legacy fog-loop trigger must stay off.
+	if main.dlc_mode:
+		return
 	var pos: Vector3 = main.player.global_position
 	var p := Vector2(pos.x, pos.z)
 	var edge := preload("res://atmosphere/perimeter.gd").nearest_edge(p)
@@ -374,7 +377,7 @@ func _start(p: String, wait := -1.0) -> void:
 			if days and chapter == Chapter.FREE:
 				days.night()
 				left = days.night_length(night_time)
-	clock.visible = p == "night" and chapter == Chapter.FREE   # a debug night in a chapter has no dawn
+	clock.visible = p == "night" and chapter == Chapter.FREE and not main.dlc_mode
 	_tick_clock()
 	print("Story: %s, %.0f s" % [p, left])
 

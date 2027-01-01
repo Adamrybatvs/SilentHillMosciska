@@ -133,7 +133,7 @@ func _place_box(jitter: Vector2) -> void:
 
 
 func _refresh() -> void:
-	box.visible = atmo != null and atmo.mode == "night" and not over
+	box.visible = atmo != null and atmo.mode == "night" and not over and not main.has_meta("dlc_hide_hud")
 
 
 ## Takes `amount` off the bar; returns true when that was the end (game over has started).

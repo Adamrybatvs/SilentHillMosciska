@@ -180,4 +180,3 @@ func _refresh() -> void:
 	sky_mat.set_shader_parameter("wind", Vector2(0.006, 0.0025) * predkosc_chmur)
 	sky_mat.set_shader_parameter("zenith_color", kolor_nieba)
 	sky_mat.set_shader_parameter("horizon_color", kolor_horyzontu)
-

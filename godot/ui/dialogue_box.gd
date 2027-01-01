@@ -30,6 +30,14 @@ var spoken := 0.0                                     # seconds of its recording
 ## Opens the conversation. `folder` is where the node's "voice" files live,
 ## `voice_player` plays them, `who` is the player node to freeze (may be null).
 func open(dialogue: Dictionary, files_folder: String, voice_player: AudioStreamPlayer3D, who: Node) -> void:
+	if get_parent().has_meta("dlc_no_dialogue"):
+		# Preserve the closed signal for callers without opening a modal window.
+		set_process(false)
+		set_process_input(false)
+		set_process_unhandled_input(false)
+		hide()
+		_dismiss_blocked.call_deferred()
+		return
 	# A story scene may temporarily give its speaker a different conversation.
 	# Its "done" is called with the last node shown, after the speaker has heard `closed`.
 	data = get_parent().get_meta(&"dialogue_override", dialogue)
@@ -46,6 +54,10 @@ func open(dialogue: Dictionary, files_folder: String, voice_player: AudioStreamP
 		player.set_process_unhandled_input(false)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	show_node(data.get("start", "start"))
+
+func _dismiss_blocked() -> void:
+	closed.emit()
+	queue_free()
 
 
 func close() -> void:

@@ -81,7 +81,7 @@ func step(extra_db: float = 0.0) -> void:
 static func surface_at(world: World3D, pos: Vector3, skip: Array[RID] = []) -> String:
 	if world == null:
 		return DEFAULT_KIND
-	var q := PhysicsRayQueryParameters3D.create(pos + Vector3(0, 0.6, 0), pos - Vector3(0, 1.2, 0), 1)
+	var q := PhysicsRayQueryParameters3D.create(pos + Vector3(0, 0.6, 0), pos - Vector3(0, 1.2, 0), 5)
 	q.exclude = skip
 	var hit := world.direct_space_state.intersect_ray(q)
 	if hit.is_empty():

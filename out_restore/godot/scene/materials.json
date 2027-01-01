@@ -1,0 +1,4608 @@
+{
+ "Alloy": {
+  "roughness": 0.34,
+  "metallic": 0.85,
+  "specular": 0.5,
+  "color": [
+   0.5,
+   0.51,
+   0.53
+  ],
+  "kind": "simple"
+ },
+ "Asphalt.001": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "asphalt_02_diff_2k.jpg",
+  "rough": "asphalt_02_rough_2k.jpg",
+  "normal": "asphalt_02_nor_gl_2k.jpg",
+  "uv_scale": 0.275482,
+  "tint_low": [
+   1.68,
+   1.59,
+   1.425
+  ],
+  "tint": [
+   2.24,
+   2.12,
+   1.9
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "AsphaltPatch": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "asphalt_02_diff_2k.jpg",
+  "rough": "asphalt_02_rough_2k.jpg",
+  "normal": "asphalt_02_nor_gl_2k.jpg",
+  "uv_scale": 0.333333,
+  "tint_low": [
+   0.645,
+   0.6225,
+   0.585
+  ],
+  "tint": [
+   0.86,
+   0.83,
+   0.78
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "Baner | brama bli\u017aniaka": {
+  "roughness": 0.75,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "vertex_color"
+ },
+ "Baner | maj 2025": {
+  "roughness": 0.81,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "vertex_color"
+ },
+ "Baner | sklep 22": {
+  "roughness": 0.74,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "vertex_color"
+ },
+ "Bark": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.07,
+   0.05,
+   0.04
+  ],
+  "c2": [
+   0.16,
+   0.12,
+   0.09
+  ],
+  "scale": 10.0
+ },
+ "Be\u017cowy szczyt bloku": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.44,
+   0.36,
+   0.27
+  ],
+  "c2": [
+   0.6,
+   0.51,
+   0.39
+  ],
+  "scale": 4.0
+ },
+ "Bielona ceg\u0142a": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.574,
+   0.551,
+   0.46
+  ],
+  "c2": [
+   0.866,
+   0.828,
+   0.759
+  ],
+  "scale": 5.0
+ },
+ "Bitumen": {
+  "roughness": 0.78,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.016,
+   0.015,
+   0.014
+  ],
+  "kind": "simple"
+ },
+ "Blacha antracyt": {
+  "roughness": 0.55,
+  "metallic": 0.1,
+  "specular": 0.5,
+  "color": [
+   0.028,
+   0.03,
+   0.034
+  ],
+  "kind": "simple"
+ },
+ "Blacha antracyt grzbiety": {
+  "roughness": 0.42,
+  "metallic": 0.2,
+  "specular": 0.5,
+  "color": [
+   0.105,
+   0.111,
+   0.117
+  ],
+  "kind": "simple"
+ },
+ "Blacha parkanu": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.17,
+   0.2,
+   0.23
+  ],
+  "c2": [
+   0.3,
+   0.33,
+   0.36
+  ],
+  "scale": 6.0
+ },
+ "Blachodach\u00f3wka czerwona": {
+  "roughness": 0.52,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.21,
+   0.018,
+   0.022
+  ],
+  "c2": [
+   0.33,
+   0.035,
+   0.038
+  ],
+  "scale": 9.0
+ },
+ "BlackMetal": {
+  "roughness": 0.4,
+  "metallic": 0.5,
+  "specular": 0.5,
+  "color": [
+   0.015,
+   0.015,
+   0.015
+  ],
+  "kind": "simple"
+ },
+ "Bordowa emalia": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.085,
+   0.022,
+   0.013
+  ],
+  "c2": [
+   0.19,
+   0.045,
+   0.024
+  ],
+  "scale": 6.0
+ },
+ "Brick.001": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "red_bricks_04_diff_2k.jpg",
+  "rough": "red_bricks_04_rough_2k.jpg",
+  "normal": "red_bricks_04_nor_gl_2k.jpg",
+  "uv_scale": 0.4,
+  "tint_low": [
+   0.7,
+   0.7,
+   0.7
+  ],
+  "tint": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "BrickDark.001": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "medieval_red_brick_diff_2k.jpg",
+  "rough": "medieval_red_brick_rough_2k.jpg",
+  "normal": "medieval_red_brick_nor_gl_2k.jpg",
+  "uv_scale": 0.5,
+  "tint_low": [
+   0.6375,
+   0.6,
+   0.6
+  ],
+  "tint": [
+   0.85,
+   0.8,
+   0.8
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "Brunatna emalia": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.058,
+   0.017,
+   0.011
+  ],
+  "c2": [
+   0.112,
+   0.033,
+   0.024
+  ],
+  "scale": 2.2
+ },
+ "Br\u0105zowa dach\u00f3wka": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.085,
+   0.042,
+   0.03
+  ],
+  "c2": [
+   0.18,
+   0.092,
+   0.066
+  ],
+  "scale": 6.0
+ },
+ "Car interior": {
+  "roughness": 0.85,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.055,
+   0.053,
+   0.052
+  ],
+  "kind": "simple"
+ },
+ "Car trim": {
+  "roughness": 0.62,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.022,
+   0.022,
+   0.023
+  ],
+  "kind": "simple"
+ },
+ "CarRed": {
+  "roughness": 0.2,
+  "metallic": 0.3,
+  "specular": 0.5,
+  "color": [
+   0.42,
+   0.012,
+   0.012
+  ],
+  "kind": "simple"
+ },
+ "Ceglasty cok\u00f3\u0142 bloku": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.36,
+   0.13,
+   0.075
+  ],
+  "c2": [
+   0.52,
+   0.22,
+   0.14
+  ],
+  "scale": 5.0
+ },
+ "Ceg\u0142a jasna": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.2,
+   0.062,
+   0.032
+  ],
+  "c2": [
+   0.33,
+   0.135,
+   0.082
+  ],
+  "scale": 8.0
+ },
+ "Ceg\u0142a licowa": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.135,
+   0.038,
+   0.022
+  ],
+  "c2": [
+   0.33,
+   0.112,
+   0.055
+  ],
+  "scale": 9.0
+ },
+ "ChainLink": {
+  "roughness": 0.5,
+  "metallic": 0.6,
+  "specular": 0.5,
+  "color": [
+   0.3,
+   0.33,
+   0.3
+  ],
+  "cell": [
+   0.055,
+   0.055
+  ],
+  "mortar_size": 0.005,
+  "offset": 0.0,
+  "c1": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "c2": [
+   0.2,
+   0.2,
+   0.2
+  ],
+  "mortar": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "kind": "wire_mesh",
+  "rotation": 45.0
+ },
+ "ChainLinkGreen": {
+  "roughness": 0.5,
+  "metallic": 0.1,
+  "specular": 0.5,
+  "color": [
+   0.03,
+   0.1,
+   0.045
+  ],
+  "cell": [
+   0.06,
+   0.06
+  ],
+  "mortar_size": 0.0032,
+  "offset": 0.0,
+  "c1": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "c2": [
+   0.2,
+   0.2,
+   0.2
+  ],
+  "mortar": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "kind": "wire_mesh",
+  "rotation": 45.0
+ },
+ "Ciemne paliki": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.035,
+   0.023,
+   0.014
+  ],
+  "c2": [
+   0.115,
+   0.075,
+   0.045
+  ],
+  "scale": 14.0
+ },
+ "Ciemne wn\u0119trze": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.003,
+   0.003,
+   0.003
+  ],
+  "c2": [
+   0.008,
+   0.007,
+   0.006
+  ],
+  "scale": 3.0
+ },
+ "Ciemny szuter": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "rough_concrete_diff_2k.jpg",
+  "rough": "rough_concrete_rough_2k.jpg",
+  "normal": "rough_concrete_nor_gl_2k.jpg",
+  "uv_scale": 1.01626,
+  "tint_low": [
+   0.235,
+   0.21,
+   0.19
+  ],
+  "tint": [
+   0.47,
+   0.42,
+   0.38
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "Cobbles": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "concrete_pavers_02_diff_2k.jpg",
+  "rough": "concrete_pavers_02_rough_2k.jpg",
+  "normal": "concrete_pavers_02_nor_gl_2k.jpg",
+  "uv_scale": 1.111111,
+  "tint_low": [
+   0.4125,
+   0.4125,
+   0.396
+  ],
+  "tint": [
+   0.75,
+   0.75,
+   0.72
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "Cok\u00f3\u0142 sklepu": {
+  "roughness": 0.84,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.075,
+   0.12,
+   0.072
+  ],
+  "c2": [
+   0.145,
+   0.205,
+   0.125
+  ],
+  "scale": 5.0
+ },
+ "Concrete.001": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "concrete_floor_02_diff_2k.jpg",
+  "rough": "concrete_floor_02_rough_2k.jpg",
+  "normal": "concrete_floor_02_nor_gl_2k.jpg",
+  "uv_scale": 0.5,
+  "tint_low": [
+   0.75,
+   0.75,
+   0.75
+  ],
+  "tint": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "ConcreteBlock": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "concrete_floor_02_diff_2k.jpg",
+  "rough": "concrete_floor_02_rough_2k.jpg",
+  "normal": "concrete_floor_02_nor_gl_2k.jpg",
+  "uv_scale": 0.5,
+  "tint_low": [
+   0.675,
+   0.675,
+   0.675
+  ],
+  "tint": [
+   0.9,
+   0.9,
+   0.9
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "Czerwona blachodach\u00f3wka": {
+  "roughness": 0.48,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.225,
+   0.029,
+   0.019
+  ],
+  "c2": [
+   0.49,
+   0.087,
+   0.059
+  ],
+  "scale": 4.0
+ },
+ "Czerwony dach z blachy": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.17,
+   0.021,
+   0.019
+  ],
+  "c2": [
+   0.33,
+   0.044,
+   0.036
+  ],
+  "scale": 8.0
+ },
+ "Dach\u00f3wka szko\u0142y": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.25,
+   0.07,
+   0.035
+  ],
+  "c2": [
+   0.42,
+   0.14,
+   0.07
+  ],
+  "scale": 4.0
+ },
+ "DarkTrim": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.04,
+   0.04,
+   0.045
+  ],
+  "kind": "simple"
+ },
+ "Deski wiaty": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.201,
+   0.081,
+   0.031
+  ],
+  "c2": [
+   0.47,
+   0.213,
+   0.09
+  ],
+  "scale": 5.0
+ },
+ "DoorRed": {
+  "roughness": 0.45,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.11,
+   0.022,
+   0.016
+  ],
+  "c2": [
+   0.15,
+   0.03,
+   0.022
+  ],
+  "scale": 20.0
+ },
+ "Dry wheel rut": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.23,
+   0.175,
+   0.115
+  ],
+  "c2": [
+   0.46,
+   0.375,
+   0.265
+  ],
+  "scale": 9.0
+ },
+ "FencePaint": {
+  "roughness": 0.6,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.14,
+   0.043,
+   0.025
+  ],
+  "c2": [
+   0.22,
+   0.068,
+   0.04
+  ],
+  "scale": 12.0
+ },
+ "Firanka": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.21,
+   0.2,
+   0.175
+  ],
+  "c2": [
+   0.47,
+   0.46,
+   0.42
+  ],
+  "scale": 32.0
+ },
+ "FlagRed": {
+  "roughness": 0.7,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.55,
+   0.02,
+   0.03
+  ],
+  "kind": "simple"
+ },
+ "Folia mleczna": {
+  "roughness": 0.34,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.48,
+   0.594,
+   0.56
+  ],
+  "c2": [
+   0.83,
+   0.88,
+   0.79
+  ],
+  "scale": 4.0
+ },
+ "Foliage": {
+  "roughness": 0.55,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "foliage"
+ },
+ "FoliageCards": {
+  "roughness": 0.62,
+  "metallic": 0.0,
+  "specular": 0.14,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "foliage"
+ },
+ "FrameBrown": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.12,
+   0.05,
+   0.025
+  ],
+  "kind": "simple"
+ },
+ "FrameGrey": {
+  "roughness": 0.4,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.05,
+   0.05,
+   0.055
+  ],
+  "kind": "simple"
+ },
+ "FreshWhite": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.8,
+   0.8,
+   0.78
+  ],
+  "c2": [
+   0.9,
+   0.9,
+   0.88
+  ],
+  "scale": 1.2
+ },
+ "Front sklepu": {
+  "roughness": 0.86,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.72,
+   0.7,
+   0.6
+  ],
+  "c2": [
+   0.92,
+   0.9,
+   0.82
+  ],
+  "scale": 7.0
+ },
+ "GalvMetal": {
+  "roughness": 0.45,
+  "metallic": 0.8,
+  "specular": 0.5,
+  "color": [
+   0.45,
+   0.46,
+   0.46
+  ],
+  "kind": "simple"
+ },
+ "GatePanels": {
+  "roughness": 0.9,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "cell": [
+   0.16,
+   4.0
+  ],
+  "mortar_size": 0.011,
+  "offset": 0.5,
+  "c1": [
+   0.17,
+   0.06,
+   0.04
+  ],
+  "c2": [
+   0.2,
+   0.07,
+   0.045
+  ],
+  "mortar": [
+   0.09,
+   0.03,
+   0.02
+  ],
+  "kind": "brick_world",
+  "horizontal": false,
+  "dirt": 0.15
+ },
+ "Glass": {
+  "roughness": 0.04,
+  "metallic": 0.0,
+  "specular": 0.8,
+  "color": [
+   0.015,
+   0.02,
+   0.025
+  ],
+  "kind": "simple"
+ },
+ "Grafitowa dach\u00f3wka": {
+  "roughness": 0.76,
+  "metallic": 0.0,
+  "specular": 0.13,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.028,
+   0.032,
+   0.039
+  ],
+  "c2": [
+   0.072,
+   0.081,
+   0.099
+  ],
+  "scale": 6.0
+ },
+ "GroundGrass": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "sparse_grass_diff_2k.jpg",
+  "rough": "sparse_grass_rough_2k.jpg",
+  "normal": "sparse_grass_nor_gl_2k.jpg",
+  "uv_scale": 0.3125,
+  "tint_low": [
+   0.7125,
+   1.7175,
+   0.51
+  ],
+  "tint": [
+   0.95,
+   2.29,
+   0.68
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "Gruz ceglany": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.2,
+   0.085,
+   0.045
+  ],
+  "c2": [
+   0.42,
+   0.2,
+   0.12
+  ],
+  "scale": 20.0
+ },
+ "GutterOchre": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.42,
+   0.3,
+   0.1
+  ],
+  "kind": "simple"
+ },
+ "GutterOldOchre": {
+  "roughness": 0.65,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.21,
+   0.145,
+   0.06
+  ],
+  "kind": "simple"
+ },
+ "Head lamp": {
+  "roughness": 0.14,
+  "metallic": 0.9,
+  "specular": 0.8,
+  "color": [
+   0.8,
+   0.81,
+   0.83
+  ],
+  "kind": "simple"
+ },
+ "Jasna spoina": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.32,
+   0.288,
+   0.233
+  ],
+  "c2": [
+   0.55,
+   0.53,
+   0.45
+  ],
+  "scale": 22.0
+ },
+ "Jasny t\u0142ucze\u0144": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.215,
+   0.185,
+   0.142
+  ],
+  "c2": [
+   0.43,
+   0.385,
+   0.315
+  ],
+  "scale": 26.0
+ },
+ "Jasny \u017cwir": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.205,
+   0.172,
+   0.125
+  ],
+  "c2": [
+   0.36,
+   0.31,
+   0.235
+  ],
+  "scale": 24.0
+ },
+ "Kamie\u0144 polny 0": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.05292,
+   0.05103,
+   0.04536
+  ],
+  "c2": [
+   0.12012,
+   0.11583,
+   0.10296
+  ],
+  "scale": 12.0
+ },
+ "Kamie\u0144 polny 1": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.08064,
+   0.0882,
+   0.08316
+  ],
+  "c2": [
+   0.18304,
+   0.2002,
+   0.18876
+  ],
+  "scale": 12.0
+ },
+ "Kamie\u0144 polny 2": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.13293,
+   0.12789,
+   0.11277
+  ],
+  "c2": [
+   0.30173,
+   0.29029,
+   0.25597
+  ],
+  "scale": 12.0
+ },
+ "Kamie\u0144 polny 3": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.14742,
+   0.11655,
+   0.09198
+  ],
+  "c2": [
+   0.33462,
+   0.26455,
+   0.20878
+  ],
+  "scale": 12.0
+ },
+ "Kamie\u0144 polny 4": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.09702,
+   0.05733,
+   0.04599
+  ],
+  "c2": [
+   0.22022,
+   0.13013,
+   0.10439
+  ],
+  "scale": 12.0
+ },
+ "Kamie\u0144 polny 5": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.09135,
+   0.11151,
+   0.12663
+  ],
+  "c2": [
+   0.20735,
+   0.25311,
+   0.28743
+  ],
+  "scale": 12.0
+ },
+ "Kamie\u0144 polny 6": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.04095,
+   0.05229,
+   0.06363
+  ],
+  "c2": [
+   0.09295,
+   0.11869,
+   0.14443
+  ],
+  "scale": 12.0
+ },
+ "Karmin": {
+  "roughness": 0.272,
+  "metallic": 0.24,
+  "specular": 0.5,
+  "color": [
+   0.55,
+   0.017,
+   0.024
+  ],
+  "kind": "simple"
+ },
+ "Karpiowka 0": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.06545,
+   0.05115,
+   0.0418
+  ],
+  "c2": [
+   0.119,
+   0.093,
+   0.076
+  ],
+  "scale": 11.0
+ },
+ "Karpiowka 1": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.0759,
+   0.066,
+   0.05445
+  ],
+  "c2": [
+   0.138,
+   0.12,
+   0.099
+  ],
+  "scale": 11.0
+ },
+ "Karpiowka 2": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.04565,
+   0.0374,
+   0.03355
+  ],
+  "c2": [
+   0.083,
+   0.068,
+   0.061
+  ],
+  "scale": 11.0
+ },
+ "Karpiowka 3": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.09185,
+   0.0748,
+   0.0605
+  ],
+  "c2": [
+   0.167,
+   0.136,
+   0.11
+  ],
+  "scale": 11.0
+ },
+ "Kerb joint": {
+  "roughness": 0.95,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.045,
+   0.042,
+   0.037
+  ],
+  "kind": "simple"
+ },
+ "Kiln 0": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.217,
+   0.0651,
+   0.0341
+  ],
+  "c2": [
+   0.35,
+   0.105,
+   0.055
+  ],
+  "scale": 5.0
+ },
+ "Kiln 1": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.1736,
+   0.0682,
+   0.0434
+  ],
+  "c2": [
+   0.28,
+   0.11,
+   0.07
+  ],
+  "scale": 5.0
+ },
+ "Kiln 2": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.2728,
+   0.06572,
+   0.03968
+  ],
+  "c2": [
+   0.44,
+   0.106,
+   0.064
+  ],
+  "scale": 5.0
+ },
+ "Kiln 3": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.1488,
+   0.0558,
+   0.03224
+  ],
+  "c2": [
+   0.24,
+   0.09,
+   0.052
+  ],
+  "scale": 5.0
+ },
+ "Kiln 4": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.0341,
+   0.1984,
+   0.5456
+  ],
+  "c2": [
+   0.055,
+   0.32,
+   0.88
+  ],
+  "scale": 5.0
+ },
+ "Kiln 5": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.6076,
+   0.3348,
+   0.0217
+  ],
+  "c2": [
+   0.98,
+   0.54,
+   0.035
+  ],
+  "scale": 5.0
+ },
+ "Klosz lampy": {
+  "roughness": 0.03,
+  "metallic": 0.0,
+  "specular": 0.8,
+  "color": [
+   0.75,
+   0.78,
+   0.8
+  ],
+  "kind": "simple"
+ },
+ "Komin szary": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.095,
+   0.088,
+   0.084
+  ],
+  "c2": [
+   0.21,
+   0.195,
+   0.185
+  ],
+  "scale": 9.0
+ },
+ "Kora brzozowa": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.32,
+   0.29,
+   0.232
+  ],
+  "c2": [
+   0.74,
+   0.714,
+   0.61
+  ],
+  "scale": 12.0
+ },
+ "Kremowa farba": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.47,
+   0.37,
+   0.183
+  ],
+  "c2": [
+   0.78,
+   0.68,
+   0.366
+  ],
+  "scale": 6.0
+ },
+ "Kremowy tynk": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.6,
+   0.545,
+   0.44
+  ],
+  "c2": [
+   0.74,
+   0.685,
+   0.57
+  ],
+  "scale": 1.2
+ },
+ "Kwiaty 0": {
+  "roughness": 0.7,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.91,
+   0.077,
+   0.102
+  ],
+  "kind": "simple"
+ },
+ "Kwiaty 1": {
+  "roughness": 0.7,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.95,
+   0.55,
+   0.036
+  ],
+  "kind": "simple"
+ },
+ "Kwiaty 2": {
+  "roughness": 0.7,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.73,
+   0.68,
+   0.87
+  ],
+  "kind": "simple"
+ },
+ "Kwiaty 3": {
+  "roughness": 0.7,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.46,
+   0.065,
+   0.37
+  ],
+  "kind": "simple"
+ },
+ "Lakier FrameGrey": {
+  "roughness": 0.22,
+  "metallic": 0.15,
+  "specular": 0.5,
+  "color": [
+   0.05,
+   0.05,
+   0.055
+  ],
+  "kind": "simple"
+ },
+ "Lakier Granat": {
+  "roughness": 0.22,
+  "metallic": 0.15,
+  "specular": 0.5,
+  "color": [
+   0.021,
+   0.029,
+   0.045
+  ],
+  "kind": "simple"
+ },
+ "Lakier Kremowy": {
+  "roughness": 0.3,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.6,
+   0.565,
+   0.47
+  ],
+  "kind": "simple"
+ },
+ "Lakier PVCWhite": {
+  "roughness": 0.22,
+  "metallic": 0.15,
+  "specular": 0.5,
+  "color": [
+   0.74,
+   0.74,
+   0.72
+  ],
+  "kind": "simple"
+ },
+ "Lakier RenderWhite": {
+  "roughness": 0.22,
+  "metallic": 0.15,
+  "specular": 0.5,
+  "color": [
+   0.74,
+   0.74,
+   0.72
+  ],
+  "kind": "simple"
+ },
+ "Lane aggregate": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "asphalt_02_diff_2k.jpg",
+  "rough": "asphalt_02_rough_2k.jpg",
+  "normal": "asphalt_02_nor_gl_2k.jpg",
+  "uv_scale": 0.666667,
+  "tint_low": [
+   0.51,
+   0.438,
+   0.36
+  ],
+  "tint": [
+   0.68,
+   0.584,
+   0.48
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "LilacCore": {
+  "roughness": 0.9,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.011,
+   0.0225,
+   0.005
+  ],
+  "c2": [
+   0.0275,
+   0.045,
+   0.01
+  ],
+  "scale": 3.0
+ },
+ "Limewash": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.36,
+   0.56,
+   0.19
+  ],
+  "c2": [
+   0.47,
+   0.68,
+   0.27
+  ],
+  "scale": 1.6
+ },
+ "Malowane prz\u0119s\u0142a": {
+  "roughness": 0.54,
+  "metallic": 0.32,
+  "specular": 0.5,
+  "color": [
+   0.038,
+   0.045,
+   0.054
+  ],
+  "kind": "simple"
+ },
+ "Modrzew": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.123,
+   0.045,
+   0.019
+  ],
+  "c2": [
+   0.411,
+   0.18,
+   0.052
+  ],
+  "scale": 6.0
+ },
+ "Mokra ziemia": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.022,
+   0.017,
+   0.011
+  ],
+  "c2": [
+   0.065,
+   0.05,
+   0.032
+  ],
+  "scale": 7.0
+ },
+ "Mokry t\u0142ucze\u0144": {
+  "roughness": 0.35,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.045,
+   0.036,
+   0.026
+  ],
+  "c2": [
+   0.115,
+   0.095,
+   0.07
+  ],
+  "scale": 9.0
+ },
+ "Mosi\u0119\u017cna plakietka": {
+  "roughness": 0.7,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.66,
+   0.36,
+   0.065
+  ],
+  "kind": "simple"
+ },
+ "Murek z gruzu": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.075,
+   0.066,
+   0.052
+  ],
+  "c2": [
+   0.24,
+   0.215,
+   0.175
+  ],
+  "scale": 9.0
+ },
+ "Niebieska folia": {
+  "roughness": 0.27,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.18,
+   0.32,
+   0.4
+  ],
+  "c2": [
+   0.58,
+   0.73,
+   0.77
+  ],
+  "scale": 2.0
+ },
+ "Number plate": {
+  "roughness": 0.4,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.78,
+   0.78,
+   0.75
+  ],
+  "kind": "simple"
+ },
+ "Obramienie bramy": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.042,
+   0.013,
+   0.009
+  ],
+  "c2": [
+   0.088,
+   0.026,
+   0.018
+  ],
+  "scale": 8.0
+ },
+ "Ocynk s\u0142upka": {
+  "roughness": 0.42,
+  "metallic": 0.6,
+  "specular": 0.5,
+  "color": [
+   0.42,
+   0.44,
+   0.45
+  ],
+  "kind": "simple"
+ },
+ "Odbicie nieba": {
+  "roughness": 0.18,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.035,
+   0.052,
+   0.066
+  ],
+  "kind": "simple"
+ },
+ "Ogniwa": {
+  "roughness": 0.22,
+  "metallic": 0.34,
+  "specular": 0.5,
+  "color": [
+   0.014,
+   0.024,
+   0.044
+  ],
+  "kind": "simple"
+ },
+ "Okap wiaty": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.062,
+   0.021,
+   0.013
+  ],
+  "c2": [
+   0.158,
+   0.058,
+   0.031
+  ],
+  "scale": 4.0
+ },
+ "Oksydowana krata": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.042,
+   0.018,
+   0.012
+  ],
+  "c2": [
+   0.147,
+   0.055,
+   0.033
+  ],
+  "scale": 8.0
+ },
+ "Old eternit": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "asbestos_sheet_02_diff_2k.jpg",
+  "rough": "asbestos_sheet_02_rough_2k.jpg",
+  "normal": "asbestos_sheet_02_nor_gl_2k.jpg",
+  "uv_scale": 0.555556,
+  "tint_low": [
+   0.7875,
+   0.765,
+   0.6975
+  ],
+  "tint": [
+   1.05,
+   1.02,
+   0.93
+  ],
+  "normal_strength": 2.2,
+  "rough_mul": 1.0
+ },
+ "Oxide panels": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.46,
+   0.13,
+   0.065
+  ],
+  "c2": [
+   0.6,
+   0.2,
+   0.1
+  ],
+  "scale": 3.0
+ },
+ "PaintWhite": {
+  "roughness": 0.6,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.72,
+   0.72,
+   0.7
+  ],
+  "kind": "simple"
+ },
+ "Pavers.001": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "concrete_pavers_02_diff_2k.jpg",
+  "rough": "concrete_pavers_02_rough_2k.jpg",
+  "normal": "concrete_pavers_02_nor_gl_2k.jpg",
+  "uv_scale": 0.5,
+  "tint_low": [
+   0.915,
+   1.035,
+   1.125
+  ],
+  "tint": [
+   1.22,
+   1.38,
+   1.5
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "PaversRed": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "concrete_pavers_02_diff_2k.jpg",
+  "rough": "concrete_pavers_02_rough_2k.jpg",
+  "normal": "concrete_pavers_02_nor_gl_2k.jpg",
+  "uv_scale": 0.5,
+  "tint_low": [
+   1.245,
+   0.975,
+   0.9525
+  ],
+  "tint": [
+   1.66,
+   1.3,
+   1.27
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "Plaster.001": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "plaster_grey_04_diff_2k.jpg",
+  "rough": "plaster_grey_04_rough_2k.jpg",
+  "normal": "plaster_grey_04_nor_gl_2k.jpg",
+  "uv_scale": 0.666667,
+  "tint_low": [
+   0.6375,
+   0.6375,
+   0.6375
+  ],
+  "tint": [
+   0.85,
+   0.85,
+   0.85
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "Plate strip": {
+  "roughness": 0.4,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.01,
+   0.045,
+   0.32
+  ],
+  "kind": "simple"
+ },
+ "Plinth.001": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "rough_concrete_diff_2k.jpg",
+  "rough": "rough_concrete_rough_2k.jpg",
+  "normal": "rough_concrete_nor_gl_2k.jpg",
+  "uv_scale": 0.813008,
+  "tint_low": [
+   0.525,
+   0.525,
+   0.51
+  ],
+  "tint": [
+   0.7,
+   0.7,
+   0.68
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "Poczernia\u0142e wrota 0": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.0217,
+   0.01855,
+   0.0154
+  ],
+  "c2": [
+   0.062,
+   0.053,
+   0.044
+  ],
+  "scale": 9.0
+ },
+ "Poczernia\u0142e wrota 1": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.0315,
+   0.028,
+   0.02415
+  ],
+  "c2": [
+   0.09,
+   0.08,
+   0.069
+  ],
+  "scale": 9.0
+ },
+ "Poczernia\u0142e wrota 2": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.0147,
+   0.0126,
+   0.01085
+  ],
+  "c2": [
+   0.042,
+   0.036,
+   0.031
+  ],
+  "scale": 9.0
+ },
+ "PoleConcrete": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "concrete_floor_02_diff_2k.jpg",
+  "rough": "concrete_floor_02_rough_2k.jpg",
+  "normal": "concrete_floor_02_nor_gl_2k.jpg",
+  "uv_scale": 0.5,
+  "tint_low": [
+   0.825,
+   0.825,
+   0.825
+  ],
+  "tint": [
+   1.1,
+   1.1,
+   1.1
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "Pomara\u0144czowy plastik": {
+  "roughness": 0.7,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.91,
+   0.219,
+   0.019
+  ],
+  "kind": "simple"
+ },
+ "Pop\u0119kany beton": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.2,
+   0.175,
+   0.135
+  ],
+  "c2": [
+   0.33,
+   0.29,
+   0.225
+  ],
+  "scale": 3.5
+ },
+ "Postal blue": {
+  "roughness": 0.39,
+  "metallic": 0.24,
+  "specular": 0.5,
+  "color": [
+   0.018,
+   0.056,
+   0.44
+  ],
+  "kind": "simple"
+ },
+ "PostDarkGreen": {
+  "roughness": 0.6,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.012,
+   0.05,
+   0.022
+  ],
+  "kind": "simple"
+ },
+ "PostGreen": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.05,
+   0.16,
+   0.06
+  ],
+  "kind": "simple"
+ },
+ "Przetarcia": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.095,
+   0.082,
+   0.068
+  ],
+  "c2": [
+   0.38,
+   0.343,
+   0.285
+  ],
+  "scale": 26.0
+ },
+ "PVCWhite": {
+  "roughness": 0.35,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.78
+  ],
+  "kind": "simple"
+ },
+ "RailPaint": {
+  "roughness": 0.4,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.03,
+   0.03,
+   0.03
+  ],
+  "kind": "simple"
+ },
+ "Rama ceglana": {
+  "roughness": 0.52,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.4,
+   0.145,
+   0.105
+  ],
+  "c2": [
+   0.58,
+   0.23,
+   0.175
+  ],
+  "scale": 5.0
+ },
+ "Ramy paneli": {
+  "roughness": 0.35,
+  "metallic": 0.6,
+  "specular": 0.5,
+  "color": [
+   0.5,
+   0.52,
+   0.55
+  ],
+  "kind": "simple"
+ },
+ "Rdza na blasze": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.057,
+   0.018,
+   0.009
+  ],
+  "c2": [
+   0.266,
+   0.091,
+   0.022
+  ],
+  "scale": 35.0
+ },
+ "Rdzawa blacha": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.071,
+   0.018,
+   0.009
+  ],
+  "c2": [
+   0.275,
+   0.082,
+   0.043
+  ],
+  "scale": 4.0
+ },
+ "Rdzawa pokrywa": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.075,
+   0.041,
+   0.03
+  ],
+  "c2": [
+   0.145,
+   0.082,
+   0.058
+  ],
+  "scale": 14.0
+ },
+ "Reflector": {
+  "roughness": 0.16,
+  "metallic": 0.0,
+  "specular": 0.7,
+  "color": [
+   0.62,
+   0.17,
+   0.01
+  ],
+  "kind": "simple"
+ },
+ "RenderBeige": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "plaster_grey_04_diff_2k.jpg",
+  "rough": "plaster_grey_04_rough_2k.jpg",
+  "normal": "plaster_grey_04_nor_gl_2k.jpg",
+  "uv_scale": 0.666667,
+  "tint_low": [
+   0.935,
+   0.8075,
+   0.612
+  ],
+  "tint": [
+   1.1,
+   0.95,
+   0.72
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "RenderBlueGrey": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "plaster_grey_04_diff_2k.jpg",
+  "rough": "plaster_grey_04_rough_2k.jpg",
+  "normal": "plaster_grey_04_nor_gl_2k.jpg",
+  "uv_scale": 0.666667,
+  "tint_low": [
+   0.306,
+   0.357,
+   0.4675
+  ],
+  "tint": [
+   0.36,
+   0.42,
+   0.55
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "RenderGrey": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "plaster_grey_04_diff_2k.jpg",
+  "rough": "plaster_grey_04_rough_2k.jpg",
+  "normal": "plaster_grey_04_nor_gl_2k.jpg",
+  "uv_scale": 0.666667,
+  "tint_low": [
+   0.85,
+   0.85,
+   0.8245
+  ],
+  "tint": [
+   1.0,
+   1.0,
+   0.97
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "RenderKhaki": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "plaster_grey_04_diff_2k.jpg",
+  "rough": "plaster_grey_04_rough_2k.jpg",
+  "normal": "plaster_grey_04_nor_gl_2k.jpg",
+  "uv_scale": 0.666667,
+  "tint_low": [
+   0.68,
+   0.629,
+   0.493
+  ],
+  "tint": [
+   0.8,
+   0.74,
+   0.58
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "RenderKhakiDark": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "plaster_grey_04_diff_2k.jpg",
+  "rough": "plaster_grey_04_rough_2k.jpg",
+  "normal": "plaster_grey_04_nor_gl_2k.jpg",
+  "uv_scale": 0.666667,
+  "tint_low": [
+   0.561,
+   0.527,
+   0.425
+  ],
+  "tint": [
+   0.66,
+   0.62,
+   0.5
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "RenderLightGrey": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "plaster_grey_04_diff_2k.jpg",
+  "rough": "plaster_grey_04_rough_2k.jpg",
+  "normal": "plaster_grey_04_nor_gl_2k.jpg",
+  "uv_scale": 0.666667,
+  "tint_low": [
+   1.105,
+   1.105,
+   1.088
+  ],
+  "tint": [
+   1.3,
+   1.3,
+   1.28
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "RenderWhite": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.65,
+   0.64,
+   0.59
+  ],
+  "c2": [
+   0.88,
+   0.87,
+   0.82
+  ],
+  "scale": 3.0
+ },
+ "Reversing lamp": {
+  "roughness": 0.12,
+  "metallic": 0.0,
+  "specular": 0.7,
+  "color": [
+   0.62,
+   0.6,
+   0.58
+  ],
+  "kind": "simple"
+ },
+ "RidgeCap": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.15,
+   0.15,
+   0.14
+  ],
+  "c2": [
+   0.3,
+   0.3,
+   0.28
+  ],
+  "scale": 3.0
+ },
+ "Roof": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "asbestos_sheet_02_diff_2k.jpg",
+  "rough": "asbestos_sheet_02_rough_2k.jpg",
+  "normal": "asbestos_sheet_02_nor_gl_2k.jpg",
+  "uv_scale": 0.555556,
+  "tint_low": [
+   0.33,
+   0.319,
+   0.3025
+  ],
+  "tint": [
+   0.6,
+   0.58,
+   0.55
+  ],
+  "normal_strength": 2.5,
+  "rough_mul": 1.0
+ },
+ "Rura gazowa": {
+  "roughness": 0.36,
+  "metallic": 0.22,
+  "specular": 0.5,
+  "color": [
+   0.92,
+   0.66,
+   0.04
+  ],
+  "kind": "simple"
+ },
+ "R\u00f3\u017c kwiat\u00f3w": {
+  "roughness": 0.7,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.68,
+   0.065,
+   0.253
+  ],
+  "kind": "simple"
+ },
+ "R\u00f3\u017c szczytu": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.53,
+   0.385,
+   0.37
+  ],
+  "c2": [
+   0.62,
+   0.455,
+   0.44
+  ],
+  "scale": 1.4
+ },
+ "R\u00f3\u017cowawy tynk": {
+  "roughness": 0.9,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.56,
+   0.47,
+   0.45
+  ],
+  "c2": [
+   0.8,
+   0.71,
+   0.68
+  ],
+  "scale": 2.6
+ },
+ "Sand": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.225,
+   0.172,
+   0.108
+  ],
+  "c2": [
+   0.42,
+   0.345,
+   0.235
+  ],
+  "scale": 8.0
+ },
+ "Shadow": {
+  "roughness": 1.0,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.02,
+   0.015,
+   0.012
+  ],
+  "kind": "simple"
+ },
+ "ShedBoards.001": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "weathered_planks_diff_2k.jpg",
+  "rough": "weathered_planks_rough_2k.jpg",
+  "normal": "weathered_planks_nor_gl_2k.jpg",
+  "uv_scale": 0.5,
+  "tint_low": [
+   0.75,
+   0.75,
+   0.75
+  ],
+  "tint": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "Siatka boiska": {
+  "roughness": 0.5,
+  "metallic": 0.2,
+  "specular": 0.5,
+  "color": [
+   0.1,
+   0.095,
+   0.08
+  ],
+  "cell": [
+   0.06,
+   0.06
+  ],
+  "mortar_size": 0.0016,
+  "offset": 0.0,
+  "c1": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "c2": [
+   0.2,
+   0.2,
+   0.2
+  ],
+  "mortar": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "kind": "wire_mesh",
+  "rotation": 45.0
+ },
+ "Siatka ocynk": {
+  "roughness": 0.5,
+  "metallic": 0.4,
+  "specular": 0.5,
+  "color": [
+   0.26,
+   0.27,
+   0.27
+  ],
+  "cell": [
+   0.06,
+   0.06
+  ],
+  "mortar_size": 0.0021,
+  "offset": 0.0,
+  "c1": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "c2": [
+   0.2,
+   0.2,
+   0.2
+  ],
+  "mortar": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "kind": "wire_mesh",
+  "rotation": 45.0
+ },
+ "Siatka sadu": {
+  "roughness": 0.5,
+  "metallic": 0.1,
+  "specular": 0.5,
+  "color": [
+   0.03,
+   0.1,
+   0.045
+  ],
+  "cell": [
+   0.06,
+   0.06
+  ],
+  "mortar_size": 0.0021,
+  "offset": 0.0,
+  "c1": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "c2": [
+   0.2,
+   0.2,
+   0.2
+  ],
+  "mortar": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "kind": "wire_mesh",
+  "rotation": 45.0
+ },
+ "Siatka stara": {
+  "roughness": 0.5,
+  "metallic": 0.3,
+  "specular": 0.5,
+  "color": [
+   0.1,
+   0.125,
+   0.1
+  ],
+  "cell": [
+   0.055,
+   0.055
+  ],
+  "mortar_size": 0.005,
+  "offset": 0.0,
+  "c1": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "c2": [
+   0.2,
+   0.2,
+   0.2
+  ],
+  "mortar": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "kind": "wire_mesh",
+  "rotation": 45.0
+ },
+ "Skrzynka gazowa": {
+  "roughness": 0.56,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.58,
+   0.46,
+   0.21
+  ],
+  "c2": [
+   0.76,
+   0.63,
+   0.33
+  ],
+  "scale": 6.0
+ },
+ "Skrzynka \u017c\u00f3\u0142ta.001": {
+  "roughness": 0.4,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.92,
+   0.68,
+   0.06
+  ],
+  "kind": "simple"
+ },
+ "Solar": {
+  "roughness": 0.12,
+  "metallic": 0.0,
+  "specular": 0.7,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "cell": [
+   0.166,
+   0.166
+  ],
+  "mortar_size": 0.005,
+  "offset": 0.0,
+  "c1": [
+   0.01,
+   0.013,
+   0.025
+  ],
+  "c2": [
+   0.014,
+   0.018,
+   0.034
+  ],
+  "mortar": [
+   0.16,
+   0.17,
+   0.19
+  ],
+  "kind": "grid_uv"
+ },
+ "Spray czarny": {
+  "roughness": 0.86,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.012,
+   0.012,
+   0.014
+  ],
+  "c2": [
+   0.055,
+   0.055,
+   0.062
+  ],
+  "scale": 18.0
+ },
+ "Spray czerwony": {
+  "roughness": 0.82,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.28,
+   0.018,
+   0.015
+  ],
+  "c2": [
+   0.58,
+   0.048,
+   0.038
+  ],
+  "scale": 16.0
+ },
+ "Spray niebieski": {
+  "roughness": 0.84,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.018,
+   0.055,
+   0.28
+  ],
+  "c2": [
+   0.048,
+   0.135,
+   0.55
+  ],
+  "scale": 16.0
+ },
+ "Spring field": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.12,
+   0.22,
+   0.022
+  ],
+  "c2": [
+   0.39,
+   0.46,
+   0.066
+  ],
+  "scale": 1.2
+ },
+ "Srebrny lakier": {
+  "roughness": 0.28,
+  "metallic": 0.39,
+  "specular": 0.5,
+  "color": [
+   0.365,
+   0.39,
+   0.39
+  ],
+  "kind": "simple"
+ },
+ "Stained boards 0": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.056,
+   0.016,
+   0.008
+  ],
+  "c2": [
+   0.29,
+   0.089,
+   0.036
+  ],
+  "scale": 6.0
+ },
+ "Stained boards 1": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.056,
+   0.016,
+   0.008
+  ],
+  "c2": [
+   0.19,
+   0.064,
+   0.03
+  ],
+  "scale": 6.0
+ },
+ "Stained boards 2": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.056,
+   0.016,
+   0.008
+  ],
+  "c2": [
+   0.31,
+   0.113,
+   0.048
+  ],
+  "scale": 6.0
+ },
+ "Stara fuga": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.072,
+   0.059,
+   0.046
+  ],
+  "c2": [
+   0.203,
+   0.17,
+   0.13
+  ],
+  "scale": 12.0
+ },
+ "Stara sosna 0": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.08364,
+   0.06477,
+   0.04437
+  ],
+  "c2": [
+   0.164,
+   0.127,
+   0.087
+  ],
+  "scale": 7.0
+ },
+ "Stara sosna 1": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.11169,
+   0.09639,
+   0.07599
+  ],
+  "c2": [
+   0.219,
+   0.189,
+   0.149
+  ],
+  "scale": 7.0
+ },
+ "Stara sosna 2": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.0612,
+   0.04896,
+   0.03723
+  ],
+  "c2": [
+   0.12,
+   0.096,
+   0.073
+  ],
+  "scale": 7.0
+ },
+ "Stara sosna 3": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.153,
+   0.12444,
+   0.08823
+  ],
+  "c2": [
+   0.3,
+   0.244,
+   0.173
+  ],
+  "scale": 7.0
+ },
+ "Stary mur ceglany": {
+  "roughness": 0.88,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.24,
+   0.075,
+   0.04
+  ],
+  "c2": [
+   0.48,
+   0.22,
+   0.13
+  ],
+  "scale": 6.5
+ },
+ "Stary ocynk": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.055,
+   0.054,
+   0.052
+  ],
+  "c2": [
+   0.13,
+   0.128,
+   0.122
+  ],
+  "scale": 6.0
+ },
+ "Stary tynk": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.155,
+   0.138,
+   0.108
+  ],
+  "c2": [
+   0.235,
+   0.21,
+   0.162
+  ],
+  "transition": [
+   0.476,
+   0.602
+  ],
+  "scale": 3.7
+ },
+ "Stary tynk.001": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.33,
+   0.3,
+   0.245
+  ],
+  "c2": [
+   0.54,
+   0.505,
+   0.425
+  ],
+  "scale": 1.4
+ },
+ "Stojak dachowy": {
+  "roughness": 0.72,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.14,
+   0.065,
+   0.032
+  ],
+  "c2": [
+   0.27,
+   0.135,
+   0.07
+  ],
+  "scale": 8.0
+ },
+ "Szara skrzynka": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.44,
+   0.45,
+   0.44
+  ],
+  "c2": [
+   0.6,
+   0.61,
+   0.6
+  ],
+  "scale": 4.0
+ },
+ "Szary tynk": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.175,
+   0.198,
+   0.225
+  ],
+  "c2": [
+   0.31,
+   0.345,
+   0.39
+  ],
+  "scale": 2.6
+ },
+ "Szary tynk nr 14": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.235,
+   0.225,
+   0.205
+  ],
+  "c2": [
+   0.4,
+   0.385,
+   0.355
+  ],
+  "scale": 1.4
+ },
+ "Szary tynk przy boisku": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.29,
+   0.28,
+   0.255
+  ],
+  "c2": [
+   0.47,
+   0.455,
+   0.415
+  ],
+  "scale": 7.0
+ },
+ "Szklana balustrada": {
+  "roughness": 0.08,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.42,
+   0.5,
+   0.52
+  ],
+  "kind": "simple"
+ },
+ "Szk\u0142o dachowe": {
+  "roughness": 0.16,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.15,
+   0.23,
+   0.33
+  ],
+  "kind": "simple"
+ },
+ "Szuter dojazd\u00f3w": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "rough_concrete_diff_2k.jpg",
+  "rough": "rough_concrete_rough_2k.jpg",
+  "normal": "rough_concrete_nor_gl_2k.jpg",
+  "uv_scale": 1.084011,
+  "tint_low": [
+   0.29,
+   0.2575,
+   0.22
+  ],
+  "tint": [
+   0.58,
+   0.515,
+   0.44
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "Szuter placu": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "rough_concrete_diff_2k.jpg",
+  "rough": "rough_concrete_rough_2k.jpg",
+  "normal": "rough_concrete_nor_gl_2k.jpg",
+  "uv_scale": 1.145082,
+  "tint_low": [
+   0.3996,
+   0.33102,
+   0.25866
+  ],
+  "tint": [
+   0.74,
+   0.613,
+   0.479
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "Szyba auta": {
+  "roughness": 0.03,
+  "metallic": 0.0,
+  "specular": 0.8,
+  "color": [
+   0.02,
+   0.026,
+   0.024
+  ],
+  "kind": "simple"
+ },
+ "Szyba po\u0142aci": {
+  "roughness": 0.17,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.2,
+   0.305,
+   0.38
+  ],
+  "kind": "simple"
+ },
+ "Szyld pomara\u0144czowy": {
+  "roughness": 0.45,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.84,
+   0.155,
+   0.032
+  ],
+  "kind": "simple"
+ },
+ "S\u0142oma": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.22,
+   0.123,
+   0.039
+  ],
+  "c2": [
+   0.55,
+   0.36,
+   0.15
+  ],
+  "scale": 32.0
+ },
+ "S\u0142upki ciemnozielone": {
+  "roughness": 0.45,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.022,
+   0.07,
+   0.026
+  ],
+  "kind": "simple"
+ },
+ "Tail lamp": {
+  "roughness": 0.12,
+  "metallic": 0.0,
+  "specular": 0.7,
+  "color": [
+   0.36,
+   0.008,
+   0.01
+  ],
+  "kind": "simple"
+ },
+ "Terracotta": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.33,
+   0.11,
+   0.05
+  ],
+  "kind": "simple"
+ },
+ "ThujaCore": {
+  "roughness": 0.9,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.0055,
+   0.01575,
+   0.004
+  ],
+  "c2": [
+   0.0165,
+   0.0315,
+   0.0075
+  ],
+  "scale": 3.0
+ },
+ "TrapezAnthracite": {
+  "roughness": 0.45,
+  "metallic": 0.55,
+  "specular": 0.5,
+  "color": [
+   0.03,
+   0.032,
+   0.035
+  ],
+  "kind": "metal_wave",
+  "pitch": 0.2,
+  "ramp": [
+   0.65,
+   0.9
+  ],
+  "bump": 0.024
+ },
+ "TrapezBrown": {
+  "roughness": 0.45,
+  "metallic": 0.55,
+  "specular": 0.5,
+  "color": [
+   0.14,
+   0.06,
+   0.035
+  ],
+  "kind": "metal_wave",
+  "pitch": 0.2,
+  "ramp": [
+   0.65,
+   0.9
+  ],
+  "bump": 0.024
+ },
+ "TrapezLight": {
+  "roughness": 0.45,
+  "metallic": 0.55,
+  "specular": 0.5,
+  "color": [
+   0.42,
+   0.43,
+   0.44
+  ],
+  "kind": "metal_wave",
+  "pitch": 0.2,
+  "ramp": [
+   0.65,
+   0.9
+  ],
+  "bump": 0.024
+ },
+ "Tynk kremowy bli\u017aniaka": {
+  "roughness": 0.84,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.66,
+   0.52,
+   0.31
+  ],
+  "c2": [
+   0.84,
+   0.69,
+   0.44
+  ],
+  "scale": 7.0
+ },
+ "Tynk oficyny": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.214,
+   0.202,
+   0.162
+  ],
+  "c2": [
+   0.52,
+   0.518,
+   0.449
+  ],
+  "scale": 5.0
+ },
+ "Tynk sklepu": {
+  "roughness": 0.88,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.64,
+   0.58,
+   0.38
+  ],
+  "c2": [
+   0.88,
+   0.81,
+   0.56
+  ],
+  "scale": 9.0
+ },
+ "Tynk szko\u0142y": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.46,
+   0.36,
+   0.21
+  ],
+  "c2": [
+   0.62,
+   0.5,
+   0.31
+  ],
+  "scale": 3.0
+ },
+ "Tyre": {
+  "roughness": 0.85,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.015,
+   0.015,
+   0.015
+  ],
+  "kind": "simple"
+ },
+ "Ubita ziemia": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.082,
+   0.066,
+   0.049
+  ],
+  "c2": [
+   0.29,
+   0.235,
+   0.174
+  ],
+  "scale": 16.0
+ },
+ "Ubity szuter placu": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "rough_concrete_diff_2k.jpg",
+  "rough": "rough_concrete_rough_2k.jpg",
+  "normal": "rough_concrete_nor_gl_2k.jpg",
+  "uv_scale": 1.01626,
+  "tint_low": [
+   0.264,
+   0.23,
+   0.198
+  ],
+  "tint": [
+   0.66,
+   0.575,
+   0.495
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "Uje\u017cd\u017cona ziemia": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "pbr",
+  "diff": "rough_concrete_diff_2k.jpg",
+  "rough": "rough_concrete_rough_2k.jpg",
+  "normal": "rough_concrete_nor_gl_2k.jpg",
+  "uv_scale": 0.945358,
+  "tint_low": [
+   0.5768,
+   0.47992,
+   0.36624
+  ],
+  "tint": [
+   1.03,
+   0.857,
+   0.654
+  ],
+  "normal_strength": 1.0,
+  "rough_mul": 1.0
+ },
+ "Uschni\u0119te chwasty": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.105,
+   0.066,
+   0.036
+  ],
+  "c2": [
+   0.27,
+   0.165,
+   0.085
+  ],
+  "scale": 9.0
+ },
+ "Wapno ze \u015bladami wilgoci": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.27,
+   0.245,
+   0.195
+  ],
+  "c2": [
+   0.5,
+   0.46,
+   0.38
+  ],
+  "scale": 1.3
+ },
+ "Wire": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.02,
+   0.02,
+   0.02
+  ],
+  "kind": "simple"
+ },
+ "WoodDark": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.1,
+   0.075,
+   0.06
+  ],
+  "c2": [
+   0.2,
+   0.15,
+   0.11
+  ],
+  "scale": 8.0
+ },
+ "Wydeptany piach": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.175,
+   0.14,
+   0.088
+  ],
+  "c2": [
+   0.31,
+   0.262,
+   0.18
+  ],
+  "scale": 9.0
+ },
+ "Wypa\u0142 0": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.0715,
+   0.0198,
+   0.0121
+  ],
+  "c2": [
+   0.13,
+   0.036,
+   0.022
+  ],
+  "scale": 9.0
+ },
+ "Wypa\u0142 1": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.09625,
+   0.0275,
+   0.0154
+  ],
+  "c2": [
+   0.175,
+   0.05,
+   0.028
+  ],
+  "scale": 9.0
+ },
+ "Wypa\u0142 2": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.04675,
+   0.0165,
+   0.0121
+  ],
+  "c2": [
+   0.085,
+   0.03,
+   0.022
+  ],
+  "scale": 9.0
+ },
+ "Wypa\u0142 3": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.0979,
+   0.0396,
+   0.0253
+  ],
+  "c2": [
+   0.178,
+   0.072,
+   0.046
+  ],
+  "scale": 9.0
+ },
+ "Wypa\u0142 4": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.03025,
+   0.0165,
+   0.0143
+  ],
+  "c2": [
+   0.055,
+   0.03,
+   0.026
+  ],
+  "scale": 9.0
+ },
+ "Zardzewia\u0142a krata": {
+  "roughness": 0.85,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.06,
+   0.045,
+   0.036
+  ],
+  "c2": [
+   0.16,
+   0.105,
+   0.07
+  ],
+  "scale": 7.0
+ },
+ "Zardzewia\u0142a rama": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.05,
+   0.024,
+   0.016
+  ],
+  "c2": [
+   0.125,
+   0.06,
+   0.04
+  ],
+  "scale": 12.0
+ },
+ "Zbo\u017ce": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.045,
+   0.17,
+   0.022
+  ],
+  "c2": [
+   0.095,
+   0.285,
+   0.042
+  ],
+  "scale": 2.2
+ },
+ "Zbo\u017ce na wyje\u017adzie": {
+  "roughness": 0.97,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.32,
+   0.29,
+   0.061
+  ],
+  "c2": [
+   0.56,
+   0.51,
+   0.137
+  ],
+  "scale": 4.0
+ },
+ "Zielony pas tablicy": {
+  "roughness": 0.5,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.05,
+   0.3,
+   0.14
+  ],
+  "kind": "simple"
+ },
+ "Zielony tynk": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.33,
+   0.43,
+   0.13
+  ],
+  "c2": [
+   0.49,
+   0.57,
+   0.23
+  ],
+  "scale": 1.4
+ },
+ "\u0141upek s\u0142upka 0": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.1848,
+   0.1736,
+   0.1456
+  ],
+  "c2": [
+   0.33,
+   0.31,
+   0.26
+  ],
+  "scale": 16.0
+ },
+ "\u0141upek s\u0142upka 1": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.2408,
+   0.23072,
+   0.20272
+  ],
+  "c2": [
+   0.43,
+   0.412,
+   0.362
+  ],
+  "scale": 16.0
+ },
+ "\u0141upek s\u0142upka 2": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.15624,
+   0.15456,
+   0.14784
+  ],
+  "c2": [
+   0.279,
+   0.276,
+   0.264
+  ],
+  "scale": 16.0
+ },
+ "\u0141uszcz\u0105cy tynk muru": {
+  "roughness": 0.9,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.56,
+   0.52,
+   0.42
+  ],
+  "c2": [
+   0.82,
+   0.77,
+   0.66
+  ],
+  "scale": 5.0
+ },
+ "\u017beliwo w\u0142az": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.05,
+   0.036,
+   0.026
+  ],
+  "c2": [
+   0.15,
+   0.105,
+   0.075
+  ],
+  "scale": 22.0
+ },
+ "\u017bwir polny": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.19,
+   0.16,
+   0.12
+  ],
+  "c2": [
+   0.41,
+   0.36,
+   0.285
+  ],
+  "scale": 28.0
+ },
+ "\u017bwir z piaskiem": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.116,
+   0.097,
+   0.072
+  ],
+  "c2": [
+   0.42,
+   0.381,
+   0.311
+  ],
+  "scale": 28.0
+ },
+ "\u017b\u00f3\u0142ty lakier": {
+  "roughness": 0.8,
+  "metallic": 0.0,
+  "specular": 0.5,
+  "color": [
+   0.8,
+   0.8,
+   0.8
+  ],
+  "kind": "noisy",
+  "c1": [
+   0.54,
+   0.31,
+   0.019
+  ],
+  "c2": [
+   0.97,
+   0.68,
+   0.064
+  ],
+  "scale": 7.0
+ }
+}

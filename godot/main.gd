@@ -11,6 +11,7 @@ var weather_sun_basis: Basis
 var env: Environment
 var walker: Node3D
 var gear: Node                         # bottles, the shop's trade and what helps at night (story/gear.gd)
+var dlc_mode := false
 # pedestrian loop in Blender ground coordinates: east along our pavement, across the road,
 # back west along the far verge (under the willow), across again at the lane mouth
 const WALK_LOOP := [Vector2(-8.0, -7.0), Vector2(40.0, -7.0), Vector2(42.0, -10.0), Vector2(44.0, -15.3),
@@ -20,27 +21,37 @@ const WALK_LOOP := [Vector2(-8.0, -7.0), Vector2(40.0, -7.0), Vector2(42.0, -10.
 
 func _ready() -> void:
 	info = JSON.parse_string(FileAccess.get_file_as_string("res://scene/scene.json"))
+	dlc_mode = get_parent() != null and get_parent().name == "DlcMosciska"
 	var street := mats.create_street()
 	add_child(street)
+	if dlc_mode:
+		var forest: Node3D = (load("res://dlc_mosciska/forest.gd") as Script).new()
+		forest.name = "LasDrzewaZycia"
+		add_child(forest)
+		forest.build(street)
 	var gallery := preload("res://gallery/gallery.gd").new()
 	gallery.name = "Gallery"
 	add_child(gallery)
 	gallery.build(street)
 	env = get_node("Oświetlenie").env
+	# Keep volumetric fog available for the local forest volumes in the clear weather mode.
+	env.volumetric_fog_enabled = true
+	env.volumetric_fog_density = 0.0015
 	sun = get_node("Oświetlenie").sun
 	var direction := _v3(info["sun"]["direction"]).normalized()
 	weather_sun_basis = Basis.looking_at(direction, Vector3.UP if absf(direction.y) < 0.99 else Vector3.FORWARD)
-	var perimeter := preload("res://atmosphere/perimeter.gd").new()
-	perimeter.name = "VillageMist"
-	add_child(perimeter)
 	player = preload("res://player.gd").new()
 	player.name = "Player"
+	player.fall_respawn_position = Vector3(322.0, 0.5, -8.0) if dlc_mode else Vector3(0.0, 0.5, 7.0)
+	player.recover_to_last_safe_position = dlc_mode
 	add_child(player)
 	var starts := {"--route": "CamTrasa01", "--curve": "CamSklep26", "--bend": "CamSklep13", "--shop": "CamSklep01", "--stop": "CamPrzystanek1", "--drive": "CamZjazd1", "--gate": "CamBrama1", "--playground": "CamWiata10", "--barn": "CamWiata1", "--stone": "CamKamienny1", "--nr12": "CamNr12_1", "--east": "CamWschod1", "--west": "CamZachod1"}
 	for c in info["cameras"]:
 		player.view_names[c["name"]] = player.viewpoints.size()
 		player.viewpoints.append({"gate_fov": c["hfov"] if str(c["name"]).begins_with("CamBrama") or str(c["name"]).begins_with("CamZjazd") or str(c["name"]).begins_with("CamPrzystanek") or str(c["name"]).begins_with("CamSklep") or str(c["name"]).begins_with("CamTrasa") else 0.0, "position": _v3(c["position"]), "forward": _v3(c["forward"])})
-	player.place(Vector3(0.0, 1.7, 9.0), Vector3(0, 0, -1))
+	player.place(Vector3(322.0, 1.7, -8.0) if dlc_mode else Vector3(0.0, 1.7, 9.0), Vector3(1, 0, 0) if dlc_mode else Vector3(0, 0, -1))
+	if dlc_mode:
+		explicit_start = true
 	for arg in starts:
 		if arg in OS.get_cmdline_user_args():
 			player.jump_to_view(starts[arg])
@@ -56,6 +67,9 @@ func _ready() -> void:
 		centipede.name = "Centipede" + ("" if i == 0 else str(i + 1))
 		centipede.which = i
 		add_child(centipede)
+	var boss := preload("res://characters/pyramid_head.gd").new()
+	boss.name = "PyramidHead"
+	add_child(boss)
 	walker = preload("res://npc.gd").new()
 	walker.name = "Walker"
 	add_child(walker)

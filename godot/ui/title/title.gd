@@ -12,6 +12,7 @@ extends Control
 
 const Save := preload("res://story/save.gd")
 const MAIN := "res://main.tscn"
+const DlcBrowser := preload("res://ui/title/dlc_browser.gd")
 const BG := preload("res://ui/title/title_bg.png")
 const STROKE := preload("res://ui/title/title_stroke.png")
 const CREDITS := "res://ui/title/credits.txt"
@@ -44,6 +45,10 @@ var items: Array[Button] = []
 var lines: Array[ColorRect] = []
 var credits: Control
 var settings: CanvasLayer
+var dlc_browser: Control
+var dlc_menu_shade: ColorRect
+var dlc_data: Dictionary = {}
+var dlc_saved: Dictionary = {}
 var wind: AudioStreamPlayer
 var music: AudioStreamPlayer
 var far: AudioStreamPlayer
@@ -66,7 +71,6 @@ func _ready() -> void:
 		return
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	ResourceLoader.load_threaded_request(MAIN)
 
 	var serif := SystemFont.new()
 	serif.font_names = PackedStringArray(["Cinzel", "Trajan Pro", "Constantia", "Georgia", "Times New Roman", "serif"])
@@ -87,6 +91,11 @@ func _ready() -> void:
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
+	dlc_menu_shade = ColorRect.new()
+	dlc_menu_shade.color = Color(0.025, 0.025, 0.025, 0.72)
+	dlc_menu_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dlc_menu_shade.hide()
+	add_child(dlc_menu_shade)
 
 	_build_press()
 	_build_menu()
@@ -108,7 +117,12 @@ func _ready() -> void:
 
 	resized.connect(_layout)
 	_layout()
-	if seen_intro:
+	if Engine.has_meta("dlc_menu_return"):
+		var returning_id := str(Engine.get_meta("dlc_menu_return"))
+		Engine.remove_meta("dlc_menu_return")
+		_show_menu(false)
+		_restore_dlc_menu.call_deferred(returning_id)
+	elif seen_intro:
 		_show_menu(false)
 	else:
 		modulate = Color.BLACK
@@ -209,7 +223,7 @@ func _build_menu() -> void:
 	stroke.stretch_mode = TextureRect.STRETCH_SCALE
 	stroke.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu.add_child(stroke)
-	var labels := [["NOWA GRA", _new_game], ["WCZYTAJ GRĘ", _load_game if not saved.is_empty() else Callable()], ["USTAWIENIA", _open_settings],
+	var labels := [["NOWA GRA", _new_game], ["WCZYTAJ GRĘ", _load_game], ["DLC", _open_dlc], ["USTAWIENIA", _open_settings],
 		["AUTORZY", _open_credits], ["WYJŚCIE", _quit]]
 	var empty := StyleBoxEmpty.new()
 	for i in labels.size():
@@ -254,6 +268,7 @@ func _build_menu() -> void:
 	saved_label.add_theme_constant_override("outline_size", 3)
 	saved_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu.add_child(saved_label)
+	_refresh_load_button()
 
 
 func _build_credits() -> void:
@@ -319,7 +334,9 @@ func _layout() -> void:
 	press.get_node("Line1").position = lp + Vector2(230 * k, 0)
 	press.get_node("Line1").size = Vector2(lw, maxf(1.0, k))
 
-	var top: Vector2 = at.call(MENU_AT)
+	var top: Vector2 = at.call(Vector2(70, 310) if not dlc_data.is_empty() else MENU_AT)
+	dlc_menu_shade.position = at.call(Vector2(48, 290))
+	dlc_menu_shade.size = Vector2(385, 400) * k
 	for i in items.size():
 		var b := items[i]
 		b.add_theme_font_size_override("font_size", roundi(27 * k))
@@ -328,7 +345,7 @@ func _layout() -> void:
 		b.add_theme_constant_override("h_separation", 0)
 		var pad := StyleBoxEmpty.new()
 		pad.content_margin_left = 66 * k
-		if i == 1 and not saved.is_empty():
+		if i == 1 and not _active_save().is_empty():
 			pad.content_margin_bottom = 15 * k     # room for the line below it
 		for st in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
 			b.add_theme_stylebox_override(st, pad)
@@ -385,6 +402,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		if (e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE) or e.is_action_pressed("ui_cancel"):
 			get_viewport().set_input_as_handled()
 			_panel_closed()
+	elif state == "menu" and not dlc_data.is_empty() and e is InputEventKey and e.pressed and e.keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		_return_to_main_menu()
 
 
 func _show_menu(animate: bool) -> void:
@@ -403,12 +423,18 @@ func _show_menu(animate: bool) -> void:
 
 
 func _load_game() -> void:
-	_new_game(saved)
+	if not dlc_data.is_empty():
+		_start_selected_dlc(true)
+	else:
+		_new_game(saved)
 
 
 ## With `game` the story goes on from there (story/outbreak.gd takes it).
 func _new_game(game := {}) -> void:
 	if state != "menu":
+		return
+	if not dlc_data.is_empty():
+		_start_selected_dlc(false)
 		return
 	state = "loading"
 	Save.waiting = game
@@ -422,9 +448,7 @@ func _new_game(game := {}) -> void:
 	await tw.finished
 	await get_tree().process_frame
 	await get_tree().process_frame                # the loading text is on screen before the freeze
-	var scene := ResourceLoader.load_threaded_get(MAIN) as PackedScene
-	if scene == null:
-		scene = load(MAIN)
+	var scene := load(MAIN) as PackedScene
 	get_tree().change_scene_to_packed(scene)
 
 
@@ -432,6 +456,96 @@ func _hover(b: Button) -> void:
 	if not b.disabled and state == "menu":
 		b.grab_focus()
 
+
+func _open_dlc() -> void:
+	if state != "menu":
+		return
+	back_to = get_viewport().gui_get_focus_owner() as Button
+	state = "panel"
+	menu.hide()
+	dlc_browser = DlcBrowser.new()
+	add_child(dlc_browser)
+	dlc_browser.connect("closed", _close_dlc)
+	dlc_browser.connect("preview_requested", _preview_dlc)
+
+func _restore_dlc_menu(id: String) -> void:
+	_open_dlc()
+	if is_instance_valid(dlc_browser) and not bool(dlc_browser.call("select_id", id)):
+		_close_dlc()
+
+func _close_dlc() -> void:
+	if is_instance_valid(dlc_browser):
+		dlc_browser.queue_free()
+	dlc_browser = null
+	_return_to_main_menu()
+	_panel_closed()
+
+func _preview_dlc(data: Dictionary, artwork: Texture2D) -> void:
+	dlc_data = data
+	dlc_saved = _read_dlc_save()
+	bg.texture = artwork if artwork != null else BG
+	dlc_menu_shade.visible = true
+	if is_instance_valid(dlc_browser):
+		dlc_browser.queue_free()
+	dlc_browser = null
+	_refresh_load_button()
+	state = "menu"
+	menu.show()
+	_layout()
+	items[0].grab_focus()
+	_move_stroke(items[0], false)
+
+func _return_to_main_menu() -> void:
+	dlc_data = {}
+	dlc_saved = {}
+	bg.texture = BG
+	dlc_menu_shade.hide()
+	_refresh_load_button()
+	_layout()
+
+func _read_dlc_save() -> Dictionary:
+	if not bool(dlc_data.get("supports_save", false)):
+		return {}
+	var path := "user://dlc_saves/" + str(dlc_data["id"]) + ".json"
+	if not FileAccess.file_exists(path):
+		return {}
+	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if data is Dictionary and data.get("version") == 1 and data.get("at") is Array and data["at"].size() == 3:
+		return data
+	return {}
+
+func _active_save() -> Dictionary:
+	return saved if dlc_data.is_empty() else dlc_saved
+
+func _refresh_load_button() -> void:
+	if items.size() < 2:
+		return
+	var current := _active_save()
+	items[1].disabled = current.is_empty()
+	items[1].focus_mode = Control.FOCUS_NONE if current.is_empty() else Control.FOCUS_ALL
+	saved_label.visible = not current.is_empty()
+	if not current.is_empty():
+		saved_label.text = Save.title(current) if dlc_data.is_empty() else str(dlc_data["title"]) + "   ·   " + str(current.get("when", "")).replace("T", " ")
+
+func _start_selected_dlc(resume: bool) -> void:
+	if state != "menu" or dlc_data.is_empty():
+		return
+	var entry := str(dlc_data["entry"])
+	var scene := load(entry) as PackedScene
+	if scene == null:
+		push_error("Nie udało się wczytać sceny DLC: " + entry)
+		return
+	Engine.set_meta("dlc_resume_entry", entry if resume else "")
+	state = "loading"
+	press_label.text = "WCZYTYWANIE…"
+	var tw := create_tween()
+	tw.tween_property(menu, "modulate:a", 0.0, 0.3)
+	tw.parallel().tween_property(press, "modulate:a", 1.0, 0.3)
+	tw.parallel().tween_property(wind, "volume_db", -40.0, 0.6)
+	tw.parallel().tween_property(music, "volume_db", -50.0, 0.6)
+	tw.parallel().tween_property(far, "volume_db", -50.0, 0.6)
+	await tw.finished
+	get_tree().change_scene_to_packed(scene)
 
 func _open_settings() -> void:
 	back_to = get_viewport().gui_get_focus_owner() as Button

@@ -428,7 +428,7 @@ func claim_attack(s: Node) -> bool:
 	return true
 
 
-func release_attack(s: Node, hit_player: bool) -> void:
+func release_attack(s: Node, hit_player: bool, damage_multiplier := 1.0) -> void:
 	if attacker == s:
 		attacker = null
 	fx_target = 0.0
@@ -437,9 +437,14 @@ func release_attack(s: Node, hit_player: bool) -> void:
 	grace = level()["grace"]
 	rest = level()["rest"]
 	var sanity := main.get_node_or_null("Sanity")
-	if sanity and sanity.hurt(sanity.ATTACK_COST):
+	if sanity and sanity.hurt(sanity.ATTACK_COST * damage_multiplier):
 		return                                 # game over: the sanity screen takes it from here
 	heart.play()
+
+
+## Night enemies besides the spiders, shared by the plank, restart and midnight.
+func beasts() -> Array:
+	return get_tree().get_nodes_in_group("centipedes") + get_tree().get_nodes_in_group("storks") + get_tree().get_nodes_in_group("night_boss")
 
 
 ## Every monster back where it starts the night (after game over, or with another `night`).
@@ -456,7 +461,7 @@ func reset_all() -> void:
 		s.set_active(false)
 	scatter()
 	_on_mode(atmo.mode)
-	for beast in get_tree().get_nodes_in_group("centipedes") + get_tree().get_nodes_in_group("storks"):
+	for beast in beasts():
 		beast._mode(atmo.mode)
 	was_reset.emit()
 

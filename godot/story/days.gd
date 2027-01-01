@@ -526,7 +526,7 @@ func midnight() -> void:
 
 
 func _monsters() -> Array:
-	return pack.spiders + pack.hunters + get_tree().get_nodes_in_group("centipedes") + get_tree().get_nodes_in_group("storks")
+	return pack.spiders + pack.hunters + pack.beasts()
 
 
 func _stop_monsters() -> void:

@@ -2,14 +2,11 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dau83p6n7n0se"
+uid="uid://b84lmp0kjkkes"
 path.s3tc="res://.godot/imported/instrumenty_SkrzypceTop.png-01f230ac9132d1408d7fecdd11ff0a0c.s3tc.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc"],
 "vram_texture": true
-}
-generator_parameters={
-"md5": "1762dc033c34f5f508cd8cf6151b1bb5"
 }
 
 [deps]
@@ -44,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

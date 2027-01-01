@@ -1,6 +1,6 @@
 # The nights of characters/spider/spiders.gd (NIGHTS): who comes out in each, the rounds of the three centipedes, the
 # distance between the storks, the same night again after GAME OVER, the picker in the Esc menu, and what it costs.
-# Behaviour: Godot_console --headless --fixed-fps 60 --path godot --script ../check_nights.gd -- --no-story --where=who|rounds|storks|again
+# Behaviour: Godot_console --headless --fixed-fps 60 --path godot --script ../check_nights.gd -- --no-story --where=who|rounds|storks|again|boss
 # Cost (windowed, 2560x1440): Godot_console --path godot --script ../check_nights.gd -- --no-story --where=cost [--night-level=N]
 extends SceneTree
 
@@ -57,10 +57,14 @@ func night(n: int) -> void:
 func who() -> void:
 	expect("without the story it is the hardest night", pack.night == pack.NIGHTS.size())
 	expect("nobody is out by day", awake(pack.spiders + pack.hunters) + out("centipedes") + out("storks") == 0)
+	expect("the boss is off by day", out("night_boss") == 0)
 	var before := {"grace": INF, "rest": INF}
 	for n in [1, 2, 3, 4, 5, 1]:
 		await night(n)
 		var want: Dictionary = pack.level()
+		var b := game.get_node("PyramidHead")
+		var active: bool = n == 1 or b.TEST_ALL_NIGHTS
+		expect("night %d: boss" % n, out("night_boss") == int(active) and b.visible == active)
 		var got := [awake(pack.spiders), awake(pack.hunters), out("centipedes"), out("storks")]
 		expect("night %d: lurkers, hunters, centipedes, storks %s" % [n, got],
 			got == [want["lurkers"], want["hunters"], want["centipedes"], want["storks"]])
@@ -77,6 +81,72 @@ func who() -> void:
 	expect("one killed", plank._killed("centipedes", "A", "B") == "A\n")
 	get_nodes_in_group("centipedes")[2]._die()
 	expect("two killed", plank._killed("centipedes", "A", "B") == "B   2\n")
+
+
+func boss() -> void:
+	var pl: CharacterBody3D = game.player
+	var b: Node3D = game.get_node("PyramidHead")
+	var sanity := game.get_node("Sanity")
+	await night(1)
+	expect("double-sized model", b.model.scale.is_equal_approx(Vector3.ONE * 2.0))
+	for s in pack.spiders + pack.hunters:
+		s.set_active(false)
+	pl.place(Vector3(0,1.7,9), Vector3.RIGHT)
+	b.global_position = Vector3(19,0.1,9)
+	b.repath = 0.0
+	await frames(60)
+	var first := 19.0 - b.global_position.x
+	b.hp = b.HEALTH / 2
+	await frames(60)
+	var second := 19.0 - first - b.global_position.x
+	expect("outruns a sprint (%.2f m/s) and accelerates at half health (%.2f m/s)" % [first, second],
+		first > pl.RUN and second > first)
+	b.hp = b.HEALTH
+	b.global_position = Vector3(3.4,0.1,9)
+	b.rotation.y = PI / 2
+	await frames(5)
+	expect("reserves the attack during windup", b.upon_player() and pack.attacker == b and not pack.claim_attack(pl))
+	for i in ceili(b.WINDUP * 60):
+		pl.global_position.z += pl.RUN / 60.0
+		await physics_frame
+	expect("dodging avoids the blade", b.state == "recover" and pack.attacker == null and sanity.madness == 0)
+	pl.place(Vector3(0,1.7,9), Vector3.RIGHT)
+	pl.plank.swing()
+	await frames(30)
+	expect("one swing during recovery does double damage once", b.hp == b.HEALTH - 2)
+	await frames(ceili((b.RECOVERY + b.WINDUP) * 60))
+	expect("hit knocks down and fills half the bar", pl.stunned > 0 and sanity.madness == 50.0 and pack.grace > 0)
+	await frames(160)
+	while b.hp > 1:
+		if not pl.plank._strike():
+			expect("plank reaches boss", false)
+			return
+	for i in 300:
+		if pack.attacker == b:
+			break
+		await physics_frame
+	expect("attacking again", pack.attacker == b)
+	expect("lethal blow releases attack", pl.plank._strike() and b.state == "dead" and pack.attacker == null)
+	await frames(120)
+	expect("no respawn until restart", not b.is_physics_processing() and b.hp == 0)
+	sanity.hurt(100.0)
+	await process_frame
+	sanity.restart()
+	await frames(30)
+	expect("restart restores the boss", b.visible and b.hp == b.HEALTH and b.state == "walk")
+	for s in pack.spiders + pack.hunters:
+		s.set_active(false)
+	pl.place(Vector3(0,1.7,9), Vector3.RIGHT)
+	b.global_position = Vector3(3.4,0.1,9)
+	b.rotation.y = PI / 2
+	for i in 480:
+		if sanity.over:
+			break
+		await physics_frame
+	expect("two hits end the night", sanity.over and paused)
+	sanity.restart()
+	game.get_node("Atmosphere").set_mode("fog")
+	expect("no boss in fog", not b.visible and not b.is_physics_processing())
 
 
 func rounds() -> void:
