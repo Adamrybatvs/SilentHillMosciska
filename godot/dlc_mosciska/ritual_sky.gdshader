@@ -89,8 +89,16 @@ void sky() {
 		col = mix(col, mix(horizon_color, cloud, fade), cover * smoothstep(0.0, 0.08, h));
 	}
 	float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
-	vec3 crimson = vec3(0.36, 0.012, 0.018) * (0.32 + luma * 1.32);
-	crimson += vec3(0.11, 0.012, 0.006) * smoothstep(0.0, 0.7, h);
-	COLOR = mix(col, crimson, ritual_red * 0.96) * exposure;
+	float sky_h = clamp(h, 0.0, 1.0);
+	float horizon_glow = pow(1.0 - sky_h, 2.4);
+	vec2 r_plane = d.xz / (max(sky_h, 0.02) + 0.14);
+	float r_cloud = fbm(r_plane * (cloud_scale * 0.85) + wind * TIME * 1.4 + vec2(3.7, 9.1));
+	float cloud_mask = smoothstep(0.32, 0.78, r_cloud);
+	vec3 red_zenith = vec3(0.28, 0.012, 0.02);
+	vec3 red_horizon = vec3(0.82, 0.045, 0.04);
+	vec3 crimson = mix(red_zenith, red_horizon, horizon_glow);
+	crimson += vec3(1.10, 0.07, 0.05) * cloud_mask * (0.28 + 0.42 * horizon_glow) * smoothstep(-0.08, 0.16, h);
+	crimson *= (0.72 + 0.34 * clamp(luma, 0.0, 1.2));
+	COLOR = mix(col * exposure, crimson, ritual_red);
 }
 

@@ -2,6 +2,7 @@ extends Node3D
 
 ## The clearing and its worshippers remain in the world after the escape.
 const LifeTerrain = preload("res://dlc_mosciska/life_terrain.gd")
+const TreeOfLife = preload("res://dlc_mosciska/tree_of_life.gd")
 const MODEL := "res://dlc_mosciska/ritual_creature.bin"
 const SHRINE := Vector3(1025.0, 0.0, -48.0)
 const COVER := Vector3(1013.0, 0.0, -59.0)
@@ -29,11 +30,15 @@ var lines: Array = []
 var voices: Array[AudioStreamPlayer3D] = []
 var starts: Array[Vector3] = []
 var targets: Array[Vector3] = []
+var ground_targets: Array[Vector3] = []
+var attach_angles: Array[float] = []
+var attach_heights: Array[float] = []
 var tree: Node
 var sky_material: ShaderMaterial
 var ritual_env: Environment
 var sky_ready := false
 var caption: Label
+var skip_hint: Label
 var caption_layer: CanvasLayer
 var red_amount := 0.0
 var sky_cam: Camera3D
@@ -339,17 +344,33 @@ func _build_worshippers(toward_cover: Vector3) -> void:
 					"frame": sk.get_bone_global_rest(j).basis.orthonormalized()
 				}
 		starts.append(poses[i])
-		var tree_side := (SHRINE - TREE).normalized()
-		var arc := lerpf(-1.22, 1.22, float(i) / float(COUNT - 1))
-		var radial := Basis(Vector3.UP, arc) * tree_side
-		var target := TREE + radial * (5.7 + float(i % 2) * 1.45)
-		target.y = LifeTerrain.height_at(Vector2(target.x, target.z))
-		targets.append(target)
+		var to_shrine_ang := atan2(SHRINE.z - TREE.z, SHRINE.x - TREE.x)
+		# Bias ~12 children toward the side facing the shrine/approach and ~8 wrapping around the back/sides.
+		var ang: float
+		if i < 12:
+			ang = to_shrine_ang + lerpf(-1.32, 1.32, float(i) / 11.0) + rng.randf_range(-0.10, 0.10)
+		else:
+			var back_idx := i - 12
+			ang = to_shrine_ang + PI + lerpf(-1.55, 1.55, float(back_idx) / 7.0) + rng.randf_range(-0.14, 0.14)
+		# Stagger heights between 0.75m and 7.4m so clinging children don't overlap directly.
+		var attach_h := lerpf(0.75, 7.4, fmod(float(i) * 0.37 + 0.12, 1.0))
+		var tree_base_y := LifeTerrain.height_at(Vector2(TREE.x, TREE.z))
+		var ground_r := TreeOfLife.trunk_radius_at(0.5, ang) + 0.45
+		var gx := TREE.x + cos(ang) * ground_r
+		var gz := TREE.z + sin(ang) * ground_r
+		var ground_pos := Vector3(gx, LifeTerrain.height_at(Vector2(gx, gz)), gz)
+		ground_targets.append(ground_pos)
+		var tc := TreeOfLife.trunk_center_at(attach_h)
+		var attach_r := TreeOfLife.trunk_radius_at(attach_h, ang) - 0.05
+		var attach_pos := Vector3(TREE.x + tc.x + cos(ang) * attach_r, tree_base_y + attach_h, TREE.z + tc.z + sin(ang) * attach_r)
+		targets.append(attach_pos)
+		attach_angles.append(ang)
+		attach_heights.append(attach_h)
 		var solid := StaticBody3D.new()
 		solid.name = "Niedostępny uczestnik"
 		var col := CollisionShape3D.new()
 		var capsule := CapsuleShape3D.new()
-		capsule.radius = 1.25
+		capsule.radius = 0.55
 		capsule.height = 2.7
 		col.shape = capsule
 		col.position.y = 1.30
@@ -775,6 +796,21 @@ func _build_audio_and_caption() -> void:
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption.visible = false
 	caption_layer.add_child(caption)
+	skip_hint = Label.new()
+	skip_hint.text = "[Spacja / Esc] Pomiń cutscenkę"
+	skip_hint.add_theme_font_size_override("font_size", 18)
+	skip_hint.add_theme_color_override("font_color", Color("d8cbbd"))
+	skip_hint.add_theme_color_override("font_outline_color", Color(0.03, 0.01, 0.01, 0.92))
+	skip_hint.add_theme_constant_override("outline_size", 4)
+	skip_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	skip_hint.anchor_left = 0.62
+	skip_hint.anchor_right = 0.97
+	skip_hint.anchor_top = 0.92
+	skip_hint.anchor_bottom = 0.98
+	skip_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	skip_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	skip_hint.visible = false
+	caption_layer.add_child(skip_hint)
 
 func start_prayer() -> void:
 	if state != "idle":
@@ -803,30 +839,43 @@ func _stop_voices() -> void:
 		voice.stop()
 	if is_instance_valid(caption):
 		caption.visible = false
+	if is_instance_valid(skip_hint):
+		skip_hint.visible = false
 
 func _prepare_sky() -> void:
 	if sky_ready:
 		return
 	tree = get_tree().get_first_node_in_group("dlc_tree_of_life")
 	ritual_env = get_world_3d().environment
-	if ritual_env == null or ritual_env.sky == null:
-		return
-	var old_mat := ritual_env.sky.sky_material as ShaderMaterial
-	if old_mat == null:
+	if ritual_env == null:
 		return
 	sky_material = ShaderMaterial.new()
 	sky_material.shader = load("res://dlc_mosciska/ritual_sky.gdshader")
-	for uniform in old_mat.shader.get_shader_uniform_list():
-		var key := String(uniform["name"])
-		var value = old_mat.get_shader_parameter(key)
-		if value != null:
-			sky_material.set_shader_parameter(key, value)
-	var sky := ritual_env.sky.duplicate() as Sky
+	if ritual_env.sky != null and ritual_env.sky.sky_material is ShaderMaterial:
+		var old_mat := ritual_env.sky.sky_material as ShaderMaterial
+		for uniform in old_mat.shader.get_shader_uniform_list():
+			var key := String(uniform["name"])
+			var value = old_mat.get_shader_parameter(key)
+			if value != null:
+				sky_material.set_shader_parameter(key, value)
+	var sky: Sky
+	if ritual_env.sky == null:
+		sky = Sky.new()
+		sky.radiance_size = Sky.RADIANCE_SIZE_256
+		sky.process_mode = Sky.PROCESS_MODE_REALTIME
+	else:
+		sky = ritual_env.sky.duplicate() as Sky
 	sky.sky_material = sky_material
 	ritual_env.sky = sky
+	ritual_env.set_meta("ritual_bg_mode", ritual_env.background_mode)
+	ritual_env.set_meta("ritual_bg_color", ritual_env.background_color)
 	ritual_env.set_meta("ritual_fog_color", ritual_env.fog_light_color)
+	ritual_env.set_meta("ritual_fog_sky_affect", ritual_env.fog_sky_affect)
+	ritual_env.set_meta("ritual_vfog_albedo", ritual_env.volumetric_fog_albedo)
+	ritual_env.set_meta("ritual_vfog_emission", ritual_env.volumetric_fog_emission)
 	ritual_env.set_meta("ritual_ambient_color", ritual_env.ambient_light_color)
 	ritual_env.set_meta("ritual_ambient_energy", ritual_env.ambient_light_energy)
+	ritual_env.set_meta("ritual_saturation", ritual_env.adjustment_saturation)
 	sky_ready = true
 
 func _set_red(amount: float) -> void:
@@ -834,14 +883,25 @@ func _set_red(amount: float) -> void:
 	_prepare_sky()
 	if sky_ready:
 		sky_material.set_shader_parameter("ritual_red", red_amount)
+		var bg_base: Color = ritual_env.get_meta("ritual_bg_color")
 		var fog_base: Color = ritual_env.get_meta("ritual_fog_color")
+		var fog_sky_base: float = ritual_env.get_meta("ritual_fog_sky_affect")
+		var vfog_albedo_base: Color = ritual_env.get_meta("ritual_vfog_albedo")
+		var vfog_em_base: Color = ritual_env.get_meta("ritual_vfog_emission")
 		var ambient_base: Color = ritual_env.get_meta("ritual_ambient_color")
 		var energy_base: float = ritual_env.get_meta("ritual_ambient_energy")
-		ritual_env.fog_light_color = fog_base.lerp(Color("9c262b"), red_amount)
+		var sat_base: float = ritual_env.get_meta("ritual_saturation")
 		if red_amount > 0.0:
+			ritual_env.background_mode = Environment.BG_SKY
+			ritual_env.background_color = bg_base.lerp(Color("6b0b0e"), red_amount)
+			ritual_env.fog_sky_affect = lerpf(fog_sky_base, 0.22, red_amount)
+			ritual_env.fog_light_color = fog_base.lerp(Color("b8161a"), red_amount)
+			ritual_env.volumetric_fog_albedo = vfog_albedo_base.lerp(Color("d92226"), red_amount)
+			ritual_env.volumetric_fog_emission = vfog_em_base.lerp(Color("3b0507"), red_amount)
 			ritual_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-			ritual_env.ambient_light_color = ambient_base.lerp(Color("b83b35"), red_amount)
-			ritual_env.ambient_light_energy = lerpf(energy_base, 0.72, red_amount)
+			ritual_env.ambient_light_color = ambient_base.lerp(Color("c92424"), red_amount)
+			ritual_env.ambient_light_energy = lerpf(energy_base, 0.58, red_amount)
+			ritual_env.adjustment_saturation = lerpf(sat_base, 1.08, red_amount)
 	if not is_instance_valid(tree):
 		tree = get_tree().get_first_node_in_group("dlc_tree_of_life")
 	if is_instance_valid(tree) and tree.has_method("set_ritual_power"):
@@ -849,11 +909,22 @@ func _set_red(amount: float) -> void:
 
 func finish_ritual() -> void:
 	_stop_voices()
+	_end_sky_view()
+	if is_instance_valid(skip_hint):
+		skip_hint.visible = false
 	state = "done"
 	state_time = 0.0
 	_set_red(1.0)
 	animate(anim_time)
 	set_process(false)
+	set_process_input(false)
+
+func _input(event: InputEvent) -> void:
+	if not built or not is_prayer_cutscene_active() or get_tree().paused:
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]:
+		get_viewport().set_input_as_handled()
+		finish_ritual()
 
 func _process(delta: float) -> void:
 	if not built:
@@ -861,6 +932,8 @@ func _process(delta: float) -> void:
 	anim_time += delta
 	anim_tick += delta
 	state_time += delta
+	if is_instance_valid(skip_hint):
+		skip_hint.visible = is_prayer_cutscene_active()
 	match state:
 		"prayer":
 			if lines.is_empty():
@@ -902,24 +975,38 @@ func _process(delta: float) -> void:
 		anim_tick = 0.0
 		animate(anim_time)
 
-## Bieg po łuku wokół kapliczki, następnie przez przejście do pnia.
+## Bieg po łuku wokół kapliczki, następnie do pnia i wspinaczka po korze.
 func _run_position(index: int, u: float) -> Vector3:
 	var start: Vector3 = starts[index]
-	var target: Vector3 = targets[index]
+	var ground_target: Vector3 = ground_targets[index]
 	var radial := start - SHRINE
 	var to_tree := (TREE - SHRINE).normalized()
 	var side := Vector3.UP.cross(to_tree).normalized()
 	var start_angle := atan2(radial.x, radial.z)
 	var exit_angle := atan2(to_tree.x, to_tree.z)
-	if u < 0.60:
-		var turn := smoothstep(0.0, 0.42, u)
+	if u < 0.55:
+		var turn := smoothstep(0.0, 0.38, u)
 		var angle := lerp_angle(start_angle, exit_angle, turn)
-		var radius := lerpf(radial.length(), 6.1, smoothstep(0.0, 0.35, u))
-		radius = lerpf(radius, 10.1, smoothstep(0.35, 0.60, u))
-		var offset := side * (float(index % 5) - 2.0) * 0.40 * smoothstep(0.4, 0.6, u)
-		return SHRINE + Vector3(sin(angle), 0.0, cos(angle)) * radius + offset
-	var gate := SHRINE + to_tree * 10.1 + side * (float(index % 5) - 2.0) * 0.40
-	return gate.lerp(target, smoothstep(0.60, 1.0, u))
+		var radius := lerpf(radial.length(), 6.1, smoothstep(0.0, 0.32, u))
+		radius = lerpf(radius, 10.1, smoothstep(0.32, 0.55, u))
+		var offset := side * (float(index % 5) - 2.0) * 0.40 * smoothstep(0.38, 0.55, u)
+		var pos := SHRINE + Vector3(sin(angle), 0.0, cos(angle)) * radius + offset
+		pos.y = LifeTerrain.height_at(Vector2(pos.x, pos.z))
+		return pos
+	if u < 0.82:
+		var gate := SHRINE + to_tree * 10.1 + side * (float(index % 5) - 2.0) * 0.40
+		var pos := gate.lerp(ground_target, smoothstep(0.55, 0.82, u))
+		pos.y = LifeTerrain.height_at(Vector2(pos.x, pos.z))
+		return pos
+	var climb_t := smoothstep(0.82, 1.0, u)
+	var ang := attach_angles[index]
+	var tree_base_y := LifeTerrain.height_at(Vector2(TREE.x, TREE.z))
+	var h := lerpf(0.0, attach_heights[index], climb_t)
+	var tc := TreeOfLife.trunk_center_at(h)
+	var r := lerpf(TreeOfLife.trunk_radius_at(0.5, ang) + 0.45, TreeOfLife.trunk_radius_at(h, ang) - 0.05, climb_t)
+	var climb_y := lerpf(ground_target.y, tree_base_y + attach_heights[index], climb_t)
+	return Vector3(TREE.x + tc.x + cos(ang) * r, climb_y, TREE.z + tc.z + sin(ang) * r)
+
 func animate(t: float) -> void:
 	if is_instance_valid(fire_light):
 		fire_light.light_energy = 5.5 + 0.9 * sin(t * 11.0) + 0.6 * sin(t * 19.3 + 0.8)
@@ -928,40 +1015,47 @@ func animate(t: float) -> void:
 		var base: Node3D = bodies[i]
 		var bow := 0.5 + 0.5 * sin(t * 1.65 + phases[i])
 		var run := 0.0
+		var cling := 0.0
 		var gait := sin(t * 11.0 + phases[i])
 		if state == "run" or state == "done":
 			var u := 1.0 if state == "done" else clampf((state_time - float(i) * 0.055) / RUN_SECONDS, 0.0, 1.0)
 			var start: Vector3 = starts[i]
-			var target: Vector3 = targets[i]
-			base.global_position = _run_position(i, u)
-			var direction := (_run_position(i, minf(u + 0.015, 1.0)) - _run_position(i, maxf(u - 0.015, 0.0))).normalized()
-			run = smoothstep(0.0, 0.13, u) * (1.0 - smoothstep(0.88, 1.0, u))
-			var heading := atan2(direction.x, direction.z)
+			var pos := _run_position(i, u)
+			base.global_position = pos
+			cling = 1.0 if state == "done" else smoothstep(0.82, 1.0, u)
+			run = smoothstep(0.0, 0.13, u) * (1.0 - smoothstep(0.76, 0.88, u))
 			var initial := atan2(SHRINE.x - start.x, SHRINE.z - start.z)
-			base.rotation.y = lerp_angle(initial, heading, smoothstep(0.0, 0.12, u))
-			var ground_y := LifeTerrain.height_at(Vector2(base.global_position.x, base.global_position.z))
-			base.global_position.y = ground_y + lerpf(-0.19 * base.scale.y, 0.0, smoothstep(0.0, 0.14, u))
-			base.global_position.y += absf(gait) * 0.045 * run
-			if u >= 1.0:
-				base.rotation.y = atan2(TREE.x - target.x, TREE.z - target.z)
+			if u >= 0.82 or state == "done":
+				var h_now := lerpf(0.0, attach_heights[i], cling)
+				var tc := TreeOfLife.trunk_center_at(h_now)
+				var to_trunk_yaw := atan2(TREE.x + tc.x - pos.x, TREE.z + tc.z - pos.z)
+				base.rotation.y = to_trunk_yaw
+				base.rotation.x = lerpf(0.0, 0.22, cling)
+			else:
+				var direction := (_run_position(i, minf(u + 0.015, 1.0)) - _run_position(i, maxf(u - 0.015, 0.0))).normalized()
+				var heading := atan2(direction.x, direction.z)
+				base.rotation.y = lerp_angle(initial, heading, smoothstep(0.0, 0.12, u))
+				base.rotation.x = 0.0
+				var ground_y := LifeTerrain.height_at(Vector2(pos.x, pos.z))
+				base.global_position.y = ground_y + lerpf(-0.19 * base.scale.y, 0.0, smoothstep(0.0, 0.14, u)) + absf(gait) * 0.045 * run
 		else:
 			base.global_position.y = -0.19 * base.scale.y
-		var kneel := 1.0 if state in ["idle", "prayer", "charge"] else 1.0 - run
-		if state == "done":
-			kneel = 0.0
-		_bend(sk, "udo.L", Vector3(-1.02 * kneel + 0.86 * gait * run, 0, 0))
-		_bend(sk, "udo.R", Vector3(-1.02 * kneel - 0.86 * gait * run, 0, 0))
-		_bend(sk, "lydka.L", Vector3(1.82 * kneel + maxf(0.0, -gait) * 0.75 * run, 0, 0))
-		_bend(sk, "lydka.R", Vector3(1.82 * kneel + maxf(0.0, gait) * 0.75 * run, 0, 0))
-		_bend(sk, "stopa.L", Vector3(-0.45 * kneel, 0, 0))
-		_bend(sk, "stopa.R", Vector3(-0.45 * kneel, 0, 0))
-		_bend(sk, "tulow", Vector3((0.22 + 0.47 * bow) * kneel + 0.20 * run, 0, 0.055 * sin(t * 1.1 + phases[i])))
-		_bend(sk, "glowa", Vector3((0.12 + 0.24 * bow) * kneel, 0, 0))
+			base.rotation.x = 0.0
+		var kneel := (1.0 if state in ["idle", "prayer", "charge"] else (1.0 - run)) * (1.0 - cling)
+		var twitch := sin(t * 2.1 + phases[i]) * 0.04 * cling
+		_bend(sk, "udo.L", Vector3(-1.02 * kneel + 0.86 * gait * run - 0.95 * cling, 0, 0))
+		_bend(sk, "udo.R", Vector3(-1.02 * kneel - 0.86 * gait * run - 0.95 * cling, 0, 0))
+		_bend(sk, "lydka.L", Vector3(1.82 * kneel + maxf(0.0, -gait) * 0.75 * run + 1.65 * cling, 0, 0))
+		_bend(sk, "lydka.R", Vector3(1.82 * kneel + maxf(0.0, gait) * 0.75 * run + 1.65 * cling, 0, 0))
+		_bend(sk, "stopa.L", Vector3(-0.45 * kneel - 0.35 * cling, 0, 0))
+		_bend(sk, "stopa.R", Vector3(-0.45 * kneel - 0.35 * cling, 0, 0))
+		_bend(sk, "tulow", Vector3((0.22 + 0.47 * bow) * kneel + 0.20 * run + 0.18 * cling, 0, 0.055 * sin(t * 1.1 + phases[i]) + twitch))
+		_bend(sk, "glowa", Vector3((0.12 + 0.24 * bow) * kneel - 0.28 * cling, 0, 0))
 		for side in [".L", ".R"]:
 			var sign_side := 1.0 if side == ".L" else -1.0
-			_bend(sk, "ramie" + side, Vector3((-0.92 - 0.12 * bow) * kneel - sign_side * gait * 0.7 * run, -sign_side * 0.48 * kneel, -sign_side * 0.16 * kneel))
-			_bend(sk, "przedramie" + side, Vector3(-0.85 * kneel - 0.45 * run, -sign_side * 0.18 * kneel, 0))
-			_bend(sk, "dlon" + side, Vector3(-0.15 * kneel, 0, 0))
+			_bend(sk, "ramie" + side, Vector3((-0.92 - 0.12 * bow) * kneel - sign_side * gait * 0.7 * run - 1.45 * cling, -sign_side * (0.48 * kneel + 0.55 * cling), -sign_side * (0.16 * kneel + 0.35 * cling)))
+			_bend(sk, "przedramie" + side, Vector3(-0.85 * kneel - 0.45 * run - 0.95 * cling, -sign_side * 0.18 * kneel, 0))
+			_bend(sk, "dlon" + side, Vector3(-0.15 * kneel - 0.25 * cling, 0, 0))
 
 
 

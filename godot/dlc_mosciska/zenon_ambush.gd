@@ -453,15 +453,23 @@ func _update_escape() -> void:
 		ritual.start_prayer()
 
 func _input(event: InputEvent) -> void:
-	if active and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+	if not active or not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	if escaping and escape_elapsed >= RUN_TIME and event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER, KEY_ESCAPE]:
 		get_viewport().set_input_as_handled()
-		_finish_sequence()
+		_finish_sequence(true)
+	elif event.keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		_finish_sequence(false)
 
-func _finish_sequence() -> void:
+func _finish_sequence(skip_ritual := false) -> void:
 	if not active:
 		return
 	_ensure_ritual()
-	ritual.start_prayer()
+	if skip_ritual:
+		ritual.finish_ritual()
+	else:
+		ritual.start_prayer()
 	if is_instance_valid(fade_layer):
 		fade_layer.queue_free()
 	active = false
