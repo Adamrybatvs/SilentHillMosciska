@@ -767,29 +767,34 @@ func _spawn_ursus_departure() -> void:
 	_ursus.global_position = start_pos
 	_ursus.rotation.y = start_yaw
 
-	# Henas driving
+	# Henas seated at the steering wheel of Ursus C-330 (driver seat top y = 1.38)
 	var henas := Placeholders.load_or_placeholder("res://characters/henas/henas.glb", "Henas", Color("69452f"), Color("362419"))
 	_ursus.add_child(henas)
-	henas.position = Vector3(0.0, 0.95, 0.62)
+	henas.position = Vector3(0.0, 0.90, 0.50)
+	DlcWalker.new(henas).pose_sitting(true)
 
-	# Crew parented to the trailer so they swing smoothly inside the bed around bends
+	# Crew seated along left & right wooden benches inside Przyczepa (bench top y = 1.36)
 	var trailer := _ursus.get_node_or_null("Przyczepa") as Node3D
 	var crew_parent: Node3D = trailer if trailer != null else _ursus
-	var crew_z_off := 3.35 if trailer != null else 0.0
+	var crew_z_off := 0.0 if trailer != null else -3.35
 	var crew := [
-		["res://characters/krzychu/krzychu.glb", "Krzychu", Color("3b526b"), Vector3(-0.52, 1.0, -2.5)],
-		["res://characters/jacek/jacek.glb", "Jacek", Color("543931"), Vector3(0.52, 1.0, -2.8)],
-		["res://characters/stasiu/stasiu.glb", "Stasiu", Color("4a4538"), Vector3(-0.52, 1.0, -3.9)],
-		["res://dlc_mosciska/zbychu_ludka.glb", "Zbychu", Color("3f4a3c"), Vector3(0.52, 1.0, -4.1)],
-		["res://dlc_mosciska/timi.glb", "Timi", Color("3e5745"), Vector3(0.0, 1.0, -4.8)],
-		["", "Sołtys Andrzej", Color("524234"), Vector3(-0.48, 1.0, -5.0)],
+		# Left bench facing +X (toward center aisle)
+		["res://characters/krzychu/krzychu.glb", "Krzychu", Color("3b526b"), Vector3(-0.74, 0.98, 1.15), PI * 0.5],
+		["res://characters/stasiu/stasiu.glb", "Stasiu", Color("4a4538"), Vector3(-0.74, 0.98, 0.0), PI * 0.5],
+		["", "Sołtys Andrzej", Color("524234"), Vector3(-0.74, 0.98, -1.15), PI * 0.5],
+		# Right bench facing -X (toward center aisle)
+		["res://characters/jacek/jacek.glb", "Jacek", Color("543931"), Vector3(0.74, 0.98, 1.15), -PI * 0.5],
+		["res://dlc_mosciska/zbychu_ludka.glb", "Zbychu", Color("3f4a3c"), Vector3(0.74, 0.98, 0.0), -PI * 0.5],
+		["res://dlc_mosciska/timi.glb", "Timi", Color("3e5745"), Vector3(0.74, 0.98, -1.15), -PI * 0.5],
 	]
 	for item in crew:
 		var node := Placeholders.load_or_placeholder(item[0], item[1], item[2], Color("262220"))
 		crew_parent.add_child(node)
 		var local_p: Vector3 = item[3]
 		node.position = Vector3(local_p.x, local_p.y, local_p.z + crew_z_off)
+		node.rotation.y = float(item[4])
 		node.scale = Vector3.ONE * 0.92
+		DlcWalker.new(node).pose_sitting(false)
 
 	# Clean up free-standing staging copies once boarded onto the Ursus/horse
 	if is_instance_valid(_soltys_node):
@@ -817,8 +822,9 @@ func _spawn_ursus_departure() -> void:
 	else:
 		janusz_rider = Placeholders.make_humanoid("Janusz Rola", Color("493b2f"), Color("241d17"))
 	_janusz_mounted.add_child(janusz_rider)
-	janusz_rider.position = Vector3(0.0, 0.92, -0.08)
+	janusz_rider.position = Vector3(0.0, 1.48, -0.08)
 	janusz_rider.rotation = Vector3.ZERO
+	DlcWalker.new(janusz_rider).pose_sitting(true)
 	if _janusz_mounted.global_position.distance_to(rider_pos) > 3.0:
 		_horse_walker.walk_to([
 			Vector3(86.0, 0.0, 11.35),

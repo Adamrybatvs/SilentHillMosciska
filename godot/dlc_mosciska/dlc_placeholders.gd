@@ -496,85 +496,224 @@ static func make_ursus_c330_with_trailer() -> Node3D:
 	var root := Node3D.new()
 	root.name = "Ursus C-330 z przyczepą"
 
-	var yellow := _make_mat(Color("d99a1e"), 0.52, 0.25)
-	var red := _make_mat(Color("9c251c"), 0.58, 0.22)
-	var iron := _make_mat(Color("2b2d30"), 0.55, 0.65)
-	var tire := _make_mat(Color("191a1c"), 0.92)
-	var wood := _make_mat(Color("6c4c2f"), 0.88)
-	var steel := _make_mat(Color("aeb5bc"), 0.30, 0.85)
-	var glass_g := _make_mat(Color("2d6d34"), 0.25, 0.1)
-	var glass_a := _make_mat(Color("8a5a1e"), 0.25, 0.1)
-	var lamp_mat := _make_mat(Color("fff2c4"), 0.1, 0.0, Color("ffe29a"), 5.5)
+	var yellow := _make_mat(Color("dfa220"), 0.44, 0.28)
+	var yellow_dark := _make_mat(Color("b67e14"), 0.52, 0.24)
+	var red := _make_mat(Color("9e261c"), 0.52, 0.26)
+	var iron := _make_mat(Color("26282b"), 0.50, 0.68)
+	var iron_dark := _make_mat(Color("18191b"), 0.62, 0.55)
+	var chrome := _make_mat(Color("cfd4da"), 0.22, 0.90)
+	var tire := _make_mat(Color("17181a"), 0.93)
+	var lug_mat := _make_mat(Color("101113"), 0.95)
+	var wood := _make_mat(Color("6d4c2f"), 0.88)
+	var wood_dark := _make_mat(Color("4e341f"), 0.90)
+	var seat_mat := _make_mat(Color("2c2018"), 0.84)
+	var steel := _make_mat(Color("b5bcc4"), 0.28, 0.86)
+	var gold := _make_mat(Color("cfa032"), 0.34, 0.80)
+	var glass_g := _make_mat(Color("2d6d34"), 0.22, 0.1)
+	var glass_a := _make_mat(Color("8a5a1e"), 0.22, 0.1)
+	var glass_pane := _make_mat(Color(0.70, 0.82, 0.86, 0.26), 0.12, 0.0)
+	glass_pane.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	glass_pane.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var lamp_mat := _make_mat(Color("fff2c4"), 0.1, 0.0, Color("ffe29a"), 6.0)
+	var tail_mat := _make_mat(Color("c91f1a"), 0.22, 0.0, Color("e0261e"), 2.4)
+	var wheel_r := Vector3(0.0, 0.0, PI * 0.5)
 
-	# --- Tractor (front at +Z = 2.6, rear axle at +Z = 0.6) ---
+	# --- Tractor: Classic Polish Ursus C-330 (front at +Z = 2.85, rear axle at Z = 0.60) ---
 	var tractor := Node3D.new()
 	tractor.name = "Ursus C-330"
 	root.add_child(tractor)
 
-	# Chassis & hood
-	_add_box(tractor, Vector3(0.86, 0.55, 2.55), Vector3(0.0, 0.95, 1.55), red)
-	_add_box(tractor, Vector3(0.92, 0.72, 1.85), Vector3(0.0, 1.52, 1.85), yellow)
-	_add_box(tractor, Vector3(0.88, 0.52, 0.10), Vector3(0.0, 1.50, 2.78), iron) # grille
-	# Exhaust stack
-	_add_cyl(tractor, 0.055, 0.055, 1.05, Vector3(0.36, 2.32, 2.15), iron)
-	# Rear fenders & seat
-	_add_box(tractor, Vector3(0.46, 0.20, 1.25), Vector3(-0.78, 1.48, 0.62), yellow)
-	_add_box(tractor, Vector3(0.46, 0.20, 1.25), Vector3(0.78, 1.48, 0.62), yellow)
-	_add_box(tractor, Vector3(0.55, 0.18, 0.52), Vector3(0.0, 1.42, 0.58), iron)
-	_add_box(tractor, Vector3(0.55, 0.42, 0.12), Vector3(0.0, 1.66, 0.34), iron)
-	# Steering column & wheel
-	_add_cyl(tractor, 0.035, 0.035, 0.72, Vector3(0.0, 1.72, 1.05), iron, Vector3(-0.45, 0.0, 0.0))
-	var wheel_r := Vector3(0.0, 0.0, PI * 0.5)
-	# Big rear wheels
-	for sx in [-0.82, 0.82]:
-		_add_cyl(tractor, 0.74, 0.74, 0.36, Vector3(sx, 0.74, 0.62), tire, wheel_r, 18)
-		_add_cyl(tractor, 0.40, 0.40, 0.39, Vector3(sx, 0.74, 0.62), yellow, wheel_r, 14)
-	# Small front wheels
+	# Cast-iron engine block, clutch housing & gearbox
+	_add_box(tractor, Vector3(0.68, 0.58, 2.35), Vector3(0.0, 0.90, 1.56), iron)
+	_add_box(tractor, Vector3(0.84, 0.38, 0.82), Vector3(0.0, 0.82, 0.62), iron_dark)
+	# Rear axle trumpets
+	_add_cyl(tractor, 0.15, 0.15, 1.72, Vector3(0.0, 0.78, 0.60), iron, wheel_r, 12)
+	# Front axle beam & kingpins
+	_add_box(tractor, Vector3(1.36, 0.12, 0.14), Vector3(0.0, 0.44, 2.52), iron)
 	for sx in [-0.66, 0.66]:
-		_add_cyl(tractor, 0.40, 0.40, 0.22, Vector3(sx, 0.40, 2.52), tire, wheel_r, 14)
-		_add_cyl(tractor, 0.22, 0.22, 0.24, Vector3(sx, 0.40, 2.52), yellow, wheel_r, 10)
-	# Headlights
-	for sx in [-0.52, 0.52]:
-		_add_sphere(tractor, 0.11, Vector3(sx, 1.44, 2.74), lamp_mat)
+		_add_cyl(tractor, 0.06, 0.06, 0.32, Vector3(sx, 0.48, 2.52), iron, Vector3.ZERO, 8)
+	# Steering drag link
+	_add_cyl(tractor, 0.025, 0.025, 1.30, Vector3(0.0, 0.48, 2.32), iron_dark, wheel_r, 8)
+	# Front bumper & cast iron weights
+	_add_box(tractor, Vector3(0.96, 0.18, 0.24), Vector3(0.0, 0.90, 2.90), iron_dark)
+	for wx in [-0.28, -0.09, 0.09, 0.28]:
+		_add_box(tractor, Vector3(0.14, 0.34, 0.16), Vector3(wx, 0.96, 2.94), red)
+
+	# Classic rounded-top yellow Ursus hood (maska)
+	_add_box(tractor, Vector3(0.86, 0.56, 1.80), Vector3(0.0, 1.48, 1.84), yellow)
+	_add_cyl(tractor, 0.43, 0.43, 1.80, Vector3(0.0, 1.74, 1.84), yellow, Vector3(PI * 0.5, 0.0, 0.0), 14)
+	# Lower yellow side skirt panels & cooling louvers
+	for sx in [-0.445, 0.445]:
+		_add_box(tractor, Vector3(0.03, 0.36, 1.50), Vector3(sx, 1.36, 1.88), yellow_dark)
+		for li in 5:
+			_add_box(tractor, Vector3(0.04, 0.035, 0.22), Vector3(sx, 1.48 - li * 0.075, 2.36), iron_dark)
+	# Front mesh radiator grille + chrome URSUS badge bar
+	_add_box(tractor, Vector3(0.76, 0.62, 0.08), Vector3(0.0, 1.54, 2.75), iron_dark)
+	for gi in 5:
+		_add_box(tractor, Vector3(0.68, 0.025, 0.10), Vector3(0.0, 1.32 + gi * 0.10, 2.76), chrome)
+	_add_box(tractor, Vector3(0.46, 0.11, 0.05), Vector3(0.0, 1.90, 2.76), red)
+	_add_box(tractor, Vector3(0.42, 0.06, 0.06), Vector3(0.0, 1.90, 2.77), chrome)
+
+	# Tall vertical exhaust muffler (tłumik) with curved top tip + subtle smoke
+	_add_cyl(tractor, 0.042, 0.042, 0.32, Vector3(0.38, 1.92, 2.22), iron_dark, Vector3.ZERO, 10)
+	_add_cyl(tractor, 0.082, 0.082, 0.68, Vector3(0.38, 2.36, 2.22), iron_dark, Vector3.ZERO, 12)
+	_add_cyl(tractor, 0.040, 0.040, 0.42, Vector3(0.38, 2.86, 2.22), iron_dark, Vector3.ZERO, 10)
+	_add_cyl(tractor, 0.040, 0.040, 0.18, Vector3(0.42, 3.06, 2.16), iron_dark, Vector3(-0.65, 0.0, -0.35), 8)
+	var exhaust_puff := SphereMesh.new()
+	exhaust_puff.radius = 0.09
+	exhaust_puff.height = 0.18
+	var puff_mat := _make_mat(Color(0.22, 0.22, 0.24, 0.40), 1.0)
+	puff_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	exhaust_puff.material = puff_mat
+	var smoke := CPUParticles3D.new()
+	smoke.amount = 14
+	smoke.lifetime = 1.6
+	smoke.direction = Vector3(0.2, 1.0, -0.3)
+	smoke.spread = 22.0
+	smoke.initial_velocity_min = 0.6
+	smoke.initial_velocity_max = 1.4
+	smoke.gravity = Vector3(0.0, 0.35, 0.0)
+	smoke.scale_amount_min = 0.6
+	smoke.scale_amount_max = 2.0
+	smoke.mesh = exhaust_puff
+	smoke.position = Vector3(0.44, 3.12, 2.12)
+	tractor.add_child(smoke)
+
+	# Footplates & steps
+	for sx in [-0.46, 0.46]:
+		_add_box(tractor, Vector3(0.30, 0.05, 0.88), Vector3(sx, 0.72, 1.12), iron_dark)
+		_add_box(tractor, Vector3(0.22, 0.04, 0.28), Vector3(sx * 1.18, 0.48, 1.24), iron_dark)
+
+	# Dashboard, gauges, gear levers & real steering wheel
+	_add_box(tractor, Vector3(0.76, 0.48, 0.26), Vector3(0.0, 1.56, 1.08), yellow_dark)
+	for gx in [-0.20, 0.0, 0.20]:
+		_add_cyl(tractor, 0.055, 0.055, 0.04, Vector3(gx, 1.66, 0.94), chrome, Vector3(PI * 0.5, 0.0, 0.0), 10)
+	_add_cyl(tractor, 0.02, 0.02, 0.56, Vector3(0.14, 1.24, 0.98), iron_dark, Vector3(0.25, 0.0, -0.15), 6)
+	_add_sphere(tractor, 0.04, Vector3(0.19, 1.50, 0.91), red)
+	_add_cyl(tractor, 0.026, 0.032, 0.56, Vector3(0.0, 1.78, 0.96), iron_dark, Vector3(-0.62, 0.0, 0.0), 8)
+	var wheel_node := Node3D.new()
+	wheel_node.position = Vector3(0.0, 2.00, 0.82)
+	wheel_node.rotation = Vector3(-0.62, 0.0, 0.0)
+	tractor.add_child(wheel_node)
+	var sw := MeshInstance3D.new()
+	var sw_torus := TorusMesh.new()
+	sw_torus.inner_radius = 0.20
+	sw_torus.outer_radius = 0.235
+	sw.mesh = sw_torus
+	sw.material_override = iron_dark
+	wheel_node.add_child(sw)
+	for sp in 3:
+		var sa := TAU * float(sp) / 3.0
+		_add_box(wheel_node, Vector3(0.03, 0.025, 0.22), Vector3(sin(sa) * 0.11, 0.0, cos(sa) * 0.11), iron_dark, Vector3(0.0, sa, 0.0))
+
+	# Cushioned driver seat (top at y = 1.38, z = 0.52)
+	_add_cyl(tractor, 0.06, 0.08, 0.28, Vector3(0.0, 1.18, 0.52), iron_dark, Vector3.ZERO, 8)
+	_add_box(tractor, Vector3(0.54, 0.11, 0.48), Vector3(0.0, 1.33, 0.52), seat_mat)
+	_add_box(tractor, Vector3(0.54, 0.42, 0.10), Vector3(0.0, 1.56, 0.29), seat_mat, Vector3(-0.14, 0.0, 0.0))
+
+	# Open agricultural cab frame (rollbar + roof + windshield) — raised for Henas headroom
+	for sx in [-0.56, 0.56]:
+		_add_cyl(tractor, 0.032, 0.032, 1.84, Vector3(sx, 2.20, 1.06), iron_dark, Vector3(-0.10, 0.0, 0.0), 8)
+		_add_cyl(tractor, 0.035, 0.035, 1.84, Vector3(sx, 2.22, 0.16), iron_dark, Vector3.ZERO, 8)
+		_add_box(tractor, Vector3(0.05, 0.05, 1.00), Vector3(sx, 3.12, 0.58), iron_dark)
+	_add_box(tractor, Vector3(1.26, 0.08, 1.16), Vector3(0.0, 3.16, 0.58), yellow)
+	_add_box(tractor, Vector3(1.16, 0.05, 0.06), Vector3(0.0, 2.02, 1.08), iron_dark)
+	_add_box(tractor, Vector3(1.06, 0.96, 0.03), Vector3(0.0, 2.54, 1.03), glass_pane, Vector3(-0.10, 0.0, 0.0))
+
+	# Curved rear yellow fenders (błotniki) + taillights
+	for sx in [-0.82, 0.82]:
+		_add_box(tractor, Vector3(0.46, 0.09, 0.88), Vector3(sx, 1.66, 0.60), yellow)
+		_add_box(tractor, Vector3(0.46, 0.09, 0.52), Vector3(sx, 1.54, 0.06), yellow, Vector3(0.48, 0.0, 0.0))
+		_add_box(tractor, Vector3(0.46, 0.09, 0.52), Vector3(sx, 1.54, 1.14), yellow, Vector3(-0.48, 0.0, 0.0))
+		_add_box(tractor, Vector3(0.05, 0.42, 1.02), Vector3(sx - signf(sx) * 0.22, 1.46, 0.60), yellow_dark)
+		_add_sphere(tractor, 0.065, Vector3(sx, 1.54, -0.18), tail_mat)
+
+	# Large rear wheels (radius 0.78) with 16 tread lugs & bolted yellow rims
+	for sx in [-0.84, 0.84]:
+		var rw := Node3D.new()
+		rw.position = Vector3(sx, 0.78, 0.60)
+		tractor.add_child(rw)
+		_add_cyl(rw, 0.76, 0.76, 0.38, Vector3.ZERO, tire, wheel_r, 20)
+		for li in 16:
+			var la := TAU * float(li) / 16.0
+			_add_box(rw, Vector3(0.39, 0.08, 0.11), Vector3(0.0, sin(la) * 0.75, cos(la) * 0.75), lug_mat, Vector3(-la, 0.0, 0.0))
+		_add_cyl(rw, 0.44, 0.44, 0.40, Vector3.ZERO, yellow, wheel_r, 16)
+		_add_cyl(rw, 0.18, 0.18, 0.44, Vector3.ZERO, red, wheel_r, 10)
+
+	# Front wheels (radius 0.42) with hubcaps
+	for sx in [-0.66, 0.66]:
+		var fw := Node3D.new()
+		fw.position = Vector3(sx, 0.42, 2.52)
+		tractor.add_child(fw)
+		_add_cyl(fw, 0.42, 0.42, 0.24, Vector3.ZERO, tire, wheel_r, 16)
+		_add_cyl(fw, 0.24, 0.24, 0.26, Vector3.ZERO, yellow, wheel_r, 12)
+		_add_cyl(fw, 0.09, 0.09, 0.29, Vector3.ZERO, red, wheel_r, 8)
+
+	# Classic side-mounted round headlights on stalks
+	for sx in [-0.56, 0.56]:
+		_add_box(tractor, Vector3(0.18, 0.04, 0.04), Vector3(sx * 0.88, 1.54, 2.66), iron_dark)
+		_add_cyl(tractor, 0.115, 0.095, 0.14, Vector3(sx, 1.54, 2.68), iron_dark, Vector3(PI * 0.5, 0.0, 0.0), 12)
+		_add_sphere(tractor, 0.105, Vector3(sx, 1.54, 2.75), lamp_mat)
 		var spot := SpotLight3D.new()
 		spot.light_color = Color("ffe6a8")
-		spot.light_energy = 7.5
-		spot.spot_range = 42.0
-		spot.spot_angle = 36.0
-		spot.position = Vector3(sx, 1.44, 2.82)
+		spot.light_energy = 8.5
+		spot.spot_range = 46.0
+		spot.spot_angle = 38.0
+		spot.position = Vector3(sx, 1.54, 2.84)
 		spot.rotation = Vector3(-0.08, PI, 0.0)
 		tractor.add_child(spot)
 
-	# --- Hitch bar ---
-	_add_box(root, Vector3(0.16, 0.12, 1.35), Vector3(0.0, 0.62, -0.45), iron)
+	# --- Hitch bar & support jack ---
+	_add_box(root, Vector3(0.18, 0.12, 1.50), Vector3(0.0, 0.62, -0.48), iron)
+	_add_cyl(root, 0.04, 0.04, 0.42, Vector3(0.0, 0.42, -1.05), iron_dark, Vector3.ZERO, 8)
 
-	# --- Trailer (center at Z = -3.35) ---
+	# --- Farm Trailer (center at Z = -3.35) with wooden seating benches ---
 	var trailer := Node3D.new()
 	trailer.name = "Przyczepa"
 	trailer.position = Vector3(0.0, 0.0, -3.35)
 	root.add_child(trailer)
 
-	_add_box(trailer, Vector3(2.15, 0.18, 4.45), Vector3(0.0, 0.92, 0.0), wood)
-	# Wooden sideboards
-	_add_box(trailer, Vector3(0.12, 0.62, 4.45), Vector3(-1.02, 1.32, 0.0), wood)
-	_add_box(trailer, Vector3(0.12, 0.62, 4.45), Vector3(1.02, 1.32, 0.0), wood)
-	_add_box(trailer, Vector3(2.15, 0.62, 0.12), Vector3(0.0, 1.32, 2.16), wood)
-	_add_box(trailer, Vector3(2.15, 0.62, 0.12), Vector3(0.0, 1.32, -2.16), wood)
+	# Steel underframe chassis rails
+	for sx in [-0.72, 0.72]:
+		_add_box(trailer, Vector3(0.14, 0.16, 4.30), Vector3(sx, 0.76, 0.0), iron_dark)
+	_add_box(trailer, Vector3(2.15, 0.18, 4.45), Vector3(0.0, 0.92, 0.0), wood_dark)
+
+	# Wooden sideboards & metal vertical corner/side braces
+	_add_box(trailer, Vector3(0.11, 0.68, 4.45), Vector3(-1.04, 1.34, 0.0), wood)
+	_add_box(trailer, Vector3(0.11, 0.68, 4.45), Vector3(1.04, 1.34, 0.0), wood)
+	_add_box(trailer, Vector3(2.18, 0.68, 0.11), Vector3(0.0, 1.34, 2.18), wood)
+	_add_box(trailer, Vector3(2.18, 0.68, 0.11), Vector3(0.0, 1.34, -2.18), wood)
+	for sx in [-1.10, 1.10]:
+		for sz in [-2.12, -0.72, 0.72, 2.12]:
+			_add_box(trailer, Vector3(0.06, 0.74, 0.08), Vector3(sx, 1.34, sz), iron_dark)
+		_add_sphere(trailer, 0.07, Vector3(sx * 0.85, 0.96, -2.24), tail_mat)
+
+	# Two wooden seating benches along left & right walls (bench top y = 1.36)
+	for sx in [-0.76, 0.76]:
+		_add_box(trailer, Vector3(0.42, 0.07, 3.82), Vector3(sx, 1.325, -0.05), wood)
+		for sz in [-1.55, 0.0, 1.45]:
+			_add_box(trailer, Vector3(0.36, 0.32, 0.08), Vector3(sx, 1.14, sz), wood_dark)
+
 	# Trailer axles & wheels
 	for sx in [-1.05, 1.05]:
 		for sz in [-1.35, 1.25]:
-			_add_cyl(trailer, 0.45, 0.45, 0.28, Vector3(sx, 0.45, sz), tire, wheel_r, 14)
-			_add_cyl(trailer, 0.22, 0.22, 0.30, Vector3(sx, 0.45, sz), red, wheel_r, 10)
+			_add_cyl(trailer, 0.45, 0.45, 0.28, Vector3(sx, 0.45, sz), tire, wheel_r, 16)
+			_add_cyl(trailer, 0.24, 0.24, 0.30, Vector3(sx, 0.45, sz), red, wheel_r, 12)
+			_add_cyl(trailer, 0.10, 0.10, 0.33, Vector3(sx, 0.45, sz), iron_dark, wheel_r, 8)
 
-	# Cargo: Grunwald swords, shields & crates of vodka/jabole/bimber
-	_add_box(trailer, Vector3(0.85, 0.42, 0.62), Vector3(-0.42, 1.22, 1.35), wood)
+	# Center aisle cargo: vodka/jabole/bimber crates + Grunwald swords, shield & helmet
+	_add_box(trailer, Vector3(0.68, 0.36, 0.56), Vector3(0.0, 1.18, 1.32), wood_dark)
 	for i in 5:
-		_add_cyl(trailer, 0.055, 0.055, 0.28, Vector3(-0.68 + i * 0.13, 1.56, 1.35), glass_g if i % 2 == 0 else glass_a)
-	for i in 4:
-		_add_box(trailer, Vector3(0.06, 0.03, 1.35), Vector3(0.32 + i * 0.16, 1.18, 0.95), steel, Vector3(0.14, 0.0, 0.0))
-	_add_box(trailer, Vector3(0.55, 0.68, 0.07), Vector3(0.55, 1.36, 1.85), red)
+		_add_cyl(trailer, 0.05, 0.05, 0.28, Vector3(-0.22 + i * 0.11, 1.48, 1.32), glass_g if i % 2 == 0 else glass_a)
+	for i in 3:
+		var sx := -0.18 + i * 0.18
+		_add_box(trailer, Vector3(0.05, 0.025, 1.25), Vector3(sx, 1.08, -0.15), steel, Vector3(0.0, 0.08 * (i - 1), 0.0))
+		_add_box(trailer, Vector3(0.22, 0.035, 0.04), Vector3(sx, 1.09, 0.35), gold)
+	_add_box(trailer, Vector3(0.46, 0.56, 0.06), Vector3(0.0, 1.28, -1.62), red)
+	_add_box(trailer, Vector3(0.10, 0.44, 0.075), Vector3(0.0, 1.28, -1.62), gold)
+	_add_sphere(trailer, 0.16, Vector3(0.0, 1.16, -1.12), steel, Vector3(0.95, 1.05, 1.05))
 
-	add_label(root, "URSUS C-330", 3.15, Color("ffd97d"), 32)
+	add_label(root, "URSUS C-330", 3.92, Color("ffd97d"), 32)
 	return root
 
 

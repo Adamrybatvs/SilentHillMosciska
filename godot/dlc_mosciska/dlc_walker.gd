@@ -356,3 +356,72 @@ func settle(delta: float) -> void:
 				visual.position.y = lerpf(visual.position.y, base_visual_y, k)
 				visual.rotation.z = lerpf(visual.rotation.z, 0.01 * sin(idle_t * 1.05), k)
 				visual.rotation.x = lerpf(visual.rotation.x, 0.0, k)
+
+
+func pose_sitting(driving := false) -> void:
+	if not is_instance_valid(node):
+		return
+	match rig_type:
+		"krzychu":
+			var hl: Node3D = parts.get("hip_l")
+			var hr: Node3D = parts.get("hip_r")
+			var kl: Node3D = parts.get("knee_l")
+			var kr: Node3D = parts.get("knee_r")
+			var al: Node3D = parts.get("arm_l")
+			var ar: Node3D = parts.get("arm_r")
+			var er: Node3D = parts.get("elbow_r")
+			if hl != null: hl.rotation.x = -1.38
+			if hr != null: hr.rotation.x = -1.38
+			if kl != null: kl.rotation.x = 1.42
+			if kr != null: kr.rotation.x = 1.42
+			if al != null: al.rotation.x = -0.95 if driving else -0.38
+			if ar != null: ar.rotation.x = -0.95 if driving else -0.38
+			if er != null: er.rotation.x = -0.55 if driving else -0.75
+			if visual != null:
+				visual.position.y = base_visual_y - 0.50
+
+		"jacek_stasiu":
+			var sign_dir := -1.0 if placeholder_rig else 1.0
+			for k_side in ["l", "r"]:
+				var hip: Node3D = parts.get("hip_" + k_side)
+				var knee: Node3D = parts.get("knee_" + k_side)
+				var sh: Node3D = parts.get("shoulder_" + k_side)
+				var el: Node3D = parts.get("elbow_" + k_side)
+				if hip != null: hip.rotation.x = sign_dir * 1.42
+				if knee != null: knee.rotation.x = -sign_dir * 1.42
+				if sh != null:
+					sh.rotation.x = sign_dir * (1.05 if driving else 0.48)
+					sh.rotation.z = 0.05 * (-1.0 if k_side == "l" else 1.0)
+				if el != null:
+					el.rotation.x = sign_dir * (0.45 if driving else 0.82)
+			var body: Node3D = parts.get("body")
+			if body != null:
+				body.position.y = -0.50 if not placeholder_rig else -0.52
+
+		"henas":
+			# Henas bone space: +X right, +Y up, looks along -Z (from body.gd).
+			# Forward hip swing is +X, knee bend back is -X, reaching arm forward is +X.
+			_bend("hip_l", Vector3(1.42, 0.0, 0.0))
+			_bend("hip_r", Vector3(1.42, 0.0, 0.0))
+			_bend("knee_l", Vector3(-1.42, 0.0, 0.0))
+			_bend("knee_r", Vector3(-1.42, 0.0, 0.0))
+			if driving:
+				_bend("shoulder_l", Vector3(1.15, 0.0, -0.14))
+				_bend("shoulder_r", Vector3(1.15, 0.0, 0.14))
+				_bend("elbow_l", Vector3(0.55, 0.0, 0.0))
+				_bend("elbow_r", Vector3(0.55, 0.0, 0.0))
+				_bend("torso", Vector3(-0.08, 0.0, 0.0))
+			else:
+				_bend("shoulder_l", Vector3(0.42, 0.0, -0.08))
+				_bend("shoulder_r", Vector3(0.42, 0.0, 0.08))
+				_bend("elbow_l", Vector3(0.75, 0.0, 0.0))
+				_bend("elbow_r", Vector3(0.75, 0.0, 0.0))
+			if is_instance_valid(skel) and rests.has("hips"):
+				var hi: int = rests["hips"]["index"]
+				var rest_pos := skel.get_bone_rest(hi).origin
+				skel.set_bone_pose_position(hi, rest_pos + Vector3(0.0, -0.44, 0.0))
+
+		"rigid":
+			if visual != null:
+				visual.position.y = base_visual_y - 0.12
+				visual.rotation.x = -0.05
